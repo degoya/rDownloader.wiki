@@ -15,7 +15,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | The launcher window closes before you can read the error | Only for a *real* failure it stays open. `RDOWNLOADER_NO_PAUSE=1` suppresses that pause. |
 | The container never becomes healthy | The first start takes about a minute for plugin installation. Wait for `rDownloader listening` in `docker logs`. |
 | A wrong UI port locked me out | It cannot. `--listen` and `RDOWNLOADER_LISTEN` always override the `ui_port` setting. |
-| A settings page is not where it used to be | The settings are grouped into six rubrics now, each page with an address of its own. The overview at **Settings** lists all of them; old `?tab=` links still resolve. See [Defaults and limits](defaults-and-limits). |
+| A settings page is not where you expected it | The settings are grouped into six rubrics, each page with an address of its own. The overview at **Settings** lists all of them; old `?tab=` links still resolve. See [Defaults and limits](defaults-and-limits). |
 
 ## Nothing downloads
 
@@ -39,7 +39,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | Saving a cookie profile or account cookies is refused | A cookie is set for a public suffix such as `com`, or for a domain outside the profile's host. Nothing was stored; export the cookies for the site itself. See [Where a cookie may go](security-and-privacy#where-a-cookie-may-go). |
 | The solver refuses | Test the key under **Settings → Captcha & solver** — it reports the balance or a translated reason. A rejected key or empty balance stops the attempt rather than quietly asking you. |
 | A captcha vanished after a restart | Waiting captchas are held in memory only. The download returns to the queue and raises a fresh challenge. |
-| A link is refused with `plugin.address_carries_marker` — *the address contains a credential placeholder* | The address contains `{{`, as written or percent-encoded, which a plugin could have filled with an account's credential. Refused on purpose since 1.2.1, before any plugin sees it; a link check shows it as unknown. A genuine link does not carry one — check where it came from. See [A credential placeholder counts only where the plugin wrote it](security-and-privacy#a-credential-placeholder-counts-only-where-the-plugin-wrote-it). |
+| A link is refused with `plugin.address_carries_marker` — *the address contains a credential placeholder* | The address contains `{{`, as written or percent-encoded, which a plugin could have filled with an account's credential. Refused on purpose, before any plugin sees it; a link check shows it as unknown. A genuine link does not carry one — check where it came from. See [A credential placeholder counts only where the plugin wrote it](security-and-privacy#a-credential-placeholder-counts-only-where-the-plugin-wrote-it). |
 | The finished file is a hoster's landing page | It is not — a plugin-resolved link answering with markup fails with `download.not_a_file`, quoting the hoster's wording. |
 | An account's provider disappeared | Its plugin was uninstalled. The account stays editable so you can switch it off; a provider exists exactly while its plugin does. |
 
@@ -75,7 +75,6 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | Files in one priority tier download together | File priorities are emulated by opening one tier at a time; within a tier they are concurrent. |
 | A web seed is listed but never used | BEP 19 web seeds are parsed and displayed but never fetched. |
 | All torrents paused themselves | The kill switch — the bound network interface disappeared. They resume when it returns. |
-| A deleted torrent's folder keeps coming back | Fixed in 1.2.3: every removal takes the torrent out of the engine's session, and orphaned session entries are dropped at start. On an older version, stop the service and remove the torrent's entry from `session.json` in `data/torrent-session/`, together with its `<info hash>.torrent` and `.bitv` files there. The folder itself stays until you delete it. See [BitTorrent](torrents#removing-a-torrent). |
 
 ## Remote transfers
 

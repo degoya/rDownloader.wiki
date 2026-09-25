@@ -45,6 +45,12 @@ A few provider specifics worth knowing:
 - **TorBox** runs torrents, Usenet downloads and web downloads in one account; the kind of what
   you hand over decides which.
 
+**Whether a provider already holds something shows before you hand it over.** TorBox answers for
+torrents, Usenet and web downloads, Premiumize.me for magnets: the LinkGrabber asks one account per
+provider before its online check, and a link the provider holds ready carries the **cached** chip,
+naming the provider in its tooltip. Asking changes nothing in your account. See
+[The LinkGrabber](linkgrabber#the-online-check).
+
 The form under **Remote jobs** offers **only accounts whose provider has such a plugin
 installed**, read from the installed plugins rather than from a list in the program. With no
 fitting account it says so — *None of your accounts belong to a service with an installed
@@ -80,8 +86,7 @@ not sent, with the reason, and never read. Confirm with **Hand over**. A file th
 keeps its reason on its row, and the others go ahead regardless.
 
 Until the list of services and your accounts have both arrived, the form says *Reading which of
-your accounts can take a job…* instead of showing an empty account picker. Before 1.2.0 the first
-visit after a start could show that empty picker for as long as it took to load every plugin.
+your accounts can take a job…* instead of showing an empty account picker.
 
 An ordinary web link — for the providers that take one — is handed over through the
 [REST API](rest-api) or the [MCP server](mcp-server); the form
@@ -225,8 +230,6 @@ touches nothing at the provider.
 
 - **Picking files at the provider** is offered by Real-Debrid only. For the others, the selection
   happens in the LinkGrabber, as described above.
-- **No cache display.** Whether a provider already holds a torrent is not shown anywhere, rather
-  than showing a status that could be stale.
 - **A `.ccf` container** is not handed to Premiumize: it carries no marker of its own and is
   refused rather than uploaded under a guessed name.
 - **Nothing is scheduled.** A remote job starts because you started it.

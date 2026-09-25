@@ -3,11 +3,10 @@
 Seventy-two signed WebAssembly components ship with the release, in `plugins/` next to the
 executable. `serve` installs newer versions of them automatically at startup.
 
-> **A new plugin version does not always mean new behaviour.** In 1.2.2, 70 bundled plugins got a
-> new patch version with no change of their own: the plugin interface library they all link
-> changed, and an installation only takes a package newer than the one it has. In 1.2.3
-> `ntfy-notifier` and `telegram-notifier` went to 0.9.3 for the same reason. An existing
-> installation updates them on its next start; nothing needs to be done.
+> **A new plugin version does not always mean new behaviour.** When the plugin interface library
+> the bundled plugins link changes, every plugin built with it gets a new patch version with no
+> change of its own, because an installation only takes a package newer than the one it has. An
+> existing installation updates them on its next start; nothing needs to be done.
 
 **No two bundled plugins can share an id** — a test fails if they do, because the loader keeps only
 the highest version per id and the other one would be skipped silently.
@@ -170,7 +169,7 @@ One service each, so they can be updated and switched off separately.
 
 | Plugin | Delivers to |
 | --- | --- |
-| `ntfy-notifier` | An ntfy topic, with an optional bearer token |
+| `ntfy-notifier` | An ntfy topic on ntfy.sh or on your own server, with an optional bearer token |
 | `discord-notifier` | A Discord webhook — the token is kept in the vault even though it is part of the address |
 | `telegram-notifier` | A Telegram bot chat, by bot token plus chat id |
 

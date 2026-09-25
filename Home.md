@@ -10,7 +10,7 @@ This wiki is the handbook: it explains what every feature does and how to use it
 [repository](https://github.com/degoya/rDownloader) holds the normative technical
 documentation under `docs/`, and each page here links to it where the detail belongs there.
 
-> This wiki describes rDownloader **1.2.4**. Features still on the roadmap are not documented here.
+> This wiki describes the current release. Features that have not been released yet are not documented here.
 
 ## Start here
 
@@ -31,7 +31,7 @@ documentation under `docs/`, and each page here links to it where the detail bel
   the same post-processing.
 - **A LinkGrabber in front of it.** Links are grouped into packages, checked for availability and
   reviewed before anything is downloaded, exactly as JDownloader users expect. Release pages are
-  recognised by signed *site rules*, and the several hosters one release is posted to arrive as a
+  recognised by *site rules* — the project's arrive as a signed file you import — and the several hosters one release is posted to arrive as a
   single row with the rest behind it as mirrors.
 - **Automatic intake.** A desktop capture agent (Click'n'Load, clipboard, `.nzb` files), a browser
   extension, watched folders, subscriptions to channels and feeds, and a REST API.
@@ -46,7 +46,6 @@ documentation under `docs/`, and each page here links to it where the detail bel
 
 | | |
 | --- | --- |
-| Version described here | 1.2.4 |
 | Licence | GNU GPL v3.0 or later |
 | Author | Alexander Herling |
 | Repository | <https://github.com/degoya/rDownloader> |

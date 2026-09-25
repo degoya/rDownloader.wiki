@@ -52,7 +52,7 @@ Checks:
 - **Paths** — the database and downloads directories, and whether they are writable.
 - **SQLite** — that the database opens and migrates.
 - **External tools** — `yt-dlp`, `ffmpeg`, `ffprobe`, `gallery-dl`, `streamlink`, `unrar`, `7z`,
-  `rclone`: where each was found, which version it reports, its verdict, and — when there is
+  `rclone`, `apprise`: where each was found, which version it reports, its verdict, and — when there is
   something to do — the upgrade path.
 - **The reverse-proxy contract** — the resolved external URL, trusted proxies and cookie setting,
   with warnings about the half-configured combinations that produce a working service which
@@ -243,8 +243,21 @@ Three things are deliberately **not** persisted, because they are live negotiati
 Stop the service, replace the binaries, start it again. Migrations run on the first start of the
 new version. Bundled plugins newer than the installed ones are installed automatically.
 
-Back up `data/` first — see [Backup and restore](backup-and-restore). There is no in-app updater
-in this version, and migrations are not designed to be undone.
+Back up `data/` first — see [Backup and restore](backup-and-restore). There is no in-app updater,
+and migrations are not designed to be undone.
+
+## About rDownloader
+
+**Settings → About rDownloader**, under *Administration*, names the running build — **Version**,
+**Commit**, **Built**, **Plugin contract** and **Platform** — the build a bug report should quote.
+Below it are the project's addresses (source code, website, the handbook, the changelog and private
+vulnerability reporting), the author, and the licenses of what the packages ship: rDownloader
+itself, the bundled helper tools, and every Rust crate and npm package it is built from, summarised
+by license and listed in full with **Show all**, filterable by name or license. An address that is
+not public yet reads *not yet published*.
+
+The page is behind the sign-in (`api:read`); the public health check names only the version. The
+Linux and Windows packages carry the helper tools' license texts under `vendor/licenses/`.
 
 ## Clearing logs, audit records and statistics
 
@@ -265,6 +278,9 @@ it.
   explains where it starts.
 - **Clearing the statistics removes the all-time totals too**, and the Prometheus counters built
   on them start again from zero. Tell your monitoring before you do it.
+
+The notification delivery history has a **Clear** of its own, at the list in
+**Settings → Notifications** — see [Notifications](notifications#history).
 
 Each clear is also a REST call and an MCP tool, and needs the administration area. The request
 has to carry an explicit confirmation — a client that drew no dialog clears nothing. Nothing on

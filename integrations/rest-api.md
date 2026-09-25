@@ -3,7 +3,7 @@
 Everything the web interface does, it does over a documented REST API under `/api/v1`, plus a
 Server-Sent Events stream for live updates. The interface has no private back channel.
 
-The API has **303 operations**, each declaring the permission area it costs.
+The API has **320 operations**, each declaring the permission area it costs.
 
 ## The OpenAPI document
 
@@ -68,19 +68,20 @@ The groups under `/api/v1`, roughly by size:
 `containers` · `dlc` · `health` · `metrics` · `oauth` · `providers` · `reconnect` ·
 `site-rule-groups` · `stats`
 
-Seven of these are newer than the rest and are where the features of 1.1 live: `site-rules` and
+Seven of these carry the operational features: `site-rules` and
 `site-rule-groups` (page recognition), `diagnostics` (the log store and the bundle), `audit` (the
 audit log), `remote-jobs` (work running at a provider) and `stats` with `metrics` (the statistics
 page and a Prometheus endpoint).
 
-Consult the OpenAPI document for the operations in each; reproducing 309 signatures here would be
+Consult the OpenAPI document for the operations in each; reproducing 320 signatures here would be
 a copy that goes stale.
 
 A few worth knowing by name:
 
 | Endpoint | Does |
 | --- | --- |
-| `GET /api/v1/health` | Is the service answering |
+| `GET /api/v1/health` | Is the service answering; names only the version |
+| `GET /api/v1/system/about` | The running build — version, commit, build time, plugin contract, platform — and the licenses, behind the sign-in (`api:read`) |
 | `GET /api/v1/torrents/capabilities` | What the embedded torrent engine can actually do |
 | `GET /api/v1/bandwidth/capabilities` | Which transports a limit can be enforced on |
 | `POST /api/v1/storage/capacity/{target}/resume` | Release a storage root blocked on free space |
@@ -90,8 +91,9 @@ A few worth knowing by name:
 | `GET /api/v1/diagnostics/logs` | The stored log records, filtered |
 | `GET /api/v1/audit/records` | The audit log, filtered |
 | `POST /api/v1/auth/password` | Change the administrator password; needs the current one and ends every other session |
-| `GET /api/v1/system/data-reset` | How many records the log, the audit log and the statistics hold |
-| `POST /api/v1/diagnostics/logs/clear`, `/api/v1/audit/records/clear`, `/api/v1/stats/transfers/clear` | Empty one store; refused without `"confirmed": true` |
+| `GET /api/v1/system/data-reset` | How many records the log, the audit log, the statistics and the notification history hold |
+| `POST /api/v1/diagnostics/logs/clear`, `/api/v1/audit/records/clear`, `/api/v1/stats/transfers/clear`, `/api/v1/notifications/deliveries/clear` | Empty one store; refused without `"confirmed": true` |
+| `POST /api/v1/capture/file` | The browser extension hands over a file it received, or its address with that host's cookies (capture scope) — see [Browser extension](browser-extension) |
 | `GET /api/v1/remote-jobs/providers` | Which providers have a remote-job plugin installed |
 | `POST`, `GET`, `DELETE /api/v1/accounts/{id}/browser-session` | Ask the browser extension for the account's hoster session, read the request's state, withdraw it |
 | `POST /api/v1/accounts/{id}/remote-jobs` | Hand a job to an account: exactly one of `magnet`, `address` or `container` (base64, at most 16 MiB) |

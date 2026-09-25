@@ -14,7 +14,7 @@ Open it from the sidebar or with <kbd>2</kbd>.
 | --- | --- |
 | **Add links** in the interface | One link, many links, or any text with links embedded in it |
 | Clipboard and Click'n'Load 2 | Via the [desktop capture agent](capture-agent) |
-| The [browser extension](browser-extension) | Context menu, popup, and intercepted browser downloads |
+| The [browser extension](browser-extension) | Context menu, popup, intercepted browser downloads, and NZB, torrent and ZIP files from a site you allowed |
 | [Watched folders](hotfolders) | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf` |
 | Drag and drop | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf` and `.txt`, dropped anywhere in the app |
 | [Subscriptions](subscriptions) | Channels, playlists, galleries, feeds, indexers and release pages |
@@ -91,16 +91,26 @@ hoster whose *check* needs an account this installation does not have says exact
 *download* may still work without one.
 
 **Cached: when a provider says it holds the file.** A provider can report that a file sits in its
-own cache, ready to be served at once. The link stays *online*, and a neutral chip beside it reads
-**cached: <time>**, the moment of the check. Its tooltip says what that is: when it was measured,
-**not a promise**. A cache changes without notice, and the chip does not say which account
-answered.
+own cache, ready to be served at once. A neutral chip beside the link reads **cached**, and its
+tooltip names the provider that answered and the moment it did: *TorBox reported on … that it
+holds this file in its cache.* That is when it was measured, **not a promise** — a cache changes
+without notice.
 
-Today only Premiumize reports it, and only when Premiumize is the account that checks the link:
-a hoster link on Premiumize's hoster list, for which you have **no account of that hoster's own**
-and **no multihoster account that sorts alphabetically before Premiumize** and covers it. A link
-to Premiumize's own download servers is never checked through Premiumize and shows no chip.
-Magnets and TorBox's cache are not checked yet.
+Two ways lead to the chip:
+
+- **The account that checks a hoster link says so.** Premiumize does this when it is the account
+  that checks the link: a hoster link on Premiumize's hoster list, for which you have **no account
+  of that hoster's own** and **no multihoster account that sorts alphabetically before
+  Premiumize** and covers it.
+- **A provider you run [remote jobs](remote-jobs) on is asked before the online check** — one
+  account per provider — about the links it can take: a **magnet**, a stored **`.torrent`** (by
+  its info hash), an indexer's **NZB link**, or a **hoster link** another plugin resolves. TorBox
+  answers for torrents, Usenet and web downloads; Premiumize answers for magnets.
+
+A cache answer only ever raises a link. It never turns one offline, never changes who resolves it
+and never queues anything. A hoster link you have no account for stays *not checked* and still
+shows the chip, so you can see that a provider has it. A link to Premiumize's own download servers
+is never checked through Premiumize and shows no chip.
 
 *Already in the list* means the address is already in the LinkGrabber or has already been
 enqueued. It can deliberately be added again after a confirmation.
@@ -127,9 +137,9 @@ A site rule can resolve a release page correctly and still hand over an address 
 installation has no resolver for — a hoster that is not supported, or a forwarding service in
 front of another address. The row then says so: *No resolver is installed for `<host>`, so this
 address cannot be added to the download list. It may be a hoster this installation does not
-support, or a forwarder to another address.* Before 1.2.0 such rows read *This address answers
-with a page, not with a file*, which sent people looking at the rule or the site instead. That
-second message now appears only where it is true: a supported host that really serves a page.
+support, or a forwarder to another address.* The message *This address answers
+with a page, not with a file* appears only where it is true: a supported host that really serves
+a page.
 
 ## Mirror groups — one release, not five
 
@@ -187,43 +197,53 @@ What happens when the running mirror fails is the queue's business — see
 
 ## Site rules — release pages recognised by rule
 
-![Settings → Site rules: the form for writing your own rule, and the shipped rules grouped by kind, each marked Shipped and Checked](images/screenshots/36-settings-siterules.png)
+![Settings → Site rules: the form for writing a rule, and the rules grouped by kind](images/screenshots/36-settings-siterules.png)
 
 A release page is not a hoster: it is a page carrying somebody else's links. rDownloader
 recognises such pages with **site rules** — data, not code — and a rule turns the page into one
 package named after the release, holding the hoster links and none of the page's own. **The
-release title the rule read is kept** — the regrouping after the online check no longer replaces
+release title the rule read is kept** — the regrouping after the online check does not replace
 it with a name derived from the file names or the host.
 
-The shipped pack recognises eight services: the release boards `scnlog.me`, `downmagaz.net` and
-Scene-RLS, GetComics, AvaxHome, CGPersia, the ControlC pastebin, and the ViperGirls board in a
-group of its own, *adult*. Library Genesis and SatDL were removed in 1.2.0 — one no longer
-resolves the addresses its rule reads, the other was withdrawn — because a rule that claims an
-address and delivers nothing keeps the generic crawlers from trying.
+**No rule arrives with the program.** A fresh installation recognises no release page by rule
+until you give it some. The project's rules are one signed file, `rdownloader-site-rules.json`,
+that every release carries beside its packages. It recognises eight services: the release boards
+`scnlog.me`, `downmagaz.net` and Scene-RLS, GetComics, AvaxHome, CGPersia, the ControlC pastebin,
+and the ViperGirls board. Library Genesis and SatDL have no rule: a rule that claims an address
+and delivers nothing would keep the generic crawlers from trying.
 
-Rules live under **Settings → Site rules**, listed by group, each row saying who wrote it — the
-project or you — which hosts it claims, and what its last self-test found: *Working*, *Changed*,
-*Blocked*, *Dead* or *Not checked*, with the reason in the badge's title. A shipped rule you have
-not tested yourself reads **Checked**, with the day the project opened it on the live site before
-signing the pack; a self-test of your own replaces that. A rule you wrote yourself keeps *Not
+### Importing the project's rules
+
+**Settings → Site rules → Import rules** takes that file. It is verified against the site-rules
+key this version trusts, from the bytes exactly as they arrived; a file altered after signing,
+damaged, signed by another key, withdrawn or expired is **refused whole**, with the reason, and
+no rule from it is stored. A file that verifies has its rules stored **as your own, switched
+off** — from then on each one is an ordinary rule you can edit, duplicate, switch and remove.
+Switching a rule on is a separate, deliberate step per rule or per group.
+
+Importing the same file again leaves the rules you already have alone: a rule whose identifier is
+taken is refused on its own and counted, so an edit is never written over. The import dialog
+also takes a rule export (below); an exported rule is unsigned and likewise arrives switched off.
+
+### The rule list
+
+Rules are listed by group — **Boards**, **Paste services**, **Adult**, **E-books** and
+**Graphics** — with a switch per rule and one per group (**Switch the whole group**). Each row
+names the hosts the rule claims and what its last self-test found: *Working*, *Changed*,
+*Blocked*, *Dead* or *Not checked*, with the reason in the badge's title. A rule keeps *Not
 checked* until you test it.
 
-- The rules the project ships travel in a **signed pack**. A shipped rule can be switched off but
-  not edited or deleted, because editing it would break the signature. There is a switch per rule
-  and one per group.
-- A rule of your own is written in an **editor whose fields are fields** — the seven step kinds
-  each draw what that kind needs, the steps can be reordered because their order is what they
-  mean, and there is no JSON box anywhere. The group is picked from the groups this installation
-  already has, or typed as a new one, so a typo no longer opens a second group by accident.
-  Before saving, run it against a real address: the trial
-  shows the links it found, the package name it read, how many requests it took, and which of the
-  links would be dropped as pages rather than files.
-- Rules of your own can be **exported** to a file and **imported** from one. **An imported rule is
-  unsigned and is therefore never active on arrival.** It is validated like a shipped rule, refused
-  on its own if its identifier collides with an existing one, and stored switched off; switching it
-  on is a separate, deliberate request per rule.
-- Your own rules take precedence over the shipped ones, so one of yours can bridge a shipped rule
-  that has broken.
+- **New rule** opens an **editor whose fields are fields** — the seven step kinds each draw what
+  that kind needs, the steps can be reordered because their order is what they mean, and there is
+  no JSON box anywhere. The group is picked from the groups this installation already has, or
+  typed as a new one, so a typo does not open a second group by accident. Before saving, run it
+  against a real address: the trial shows the links it found, the package name it read, how many
+  requests it took, and which of the links would be dropped as pages rather than files.
+- **Duplicate** on a row makes a copy under a free identifier (`<id>-copy`, `<id>-copy-2`, …) with
+  a copy name, stores it switched off and opens it in the editor. The original stays untouched —
+  the way to try a change to a working rule without losing it.
+- **Export rules** writes the rules to a file; **Import rules** reads such a file back, on this
+  installation or another.
 
 Both switches take effect on the next paste rather than after a restart.
 
@@ -278,6 +298,20 @@ Filters narrow the list by hoster and by state. **Prefer a quality** and **Prefe
 sit beside them: they apply to the whole list, stay set for the next package, and where a mirror
 group offers a choice they pick the matching mirror instead of hiding anything.
 
+**Edit package** opens with the whole name selected, so a pasted name replaces the old one.
+
+### Hiding hosters
+
+Above the list, a row of chips — **Show and hide hosters** — names every hoster with its number
+of links. A click hides that hoster's links or shows them again, several at once; a link's menu
+offers the same as **Hide links of <hoster>**. While something is hidden, a line says how many
+links from how many hosters are hidden, and **Show all** brings them back in one click.
+
+The choice is part of the standing mirror preference, stored on the server like **Prefer a
+quality**, so it survives a reload and a restart. **Hidden links stay in the LinkGrabber and are
+neither queued nor checked.** Inside a mirror group, a hidden hoster's mirror is never the chosen
+mirror while a shown one exists — it goes along as the shown link's fallback.
+
 ## Queueing
 
 - **Enqueue** — this package.
@@ -285,9 +319,15 @@ group offers a choice they pick the matching mirror instead of hiding anything.
 - **Add paused** — adds to the download list without starting anything.
 - **Delete all** — clears the LinkGrabber; nothing that was already queued is touched.
 
-**What a filter hides stays behind.** While a filter is set, **Enqueue**, **Enqueue all** and
-**Add paused** take only the links the list shows: with the hoster filter on one hoster, the other
-hosters' links of the same packages remain in the LinkGrabber, in their package, for later.
+**What a filter hides stays behind.** While a filter is set or a hoster is hidden, **Enqueue**,
+**Enqueue all** and **Add paused** — on a selection too — take only the links the list shows: with
+the hoster filter on one hoster, the other hosters' links of the same packages remain in the
+LinkGrabber, in their package, for later.
+
+**A mirror group reaches the queue whole.** A shown or selected link takes its mirrors along as
+fallbacks, even a mirror the state filter or a hidden hoster keeps out of sight, so the queued
+download has something to fall back to when its chosen mirror fails. A link that is hidden on its
+own, outside any shown group, stays behind.
 
 Links whose state is queueable — which includes *not checkable* — go through. The list of
 queueable states is derived once on the service side and mirrored once in the interface, so the
@@ -370,11 +410,18 @@ check now.
 When a server's content type is unhelpful, the first bytes decide: an NZB is XML with an `<nzb>`
 root, a torrent is bencode. The decision is logged either way.
 
-**A link that turns out to be a `.torrent` is named after the torrent** (since 1.2.3). The check
+**A link that turns out to be a `.torrent` is named after the torrent.** The check
 reads the file and names the link — and with it the package and its folder — after the torrent's
 own name, rather than after the download token the address ended in. Its file tree is stored for
 review just as for an uploaded `.torrent`. Only when the file cannot be read during the check does
 the link keep the name it would otherwise get, a `Content-Disposition` name or the host name.
+
+**Such a torrent is fetched once.** The check keeps the file it read, and queueing the link stores
+that copy the way an uploaded `.torrent` is stored, so the download starts from it instead of
+asking the address a second time — which matters at an indexer that counts or limits grabs. The
+copy is kept for a day and until its link leaves the LinkGrabber; a restart does not discard it.
+Without a copy the address stays the source and the download fetches it as usual, with a log
+line saying so.
 
 An indexer hit keeps the title its feed gave it, rather than being named after the `…/api` address
 every hit is fetched from, falling back to `Content-Disposition` and `X-DNZB-Name`.

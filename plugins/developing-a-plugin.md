@@ -36,7 +36,7 @@ different one.
 > repository or from a directory holding a copy of that folder. A release binary on its own does
 > not carry them.
 
-The scaffold brings **its own copy of the WIT contract** in `wit/`, so nothing about the build
+The scaffold brings **its own copy of the WIT contract**, `rdownloader:plugin@0.9.0`, in `wit/`, so nothing about the build
 needs a checkout of rDownloader, and **its own Ed25519 key pair** in `plugin-signing.key` — which
 belongs in your secret store, not in version control.
 
@@ -128,7 +128,8 @@ Two rules that matter most:
 
 ### `remote-job`
 
-The seven short calls, none of which waits; the content key derived locally in `src/source.rs`
+The seven short calls of a job, none of which waits, and the two calls of the cache question;
+the content key derived locally in `src/source.rs`
 from a magnet or a bencoded container; SHA-1 written out in `src/digest.rs` so the only dependency
 stays `wit-bindgen`; and the provider's state vocabulary mapped in `src/reply.rs`. Twelve unit
 tests run in a fresh scaffold.
@@ -151,6 +152,19 @@ Three rules to keep before you change it:
 4. **Only a provider that keeps the answer may ask.** After `choose`, the next poll has to read
    the selection back from the provider. A job that answers `awaiting-choice` a second time is
    ended by the application under `remote_job.choice_not_kept`, never asked again.
+
+**The cache question** is two functions that reach no job. `cache-kinds` names what the plugin can
+ask its provider about — `torrent` (a magnet; a `.torrent` the application holds arrives as the
+magnet of its info hash), `usenet` (an NZB address or its bytes) and `hoster` (a file address
+another installed plugin resolves). It reaches nothing and is asked once per load; the scaffold
+returns an empty list, and then `check-cached` is never called. `check-cached` takes an account
+and up to 100 queries and answers **exactly one answer per query, in the order given** — a list of
+any other length is refused whole, because a shifted list would put one link's cache on another.
+Each answer is `cached`, `known` (the provider knows it but does not hold it; stored as online) or
+`unknown`, with an optional file name and size. There is deliberately no *offline*: a cache that
+does not hold a file has not shown the file is gone. The call is **read-only at the provider** — a
+provider whose only way to find out is to submit answers `unknown` — and a failure drops the
+whole call's answers and changes no link.
 
 ## Conformance
 

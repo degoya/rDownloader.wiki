@@ -9,8 +9,8 @@ directory below that.
 ```
 
 All of it lives under **Settings → Storage & rules**, which has four tabs: *Storage roots*,
-*Categories*, *Rules* and *Collector*. [Watched folders](hotfolders) used to be the fifth; they
-have a settings page of their own now.
+*Categories*, *Rules* and *Collector*. [Watched folders](hotfolders) have a settings page of
+their own.
 
 ## Storage roots
 
@@ -20,8 +20,8 @@ A storage root is an allowlisted base directory. You can have several — one on
 a big one, one on a network share.
 
 **Exactly one root is always the default**, and rDownloader enforces that rather than hoping —
-and categories now behave the same way, so creating the first one without ticking the switch, or
-deleting the default one, can no longer leave routing with no fallback:
+and categories behave the same way, so creating the first one without ticking the switch, or
+deleting the default one, cannot leave routing with no fallback:
 
 - the first root created is the default, whatever the form said;
 - the last default cannot be given up;
@@ -155,7 +155,7 @@ The fourth tab configures link intake itself:
 
 ## Related pages
 
-- [Watched folders](hotfolders) — a settings page of their own now
+- [Watched folders](hotfolders) — a settings page of their own
 - [Post-processing](post-processing) — what category defaults control
 - [The LinkGrabber](linkgrabber)
 - [The download queue](download-queue)

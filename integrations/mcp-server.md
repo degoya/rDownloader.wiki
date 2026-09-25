@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **162 tools**.
+It exposes **164 tools**.
 
 ## Setting it up
 
@@ -89,7 +89,8 @@ remove) · `get_status_summary` · `list_packages` · `delete_packages`
 `clear_linkgrabber` · `enqueue_candidate` (one link on its own) · `get_candidate_details` (a media
 link's formats, a torrent's files, a directory listing) · `set_candidate_plan` ·
 `preview_candidate_media` · `resolve_candidate_torrent` · `set_candidate_mirror` ·
-`get_mirror_preference` · `set_mirror_preference`
+`get_mirror_preference` · `set_mirror_preference` (quality, language and the hidden hosters, as
+`hidden_hosters`)
 
 ### LinkGrabber packages and NZB review (10)
 
@@ -103,7 +104,7 @@ link's formats, a torrent's files, a directory listing) · `set_candidate_plan` 
 or an `.nzb` to the LinkGrabber, the file as base64 in `content`. Each answers and refuses exactly
 as the upload in the interface does, and costs `api:intake`. A file of up to **48 MiB** fits; a
 larger one is refused with `container.too_large` rather than truncated. An NZB lands in review
-like an uploaded one, and the NZB review tools above queue it from there — it no longer waits for
+like an uploaded one, and the NZB review tools above queue it from there without waiting for
 a person.
 
 ### Torrents (8)
@@ -123,10 +124,11 @@ tool** — see below. See [Remote jobs](remote-jobs).
 
 `get_transfer_stats` · `list_log_records` · `list_audit_records`, with the filters the views offer.
 
-### Clearing stored records (4)
+### Clearing stored records (5)
 
 `get_data_reset_preview` (how many records each store holds) · `clear_log_records` ·
-`clear_audit_records` · `clear_transfer_stats`. Each costs `api:admin`, and each clear is refused
+`clear_audit_records` · `clear_transfer_stats` · `clear_notification_deliveries` (the finished
+deliveries of the notification history). Each costs `api:admin`, and each clear is refused
 unless the call carries `confirmed: true` — the argument is the statement the dialog makes in the
 interface. See
 [Clearing logs, audit records and statistics](diagnostics-and-maintenance#clearing-logs-audit-records-and-statistics).
@@ -135,7 +137,8 @@ interface. See
 
 `list_site_rules` · `set_site_rule_enabled` · `set_site_rule_group_enabled` ·
 `create_site_rule` · `update_site_rule` · `delete_site_rule` · `test_site_rule` (tries a rule
-against a live page without storing it). Shipped rules can be switched off, not edited or deleted.
+against a live page without storing it). Importing the project's signed rule file is done in the
+interface.
 
 ### Post-processing, external tools and storage (8)
 
@@ -152,11 +155,13 @@ against a live page without storing it). Shipped rules can be switched off, not 
 `uninstall_plugin_version` · `list_plugin_executions` (a plugin's run history) ·
 `get_plugin_messages` (the installed plugins' message catalogue)
 
-### Power, reconnect and diagnostics (5)
+### Power, reconnect and diagnostics (6)
 
 `get_power_status` · `cancel_power_action` (stops a running countdown; no tool starts one) ·
 `get_reconnect_status` · `get_metrics` (the Prometheus text, costs `api:metrics`) ·
-`preview_diagnostic_bundle` (what the bundle would contain; writing it is not a tool, see below)
+`preview_diagnostic_bundle` (what the bundle would contain; writing it is not a tool, see below) ·
+`get_about` (the running build, the project's addresses and the licenses, as the About page shows
+them)
 
 ### Credentials (11)
 
@@ -177,19 +182,22 @@ Create, update and delete for **storage roots** and **hotfolders**, plus `list_h
 
 Create, update, delete and list for **notification targets** and **notification rules**, plus
 `list_notification_deliveries` (the delivery history) and `list_notification_destinations` (the
-kinds of destination there are).
+kinds of destination there are). Clearing the history is under *Clearing stored records* above.
 
 ### Intake (8)
 
 Create, update, delete and list for **subscriptions** and **stream channels**. A subscription's
 view in the LinkGrabber, its autoplay and its card aspect ratio are fields like any other
-(`view`, `autoplay`, `card_ratio`).
+(`view`, `autoplay`, `card_ratio`). **A script subscription is the exception:** it starts a
+program on the service's machine, so no tool creates, changes, switches or runs one — whatever
+scopes the token holds. It can still be listed and read.
 
 ### Subscription review (8)
 
 `get_subscription_review_summary` · `list_subscription_items` · `list_subscription_runs` ·
 `set_subscription_enabled` · `poll_subscription` (poll now) · `review_subscription_item` ·
-`review_pending_subscription_items` · `clear_subscription_history`. An indexer hit's address
+`review_pending_subscription_items` · `clear_subscription_history`. `set_subscription_enabled`
+and `poll_subscription` refuse a script subscription, as above. An indexer hit's address
 carries the indexer's key, so every address in these answers comes back masked.
 
 ### Recording schedules (6)
@@ -199,7 +207,7 @@ carries the indexer's key, so every address in these answers comes back masked.
 
 ## What is deliberately not a tool
 
-Every capability of the interface is listed with a decision: **69 capabilities, 51 covered, 18
+Every capability of the interface is listed with a decision: **71 capabilities, 53 covered, 18
 left out**, each with its reason. **Twelve stay out for one reason**, a line the project holds: a tool
 that hands out a secret, takes one in, gives a consent, or changes something outside this machine
 irreversibly is not offered. That rules out signing in and API tokens, signing in at a provider,
@@ -247,7 +255,7 @@ The workflow is: create the row over MCP, fill in its secret in the interface.
 **Addresses in a tool's answer are masked.** Every answer — result, tool error and refusal —
 passes one mask on its way out: in every address, the values of credential parameters such as an
 indexer's `apikey`, a tracker's `passkey` or a `token` are replaced, the names kept. So a
-LinkGrabber row that came from an indexer hit no longer hands the indexer's key to the model
+LinkGrabber row that came from an indexer hit does not hand the indexer's key to the model
 through `list_collector` or `list_candidates`. Ids and everything else come out unchanged. One
 form is not masked yet: the classic Newznab link that carries the key as `r=` inside the path.
 
@@ -258,7 +266,7 @@ passwords.
 
 **Every tool costs the permission its REST route costs**, read from the same table — so a tool is
 never cheaper than the endpoint underneath it, and the check happens at one point rather than in
-a hundred and sixty-two places.
+a hundred and sixty-four places.
 
 | Tool | Costs |
 | --- | --- |
@@ -271,6 +279,12 @@ a hundred and sixty-two places.
 `list_configuration` costs what the section it is asked for costs: `categories` is `api:config`,
 `accounts` is `api:secrets`, `plugins` is `api:admin` — reading the categories and reading the
 accounts are not the same request.
+
+`update_settings` costs `api:config`, like the settings route — but **the fields only the
+administrator may change need `api:admin` on top**, exactly as over REST: the administrator login
+switch, the trusted proxies, the executables the service runs, and how long a sign-in lasts. A
+token without `api:admin` that tries one is refused and the refusal is audited; every settings
+change made over MCP stands in the audit log like one made in the interface.
 
 A refused call carries the same stable `auth.scope_insufficient` code the REST layer returns.
 

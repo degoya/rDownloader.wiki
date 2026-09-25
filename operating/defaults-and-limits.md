@@ -109,7 +109,7 @@ than guessing.
 
 | Setting | Default |
 | --- | --- |
-| Administrator session | 12 hours from sign-in, persisted across restarts |
+| Administrator session | Ends after 12 hours without a request (1–720) or 30 days from sign-in (at most 90), whichever comes first; persisted across restarts |
 | Administrator password | At least 10 characters |
 | Second factor (TOTP) | Disabled; ten single-use recovery codes at enrolment |
 | Passkeys | None enrolled; independent of the second factor |

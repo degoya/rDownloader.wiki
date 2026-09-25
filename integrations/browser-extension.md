@@ -39,13 +39,16 @@ browser refuses to install the extension rather than running something untested.
 
 - **Context menu** — send a link, the current page, or selected text.
 - **Popup** — send the current page, or every link from the clipboard; see and answer waiting
-  widget captchas; hand a hoster session to an account that asked for it; read the version.
+  widget captchas; hand a hoster session to an account that asked for it; allow the site you are
+  on to hand its files over; read the version.
 - **Package name from the page title** when you send the current page.
 - **Share a site's session** for a single domain, so an authenticated page can be fetched.
 - **Hand a hoster session to a provider account** that asked for it with **Take over from
   browser**.
 - **Answer a widget captcha** on the hoster's own page.
 - **Intercept regular browser downloads.**
+- **Hand over NZB, torrent and ZIP files** from a site you allow, which only the browser could
+  load.
 
 Localised in German, English, French and Spanish. A browser notification and a badge report
 success or failure, and **nothing it does fails silently**.
@@ -72,8 +75,7 @@ page, but a browser that is already signed in at that hoster is usually redirect
 the form, and there is nothing to answer. If no widget appears within **15 seconds**, the reader
 says so, and the sign-in stops with a message naming the hoster and the two ways out: take the
 session over with **Take over from browser** at the account, or sign out of the hoster in the
-browser and test the account again. Before 1.2.0 the account test sat there until the captcha
-timed out. The hoster's tab stays open in that case, and closing it declines nothing.
+browser and test the account again. The hoster's tab stays open in that case, and closing it declines nothing.
 
 **The tab closing is not the report — the notification is.** A tab closes on an answer the server
 rejected exactly as it does on one it took, and again when a poll finds the captcha no longer
@@ -90,9 +92,8 @@ close a tab it did not open.
 The captcha prompt in the web interface reports whether an extension is connected, because the poll
 names itself.
 
-> The desktop agent used to open an embedded window for these. Turnstile refused that window,
-> measured twice, so it was removed. The extension is now the only way a person answers one by
-> hand.
+> The desktop agent opens no window for these: Turnstile refuses an embedded browser window. The
+> extension is the only way a person answers one by hand.
 
 ## Download interception
 
@@ -115,16 +116,18 @@ reserved for a build that answered and does not know the capture contract.
 
 ### Credentials
 
-**Credential-bearing headers never leave the browser.** Cookies, `Authorization` and comparable
-headers are dropped in the extension and again on the server, so they reach neither the database
-nor the API, events or logs. Only an explicit allowlist of harmless headers is stored — at most 32
+**Credential-bearing headers never leave the browser** with an intercepted download. Cookies,
+`Authorization` and comparable headers are dropped in the extension and again on the server, so
+they reach neither the database nor the API, events or logs. The one hand-over that carries
+cookies is a file from [a site you allowed](#files-from-a-site-you-allow), and those are used for
+one fetch and kept nowhere. Only an explicit allowlist of harmless headers is stored — at most 32
 per link, each field capped at 4,096 characters.
 
 ### What stays in the browser
 
 The handoff carries the **address, not the file**: rDownloader fetches it again, without the
-browser's cookies or session. Some downloads only the browser can fetch, so from 1.2.1 on the
-extension leaves them alone (RD-120-63):
+browser's cookies or session. Some downloads only the browser can fetch, so unless you
+[allow the site](#files-from-a-site-you-allow), the extension leaves them alone:
 
 - **NZB, torrent and ZIP files are never intercepted**, and nothing is said about it. They are
   recognised by the type the browser reports (`application/x-nzb`, `application/x-bittorrent`,
@@ -132,14 +135,14 @@ extension leaves them alone (RD-120-63):
   the file name, the address or an observed `Content-Disposition`. This is the case the rule
   exists for: a Newznab indexer's cart (NNTmux's `/getnzb/…`) answers only the signed-in session,
   so a fetch without it gets an error, and a one-time link is already spent by the time the
-  extension hears of the download. In 1.2.0 the extension erased the browser's copy of such a file
-  and handed over an address rDownloader could not fetch.
+  extension hears of the download.
 - **A download the extension observed as a `POST`** (below).
 
-Everything else is handed over as before.
+Everything else is handed over.
 
 **To get those files into rDownloader anyway:**
 
+- [Allow the site](#files-from-a-site-you-allow) in the popup — the direct way.
 - Point a [watched folder](hotfolders) at the browser's download folder. It picks up
   `.nzb` and `.torrent` files once the browser has finished them — `.part` and `.crdownload` files
   are not candidates — and routes them like any other intake. **A watched folder does not take
@@ -149,21 +152,56 @@ Everything else is handed over as before.
   [subscription](subscriptions) polls the feed itself, so the browser is not involved at
   all. Add it as a subscription of kind **Feed or podcast** with the cart feed's address from the
   indexer's RSS page; its entries carry the indexer's key (`r=…`), so they download without a
-  browser session. Confirmed against a real indexer on 2026-09-24. The key sits in the feed
+  browser session. Confirmed against a real indexer. The key sits in the feed
   address in plain text, and log masking does not yet recognise `r=`.
 
-Handing over the bytes the browser has already received, rather than the address, is planned as
-RD-130-16.
+### Files from a site you allow
+
+For a site you allow, its NZB, torrent and ZIP downloads go to rDownloader after all — an
+indexer's cart, a one-time link, a download behind a session.
+
+1. Open the popup **on that site** and press **Hand NZB, torrent and ZIP files from <site> to
+   rDownloader**. The browser asks for access to that one host and for `cookies`.
+2. From then on such a download from that site is taken by rDownloader. **Take over browser
+   downloads** has to be on.
+
+The same button in the popup — **Keep files from <site> in the browser again** — takes the consent
+back, and the options page lists every allowed site under **Sites that hand files over**, each
+with **Revoke**. Without a consent nothing changes: the file stays in the browser, as above.
+
+rDownloader takes the file in one of two ways, and **never fetches it a second time**:
+
+- **Firefox hands over the bytes it received.** The extension copies the response as it arrives and
+  holds it back from the browser until rDownloader has it. Taken, the browser gets nothing and its
+  empty download is removed; refused, the browser receives every byte and finishes the download as
+  usual. Only the Firefox build can do this.
+- **The address with that host's cookies** — in Chrome, and in Firefox when its copy breaks off.
+  The extension reads exactly the cookies the browser would send to the download's address and
+  hands them over with the address, the referrer and the user agent. rDownloader fetches the file
+  **once**, sends the cookies only to that address's own scheme, host and port — a redirect
+  elsewhere goes without them — and **keeps them nowhere**: no cookie store, no row, no log line.
+  The browser has usually fetched the file already, so an indexer counts this as a second download.
+
+**Known limit in Firefox:** Firefox may drop the copy of a response it turns into a download
+(Mozilla bug 1787119). The address hand-over then takes its place.
+
+rDownloader accepts an **NZB**, a **`.torrent`**, or a **ZIP of NZBs**, as NNTmux's cart hands one
+out — one import per NZB inside, and the whole ZIP refused if one NZB in it is broken. An NZB lands
+as an import in the [LinkGrabber](linkgrabber), a torrent as a LinkGrabber package.
+Anything else — a ZIP of photos, an expired session's login page — is refused and stays in the
+browser without a notice; any other failure says why and leaves the browser its copy. The
+browser's copy is removed only after rDownloader took the file. A watched folder on the browser's
+download folder may see that copy for a moment; an NZB that arrives twice is one import, because
+imports are keyed by the file's content.
 
 ### A download the page started with a `POST`
 
-Repeating such a request needs its body, and **the extension does not read request bodies.** The
-path that once did was never reachable in a normal installation — nothing in the extension ever
-asked for the broad host access it needed — and "read every `POST` body on every site" is the
-widest permission this extension could hold, so it was removed rather than made reachable.
+Repeating such a request needs its body, and **the extension does not read request bodies.** "Read
+every `POST` body on every site" is the widest permission this extension could hold, so it does
+not ask for it.
 
 A `POST` the extension actually **observed** is kept by the browser, which finishes it, and the
-notification says why. Since 1.2.1 that check runs before the pause, so the browser's download is
+notification says why. That check runs before the pause, so the browser's download is
 never touched.
 
 **A default installation cannot tell a `POST` from a `GET`.** Neither Chrome's nor Firefox's
@@ -243,8 +281,12 @@ Asked for only when you use the feature, and revocable at any time:
 
 | Optional | Why |
 | --- | --- |
-| `cookies` | Sharing a site's session for **one** origin you pick, or handing a hoster session to an account for the one site its provider declares; never for all sites, and given back after a handover |
-| Host permissions | Reaching a server the manifest does not already cover, and — per captcha, for one hoster origin, released again once answered — opening that page to answer a widget |
+| `cookies` | Sharing a site's session for **one** origin you pick, or handing a hoster session to an account for the one site its provider declares; never for all sites, and given back after a handover. Kept while a site is allowed to hand files over, which reads the cookies for one download address at a time |
+| Host permissions | Reaching a server the manifest does not already cover; per captcha, for one hoster origin, released again once answered — opening that page to answer a widget; and each site you allow to hand files over, until you revoke it |
+
+The Firefox build additionally carries `webRequestBlocking` and `webRequestFilterResponse`, which
+copying a response takes; neither reaches a site without the host grant above. Chrome's build has
+neither.
 
 The manifest declares `http://*/*` and `https://*/*` as *optional* host permissions. Neither is
 granted at install time and neither shows a warning; they exist because a browser refuses a

@@ -56,8 +56,8 @@ and the PeepLink / AlfaLink link containers. A crawler that turns out not to own
 so, and the search carries on to the next one rather than the link becoming an error.
 
 > **Built against published APIs, not yet run against live accounts.** Box, pCloud, Put.io,
-> Offcloud, TorBox, Seedr, Pixeldrain and MEGA accounts are new in 1.2.0. Each follows its
-> provider's documented API and is tested against recorded answers; none has yet been confirmed
+> Offcloud, TorBox, Seedr, Pixeldrain and MEGA accounts each follow their
+> provider's documented API and are tested against recorded answers; none has yet been confirmed
 > against a real account or the live service. Premiumize.me's remote jobs have been — see
 > [Remote jobs](remote-jobs).
 
@@ -120,11 +120,9 @@ machine is needed for the sign-in. The redirect address to register is
   password goes to Box in a header, never in the download address, and is struck from every log
   line. Every download is pinned to the file version it was resolved at, so a file somebody
   replaced during a pause is not spliced onto what is already on disk. A wrong password and a
-  missing permission look the same, because Box answers them the same way. **Shared links work
-  from 1.2.1 on** (RD-120-60): Box opens one only through its `boxapi` request header, which
-  the plugin sandbox refused in 1.2.0, so every shared link failed with
-  `Resolver HTTP header is not allowed`. The sandbox now allows that header, and never puts a
-  stored credential into it.
+  missing permission look the same, because Box answers them the same way. Box opens a shared
+  link only through its `boxapi` request header; the plugin sandbox allows that header and never
+  puts a stored credential into it.
 - **pCloud** — public links in every spelling pCloud uses, and folders and files of your own
   drive. pCloud runs two separate data centres, Europe and the United States; **you do not
   configure which one you are on**. rDownloader reads it from the address, retries the other
@@ -196,13 +194,11 @@ of the interface, not in whatever English the provider's plugin happened to writ
 
 ### What a green test means
 
-**A green account test means the stored session actually works**, not that something is stored.
-That is a recent correction and worth knowing if you remember the old behaviour:
+**A green account test means the stored session actually works**, not that something is stored:
 
-- Where an account holds cookies, the test makes a request that only a live session can answer.
-  An expired jar used to pass — it counted the cookies and reported "8 cookies loaded" — and the
-  download then met a captcha with nothing explaining why. An expired session now has its own
-  message, separate from an invalid account, and says which of the two to replace: the API key is
+- Where an account holds cookies, the test makes a request that only a live session can answer,
+  so an expired jar fails the test rather than leaving the download to meet a captcha with
+  nothing explaining why. An expired session has its own message, separate from an invalid account, and says which of the two to replace: the API key is
   fine, the browser session is not.
 - **Premium is claimed only where it was read.** A sign-in that never saw a subscription date
   reports *the subscription was not checked* rather than *Premium active*. A false premium flag
@@ -213,11 +209,10 @@ That is a recent correction and worth knowing if you remember the old behaviour:
 - **A session that cannot be confirmed either way is not a failure.** For DDownload with an API
   key and an imported cookie session, the test asks the account page. An expired session is
   still reported as expired; a page that says neither leaves the test green, with premium status
-  and traffic from the API and the label *cookie session not confirmed*. Before 1.2.0 that case
-  failed the whole test although downloads worked. **KatFile with an API key** behaves the same
+  and traffic from the API and the label *cookie session not confirmed*. **KatFile with an API key** behaves the same
   way.
-- **A DDownload account holding cookies only** — no key, no sign-in — asks the account page too,
-  and so no longer fails every test. Here nothing else proves the account, so a page that says
+- **A DDownload account holding cookies only** — no key, no sign-in — asks the account page too.
+  Here nothing else proves the account, so a page that says
   neither is reported as *DDownload did not confirm the cookie session*, with the advice to try
   again later. KatFile and FileJoker still ask the homepage.
 - A page the test cannot read is written to the [log](diagnostics-and-maintenance)
@@ -231,8 +226,8 @@ and a password never to an API host — even though the same account field holds
 ### DDownload, specifically
 
 An account holds either credentials or the API key from the provider's own settings page, for
-anyone who would rather not store a password. Pasting a whole `Cookie:` header out of the browser
-developer tools is no longer the only route, and neither is it for a cookie session: see
+anyone who would rather not store a password. A cookie session does not have to be pasted as a whole
+`Cookie:` header out of the browser developer tools: see
 [Taking a session over from the browser](#taking-a-session-over-from-the-browser).
 
 Neither credential is ever visible to the plugin: both are substituted inside the application,
@@ -250,7 +245,7 @@ that hoster's cookies are sent, they are stored encrypted with the account like 
 and the account is checked as soon as they arrive.
 
 This is also the way out when a sign-in meets a browser that is already signed in. The hoster
-then skips its login form, no captcha appears to be answered, and the account test now stops
+then skips its login form, no captcha appears to be answered, and the account test stops
 within 15 seconds with a message saying so — take the session over, or sign out of the hoster in
 the browser and test again — instead of waiting until the captcha times out.
 
@@ -268,7 +263,7 @@ renewal material at all; pCloud and Put.io tokens simply do not expire.
 Two shapes, depending on the provider: a **device code** — the interface shows a short code, you
 confirm it on the provider's own site — or a **browser redirect**. A provider that does not serve
 the entrance you asked for refuses with a stated reason rather than opening a sign-in that dies in
-front of you, and a refusal now says which it was: consent denied, the code's window expired, an
+front of you, and a refusal says which it was: consent denied, the code's window expired, an
 unreadable reply, or the sign-in refused.
 
 > **Each installation registers its own application.** rDownloader ships no OAuth client id and no
@@ -282,8 +277,7 @@ unreadable reply, or the sign-in refused.
 
 **Renewal with your own application works for Real-Debrid, Put.io and Box.** Such a renewal sends
 two stored secrets at once — the application's client secret and the refresh material of your
-sign-in. Before 1.2.0 the same one was sent in both places, and the provider refused the renewal.
-Each now goes where it belongs.
+sign-in, and each goes where it belongs.
 
 ### Turbobit and HitFile
 
@@ -306,10 +300,8 @@ registered in your own account, and this project ships no key for it.
 KrakenFiles downloads through the file page's own form with a Turnstile answer obtained through
 the host. Premium accounts, password-protected files and folder links are not part of this cut.
 
-**KrakenFiles free downloads work from 1.2.1 on** (RD-120-60). The download form answers only
-with the page's `hash` request header, which the plugin sandbox refused in 1.2.0, so every
-KrakenFiles download failed with `Resolver HTTP header is not allowed`. The sandbox now allows that
-header, and never puts a stored credential into it.
+The download form answers only with the page's `hash` request header; the plugin sandbox allows
+that header and never puts a stored credential into it.
 
 ## How a link finds its provider
 
@@ -422,9 +414,9 @@ Two ways to answer one:
 
 The prompt says which of the two applies to you: that the extension is connected and will open
 the page, or that none is and a solver service is therefore the only route, with a link to the
-pairing page. It does **not** tell everybody to start the desktop agent, which is what it used to
-do — the desktop captcha window was removed, because Cloudflare recognises the embedded browser
-it used and hiding that would be defeating a bot check rather than answering one.
+pairing page. It does **not** tell you to start the desktop agent: there is no desktop captcha window, because
+Cloudflare recognises an embedded browser, and hiding that would be defeating a bot check rather
+than answering one.
 
 A **CutCaptcha** is the one kind no browser rDownloader drives can read. It is neither queued for
 a person nor offered to the extension: without a configured solver service the download fails at

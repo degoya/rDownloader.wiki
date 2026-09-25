@@ -44,7 +44,7 @@ Then [add a rule](#rules) — **a target without a rule receives nothing but tes
 ## Discord
 
 The **Discord** plugin posts to a channel through a Discord webhook. Tried against a real Discord
-server with 1.2.0.
+server.
 
 1. In Discord, open the channel's settings (**Edit Channel**) → **Integrations** → **Webhooks** →
    **New Webhook**. Give it a name if you like, then press **Copy Webhook URL**. Creating a
@@ -71,10 +71,6 @@ If Discord answers 401 or 404, the webhook was deleted or the token is wrong: cr
 and paste its tail into **Token**.
 
 ## Telegram
-
-> **Fixed in 1.2.1** (RD-120-60). In 1.2.0 every Telegram delivery, the test included, failed
-> with `Resolver HTTP header is not allowed`: the plugin set a request header the plugin sandbox
-> does not permit. From plugin 0.9.2 it sends no header of its own.
 
 The **Telegram** plugin sends through a bot you create, to a chat you name. It needs two values:
 the bot token (secret) and the chat id (not secret).
@@ -109,26 +105,29 @@ anything over 4,096.
 
 ## ntfy
 
-> **Fixed in 1.2.1** (RD-120-60). In 1.2.0 every ntfy delivery, the test included, failed with
-> `Resolver HTTP header is not allowed`: the plugin sent its title, priority and tags as request
-> headers the plugin sandbox does not permit. From plugin 0.9.2 they travel as query parameters.
+The **ntfy** plugin publishes to a topic on **ntfy.sh** or on an ntfy server of your own.
 
-The **ntfy** plugin publishes to a topic on **ntfy.sh**.
-
-1. Install the ntfy app on your phone (or open ntfy.sh in a browser) and subscribe to a topic.
-   On ntfy.sh anyone who knows a topic's name can read it, so pick a name nobody would guess.
+1. Install the ntfy app on your phone (or open ntfy.sh or your own server in a browser) and
+   subscribe to a topic. On ntfy.sh anyone who knows a topic's name can read it, so pick a name
+   nobody would guess.
 2. In rDownloader, **Settings → Notifications → New target**:
    - **Kind:** Plugin destination
    - **Plugin:** ntfy
-   - **Destination:** the topic name, `my-downloads-x7q2`, or the full address,
-     `https://ntfy.sh/my-downloads-x7q2`
+   - **Destination:** a bare topic name, `my-downloads-x7q2`, which means ntfy.sh; or the full
+     address of the topic, `https://ntfy.sh/my-downloads-x7q2` or, on your own server,
+     `https://ntfy.example.org/downloads`
    - **Token:** leave empty for a public topic. For a reserved or protected topic, an ntfy
      **access token** (`tk_…`); it is sent as `Authorization: Bearer <token>`.
 3. **Create target**, then [send a test](#testing).
 
-**Only ntfy.sh is reachable.** The plugin's manifest names `ntfy.sh` as the one host it may call,
-so a self-hosted ntfy server — even written as a full URL in **Destination** — is refused by the
-plugin sandbox. For your own server use [Apprise](#apprise), whose ntfy support takes a host name.
+**Each delivery reaches exactly the one host its destination names**, and the token goes nowhere
+else: a redirect from that server to another host is not followed.
+
+**`https` is required** — except inside your own network, where `http://` is accepted: a private
+or link-local address, `localhost`, a name ending in `.lan` or `.local`, or a single-label service
+name such as `http://ntfy:2586` from a Docker network. Anywhere else the token would cross the
+internet readable, so such a destination is refused — already when the target is saved, with
+*A notification destination outside your own network needs https*.
 
 Title, priority and tags go to ntfy as the `title`, `priority` and `tags` query parameters, which
 ntfy reads the same way as its headers. The title is the message title on a single line, and it
@@ -160,8 +159,7 @@ Each delivery is a `POST` with `Content-Type: application/json` and this body:
 
 The events are `package_completed`, `package_failed`, `storage_blocked`, `budget_exhausted`,
 `captcha_waiting` and `power_pending`. A test sends `"event": "test"` with the title
-`rDownloader test`. [`budget_exhausted`](#the-budget_exhausted-event) was never raised before
-1.2.1.
+`rDownloader test`.
 
 Two headers come with it:
 
@@ -209,14 +207,14 @@ refusal from the server (a 5xx reply) fails at once; anything else is retried.
 long list of services — Telegram, Discord, Slack, Matrix, ntfy (including self-hosted servers),
 Gotify, Pushover, Home Assistant and more. rDownloader hands it one message at a time.
 
-1. **Install Apprise.** It ships with none of the packages — not the Windows, not the Linux
-   package, and not the Docker image in 1.2 (the image is to include it from 1.3). It is a Python
-   program: `pip install apprise` is the usual way. rDownloader looks for a program called
-   `apprise` the way it looks for every other helper: in the vendor folder set under
+1. **Have Apprise installed.** The [Docker image](docker-and-nas) ships it, at a
+   pinned version, so there is nothing to do. The Windows and Linux packages leave it to you: it is
+   a Python program, and `pip install apprise` is the usual way. rDownloader looks for a program
+   called `apprise` the way it looks for every other helper: in the vendor folder set under
    **Settings → Tools**, in `vendor/` next to the executable, in `vendor/` inside the data
    directory, next to the executable, and then on the service's `PATH`. The setting is read for
-   each delivery, so a changed folder applies without a restart. Up to 1.2.0 Apprise ignored the
-   configured folder.
+   each delivery, so a changed folder applies without a restart. **Settings → Tools** and
+   `rdownloader doctor` show whether it was found, with its path and version.
 2. **Write the Apprise URL** for your service, following Apprise's own documentation — for
    Telegram, for example, `tgram://<bot token>/<chat id>`. Try it once by hand with the `apprise`
    command if you are unsure.
@@ -226,12 +224,13 @@ Gotify, Pushover, Home Assistant and more. rDownloader hands it one message at a
    - **Service:** a label for the list, `Telegram` for example. It is shown and not used.
 4. **Create target**, then [send a test](#testing).
 
-The target URL is handed to `apprise` **on standard input**, never as a command line argument,
-which would stand in the process list where any user on the machine could read it. The title and
-the text are passed as `--title` and `--body`.
+The target URL is handed to `apprise` **in its environment**, as `APPRISE_URLS`, never as a
+command line argument, which would stand in the process list where any user on the machine could
+read it. The title and the text are passed as `--title` and `--body`.
 
 If Apprise is missing, the reason reads `apprise is not installed or not configured`. When it
-runs but fails, the reason is what Apprise wrote to its error output. **Every Apprise failure is
+runs but fails, the reason is what Apprise wrote to its error output — with the target URL
+replaced before it is stored, since Apprise quotes a URL it cannot parse, token included. **Every Apprise failure is
 retried** — from the outside a wrong token and an outage look the same — so a wrong URL reaches
 **Failed** only after the sixth attempt.
 
@@ -256,14 +255,12 @@ form), in the title and the body alike. A package called `Holiday {2026}` arrive
 
 The reason is the token. A plugin destination never holds its token: it writes a placeholder
 such as `{{secret}}` into its request, and the plugin sandbox fills in the stored value on the way
-out (see [Secrets](#secrets)). Up to 1.2.0 the sandbox could not tell a placeholder the plugin had
-written from one that arrived inside a package name, a file name or a feed title, all of which
-somebody else chooses. A release named `Release {{secret}}` was sent with the destination's stored
+out (see [Secrets](#secrets)). A package name, a file name or a feed title is chosen by somebody
+else, so every brace in it is replaced before a plugin sees the text, and no such text can name a
+secret. Otherwise a release named `Release {{secret}}` would be sent with the destination's stored
 token in its place: the Telegram bot token in the chat, the ntfy access token in the topic — which
-on ntfy.sh anyone who knows the topic's name can read — and the Discord webhook token in the
-channel (RD-120-65, a security fix in 1.2.1). Now every brace is replaced before a plugin sees the
-text, so no text written by somebody else can name a secret, and a name carrying another
-placeholder no longer makes the delivery fail either. The destination is used exactly as you
+on ntfy.sh anyone who knows the topic's name can read — or the Discord webhook token in the
+channel. A name carrying another placeholder does not make the delivery fail either. The destination is used exactly as you
 entered it.
 
 ## Rules
@@ -284,8 +281,7 @@ or monthly traffic budget. It comes **once per profile and period**: the same pr
 becoming active again on the same day does not raise it a second time, while another profile that
 uses up its own budget does, and so does the next day or month. Which budgets were already
 announced is kept in memory, so after a restart inside a used-up period the first measurement
-announces it once more. The event existed in the list before 1.2.1, but nothing raised it; a rule
-that selected it received nothing.
+announces it once more.
 
 ## Delivery and retries
 
@@ -298,8 +294,7 @@ that selected it received nothing.
   failure as permanent — a rejected Telegram token, a wrong chat id, a deleted Discord webhook — the
   delivery is **Failed** with that reason on the first attempt. A temporary one — 429, a 5xx
   answer, no network — is retried as above, and so is a failure the plugin could not classify,
-  such as a plugin that crashed. Before 1.2.1 every plugin failure was retried six times over about
-  half an hour. A target whose plugin is no longer installed fails at once.
+  such as a plugin that crashed. A target whose plugin is no longer installed fails at once.
 - **Each target is attempted by one task at a time**, so a hanging endpoint delays neither the
   other targets nor any transfer.
 - [Quiet hours](bandwidth-and-power) **group** deliveries instead of dropping them.
@@ -317,6 +312,12 @@ A delivery stuck on **Retrying** with the same reason each time is a configurati
 an outage — fix the target and the next attempt uses the new settings. What a target answers is
 **truncated to 500 characters and redacted** before it is stored, so no secret ends up here.
 
+**Clear** beside the list heading empties the history. Its dialog, *Clear the notification
+history?*, first says how many finished deliveries will go; **Clear for good** removes them. A
+delivery still **Queued** or **Retrying** stays — it is a notification not yet sent, not a record
+of one — and so do the targets, the rules, the logs and the statistics. The clear needs the
+administration area and is recorded in the audit log with the number removed.
+
 ## Secrets
 
 Every target secret lives in the encrypted vault as a reference. It is never returned by the API,
@@ -324,8 +325,8 @@ never written to a log, and never placed in a backup exported without secrets. S
 [Backup and restore](backup-and-restore).
 
 A plugin never sees its token either: it writes a placeholder into the request, and the plugin
-sandbox substitutes the stored value on the way out, only for the host the plugin's manifest
-allows. Text that comes from somewhere else never becomes such a placeholder — see
+sandbox substitutes the stored value on the way out, only for the hosts the plugin's manifest
+allows or the one host its destination names. Text that comes from somewhere else never becomes such a placeholder — see
 [Braces in notification text](#braces-in-notification-text).
 
 ## Related pages

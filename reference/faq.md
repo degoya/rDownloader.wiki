@@ -69,7 +69,7 @@ Yes. rDownloader answers as SABnzbd for Usenet and as qBittorrent for torrents. 
 step people miss, creating the tool's category on this side.
 
 **What can an AI assistant control?**
-Through the built-in MCP server, 162 tools — everything the interface can do: the queue, its
+Through the built-in MCP server, 164 tools — everything the interface can do: the queue, its
 order and renaming, packages and unpacking, the LinkGrabber link by link, the NZB review,
 container files, torrents, remote jobs, the statistics, the log and the audit log, site rules
 including writing one, post-processing, the managed external tools, storage capacity, the settings
@@ -168,7 +168,7 @@ rDownloader badges such a root **NOT PERSISTENT** in the routing view. See
 `TZ` defaults to UTC. Set it to your own zone.
 
 **Is there an in-app updater or a plugin repository?**
-Not in this version. Plugins are installed from a file or a URL; the application is upgraded by
+No. Plugins are installed from a file or a URL; the application is upgraded by
 replacing the binaries.
 
 **Can I scrape it with Prometheus?**
@@ -177,8 +177,8 @@ of its own — `api:metrics` — that reaches nothing else. A scrape token lives
 file for years, so it is deliberately not a token that can also read anything.
 
 **A settings page is not where I remember it.**
-The settings were regrouped into six rubrics — General, Downloads, Sources & protocols,
-Integrations, Network & security, Administration — and each page now has an address of its own.
+The settings are grouped into six rubrics — General, Downloads, Sources & protocols,
+Integrations, Network & security, Administration — and each page has an address of its own.
 The overview at **Settings** lists every page; older `?tab=` links still resolve. The grouping is
 in [Defaults and limits](defaults-and-limits).
 

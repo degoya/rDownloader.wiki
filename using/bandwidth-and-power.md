@@ -3,7 +3,7 @@
 Beyond the single speed limit in the Downloads toolbar, rDownloader has scoped bandwidth limits,
 traffic budgets, a weekly schedule, quiet hours, and actions that run when the queue drains.
 
-It sits on two settings pages, which is worth knowing because they used to be one:
+It sits on two settings pages:
 
 - **Settings → Bandwidth** — profiles, scoped limits, traffic budgets and the weekly schedule.
 - **Settings → Unattended operation** — quiet hours, what happens once the queue is empty, and
@@ -25,7 +25,7 @@ A profile bundles:
 
 Profiles are reusable, and a weekly schedule decides when each one applies. Each profile's line in
 the list names its monthly and daily budget, its parallel-file cap and its upload limit, so a
-profile with only a budget no longer reads as *Unlimited*.
+profile with only a budget does not read as *Unlimited*.
 
 ### Scoped limits
 
@@ -71,9 +71,7 @@ An exhausted budget **holds back new starts only**. Transfers already running fi
 **A budget belongs to its profile.** Only the profile that is active right now counts: when a
 profile whose budget is used up stops being active — its time window ends, or it is removed from
 the schedule — new transfers start again at once, because without a profile no budget applies.
-Switching to another profile measures that profile's own budget. Up to 1.2.0 a used-up budget kept
-holding the queue after its profile had ended, until another profile took over, and a switch kept
-the old profile's verdict until the next measurement (RD-120-64).
+Switching to another profile measures that profile's own budget.
 
 A budget running out raises the [`budget_exhausted`](notifications#the-budget_exhausted-event)
 notification event, once per profile and period.

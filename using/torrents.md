@@ -113,7 +113,7 @@ rather than waiting for a restart. A failed rebuild keeps the previous session r
 ## Removing a torrent
 
 Removing a torrent download also takes the torrent out of the engine's session, so it is not
-restored at the next start. Since 1.2.3 this holds for **every** way a download leaves the queue:
+restored at the next start. This holds for **every** way a download leaves the queue:
 the single delete, the list's bulk removal, deleting one or several packages, clearing the list,
 auto-removal of finished packages, the SABnzbd- and qBittorrent-compatible APIs and the MCP
 server. It also works after a restart, when the engine has not run the torrent since — the
@@ -123,9 +123,7 @@ At start, before the engine loads its saved session, every torrent in it that no
 claims is dropped, **without** its folder and files being created first.
 
 Removing never deletes what a download already wrote — a torrent writes straight into its package
-folder, so its files stay, as they do for every other kind of download. A folder an older version
-recreated after a deletion therefore stays too and is yours to delete; it is just not created
-again.
+folder, so its files stay, as they do for every other kind of download.
 
 ## Housekeeping
 

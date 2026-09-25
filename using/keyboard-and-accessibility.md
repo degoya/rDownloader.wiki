@@ -29,10 +29,6 @@ Press <kbd>?</kbd> anywhere for the list.
 The navigation keys are the sidebar, read top to bottom: <kbd>1</kbd> through <kbd>9</kbd> and
 then <kbd>0</kbd> for Settings, the last entry. Learning them costs one glance at the sidebar.
 
-> **Changed in 1.2.0.** Statistics, Logs and the audit log had no number before; they now have
-> <kbd>7</kbd>, <kbd>8</kbd> and <kbd>9</kbd>. Settings moved from <kbd>7</kbd> to <kbd>0</kbd>,
-> and the sidebar switch moved from <kbd>0</kbd> to <kbd>b</kbd>.
-
 <kbd>b</kbd> does what the switch in the sidebar header does. On the collapsed 64 px rail that
 switch wears the rDownloader mark, is named *Expand sidebar*, and is the same element in both
 states — so pressing it with a keyboard does not cost you your focus.

@@ -88,10 +88,10 @@ rather than counted as success.
   arrives with an `Origin` or a `Referer`. Its only caller is the agent's own `open` subcommand,
   which sends neither.
 - A refusal answers with a **stable code** — not with prose, and not with the detail, which stays
-  in the log. The error text used to include the reason a payload failed to decrypt, which is an
-  oracle against the key.
+  in the log. The answer never says why a payload failed to decrypt, because that would
+  be an oracle against the key.
 - Each route carries its own size limit, enforced **before** the body is decoded rather than after.
-- The Flash cross-domain policy file is gone, and preflights are registered per route instead of
+- There is no Flash cross-domain policy file, and preflights are registered per route instead of
   being answered for every path that does not exist.
 
 ### The clipboard
@@ -160,9 +160,8 @@ appearing to succeed.
 
 ## What it does not do
 
-**It does not answer widget captchas.** It once opened an embedded window for reCAPTCHA, hCaptcha
-and Turnstile; Turnstile refused that window, measured twice, so the window and the toolkit behind
-it were removed. Answering one by hand now goes through the
+**It does not answer widget captchas.** Turnstile refuses an embedded browser window, so the agent
+opens none for reCAPTCHA, hCaptcha or Turnstile. Answering one by hand goes through the
 [browser extension](browser-extension), in the browser you already use.
 
 ## Tray icon and notifications

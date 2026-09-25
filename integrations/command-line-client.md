@@ -44,7 +44,16 @@ rdownloader links remove <id> --yes
 ```
 
 `links add -` reads from standard input, one link per line — the route for a file of links or the
-output of another program.
+output of another program. Three options shape where the links go:
+
+| Option | Does |
+| --- | --- |
+| `--category <name or id>` | Gives the links that category; a name is looked up, and an unknown one ends with exit code `2` |
+| `--package <name>` | Puts all the links into one package of that name |
+| `--enqueue` | Sends them straight into the download list instead of the LinkGrabber |
+
+A category given by **name** needs a token that may read the categories (`api:config`); an id does
+not.
 
 ### Feeding links from your own script
 
@@ -56,8 +65,12 @@ them to the LinkGrabber by printing one per line:
 ```
 
 The token needs the `api:intake` area. The links arrive in the LinkGrabber as one batch and are
-checked and grouped like any pasted list. Run the script from cron or the Windows Task Scheduler;
-a built-in scheduler for such scripts is planned (RD-130-19), with no date yet.
+checked and grouped like any pasted list; add `--category`, `--package` or `--enqueue` as above.
+Run the script from cron or the Windows Task Scheduler.
+
+Without an outside scheduler, let rDownloader run the script itself: an
+[Own script subscription](subscriptions#your-own-script) runs it on an interval or a cron
+schedule and keeps a run history.
 
 ## Removals need `--yes`
 
@@ -95,6 +108,7 @@ wrong" without parsing text.
 | `openapi [--output PATH]` | [REST API](rest-api) |
 | `plugin …` | [Packaging, signing and distribution](packaging-signing-and-distribution) |
 | `tools …` | [External tools](external-tools) — signing the managed-tool manifest |
+| `site-rules verify <file>` | Checks a signed rule file exactly as **Import rules** does, without importing it — see [The LinkGrabber](linkgrabber#site-rules--release-pages-recognised-by-rule) |
 | `site-rules …` | Signing the rule pack that recognises release pages |
 | `autostart install\|remove` | [Installation](installation) |
 

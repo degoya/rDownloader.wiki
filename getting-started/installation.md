@@ -16,6 +16,11 @@ The Windows and Linux archives also carry a **`VERSION.txt`** at their root, so 
 build you have without starting it: the version, the commit it was built from (marked `-dirty`
 when the tree had uncommitted changes), the build time in UTC and the platform.
 
+Beside the packages, every release carries **`rdownloader-site-rules.json`**, the project's signed
+[site rules](linkgrabber#site-rules--release-pages-recognised-by-rule). No rule is built
+into the program: import the file under **Settings → Site rules → Import rules** if you want release
+pages recognised.
+
 The container image contains the service only. On a NAS or a server, pair the
 [browser extension](browser-extension) or run the capture agent on your desktop
 against the remote service instead.
@@ -75,8 +80,9 @@ docker compose -f docker/compose.yml up -d
 
 The compose example publishes the service on the host loopback only, adopts the host user through
 `PUID`/`PGID`, and keeps `/config` and `/downloads` as persistent mounts. The image carries the
-external helpers the service shells out to — ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip and
-par2 — so media, streams, unpacking and PAR2 repair work without further setup.
+external helpers the service shells out to — ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip, par2
+and Apprise — so media, streams, unpacking, PAR2 repair and Apprise notifications work without
+further setup.
 
 > **`/downloads` is only the fallback destination.** Every path you use as a
 > [storage root](storage-categories-and-rules) has to be mounted as a volume too.
@@ -146,13 +152,12 @@ in the interface can never lock you out.
 Stop the service, replace the binaries with the new release, and start it again. The database
 migrates itself on the first start, and a bundled plugin **strictly newer** than the installed one
 is installed automatically; the older version stays and can be removed from the plugin list once
-nothing is bound to it. There is no in-app updater in this version.
+nothing is bound to it. There is no in-app updater.
 
-> **Upgrading to 1.2.0:** the plugin contract is now `rdownloader:plugin@0.8.0`, and plugins built
-> for `0.7.0` no longer load. The bundled ones are replaced by the upgrade, and queued downloads
-> re-resolve by themselves; a third-party plugin has to be rebuilt. The one download that has to
-> be started again is one in progress on a transfer-backend plugin. See
-> [Plugin overview](overview).
+> **When a release raises the plugin contract**, plugins built against the previous contract no
+> longer load. The bundled ones are replaced by the upgrade, and queued downloads re-resolve by
+> themselves; a third-party plugin has to be rebuilt. The one download that has to be started
+> again is one in progress on a transfer-backend plugin. See [Plugin overview](overview).
 
 Back up `data/` — it holds the database, the encrypted secret store and the installed plugins —
 before replacing anything. See [Backup and restore](backup-and-restore).

@@ -26,11 +26,9 @@ Two quick choices sit on the row:
 For anything finer, open **Advanced format selection**.
 
 **Pages that name no codecs offer a quality too.** Some sites — dumpert.nl, arte.tv — report their
-formats without saying which codecs they carry. From 0.8.0 on such a page was queued without a
-selection and failed with *Media download has no variant selection*, and arte.tv lost its audio
-tracks the same way. Since 1.2.0 a format whose codecs are unknown counts as one carrying both, a
-page on which no quality resolves offers **Best** again, handing the choice to `yt-dlp`, and
-playlist entries have a selection again as well. Where there is still nothing to choose, the
+formats without saying which codecs they carry. A format whose codecs are unknown counts as one
+carrying both, a page on which no quality resolves offers **Best**, handing the choice to
+`yt-dlp`, and playlist entries have a selection as well. Where there is still nothing to choose, the
 selector says why — *This page offers nothing to choose from*, because the page reported no
 downloadable format or offers video without a single audio track — and such a link is refused
 when you queue it rather than becoming a download that can only fail.

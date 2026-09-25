@@ -99,9 +99,27 @@ be noticed. A challenge is answerable exactly once.
 - Sessions **survive a restart**.
 - They are stored as a **SHA-256 digest of the bearer**, never the bearer itself — so a copied
   database or a backup hands over nothing usable.
-- Lifetime is **twelve hours from sign-in**, not from last use. An absolute limit puts a floor
-  under how long a stolen session is worth anything.
-- The cookie is `HttpOnly` and `SameSite=Strict`.
+- The cookie is `HttpOnly` and `SameSite=Strict`, and is kept for the maximum lifetime below.
+
+### How long a sign-in lasts
+
+**Settings → Security → How long a sign-in lasts** sets two limits, and a sign-in ends at
+whichever it reaches first:
+
+| Setting | Default | Range |
+| --- | --- | --- |
+| **Without activity** — hours without a request | 12 hours | 1 to 720 (30 days) |
+| **Maximum lifetime** — hours from signing in, even in the middle of work | 30 days | 1 to 2160 (90 days) |
+
+The idle limit keeps a busy evening signed in while a forgotten browser lapses; the maximum puts a
+floor under how long a stolen session is worth anything. Both are checked on every request, so a
+**shorter** value ends the sign-ins already past it at once, while a longer one applies from the
+next sign-in. Values outside the ranges are refused. Changing either needs the administration
+area and is recorded in the audit log.
+
+**When a sign-in has expired, the whole interface says so.** The first request refused for want of
+a session returns you to the sign-in screen with *Sign-in expired — Your session has run out or was
+ended. Sign in again to carry on.*, rather than each view failing on its own.
 
 **Settings → Security** lists every open sign-in with its device, address, when it was last used
 and when it lapses, with the browser you are sitting at marked as such. Any of them can be ended.
@@ -147,10 +165,10 @@ Seven areas, one per kind of delegation:
 | `api:queue` | Controlling queued and running work |
 | `api:config` | Configuration that carries no credential |
 | `api:secrets` | Stored credentials and the resources built on them |
-| `api:admin` | Plugins, setup, reconnect, power, whole-configuration import and export, clearing the log, the audit log and the statistics |
+| `api:admin` | Plugins, setup, reconnect, power, whole-configuration import and export, clearing the log, the audit log, the statistics and the notification history, script subscriptions, and the administrator-only settings |
 | `api:metrics` | The Prometheus metrics endpoint, and nothing else |
 
-Every one of the API's **316 operations** declares its area, checked against the OpenAPI document
+Every one of the API's **320 operations** declares its area, checked against the OpenAPI document
 in both directions — so a route cannot ship without one and a stale entry cannot linger.
 
 ### Two properties that are enforced, not merely intended
@@ -158,6 +176,15 @@ in both directions — so a route cannot ship without one and a stale entry cann
 1. **Nothing confers `api:secrets` or `api:admin`** — not even administration confers credentials.
 2. **Everything that acts can also look**, because controlling a queue you cannot see is useless,
    and demanding a second permission for it would only teach people to grant everything.
+
+**The administrator-only settings** sit inside the settings document that `api:config` otherwise
+reaches: the administrator login switch, the trusted proxies, the executables the service runs and
+how long a sign-in lasts. Changing one of them needs `api:admin` as well — over REST and over MCP
+alike — and a refused attempt is audited.
+
+**A script subscription needs `api:admin`** to be created, changed, switched on or off, or run,
+although subscriptions are otherwise configuration: it starts a program on this machine. See
+[Subscriptions](subscriptions#your-own-script).
 
 ### `api:metrics` is off the ladder
 

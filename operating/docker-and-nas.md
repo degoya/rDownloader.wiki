@@ -113,9 +113,9 @@ environment:
 
 ## External tools in the image
 
-The image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip and par2 at pinned versions, visible
-under **Settings → Tools**. Media downloads, streams, galleries,
-unpacking and PAR2 repair therefore work out of the box.
+The image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip, par2 and Apprise at pinned versions,
+visible under **Settings → Tools**. Media downloads, streams, galleries, unpacking, PAR2 repair and
+[Apprise notifications](notifications#apprise) therefore work out of the box.
 
 A newer binary can be dropped into `/config/vendor`, which is searched before `PATH`.
 

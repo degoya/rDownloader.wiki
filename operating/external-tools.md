@@ -2,7 +2,7 @@
 
 rDownloader runs a handful of programs it does not ship. `yt-dlp`, `gallery-dl`, `streamlink`,
 `ffmpeg` and `ffprobe` do the work for media, galleries and recordings; `unrar`, `7z` and `rclone`
-do the work after it.
+do the work after it; `apprise` delivers [Apprise notifications](notifications#apprise).
 
 Their versions move on their own schedule, which means an installation can be perfectly configured
 and still fail because the binary on disk predates something rDownloader asks it to do. So the
@@ -24,7 +24,14 @@ version it reports and its verdict.
 > `yt-dlp` needs `ffprobe` next to `ffmpeg` to merge video and audio. Installing one without the
 > other is the most common half-working setup.
 
-The Docker image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip and par2 at pinned versions.
+> **On Windows, `7z.exe` needs `7z.dll` beside it.** It loads every archive format from that DLL
+> and opens no archive without it. The Windows package ships both, from the same official 7-Zip
+> installer; a `7z.exe` you drop into the vendor folder yourself needs its `7z.dll` next to it.
+
+The Linux and Windows packages carry the license texts of the tools they ship under
+`vendor/licenses/`; **Settings → About rDownloader** lists them too.
+
+The Docker image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip, par2 and Apprise at pinned versions.
 `unrar` stays out: it is non-free, and Debian's `unrar-free` cannot read RAR5, which 7-Zip can. A
 newer binary can still be dropped into `/config/vendor`.
 
@@ -63,7 +70,7 @@ A blocked job fails with the stable code `media.tool_incompatible`, carrying the
 the minimum and the capability as parameters — so the interface can say which capability was lost,
 in your language.
 
-## The floors in this release
+## The floors
 
 Each floor is the **oldest version this project tests against**, not a guess at where a tool broke.
 
@@ -75,10 +82,10 @@ Each floor is the **oldest version this project tests against**, not a guess at 
 | `ffmpeg` | 4.4 | — | `media_merge`, `audio_extraction` |
 | `ffprobe` | 4.4 | — | `media_merge`, `audio_extraction` |
 
-`unrar`, `7z` and `rclone` carry no rule — no capability is derived from their version, and their
+`unrar`, `7z`, `rclone` and `apprise` carry no rule — no capability is derived from their version, and their
 own failures are already reported by the tools themselves. One floor is enforced when the tool is
 used instead: extraction refuses an `unrar` older than **6.10** with `extract.tool_too_old`,
-because it does not know the `-op` switch the destination is passed in. The packages ship 7.23. `par2` is absent entirely: repair runs
+because it does not know the `-op` switch the destination is passed in; the packages ship a newer one. `par2` is absent entirely: repair runs
 in-process, with no binary to check.
 
 **Nothing is shipped as known bad.** Withdrawing a specific release is a statement about the world
@@ -103,12 +110,15 @@ How it works:
 - **A tool path you configured yourself still wins** over anything managed.
 - Rollback re-points at a version already in the store.
 
-### What this release actually ships
+### What the manifest covers
 
-| Tool | Version | Platforms |
-| --- | --- | --- |
-| `yt-dlp` | 2026.08.19 | Linux and Windows, x86-64 and ARM64 |
-| `ffmpeg`, `ffprobe` | 9.0.1 | Linux and Windows, x86-64 |
+| Tool | Platforms |
+| --- | --- |
+| `yt-dlp` | Linux and Windows, x86-64 and ARM64 |
+| `ffmpeg`, `ffprobe` | Linux and Windows, x86-64 |
+
+The version of each is the one the signed manifest names; [`rdownloader doctor`](#checking-what-you-have)
+shows the one in use.
 
 **macOS has no managed versions at all.** The manifest carries no macOS entry, so every tool there
 resolves through the vendor folders or `PATH`, exactly as it would with managing switched off.

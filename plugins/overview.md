@@ -5,15 +5,14 @@ component that runs in a sandbox and reaches exactly what its manifest declares.
 ship with the release, across twelve plugin types.
 
 Plugins are `.rdplug` packages: a manifest, a WebAssembly component, optional translations, and an
-**Ed25519 signature**. The contract is the versioned WIT interface `rdownloader:plugin@0.8.0`,
-manifest version 3. A plugin built against `0.7.0` has to be rebuilt against `0.8.0`.
+**Ed25519 signature**. The contract is the versioned WIT interface `rdownloader:plugin@0.9.0`,
+manifest version 3. The application accepts this contract version alone: a package built against
+another one is refused at its manifest check and stays listed in the plugin manager with the
+reason, and has to be rebuilt.
 
-> **Upgrading to 1.2.0: plugins built for `0.7.0` no longer load.** The only change in `0.8.0` is
-> a fourth answer to a link check, *cached* (see [Resolvers](#resolvers)), but it changes what a
-> check means, so the contract version was raised and this release accepts `0.8.0` alone. An
-> installed `0.7.0` package is refused at its manifest check and stays listed in the plugin
-> manager with the reason. All 72 bundled plugins were rebuilt with higher versions, so the
-> upgrade installs them over the old ones. **Queued and paused downloads need nothing from you**:
+> **When a release raises the contract version**, the bundled plugins come rebuilt with higher
+> versions, so the upgrade installs them over the old ones. **Queued and paused downloads need
+> nothing from you**:
 > a download pinned to a resolver version that is no longer loaded is resolved again through the
 > current version of the same plugin, and remote jobs find their plugin by its id and carry on.
 > The one exception is a download **in progress on a transfer-backend plugin**, whose half-written
@@ -92,16 +91,16 @@ So a resolver's API key is substituted inside the application, pinned to the hos
 credential mode talks to; an auth provider never sees what it obtained; a notifier's token is put
 into the header, query, body or address by the host.
 
-Two additions in contract `0.7.0` close the gaps that rule used to leave:
+Two host services cover what that rule alone would leave out:
 
 - **HTTP Basic.** A provider whose API takes only a Basic header — Seedr, Pixeldrain — cannot
   build one from markers the host substitutes on the way out, because the plugin holds neither
-  half. The host now expands `{{basic:<reference>}}` to the encoded pair itself, under the same
+  half. The host expands `{{basic:<reference>}}` to the encoded pair itself, under the same
   host and credential-mode checks as every other marker. A provider row can also declare that
   the download engine sends the account's Basic pair with the transfer, to the provider's own
   hosts only.
 - **Computing over a credential.** A sign-in like MEGA's needs values *derived* from the
-  password, not the password. A plugin may now name one of its own credentials and a short chain
+  password, not the password. A plugin may name one of its own credentials and a short chain
   of steps (PBKDF2, AES decryption, taking bytes); the host runs the chain and returns only the
   last step's output, charging the plugin's budget what the work would have cost inside the
   sandbox. It needs its own capability, and a plugin whose network access reaches beyond the
@@ -117,11 +116,12 @@ The design record is
 Match a URL, check an account, resolve a link, check a link's availability, report a multihoster's
 hoster catalogue.
 
-A link check answers *online*, *offline* or *unknown* — or, since contract `0.8.0`, *cached*: the
+A link check answers *online*, *offline* or *unknown* — or *cached*: the
 provider holds the file in its own cache right now, which is more than online and can end without
 notice. The application records when that was measured and shows it in the
-[LinkGrabber](linkgrabber#the-online-check); the link itself stays online. Today only
-Premiumize answers it.
+[LinkGrabber](linkgrabber#the-online-check); the link itself stays online. Among the
+resolvers, Premiumize answers it; a [remote-job](#remote-jobs) plugin can answer it too, for links
+no resolver of its own reaches.
 
 A provider can declare **more than one credential mode**, each with its own hosts — an API key is
 never sent to a login form, and a password never to an API host. A provider can also declare that
@@ -207,6 +207,14 @@ anything is sent, so a second attempt finds the job already running instead of s
 Ending a job is two separate actions, and the interface keeps them apart: **delete it at the
 provider**, which happens outside this machine and cannot be undone, or **remove it from the list**
 here, which touches nothing in your account.
+
+**A remote-job plugin can also answer the cache question** before anything is handed over: whether
+its provider holds a magnet, a stored `.torrent` (asked by its info hash), an NZB, or a hoster link
+another plugin resolves ready right now. It declares which of these kinds it can ask about, and the
+LinkGrabber asks one account per provider before the online check. The question only reads — nothing
+is created at the provider, and submitting stays the only call that puts anything in an account. The
+answer raises a link to *cached*, never turns one offline and never changes who resolves it. TorBox
+answers for torrents, Usenet and web downloads, Premiumize's transfers plugin for magnets.
 
 ### Stream transforms
 

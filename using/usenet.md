@@ -78,7 +78,7 @@ The history is retained by default and configurable under **Settings → General
 ## How the download works
 
 - **Every connection the enabled servers allow is used per file by default.** The setting is
-  *NNTP connections per file* under **Settings → General**, and its default is now `0`, which
+  *NNTP connections per file* under **Settings → General**, and its default is `0`, which
   means exactly that; a number caps one file at that many connections per server. The page tells
   you whether the value binds and what the largest enabled server allows.
 
@@ -148,8 +148,7 @@ anything is damaged. If the PAR2 stage then reports missing blocks, only as many
 needed are released — smallest first — the package goes back to downloading, and the pipeline runs
 again once they land. The main index is never postponed, and a set without one postpones nothing.
 
-In the queue such a volume reads **Postponed** until it is released. It used to read *Mirror*,
-which suggested a second provider it could come from; there is none.
+In the queue such a volume reads **Postponed** until it is released.
 
 While volumes are on their way the step says it is waiting, not that it is broken, and where the
 postponed volumes together cannot cover the gap the shortfall is reported with the number of

@@ -75,7 +75,7 @@ whether unpacking, cleanup and plugin steps run at all. Switched off, they run a
 
 **"Post-process anyway"** is a per-package action that runs the pipeline once despite a failed
 verification, without changing the setting. It is the answer to a damaged recovery set sitting
-beside perfectly intact archives — previously that combination locked a package away.
+beside perfectly intact archives, a combination that would otherwise lock a package away.
 
 The failed step stays on the record either way, and a user script still receives status `3`.
 
@@ -107,8 +107,8 @@ one place that trims.
 ### When unpacking fails
 
 **A failure says what failed.** The verdict follows the unpacker's exit code, not a search for the
-word "password" in its output — which used to turn a checksum error, a truncated volume and a
-rejected command line alike into "wrong password". Where the exit code genuinely cannot decide,
+word "password" in its output, so a checksum error, a truncated volume and a rejected command line
+are not all reported as "wrong password". Where the exit code genuinely cannot decide,
 the message says **"wrong password or damaged data"** rather than picking one, and damaged data
 stops the pointless retry through the rest of the password list.
 
@@ -117,7 +117,7 @@ further password will change it.
 
 Two smaller things worth knowing if an archive opens by hand but not in the service:
 
-- The service now sets its own character encoding explicitly before either unpacker starts. A
+- The service sets its own character encoding explicitly before either unpacker starts. A
   service started without one runs under a locale in which the same password bytes become
   different characters — which is exactly the shape of "it works when I unpack it myself".
 - The configured `unrar` executable is checked against the tool actually selected before anything
@@ -128,15 +128,13 @@ Two smaller things worth knowing if an archive opens by hand but not in the serv
 code, so a failure can be read back exactly as it was called. The password appears as `-p***`,
 never in clear.
 
-**RAR archives unpack under Windows into a folder whose path contains a space.** Up to 1.2.0 that
-failed with `extract.cannot_write`, single- and multi-volume alike, while the integrity test
-before it passed; Linux and 7-Zip were not affected. The destination now travels as `unrar`'s
-`-op` switch, which is why an **`unrar` older than 6.10 is refused** with `extract.tool_too_old`
-rather than run. The `unrar` shipped with the Windows and Linux packages is 7.23; an older one can
-only come from **External RAR tool** or `PATH`. A password containing `"` now also reaches `unrar`
+**RAR archives unpack under Windows into a folder whose path contains a space.** The destination travels
+as `unrar`'s `-op` switch, which is why an **`unrar` older than 6.10 is refused** with `extract.tool_too_old`
+rather than run. The `unrar` shipped with the Windows and Linux packages is new enough; an older one
+can only come from **External RAR tool** or `PATH`. A password containing `"` also reaches `unrar`
 under Windows exactly as typed.
 
-Long release names no longer push a Windows path past its limit before extraction has contributed
+Long release names do not push a Windows path past its limit before extraction has contributed
 anything, and an archive bomb is stopped **while** it unpacks rather than after the disk is
 already full.
 

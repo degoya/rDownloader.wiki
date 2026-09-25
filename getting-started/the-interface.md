@@ -100,7 +100,7 @@ overview rather than on a guess.
 | --- | --- | --- |
 | **Accounts** | Hoster, multihoster and cloud-drive logins | [Hosters and accounts](hosters-and-accounts) |
 | **Captcha & solver** | Whether a captcha goes to a solver service or is asked of you, and how long it waits | [Hosters and accounts](hosters-and-accounts) |
-| **Site rules** | Which release pages are recognised, by which rule, and the editor for your own | [The LinkGrabber](linkgrabber) |
+| **Site rules** | Which release pages are recognised and by which rule: importing the project's signed rule file, the rule editor, duplicating a rule | [The LinkGrabber](linkgrabber) |
 | **Usenet** | The NNTP server chain | [Usenet and NZB](usenet) |
 | **BitTorrent** | Listen port, sharing and seeding, interface binding and kill switch, blocklist, peer proxy | [BitTorrent](torrents) |
 | **Media** | yt-dlp, gallery-dl and streamlink — their paths, host lists, parallelism and output template | [Video and audio downloads](media-downloads) |
@@ -121,7 +121,7 @@ overview rather than on a guess.
 | Page | What it configures | Page here |
 | --- | --- | --- |
 | **Network** | Proxy profiles and the global fallback, your own certificate authority, authentication profiles, the reconnect script | [Security and privacy](security-and-privacy) |
-| **Security** | The administrator password, second factor, passkeys, live sessions, the reverse proxy this service may believe | [Accounts, sessions and permissions](accounts-sessions-and-permissions) |
+| **Security** | The administrator password, second factor, passkeys, how long a sign-in lasts, live sessions, the reverse proxy this service may believe | [Accounts, sessions and permissions](accounts-sessions-and-permissions) |
 
 ### Administration
 
@@ -129,6 +129,7 @@ overview rather than on a guess.
 | --- | --- | --- |
 | **Backup & restore** | Export and import of the server configuration | [Backup and restore](backup-and-restore) |
 | **System** | Service status, readiness, key facts, extension pairing, the retention of the statistics, the log and the audit log, and clearing each of the three | [Diagnostics and maintenance](diagnostics-and-maintenance) |
+| **About rDownloader** | Nothing to configure: the running build, the project's addresses, the author, and the licenses of everything the packages ship | [Diagnostics and maintenance](diagnostics-and-maintenance#about-rdownloader) |
 
 Older links still work: `/settings` shows the overview, and the `?tab=` form every link used
 before the pages had addresses redirects to the page it names.

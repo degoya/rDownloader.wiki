@@ -87,8 +87,7 @@ wrong and are stated there:
   revoked key.
 - **The author's signing key stays trusted**, so every other plugin signed with it keeps loading.
 
-A withdrawal is stored and read back when the service starts. It used to live only in the running
-process and was forgotten on the next one.
+A withdrawal is stored and read back when the service starts.
 
 ## Enabling, disabling and removing
 
@@ -127,7 +126,8 @@ commit. Read the domain allowlist: a resolver that asks for a wildcard domain, o
 expansion it does not need, is asking for more than its job requires.
 
 Remember what the sandbox does **not** allow, so you do not need to worry about it: no file
-system, no other processes, no network beyond the declared domains, no WASI.
+system, no other processes, no network beyond the declared domains — a redirect to anywhere else
+included — no WASI.
 
 ## Related pages
 

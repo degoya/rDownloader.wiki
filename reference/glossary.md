@@ -137,9 +137,10 @@ jobs* page. Ending one at the provider and removing it from the list are two sep
 
 **Resolver** — a plugin that turns a hoster page address into a downloadable link.
 
-**Rule pack** — the signed set of site rules the project ships, carrying its own format version
-and a freshness check. Your own rules sit beside it, take precedence, and can bridge a shipped
-rule that has broken.
+**Rule pack** — the project's signed set of site rules, `rdownloader-site-rules.json`, which every
+release carries beside its packages. It carries its own format version and a freshness check.
+Importing it verifies the signature and stores its rules as your own, switched off; nothing of it
+is built into the program.
 
 **Runner** — the component that actually carries out one kind of transfer: HTTP, Usenet, torrent,
 media, gallery, stream, remote.
@@ -148,8 +149,8 @@ media, gallery, stream, remote.
 
 **Site rule** — a declarative description of how to read a release page: which hosts it claims,
 which steps to run, and where the links are. Executed by seven step kinds and a fixed set of
-decoders — there is no JavaScript interpreter, and there will not be one. Managed under
-**Settings → Site rules**.
+decoders — there is no JavaScript interpreter, and there will not be one. Grouped as boards, paste
+services, adult, e-books and graphics, and managed under **Settings → Site rules**.
 
 **Staging** — the area extraction runs in before completed contents are moved into the package
 directory. A transfer plugin writes into the download's own staging file and never sees a path.
@@ -181,7 +182,7 @@ approval before trusting it persistently. SSH host keys work the same way.
 `.ccf` and `.rsdf` files. See [Watched folders](hotfolders).
 
 **WIT** — the WebAssembly Interface Type definition that is the plugin contract:
-`rdownloader:plugin@0.8.0`, with twelve plugin worlds.
+`rdownloader:plugin@0.9.0`, with twelve plugin worlds.
 
 **yEnc** — Usenet's binary encoding. Decoded and CRC-checked per segment and per complete file.
 

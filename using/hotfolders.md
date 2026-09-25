@@ -59,9 +59,9 @@ Radarr blackhole directory.
   deleting that row is what makes room for the file to be imported again. Torrents and link
   containers are moved to the failed directory and logged. Without that, a folder somebody set up
   and walked away from could swallow a file with nothing saying so.
-- **One bad file no longer stops the folder.** A file that vanished between the stability check
-  and the read, a full processed directory, or a single unreadable subdirectory used to end the
-  watcher for good.
+- **One bad file does not stop the folder.** A file that vanished between the stability check
+  and the read, a full processed directory, or a single unreadable subdirectory does not end the
+  watcher.
 - Routing rules apply to files taken from a watched folder just as they do to a pasted link, and
   *hotfolder* is its own intake source, so it can be routed separately. See
   [Storage, categories and rules](storage-categories-and-rules).

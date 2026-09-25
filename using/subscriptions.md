@@ -8,7 +8,7 @@ Open **Subscriptions** from the sidebar or with <kbd>4</kbd>.
 
 ![Subscriptions: the form for a new subscription on the left, and three subscriptions, two indexer searches and a podcast feed, on the right](images/screenshots/14-subscriptions.png)
 
-## The five kinds
+## The six kinds
 
 | Kind | Source |
 | --- | --- |
@@ -17,6 +17,7 @@ Open **Subscriptions** from the sidebar or with <kbd>4</kbd>.
 | **Feed or podcast** | RSS, Atom and podcast feeds |
 | **Indexer** | Newznab and Torznab indexers |
 | **Release page** | A series, category or tag page whose release pages a [site rule](linkgrabber) reads |
+| **Own script** | A script of yours in the scripts folder, whose output is a list of links — see [Your own script](#your-own-script) |
 
 ## Two modes
 
@@ -46,19 +47,22 @@ review step.
 Each indexer subscription chooses how its hits appear in that drawer: set **View in the
 LinkGrabber** in the subscription's form to **List** or **Cards**.
 
-- **List** is the default, and what every subscription showed before 1.2.0 — an existing
-  subscription looks exactly as it did.
-- **Cards** shows a slider of equally tall cards, one per hit: the cover, or a coloured tile with
-  the initials where there is none (a series keeps its colour); the size, with a lock for a
-  protected archive; release group, name, episode and year, the release name, and chips for IMDb,
+- **List** is the default.
+- **Cards** shows a slider of equally tall cards, one per hit, each headed by its release name: the
+  cover, or a coloured tile with the initials where there is none (a series keeps its colour); the
+  size, with a lock for a protected archive; release group, episode and year, and chips for IMDb,
   language, resolution, codec, genre and grabs. Each card has **Queue**, **Details** and
   **Dismiss**. **Details** opens one panel under the slider with the same details the list row
   expands to.
 
 Both views offer the same actions behind the same confirmations, and both read the same stored
 attributes — what an indexer did not send is left out rather than filled in. The slider pages
-with its arrows, the arrow keys, a swipe or the page dots. A narrow window shows fewer cards
-rather than thinner ones, and **Show cover images** switched off is honoured here too.
+with its arrows, the arrow keys, a swipe or the page dots. **It holds every open hit** — there is
+no page bar under it: it loads the next fifty as you near the end of what it has, and keeps what
+it loaded while you queue, dismiss and check. Past ten pages the dots give way to a counter,
+*Page 3 of 40*. The list view pages as described under [How much is fetched](#how-much-is-fetched).
+A narrow window shows fewer cards rather than thinner ones, and **Show cover images** switched off
+is honoured here too.
 
 With **Cards** selected, two more options appear:
 
@@ -148,6 +152,56 @@ exclusion filters that are already there.
 **Keep every release** is the explicit counter-choice for somebody who collects versions: with it
 set, identity is the address again and every further version enters the LinkGrabber.
 
+## Your own script
+
+An **Own script** subscription runs a script of yours on a schedule rDownloader keeps — no cron,
+no Windows Task Scheduler — and takes the links it prints. It is the way to collect links from a
+source no other kind reads: a page that needs a login you script yourself, an API of your own, a
+list somebody posts every morning.
+
+1. Put the script into the **scripts folder** — the one [post-processing](post-processing) scripts
+   live in, `scripts/` next to the database unless you changed it. Its name is letters, digits,
+   `.`, `_` and `-`, directly inside that folder. The ending picks the interpreter: `.sh` runs
+   with `sh`, `.py` with Python, `.bat` and `.cmd` with `cmd`, `.ps1` with PowerShell; any other
+   file is started itself and has to be executable.
+2. **Subscriptions → Add subscription**, **Type:** Own script. **Script** is the file's name.
+3. Choose when it runs: **Check every (minutes)**, or **Schedule (cron)** — five fields in the service's
+   local time, `0 6 * * *` for 06:00 every day. With a schedule the interval only sets how soon a
+   failed run is tried again. A new or rescheduled subscription waits for its first time rather
+   than running at once; **Check now** runs it immediately.
+4. The mode decides where the links go — **Review first** into the subscription's list in the
+   LinkGrabber, **Queue automatically** straight into the download list — with the subscription's category
+   and priority.
+
+**Every line the script prints that is exactly one link is taken** — HTTP(S), magnet, FTP, SFTP or
+WebDAV, the same links the LinkGrabber recognises in pasted text. Any other line is the script
+talking to itself and is ignored. A link the subscription has already delivered is not taken
+again, so a script may print the whole day's list on every run. Unlike the other kinds, the first
+run is taken in full rather than recorded as backlog.
+
+```sh
+#!/bin/sh
+# Prints today's links from a page; rDownloader takes each line that is one link.
+curl -fsS https://example.org/today.txt | grep -Eo 'https://ddownload\.com/[A-Za-z0-9]+'
+```
+
+The script runs the way a post-processing script runs: without a shell in between, from the
+scripts folder as its working directory, and under the same time limit. It sees `RD_KIND`
+(`subscription`), `RD_SCRIPT_DIR`, `RD_SUBSCRIPTION_ID` and `RD_SUBSCRIPTION_NAME`. **Its output may
+be at most 64 KiB**; more fails the run rather than cutting the list, because half a list looks like
+a whole one. A non-zero exit status fails the run, and the run history shows the status and the
+end of what the script wrote to its error output.
+
+**Only the administrator** creates, changes, switches on or off, or runs a script subscription,
+because it starts a program on the machine the service runs on. Tools over [MCP](mcp-server)
+can read one but neither create, change, switch nor run it, whatever scopes their token holds. A
+subscriptions export leaves script subscriptions out and its import skips them; the full settings
+backup, an administrator's own action, carries them with their schedule.
+
+A script that runs on a scheduler of its own can hand its links over from outside instead:
+`rdownloader links add` takes `--category`, `--package` and `--enqueue` — see
+[Command line client](command-line-client).
+
 ## Feeds
 
 RSS, Atom and podcast feeds are parsed in a single pass over both dialects. Podcast items are
@@ -195,12 +249,12 @@ results.
 
 Categories can be fetched **while the subscription is still being written** — a second endpoint
 takes the address and key in the request, uses them for that one call and stores neither. An
-indexer no longer has to be saved and reopened before it can be configured.
+indexer does not have to be saved and reopened before it can be configured.
 
 ### Categories
 
 **Which categories to fetch** is its own field, sent as `cat`, so a subscription interested in one
-category no longer pulls the indexer's whole feed and discards most of it.
+category does not pull the indexer's whole feed and discards most of it.
 
 It is deliberately **not** derived from the mapping: one can want a category fetched without
 redirecting it anywhere, and keep a mapping for a category not currently being fetched. An address

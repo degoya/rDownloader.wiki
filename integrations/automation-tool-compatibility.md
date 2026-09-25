@@ -57,10 +57,9 @@ Such clients read the body and treat a non-200 as the server being down.
 Served at `/api/v2`, following qBittorrent's Web API v2. `POST /api/v2/auth/login` answers `Ok.`
 or `Fails.` and sets a `SID` cookie.
 
-**The cookie is an opaque session value, not the API token.** It used to *be* the credential, set
-for the whole origin, so anything else served from the same address could read a full API token.
-Clients are unaffected in what they send; what changed is that signing in no longer puts a
-reusable credential into a cookie, and that **a session ends with a restart** — which is what
+**The cookie is an opaque session value, not the API token.** Signing in never puts a reusable
+credential into a cookie, which anything else served from the same address could read, and
+**a session ends with a restart** — which is what
 qBittorrent itself does. An unauthenticated call answers `403`, which clients read as "log in
 again".
 

@@ -32,8 +32,8 @@ The settings document and the configuration tables:
 It also records which application version wrote it and when.
 
 **What it does not carry**: the queue and its history, downloaded files, the audit log, the stored
-log records, your post-processing scripts, the archive password list, installed plugins, and your
-own site rules — those have an export of their own, below.
+log records, your post-processing scripts, the archive password list, installed plugins, and the
+site rules — those have an export of their own, below.
 
 ### With or without secrets
 
@@ -66,8 +66,8 @@ root is always the default.
 ## Per-area bundles
 
 Subscriptions, stream channels with their schedules, and automations each export to their own
-bundle, from their own view (**Subscriptions**, **Streams**, **Automation**). Your own site rules
-export and import the same way, from **Settings → Site rules**.
+bundle, from their own view (**Subscriptions**, **Streams**, **Automation**). Site rules export and
+import the same way, from **Settings → Site rules**; an imported rule arrives switched off.
 
 They behave differently from the settings bundle on purpose:
 
@@ -79,6 +79,9 @@ They behave differently from the settings bundle on purpose:
 Two consequences:
 
 - **A subscription that needed an API key arrives switched off.** Enter the key, then enable it.
+- **A script subscription is neither exported nor imported** in a bundle, because it starts a
+  program on the machine. The settings backup, which only the administrator makes and restores,
+  carries it.
 - **An automation whose action cannot be resolved is skipped whole**, rather than imported without
   the action — a rule that silently does nothing is worse than a rule that is missing.
 
