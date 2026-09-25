@@ -1,0 +1,230 @@
+# Accounts, sessions and permissions
+
+rDownloader has **one administrator account**. There is deliberately no multi-user or role model:
+separate identities for scripts, assistants and dashboards are handled by **tokens**, scoped to
+what they actually need.
+
+This page covers signing in, the second factor, passkeys, sessions and the seven permission
+areas.
+
+## Signing in
+
+![The sign-in screen with its single password field](images/screenshots/04-sign-in.png)
+
+### The password
+
+Hashed with **Argon2id**, minimum **10 characters**, set during the
+[setup wizard](first-run).
+
+### Changing the password
+
+![Settings → Security: changing the administrator password, with two-factor sign-in and passkeys below](images/screenshots/47-settings-security.png)
+
+**Settings → Security → Administrator password.** Enter the **Current password**, the **New
+password** (at least ten characters) and **Repeat the new password**, then **Change password**.
+Do it whenever the password may have ended up somewhere it should not be — a note, a chat, a
+screenshot.
+
+- **You need the current password.** There is no recovery without it, and setup still cannot be
+  run a second time. Enrol a passkey if you want a second way in, and keep recovery codes if you
+  switch the authenticator code on.
+- **A wrong current password is answered exactly like a wrong sign-in**, and counts towards the
+  same lockout. The new password's length is checked first, so a refusal never reveals whether
+  the old one was right.
+- **Every session ends.** The window you made the change in stays signed in with a fresh session;
+  every other browser and device has to sign in again. The confirmation says how many sessions
+  were ended.
+- **The second factor is not asked for again** and is left as it is, recovery codes included —
+  it was checked when this session was opened.
+- **API tokens keep working**, because they do not hang off the password. Anyone who knew the old
+  password could have issued themselves some, so check the token list under **Settings → API &
+  MCP** afterwards and revoke what you do not recognise.
+
+The change is recorded in the audit log as *Password changed* — who, from where, and how many
+sessions it ended — whether it succeeded or not. Neither password appears in it.
+
+Administrator login can be **disabled** for an explicitly trusted local network, with the switch
+on **Settings → General**. Do that only when the service is genuinely unreachable from elsewhere.
+
+### The second factor (TOTP)
+
+Optional, off until switched on, under **Settings → Security**. RFC 6238, any authenticator app.
+
+The design is shaped by one fact: **this is a service you host yourself, with one account and
+nobody to prove your identity to if you are locked out.** So:
+
+- **Enrolment happens in two steps.** Scanning a code does not gate sign-in until a code from it
+  has been accepted once — otherwise scanning badly locks you out by the very act of trying to be
+  safer.
+- **Ten single-use recovery codes** are issued at that same moment, while you are already looking
+  at a screen you are meant to write things down from. They can be re-issued at any time.
+- **The QR code is drawn in the browser** from the `otpauth://` address rather than fetched as a
+  picture, so the shared secret is not sent a second time. The key stays visible for an
+  authenticator without a camera.
+- **The second factor is switched off with the password, not with a code.** A lost device must not
+  be permanent on a service with no support desk.
+- **The prompt appears only after the password was accepted**, so a wrong password discloses
+  nothing about the account.
+
+The seed lives in the encrypted secret store, never in the database, and **never travels in a
+settings backup**.
+
+### Passkeys (WebAuthn)
+
+A passkey is an **alternative to the password, not an addition to it**: the authenticator verifies
+a PIN or a fingerprint before signing, so one step carries both factors.
+
+Several can be enrolled, named and revoked individually. The sign-in screen offers them above the
+password field.
+
+They are **independent** of the second factor in both directions:
+
+- Enrolling a passkey does not switch the code prompt on.
+- Switching the code prompt off does not delete passkeys.
+- The password keeps working alongside both.
+
+So no single loss is unrecoverable.
+
+**A passkey is bound to the external URL configured for the installation**, never to a header the
+caller supplies — that binding is what makes it unphishable. `localhost` is accepted so a fresh
+install works unconfigured; an IP address or a domain with no external URL set is refused with the
+reason and a pointer to the setting, rather than being bound to whatever was claimed. See
+[Reverse proxy](reverse-proxy).
+
+The signature counter is written back after each sign-in, which is what lets a cloned hardware key
+be noticed. A challenge is answerable exactly once.
+
+## Sessions
+
+- Sessions **survive a restart**.
+- They are stored as a **SHA-256 digest of the bearer**, never the bearer itself — so a copied
+  database or a backup hands over nothing usable.
+- Lifetime is **twelve hours from sign-in**, not from last use. An absolute limit puts a floor
+  under how long a stolen session is worth anything.
+- The cookie is `HttpOnly` and `SameSite=Strict`.
+
+**Settings → Security** lists every open sign-in with its device, address, when it was last used
+and when it lapses, with the browser you are sitting at marked as such. Any of them can be ended.
+
+**"Sign out everywhere else"** ends the rest while deliberately keeping yours — an action that
+also signs you out is one nobody can use to check whether it worked.
+
+Signing out is in the sidebar footer, beside the connection indicator.
+
+## Login rate limiting
+
+**The lockout is per address, not per account.** This installation has one account, so counting
+failures and locking it would let anyone who can reach the login form lock *you* out of *your*
+service by failing on purpose.
+
+A second, much gentler counter slows every attempt down while an attack is running — capped at
+**two seconds** and incapable of refusing anyone. Getting the password right clears both.
+
+**A forwarded address is believed only from a proxy that has been named.** With nothing
+configured, the address rDownloader can actually see is the one it uses, and no header can change
+that — otherwise the limit would be bypassed by varying a string the client chooses. See
+[Reverse proxy](reverse-proxy).
+
+## Everything here leaves a record
+
+Sign-ins, refused sign-ins, sign-outs, password changes, a token being used for the first time,
+and every token created, revoked or rescoped are written to the **audit log** — *Audit log* in the sidebar — with
+the actor, the address and the outcome.
+
+A refused sign-in records **the stage that refused**, never the value that was wrong: "password",
+"password and code", "locked out". A log of failed sign-ins that quoted the attempts would be a
+dictionary of near-miss passwords. See
+[Diagnostics and maintenance](diagnostics-and-maintenance).
+
+## Permission areas
+
+Seven areas, one per kind of delegation:
+
+| Area | Reaches |
+| --- | --- |
+| `api:read` | Queue, progress, post-processing and storage status |
+| `api:intake` | Adding links, files and containers |
+| `api:queue` | Controlling queued and running work |
+| `api:config` | Configuration that carries no credential |
+| `api:secrets` | Stored credentials and the resources built on them |
+| `api:admin` | Plugins, setup, reconnect, power, whole-configuration import and export, clearing the log, the audit log and the statistics |
+| `api:metrics` | The Prometheus metrics endpoint, and nothing else |
+
+Every one of the API's **316 operations** declares its area, checked against the OpenAPI document
+in both directions — so a route cannot ship without one and a stale entry cannot linger.
+
+### Two properties that are enforced, not merely intended
+
+1. **Nothing confers `api:secrets` or `api:admin`** — not even administration confers credentials.
+2. **Everything that acts can also look**, because controlling a queue you cannot see is useless,
+   and demanding a second permission for it would only teach people to grant everything.
+
+### `api:metrics` is off the ladder
+
+A scrape target is pasted into a Prometheus configuration and lives there for years, so it is its
+own surface. It reaches the metrics endpoint **alone**; it confers nothing else, nothing but
+`api:*` confers it, and `api:read` does not reach that route either.
+
+### The read surface is deliberately narrow
+
+A token pasted into a status page must not become a way to enumerate the installation. So the
+LinkGrabber, the script and upload destination lists, run histories and the provider table stay
+**out** of `api:read`.
+
+## Issuing a token
+
+**Settings → API & MCP.** Choose the areas the token needs from a list that shows how many operations
+each one reaches, and flags the two — stored credentials and administration — that nothing else
+confers.
+
+**The form opens on reading alone**, because a form that opens on "everything" is a form whose
+default everybody keeps.
+
+The numbers in that preview come from the same table that enforces the permissions, so the figure
+shown while granting cannot drift from the behaviour that later refuses. An unknown permission is
+refused rather than quietly dropped.
+
+The plaintext is shown **once**; only a SHA-256 digest is stored. Tokens are revocable and carry a
+label you choose, and the list records **when each one was last used**, so a token nothing has
+touched for months is visible as such.
+
+Clients that want the header ready to paste — a desktop assistant asking for an environment
+variable, for instance — are offered the complete `Bearer <TOKEN>` form.
+
+`api:*` keeps meaning every area and `api:read` keeps meaning reading, so tokens issued before the
+areas were split keep working unchanged.
+
+### Refusals
+
+A refusal **names the permission that was missing**, as a stable `auth.scope_insufficient` code.
+
+Presenting a browser-capture token on an API route answers *"your credential does not cover this"*
+rather than *"please log in"* — which the holder has already done.
+
+## The event stream follows the same rules
+
+A monitoring token receives queue and progress events and **never** account, proxy, credential or
+plugin changes. A new kind of event is a compile error until somebody decides who may see it,
+rather than defaulting to everyone.
+
+## Capture tokens versus API tokens
+
+They are **strictly separated and cannot be used interchangeably**:
+
+| | Capture token | API token |
+| --- | --- | --- |
+| Issued under | Settings → Desktop client | Settings → API & MCP |
+| Can push links into the LinkGrabber | Yes | With `api:intake` |
+| Can read the capture event stream | Yes | — |
+| Can reach `/api/v1` | No | Yes, within its areas |
+| Can reach `/mcp` | **No** | Yes, with any API area |
+| Can be minted as the other kind | **No** | **No** |
+
+Both are random, revocable, and stored in SQLite only as SHA-256 digests.
+
+## Related pages
+
+- [Reverse proxy](reverse-proxy) — trusted proxies and the external URL
+- [Security and privacy](security-and-privacy)
+- [REST API](rest-api) · [MCP server](mcp-server)
+- [Desktop capture agent](capture-agent)

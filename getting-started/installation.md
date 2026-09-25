@@ -1,0 +1,175 @@
+# Installation
+
+rDownloader ships as a portable archive for Windows, Linux and macOS, and as a container image
+for `amd64` and `arm64`. Nothing needs a system-wide installation: the web interface is compiled
+into the server binary, TLS and SQLite are bundled, and the optional helper tools live in one
+folder beside the executable.
+
+Two programs come out of a release archive:
+
+| Binary | What it is | Needed? |
+| --- | --- | --- |
+| `rdownloader` | The service: download engine, REST API, web interface, scheduler | Always |
+| `rdownloader-capture` | The desktop capture agent: Click'n'Load, clipboard, `.nzb` files | Optional, desktop only |
+
+The Windows and Linux archives also carry a **`VERSION.txt`** at their root, so you can tell which
+build you have without starting it: the version, the commit it was built from (marked `-dirty`
+when the tree had uncommitted changes), the build time in UTC and the platform.
+
+The container image contains the service only. On a NAS or a server, pair the
+[browser extension](browser-extension) or run the capture agent on your desktop
+against the remote service instead.
+
+## Windows
+
+1. Extract the release archive anywhere you have write access — no installer, no registry
+   entries needed.
+2. Run `start-rdownloader.bat`. It starts the service and the capture agent; pass `server` or
+   `capture` to start only one of them.
+3. Open <http://127.0.0.1:8710/> and work through the [setup wizard](first-run).
+4. Run `stop-rdownloader.bat`, then `start-rdownloader.bat` again so the settings take effect.
+
+The EXE files link the MSVC runtime statically, so no Visual C++ redistributable is required, and
+they carry a long-path manifest.
+
+Two messages during startup are **not** failures and need no action: the capture agent has not
+been paired yet, and something already listens on Click'n'Load port `9666` — usually a second
+capture agent from autostart, or JDownloader. Anything else is a real failure, and the batch
+launcher keeps its window open so the reason stays readable. Set `RDOWNLOADER_NO_PAUSE=1` to
+suppress that pause for an unattended run.
+
+## Linux
+
+Extract the archive and use the launchers next to the executables:
+
+```bash
+./start-rdownloader.sh                 # service + capture agent
+./start-rdownloader.sh server          # service only
+./stop-rdownloader.sh capture          # capture agent only
+```
+
+Logs are appended below `logs/`, PID files are kept below `run/`. The official Linux build targets
+`x86_64-unknown-linux-gnu` and is linked against the glibc of the build system.
+
+The capture agent on Linux is always headless — no tray icon is linked in deliberately. Its status
+comes from the systemd user unit that `autostart install` writes.
+
+## macOS
+
+Extract the archive and use the `.command` launchers:
+
+```bash
+./start-rdownloader.command            # service + capture agent
+./stop-rdownloader.command all
+```
+
+Separate builds exist for Intel (`x86_64-apple-darwin`) and Apple Silicon
+(`aarch64-apple-darwin`). The archive also contains `rDownloader Capture.app`, the helper that
+makes `.nzb` file association work; keep it next to `rdownloader-capture`.
+
+## Docker
+
+```bash
+docker compose -f docker/compose.yml up -d
+```
+
+The compose example publishes the service on the host loopback only, adopts the host user through
+`PUID`/`PGID`, and keeps `/config` and `/downloads` as persistent mounts. The image carries the
+external helpers the service shells out to — ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip and
+par2 — so media, streams, unpacking and PAR2 repair work without further setup.
+
+> **`/downloads` is only the fallback destination.** Every path you use as a
+> [storage root](storage-categories-and-rules) has to be mounted as a volume too.
+> Anything written outside a mount lives in the container's writable layer and is lost when the
+> container is recreated. rDownloader flags such a root in the routing view and in the readiness
+> card rather than letting you find out the hard way.
+
+The full deployment guide, including a Synology walkthrough, is
+[Docker and NAS](docker-and-nas).
+
+## Running it at login
+
+The portable launchers are meant for portable operation and testing. For a normal per-user start
+at login, install autostart for each binary separately:
+
+```bash
+rdownloader autostart install
+rdownloader-capture autostart install
+```
+
+Use both on a local desktop. When the service runs on a NAS, configure only the desktop agent
+against the NAS and install only its autostart:
+
+```bash
+printf %s '<TOKEN>' | rdownloader-capture configure --service https://nas.example --token-stdin
+rdownloader-capture autostart install
+```
+
+`--token-stdin` is the documented way to hand the token over. `--token <TOKEN>` still works, but
+an argument is readable by every local user through `ps` or the task manager, and the shell keeps
+it in its history.
+
+**A service address that is neither loopback nor `https` is refused at pairing time**, because the
+capture token rides on every poll and for the whole life of the event stream.
+`--allow-insecure-service` accepts one for a network you vouch for. Pairings made before that rule
+keep working — it is enforced when pairing, not when connecting — and the agent writes a warning
+naming the address on every start until you pair again over `https`.
+
+`autostart remove` on either binary disables future login starts without stopping the process
+that is currently running. Linux uses systemd user units, macOS uses LaunchAgents, and Windows
+uses a windowless per-user launcher.
+
+## Starting the service by hand
+
+```bash
+rdownloader serve \
+  --database data/rdownloader.sqlite3 \
+  --downloads downloads \
+  --listen 127.0.0.1:8710
+```
+
+Every flag has an environment variable:
+
+| Flag | Environment variable | Default |
+| --- | --- | --- |
+| `--database` | `RDOWNLOADER_DATABASE` | `data/rdownloader.sqlite3` |
+| `--downloads` | `RDOWNLOADER_DOWNLOADS` | `downloads` |
+| `--listen` | `RDOWNLOADER_LISTEN` | the `ui_port` setting, else `127.0.0.1:8710` |
+| `--plugin-root` | `RDOWNLOADER_PLUGIN_ROOT` | `data/plugins` |
+| `--bundled-plugins` | `RDOWNLOADER_BUNDLED_PLUGINS` | `plugins/` next to the executable |
+
+`--listen` and `RDOWNLOADER_LISTEN` always win over the `ui_port` setting, so a bad port entered
+in the interface can never lock you out.
+
+## Upgrading
+
+Stop the service, replace the binaries with the new release, and start it again. The database
+migrates itself on the first start, and a bundled plugin **strictly newer** than the installed one
+is installed automatically; the older version stays and can be removed from the plugin list once
+nothing is bound to it. There is no in-app updater in this version.
+
+> **Upgrading to 1.2.0:** the plugin contract is now `rdownloader:plugin@0.8.0`, and plugins built
+> for `0.7.0` no longer load. The bundled ones are replaced by the upgrade, and queued downloads
+> re-resolve by themselves; a third-party plugin has to be rebuilt. The one download that has to
+> be started again is one in progress on a transfer-backend plugin. See
+> [Plugin overview](overview).
+
+Back up `data/` — it holds the database, the encrypted secret store and the installed plugins —
+before replacing anything. See [Backup and restore](backup-and-restore).
+
+## Building from source
+
+Building is documented in the repository, not here: it needs Rust 1.98, Node 24 and npm 11, and
+the web frontend must be built before the first `cargo build` because it is embedded into the
+binary.
+
+## Related pages
+
+- [First run](first-run) — the setup wizard
+- [Docker and NAS](docker-and-nas)
+- [External tools](external-tools) — yt-dlp, ffmpeg and friends
+- [Desktop capture agent](capture-agent)
+
+**Reference in the repository:**
+[`README.md`](https://github.com/degoya/rDownloader/blob/main/README.md) ·
+[`docker/README.md`](https://github.com/degoya/rDownloader/blob/main/docker/README.md)

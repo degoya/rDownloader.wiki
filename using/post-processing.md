@@ -1,0 +1,257 @@
+# Post-processing
+
+Post-processing is everything that happens after the last byte arrives: verifying the payload,
+repairing it, unpacking it, cleaning up, running your script and uploading the result. It is
+modelled on SABnzbd's, and where it deliberately departs, this page says so.
+
+Global settings are under **Settings → Post-processing**; almost every one of them can be
+overridden per category and per package.
+
+## Levels
+
+![Settings → Post-processing & delivery: default level, recursive unpacking, SFV and PAR2 options, scripts directory and timeout, the external RAR tool and the rclone upload](images/screenshots/33-settings-postprocess.png)
+
+Four levels, each including the previous one:
+
+| Level | Does |
+| --- | --- |
+| `None` | Nothing |
+| `+Repair` | PAR2 verification and repair |
+| `+Unpack` | …and extraction |
+| `+Delete` | …and deletion of the source archives |
+
+The level is resolved by inheritance: **package → category → global default**. The global default
+is `+Unpack`.
+
+## The pipeline, in order
+
+1. **PAR2 repair** — see [Usenet and NZB](usenet); recovery volumes are fetched only when a repair
+   needs them, unless **Download all PAR2 volumes** is on
+2. **SFV verification**
+3. **RAR integrity test**
+4. **Extraction**
+5. **Archive deletion**
+6. **PAR2 deletion**
+7. **Cleanup**
+8. **User script**
+9. **rclone upload**
+
+Every step is persisted with its own history, and an interrupted pipeline resumes after a restart
+rather than starting over. Each step records a stable reason rather than a sentence, so what went
+wrong is shown in the language of the interface; the tool's own words travel beside it as detail.
+
+## Verification
+
+### PAR2
+
+For Usenet packages. A main index that cannot be parsed sends verification on to the next member
+of the same set — every `.vol` volume carries the same file descriptions — before the package is
+treated as unrepairable. (SABnzbd calls this `promote_par2`.)
+
+PAR2 files are detected by **content**, not only by extension.
+
+### SFV
+
+Any `.sfv` index found in the package is CRC32-verified **before** extraction, for every package
+kind, not only Usenet. Enabled by default, switchable globally and inheritable or overridable per
+category.
+
+A differing checksum or a missing listed file fails the step, skips extraction and cleanup, and
+fails the package. The step history names the affected files.
+
+### RAR integrity test
+
+`unrar t` or `7z t`, run **only** when neither a PAR2 set nor an `.sfv` index answered whether the
+payload arrived intact. (SABnzbd's `try_rar_check`.)
+
+A missing tool, or an archive whose password is not yet known, is recorded as **skipped** rather
+than as damage.
+
+### What a failed verification blocks
+
+**"Post-process only verified packages"** (SABnzbd's `safe_postproc`) is **on by default** and
+overridable per category. It is the single place where a failed PAR2, SFV or RAR check decides
+whether unpacking, cleanup and plugin steps run at all. Switched off, they run anyway.
+
+**"Post-process anyway"** is a per-package action that runs the pipeline once despite a failed
+verification, without changing the setting. It is the answer to a damaged recovery set sitting
+beside perfectly intact archives — previously that combination locked a package away.
+
+The failed step stays on the record either way, and a user script still receives status `3`.
+
+## Extraction
+
+Supported: **ZIP** (including ZipCrypto and AES), **7z** and **RAR**, plus multi-part RAR, 7z and
+split-ZIP sets.
+
+Extraction runs through a **staging area**; completed contents are then moved into the package
+directory. Live progress is reported for ZIP, 7z, `unrar` and external 7-Zip.
+
+### Passwords
+
+Attempted in this order:
+
+1. A password announced with an [indexer hit](subscriptions) — from the SABnzbd `{{secret}}`
+   marker in the title, or from an indexer that writes a real password where Newznab specifies a
+   `0`/`1`/`2` flag.
+2. The **package password**, set in the LinkGrabber or the import dialog.
+3. The configurable **password list** (`data/passwords.txt` by default).
+4. `{{password}}` in the NZB file name.
+
+The Newznab flag stays a flag: stored as a password it would make every unpack start with a wrong
+one. The `{{secret}}` marker never reaches the package name, so the password does not stand in
+plain text in the LinkGrabber and the queue. A package password survives its own leading or
+trailing whitespace: the trimmed form is tried as a second candidate, and the password list is the
+one place that trims.
+
+### When unpacking fails
+
+**A failure says what failed.** The verdict follows the unpacker's exit code, not a search for the
+word "password" in its output — which used to turn a checksum error, a truncated volume and a
+rejected command line alike into "wrong password". Where the exit code genuinely cannot decide,
+the message says **"wrong password or damaged data"** rather than picking one, and damaged data
+stops the pointless retry through the rest of the password list.
+
+A destination that refuses the file has its own reason too, which is not a password problem and no
+further password will change it.
+
+Two smaller things worth knowing if an archive opens by hand but not in the service:
+
+- The service now sets its own character encoding explicitly before either unpacker starts. A
+  service started without one runs under a locale in which the same password bytes become
+  different characters — which is exactly the shape of "it works when I unpack it myself".
+- The configured `unrar` executable is checked against the tool actually selected before anything
+  runs, because unrar's own syntax sent to 7-Zip makes `-p-` mean *the password is a hyphen* and
+  produces a wrong-password verdict for a correct password.
+
+**Every run of `unrar` or `7z` is written to the log** with the tool, its arguments and its exit
+code, so a failure can be read back exactly as it was called. The password appears as `-p***`,
+never in clear.
+
+**RAR archives unpack under Windows into a folder whose path contains a space.** Up to 1.2.0 that
+failed with `extract.cannot_write`, single- and multi-volume alike, while the integrity test
+before it passed; Linux and 7-Zip were not affected. The destination now travels as `unrar`'s
+`-op` switch, which is why an **`unrar` older than 6.10 is refused** with `extract.tool_too_old`
+rather than run. The `unrar` shipped with the Windows and Linux packages is 7.23; an older one can
+only come from **External RAR tool** or `PATH`. A password containing `"` now also reaches `unrar`
+under Windows exactly as typed.
+
+Long release names no longer push a Windows path past its limit before extraction has contributed
+anything, and an archive bomb is stopped **while** it unpacks rather than after the disk is
+already full.
+
+### Safety limits
+
+| Limit | Default |
+| --- | --- |
+| Maximum archive entries | 20,000 |
+| Maximum extracted size | 100 GiB |
+
+### Recursive extraction
+
+Archives found **inside** extracted archives can be unpacked too, capped at three additional
+passes. **Disabled by default**, configurable globally and per category.
+
+Successfully extracted inner archives are always removed. Recursive extraction is **disabled for
+torrent packages**, to protect payloads that may still be seeding.
+
+## Deleting the PAR2 recovery set
+
+Optional, **off by default**, switchable globally and per category. It runs **after unpacking**,
+not after the repair — deliberately: PAR2 verification comes first, so discarding the data at
+repair time would leave a package whose extraction then failed with nothing to repair from.
+
+A "set" is the main index plus its volume siblings, matched on the shared stem, so a second
+release in the same folder keeps its own.
+
+## Cleanup
+
+A configurable list of file extensions to remove, plus optional removal of small **sample** files
+(threshold 300 MiB by default). Both are inheritable per category.
+
+## User scripts
+
+Scripts live in the scripts directory — `scripts/` next to the database by default, configurable
+in Settings. **Only scripts from this directory can be selected.**
+
+They are executed **without a shell**:
+
+- **Unix** — executable files, `.sh`, `.py`
+- **Windows** — `.bat`, `.cmd`, `.ps1`, `.py`, `.exe`
+
+### Arguments (SABnzbd-compatible, positional)
+
+| # | Value |
+| --- | --- |
+| 1 | Final directory of the package |
+| 2 | Original package name |
+| 3 | Clean package name |
+| 4 | *(empty)* |
+| 5 | Category |
+| 6 | *(empty)* |
+| 7 | Status — `0` ok, `1` download failed, `2` unpack failed, `3` verification failed |
+
+### Environment variables
+
+| rDownloader | SABnzbd alias | Content |
+| --- | --- | --- |
+| `RD_FINAL_DIR` | `SAB_COMPLETE_DIR` | Final directory of the package |
+| `RD_PACKAGE_NAME` | `SAB_FILENAME` | Package name |
+| `RD_CLEAN_NAME` | `SAB_FINAL_NAME` | Clean package name |
+| `RD_CATEGORY` | `SAB_CAT` | Category |
+| `RD_STATUS` | `SAB_PP_STATUS` | Status code, as above |
+| `RD_PACKAGE_ID` | `SAB_NZO_ID` | Package id |
+| `RD_KIND` | — | Package kind (HTTP, Usenet, …) |
+| `RD_SCRIPT_DIR` | `SAB_SCRIPT_DIR` | Scripts directory |
+
+### Timeout, output and exit status
+
+- The timeout is configurable; the default is **3,600 seconds**. A script that exceeds it is
+  terminated.
+- `stdout` and `stderr` are captured and stored in the package's step history.
+- A non-zero exit status marks the script step as failed, but the package still completes —
+  unless an earlier repair or unpack step already failed.
+
+The same sandbox is reused by the [reconnect script and the queue-completion
+script](bandwidth-and-power).
+
+## Upload
+
+An optional final step through `rclone`, using either `copy` or `move`, configured globally or per
+category.
+
+Uploading through a **storage plugin** is the other route: the bundled `webdav-storage` plugin
+uploads a finished package to a WebDAV destination, verifying each file before the local copy is
+deleted. See [Bundled plugins](bundled-plugins).
+
+## Plugin steps
+
+Post-processing plugins add steps of their own. Three are bundled: SHA-256 and MD5 sidecar
+verification, and a file-name tidier that replaces spaces with dots. Enable them under
+**Settings → Post-processing**.
+
+## Controls
+
+- The **post-processing queue** is visible in the Downloads view, with live progress per package.
+- **Manual extraction** of completed packages and archives is available at any time.
+- **Downloads can be paused while post-processing runs** — on by default
+  (`pause_during_postprocess`), so a repair is not competing with the queue for disk throughput.
+- [Quiet hours](bandwidth-and-power) postpone repair, unpacking and uploads without touching
+  downloads.
+
+## Category overrides
+
+Per category you can override: post-processing level, script, cleanup list, SFV verification,
+"post-process only verified packages", PAR2 deletion and upload target.
+
+## Related pages
+
+- [The download queue](download-queue)
+- [Storage, categories and rules](storage-categories-and-rules)
+- [Usenet and NZB](usenet) — where PAR2 matters most
+- [Bandwidth and power](bandwidth-and-power) — quiet hours
+- [External tools](external-tools) — `unrar`, `7z`, `par2`, `rclone`
+
+**Reference in the repository:**
+[`docs/postprocessing.md`](https://github.com/degoya/rDownloader/blob/main/docs/postprocessing.md),
+which also lists what was and was not taken over from SABnzbd.

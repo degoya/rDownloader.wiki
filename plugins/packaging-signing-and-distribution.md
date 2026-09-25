@@ -1,0 +1,119 @@
+# Packaging, signing and distribution
+
+A `.rdplug` package is a manifest, a WebAssembly component, optional translations, and an Ed25519
+signature. This page covers producing one and getting it to users.
+
+## Generating a key
+
+```bash
+rdownloader plugin keygen --output ./keys --role plugin
+```
+
+`--role` takes `plugin`, `release`, `tool-manifest`, `repository` or `site-rules`. For a plugin
+you want `plugin`. A key trusted for one role signs nothing under another, so the choice is not
+cosmetic.
+
+Keep the private key in your secret store, **not** in version control. The scaffold from
+`rdownloader plugin new` writes one into `plugin-signing.key` to get you started — move it out
+before you commit anything.
+
+## Packaging
+
+```bash
+rdownloader plugin package \
+  --manifest manifest.toml \
+  --component target/wasm32-unknown-unknown/release/myhoster.wasm \
+  --locales locales \
+  --key plugin-signing.key \
+  --output myhoster.rdplug
+```
+
+`--key` can be omitted when **`RDOWNLOADER_PLUGIN_SIGNING_KEY`** holds the PEM text — which is how
+the CI workflow signs.
+
+`--development` writes an **unsigned** package instead. Only `serve --plugin-development-mode` and
+`verify --development-mode` accept one, so it is for a local test and never for a release.
+
+## Verifying
+
+```bash
+rdownloader plugin verify myhoster.rdplug
+rdownloader plugin verify myhoster.rdplug --trusted-key KEY_ID=BASE64
+rdownloader plugin conformance myhoster.rdplug --json
+```
+
+`verify` checks the signature against the trusted keys. `conformance` answers whether this
+application would actually run the package — the check to pass before publishing.
+
+`--no-default-plugin-key` drops the compiled-in release key from consideration;
+`--development-mode` accepts an unsigned package.
+
+## Installing
+
+```bash
+rdownloader plugin install myhoster.rdplug --root data/plugins
+```
+
+Or through the web interface under **Settings → Plugins**, from a URL or an upload.
+
+## Key management
+
+```bash
+rdownloader plugin keys list
+rdownloader plugin keys trust --from-package myhoster.rdplug [--yes]
+rdownloader plugin keys revoke <KEY_ID>
+```
+
+A user installing your package for the first time is shown your key's **fingerprint** and asked to
+approve it. Publish that fingerprint somewhere they can compare it against.
+
+### Rotation and withdrawal
+
+Trust roots carry a **role** and an optional **expiry**, so rotating a key is an entry with an
+overlap window — not a moment where everything signed with the old key stops being trusted.
+
+**An individual artefact can be withdrawn by its digest** without revoking the key that signed it.
+Revoking a key takes down every artefact that author ever signed, which is almost never what you
+want for one bad build.
+
+## The digest framing never changes
+
+The length-prefixed digest framing is pinned by a byte-literal test. Every `.rdplug` already
+published keeps verifying, forever — which is why it is not something a release is allowed to
+adjust.
+
+## CI
+
+The SDK ships a **reusable CI workflow template** that builds the component, runs the import check,
+packages, signs from `RDOWNLOADER_PLUGIN_SIGNING_KEY` and runs conformance. Point your repository
+at it rather than reassembling the steps.
+
+## Distribution
+
+Third parties can publish standalone resolvers for new hosters and multihosters **without changing
+the core repository**. Provider metadata and translations travel in the package.
+
+Distribution today is a file: publish the `.rdplug` and its key fingerprint, and users install it
+from a URL or an upload. There is **no plugin repository or in-app catalogue in this version**.
+
+## A checklist before publishing
+
+1. `cargo test` passes in the scaffold's own tests.
+2. `cargo component build --release --target wasm32-unknown-unknown` succeeds.
+3. The import check passes — nothing outside `rdownloader:plugin`.
+4. `locales/en.json` exists.
+5. The manifest asks for **exactly** the capabilities you use, with the narrowest domain
+   allowlist that works.
+6. `rdownloader plugin conformance <package> --json` is clean.
+7. The key fingerprint is published somewhere users can compare it.
+
+## Related pages
+
+- [Developing a plugin](developing-a-plugin)
+- [Installing and trust](installing-and-trust)
+- [Plugin overview](overview)
+- [Command line client](command-line-client)
+
+**Reference in the repository:**
+[`docs/plugins.md`](https://github.com/degoya/rDownloader/blob/main/docs/plugins.md) ·
+[`sdk/`](https://github.com/degoya/rDownloader/tree/main/sdk)

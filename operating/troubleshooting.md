@@ -1,0 +1,147 @@
+# Troubleshooting
+
+Symptom first. Each entry names the likely cause and the page that explains it properly.
+
+Before working through a symptom, look at **Settings → System**: the readiness card names most
+misconfigurations directly, and `rdownloader doctor` names the rest.
+
+## Starting up
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `rd-api` fails to build from source | The web frontend was not built first. It is embedded at compile time. |
+| The Windows launcher says the capture agent is not paired | Not a failure. Pair it under **Settings → Desktop client**, or ignore it if you do not use the agent. |
+| The Windows launcher says port 9666 is busy | Not a failure. A second capture agent from autostart, or JDownloader, has the Click'n'Load port. Decide which should keep it. |
+| The launcher window closes before you can read the error | Only for a *real* failure it stays open. `RDOWNLOADER_NO_PAUSE=1` suppresses that pause. |
+| The container never becomes healthy | The first start takes about a minute for plugin installation. Wait for `rDownloader listening` in `docker logs`. |
+| A wrong UI port locked me out | It cannot. `--listen` and `RDOWNLOADER_LISTEN` always override the `ui_port` setting. |
+| A settings page is not where it used to be | The settings are grouped into six rubrics now, each page with an address of its own. The overview at **Settings** lists all of them; old `?tab=` links still resolve. See [Defaults and limits](defaults-and-limits). |
+
+## Nothing downloads
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Everything sits in *Queued* | Check the global **Start all / Pause all** state, and the active-files limit (default 3). |
+| Entries are *Blocked* with a service reason | That transfer service is switched off under **Settings → Services**. Switching it back on returns them to the queue. |
+| Entries are *Blocked* with `storage.capacity_blocked` | The storage root is below its free-space threshold. Free space, then release it — the block is persisted and survives a restart. See [Storage, categories and rules](storage-categories-and-rules). |
+| Downloads never start after a certain hour | A [bandwidth profile](bandwidth-and-power) or an exhausted traffic budget. The status names which limit applies. |
+| The queue is held with a battery or metered reason | [Power settings](bandwidth-and-power) are holding it deliberately. |
+
+## Hosters and captchas
+
+| Symptom | Cause and fix |
+| --- | --- |
+| A free download waits a long time | One free download at a time per hoster, by design — a second would break the first one's session. See [Hosters and accounts](hosters-and-accounts). |
+| Every free link of one hoster is held back | An IP block. It clears when the hoster says so, or after 15 minutes when it names no duration. Premium downloads are unaffected. |
+| A widget captcha shows a hint instead of a picture | reCAPTCHA, hCaptcha and Turnstile are bound to the hoster's domain and are never rendered inside rDownloader. Either a configured solver answers it, or you answer it yourself through the [browser extension](browser-extension), which opens the hoster's own page. |
+| A widget captcha is waiting and the extension never offers it | The extension polls every 30 seconds and only once paired. Check the pairing in its options, and that the prompt reports an extension as connected. |
+| An account test ends with "showed no captcha in your browser" | The browser is most likely signed in at that hoster already, so the login page skipped its form and there was no captcha to answer. Take the session over with **Take over from browser** at the account, or sign out of the hoster in the browser and test again. See [Hosters and accounts](hosters-and-accounts#taking-a-session-over-from-the-browser). |
+| Saving a cookie profile or account cookies is refused | A cookie is set for a public suffix such as `com`, or for a domain outside the profile's host. Nothing was stored; export the cookies for the site itself. See [Where a cookie may go](security-and-privacy#where-a-cookie-may-go). |
+| The solver refuses | Test the key under **Settings → Captcha & solver** — it reports the balance or a translated reason. A rejected key or empty balance stops the attempt rather than quietly asking you. |
+| A captcha vanished after a restart | Waiting captchas are held in memory only. The download returns to the queue and raises a fresh challenge. |
+| A link is refused with `plugin.address_carries_marker` — *the address contains a credential placeholder* | The address contains `{{`, as written or percent-encoded, which a plugin could have filled with an account's credential. Refused on purpose since 1.2.1, before any plugin sees it; a link check shows it as unknown. A genuine link does not carry one — check where it came from. See [A credential placeholder counts only where the plugin wrote it](security-and-privacy#a-credential-placeholder-counts-only-where-the-plugin-wrote-it). |
+| The finished file is a hoster's landing page | It is not — a plugin-resolved link answering with markup fails with `download.not_a_file`, quoting the hoster's wording. |
+| An account's provider disappeared | Its plugin was uninstalled. The account stays editable so you can switch it off; a provider exists exactly while its plugin does. |
+
+## Media, galleries and streams
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Only progressive formats are offered | `ffmpeg` and `ffprobe` are not both available. Without them nothing can be merged. See [External tools](external-tools). |
+| A capability is blocked with `media.tool_incompatible` | The tool is below the tested floor or on the known-bad list. The error names the tool, version, minimum and capability. |
+| A tool version reads as `unknown` | It could not be parsed — an FFmpeg git build, for instance. That **never** blocks anything. |
+| A media link is refused when queued: "no format selected that can be downloaded" | The page offered nothing to choose from — no downloadable format, or video without a single audio track. Check the link again or remove it. A page that merely names no codecs is not this case; it offers **Best**. |
+| A format selection matches nothing | The selector shows how many formats each criterion would keep on its own, which tells you which one is the problem. |
+| A stream is refused as DRM-protected | It is. Ordinary AES-128 encryption is not DRM and works. |
+| A subtitle or chat sidecar is missing | Recorded with the reason. Subtitles and live chat are unsupported for recordings: streamlink passes the muxed stream through. |
+| A private page downloads the public version | It should not — a pinned cookie profile that is disabled, expired or scoped elsewhere fails the download instead. Check the profile. |
+
+## Usenet
+
+| Symptom | Cause and fix |
+| --- | --- |
+| NZB downloads do not start | No NNTP server is configured, or none is enabled. **Settings → Usenet**, then **Test**. |
+| An NZB is refused | Over the 64 MiB limit, or already in the history as a duplicate. Delete the history entry to import it again. |
+| PAR2 repair says the set is unusable | A main index that will not parse is retried against its `.vol` siblings before the package is given up on. If all of them fail, the recovery set is genuinely damaged. |
+| Unpacking fails with `extract.tool_too_old` | The `unrar` in use is older than 6.10. Point **External RAR tool** under **Settings → Post-processing & delivery** at a current one, or remove the old binary from `PATH`; the packages ship 7.23. See [External tools](external-tools). |
+| A package is stuck after a failed verification | "Post-process only verified packages" is on. Use **Post-process anyway** on the package to run the pipeline once without changing the setting. |
+
+## Torrents
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Nothing is uploading | Data sharing is **off by default**, at the engine. Switch it on deliberately under **Settings → BitTorrent**. |
+| An option is disabled in the interface | The embedded engine does not support it. `GET /api/v1/torrents/capabilities` says what it can do. |
+| Files in one priority tier download together | File priorities are emulated by opening one tier at a time; within a tier they are concurrent. |
+| A web seed is listed but never used | BEP 19 web seeds are parsed and displayed but never fetched. |
+| All torrents paused themselves | The kill switch — the bound network interface disappeared. They resume when it returns. |
+| A deleted torrent's folder keeps coming back | Fixed in 1.2.3: every removal takes the torrent out of the engine's session, and orphaned session entries are dropped at start. On an older version, stop the service and remove the torrent's entry from `session.json` in `data/torrent-session/`, together with its `<info hash>.torrent` and `.bitv` files there. The folder itself stays until you delete it. See [BitTorrent](torrents#removing-a-torrent). |
+
+## Remote transfers
+
+| Symptom | Cause and fix |
+| --- | --- |
+| An SFTP server is blocked with a fingerprint | Unknown host key. Compare the `SHA256:` fingerprint and confirm it once. |
+| An SFTP server is blocked with **two** fingerprints | The key changed. This is never accepted automatically — a rebuilt server and an interception look identical from here. |
+| A resume is refused and the partial file kept | Size or modification time moved. That is the safe outcome; restart the transfer. |
+| An FTP transfer says a restart is needed | The server refuses `REST`, or a WebDAV server has no `Accept-Ranges`. |
+
+## Signing in and access
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Signing in works, then the login screen returns | The session cookie is `Secure` on a plain-HTTP deployment, so the browser drops it. Set `cookie_security`. See [Reverse proxy](reverse-proxy). |
+| Everyone shares one rate limit; one address for every session | No trusted proxy configured, so the proxy's address is treated as the client's. |
+| The page loads blank under a sub-path | The mount point is not configured. Set `external_url` including the path. |
+| Passkeys are refused | Without `external_url`, passkeys work only at `http://localhost:<port>` — not at `127.0.0.1`, because a relying party id must be a domain. |
+| Passkeys stopped working after a move | Changing `external_url` invalidates them. The password still signs in; enrol them again. |
+| I lost my authenticator | Use a recovery code, or switch the second factor off with your password. |
+| I want to change the administrator password | **Settings → Security → Administrator password**, with the current one. Every other session ends; API tokens keep working, so review them. |
+| I forgot the administrator password | There is no recovery without the current password. A passkey still signs you in, but changing the password needs the current one. |
+| Pairing the capture agent over the network is refused | A non-loopback address must be `https`, or pairing needs `--allow-insecure-service`. The token rides on every poll, so it must not travel in the clear. |
+| An MCP client's token is always refused | Two `Authorization` header sources — only the first is read. Configure exactly one. |
+| An API call answers `auth.scope_insufficient` | The token lacks that permission area. Add the missing area to the token in the token list (areas can be changed after issue), or issue one with it. |
+| A capture token does not work on the API | By design. Capture and API tokens are strictly separated. |
+
+## Docker
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Permission errors on every write | `PUID`/`PGID` do not match the folder owner on the host. |
+| A storage root is badged **NOT PERSISTENT** | The path is not mounted. Add a volume before downloading anything you want to keep. |
+| Schedules fire at the wrong time | `TZ` is unset, so the container runs on UTC. |
+| No hoster resolvers | The startup log says `no bundled plugin packages found`. |
+
+## Plugins
+
+| Symptom | Cause and fix |
+| --- | --- |
+| A plugin is listed as incompatible | Built for an older contract, or asking for a permission this version does not know. The reason is shown rather than the plugin being ignored. |
+| A disabled plugin is still listed | Deliberate — so it can be switched back on. It takes effect on the next start. |
+| Two versions of one plugin are installed | Installing never removes the older one; the highest SemVer wins at load time. |
+
+## Diagnostics
+
+| Symptom | Cause and fix |
+| --- | --- |
+| The log viewer says records were dropped | The store could not keep up. Nothing stalled because of it — logging is deliberately allowed to lose records rather than hold up a download. Lower `RUST_LOG` if it keeps happening. |
+| A log line you expected is missing | The store sees exactly what stderr sees, and `trace` is never stored. Raise `RUST_LOG` and reproduce. |
+| Creating a diagnostic bundle is refused as stale | The inventory changed between the preview and the approval. Draw the preview again and approve that one. |
+| A bundle cannot be written | No data directory is configured; there is nowhere to put it. |
+| An entry disappeared from the audit log | Only retention removes records, oldest first and whole. Nothing else deletes one. |
+
+## Still stuck
+
+1. `rdownloader doctor` — see [Diagnostics and maintenance](diagnostics-and-maintenance).
+2. Read the [log viewer](diagnostics-and-maintenance), filtered to the correlation id of the work
+   that failed, or raise the log level with `RUST_LOG`.
+3. Check [Defaults and limits](defaults-and-limits) — the behaviour may be a documented default.
+4. Read the [FAQ](faq).
+5. Create a [diagnostic bundle](diagnostics-and-maintenance) before asking someone else to look.
+
+## Related pages
+
+- [Diagnostics and maintenance](diagnostics-and-maintenance)
+- [Defaults and limits](defaults-and-limits)
+- [Transfer states](transfer-states)
+- [FAQ](faq)

@@ -1,0 +1,299 @@
+# MCP server
+
+rDownloader carries a built-in [Model Context Protocol](https://modelcontextprotocol.io) server at
+**`/mcp`**, over Streamable HTTP, on the same port as the web interface. An AI assistant — Claude
+Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
+through it.
+
+It exposes **162 tools**.
+
+## Setting it up
+
+![Settings → API & MCP: creating an API token for chosen permission areas, beside two active tokens](images/screenshots/45-settings-mcp.png)
+
+Create an API token under **Settings → API & MCP**, or during the
+[setup wizard](first-run). It is shown once and stored only as a SHA-256
+digest.
+
+```bash
+claude mcp add --transport http rdownloader http://127.0.0.1:8710/mcp \
+  --header "Authorization: Bearer <TOKEN>"
+```
+
+### Clients configured through a dialog
+
+Clients that ask for the header value rather than a command line — the ChatGPT desktop app among
+them — often want an environment variable holding it. **That variable must contain the complete
+`Bearer <TOKEN>`**, and the token panel offers it in exactly that form, ready to copy.
+
+> **Configure exactly one source for the `Authorization` header.** When a client sends two, only
+> the first is read — so a correct token in second place never arrives, and the refusal is
+> indistinguishable from a wrong token.
+
+#### ChatGPT Desktop on Windows
+
+Create a Windows user environment variable:
+
+- Name: `RDOWNLOADER_AUTH_HEADER`
+- Value: `Bearer <NEW_TOKEN>`
+
+Then in `%USERPROFILE%\.codex\config.toml`:
+
+```toml
+[mcp_servers.rdownloader]
+url = "http://127.0.0.1:8710/mcp"
+env_http_headers = { Authorization = "RDOWNLOADER_AUTH_HEADER" }
+enabled = true
+default_tools_approval_mode = "prompt"
+```
+
+### When a token is refused
+
+A refused token is logged. The line names what arrived — no header, a non-bearer header, an empty
+bearer (an environment variable that did not resolve), several `Authorization` headers, an unknown
+digest, or a token holding no API scope — together with the **first eight characters of the
+token's SHA-256 digest**, which is what the token store holds, so the line can be matched against
+the token list.
+
+The token itself is never written to the log. Raise the level with `RUST_LOG=rd_api=warn` if the
+default filter has been narrowed.
+
+## The tools
+
+**Everything the interface can do, the toolbox can do too** — with a listing tool first wherever
+an action needs an id, so an assistant never has to guess one. What stays out is listed under
+[What is deliberately not a tool](#what-is-deliberately-not-a-tool).
+
+### Downloads and the queue (7)
+
+`add_downloads` · `list_downloads` · `get_download` · `control_downloads` (pause/resume/cancel/
+remove) · `get_status_summary` · `list_packages` · `delete_packages`
+
+### Queue order, renaming and unpacking (10)
+
+`reorder_packages` · `reorder_downloads` · `rename_download` · `update_package` ·
+`update_packages` · `rename_package_folder` · `clear_finished_packages` · `extract_downloads` ·
+`extract_packages` (unpack on demand) · `get_package_postprocess`
+
+### LinkGrabber (4)
+
+`collect_links` · `check_links` · `list_collector` · `enqueue_collector`
+
+> **Hoster links go through the LinkGrabber flow** — `collect_links` → `check_links` →
+> `enqueue_collector`. Direct HTTP(S) and magnet links go through `add_downloads`.
+
+### LinkGrabber, link by link (14)
+
+`list_candidates` first, for the ids every other tool here takes. Then: `update_candidate`
+(file name, media variant) · `move_candidates` · `reorder_candidates` · `delete_candidates` ·
+`clear_linkgrabber` · `enqueue_candidate` (one link on its own) · `get_candidate_details` (a media
+link's formats, a torrent's files, a directory listing) · `set_candidate_plan` ·
+`preview_candidate_media` · `resolve_candidate_torrent` · `set_candidate_mirror` ·
+`get_mirror_preference` · `set_mirror_preference`
+
+### LinkGrabber packages and NZB review (10)
+
+`update_collector_package` · `update_collector_packages` · `delete_collector_package` ·
+`regroup_collector` · `reorder_collector` · `list_nzb_imports` · `get_nzb_import` ·
+`update_nzb_import` · `enqueue_nzb_import` · `delete_nzb_import`
+
+### Container files (3)
+
+`import_container` · `import_torrent` · `import_nzb` — hand a `.dlc`/`.rsdf`/`.ccf`, a `.torrent`
+or an `.nzb` to the LinkGrabber, the file as base64 in `content`. Each answers and refuses exactly
+as the upload in the interface does, and costs `api:intake`. A file of up to **48 MiB** fits; a
+larger one is refused with `container.too_large` rather than truncated. An NZB lands in review
+like an uploaded one, and the NZB review tools above queue it from there — it no longer waits for
+a person.
+
+### Torrents (8)
+
+`get_torrent_details` (the panel's read-outs, one `view` each) · `set_torrent_file_plan` ·
+`update_torrent_trackers` · `set_torrent_seeding` · `stop_seeding` · `set_category_seeding` ·
+`get_torrent_engine` · `list_network_interfaces`
+
+### Remote jobs (5)
+
+`list_remote_job_providers` (which providers can take a job) · `list_remote_jobs` · `submit_remote_job` (a magnet, an address, or a `.torrent`/`.nzb` as base64
+in `container`, at most 16 MiB) · `choose_remote_job_entries` · `forget_remote_job` (removes the
+entry from this installation's list only). **Deleting a job at the provider is deliberately not a
+tool** — see below. See [Remote jobs](remote-jobs).
+
+### Statistics, logs and the audit log (3)
+
+`get_transfer_stats` · `list_log_records` · `list_audit_records`, with the filters the views offer.
+
+### Clearing stored records (4)
+
+`get_data_reset_preview` (how many records each store holds) · `clear_log_records` ·
+`clear_audit_records` · `clear_transfer_stats`. Each costs `api:admin`, and each clear is refused
+unless the call carries `confirmed: true` — the argument is the statement the dialog makes in the
+interface. See
+[Clearing logs, audit records and statistics](diagnostics-and-maintenance#clearing-logs-audit-records-and-statistics).
+
+### Site rules (7)
+
+`list_site_rules` · `set_site_rule_enabled` · `set_site_rule_group_enabled` ·
+`create_site_rule` · `update_site_rule` · `delete_site_rule` · `test_site_rule` (tries a rule
+against a live page without storing it). Shipped rules can be switched off, not edited or deleted.
+
+### Post-processing, external tools and storage (8)
+
+`list_postprocess_options` · `list_postprocess_queue` · `update_category_postprocess` ·
+`list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
+`get_storage_capacity` · `resume_storage_target`
+
+### Settings, plugins and automations (16)
+
+`get_settings` · `update_settings` · `list_configuration` · `list_automations` ·
+`toggle_automation` · `create_automation` · `update_automation` · `delete_automation` ·
+`list_automation_runs` · `list_automation_versions` · `get_automation_vocabulary` ·
+`dry_run_automations` (evaluates triggers and conditions, runs nothing) · `set_plugin_enabled` ·
+`uninstall_plugin_version` · `list_plugin_executions` (a plugin's run history) ·
+`get_plugin_messages` (the installed plugins' message catalogue)
+
+### Power, reconnect and diagnostics (5)
+
+`get_power_status` · `cancel_power_action` (stops a running countdown; no tool starts one) ·
+`get_reconnect_status` · `get_metrics` (the Prometheus text, costs `api:metrics`) ·
+`preview_diagnostic_bundle` (what the bundle would contain; writing it is not a tool, see below)
+
+### Credentials (11)
+
+Create, update and delete for **accounts**, **proxy profiles** and **Usenet servers**, plus
+`list_usenet_servers` and `list_account_hosters` (the hosters an account covers, costs
+`api:secrets`). Metadata only — see below.
+
+### Routing (8)
+
+Create, update and delete for **categories** and **category rules**, plus `list_category_rules`
+and `test_category_regex` (tries a pattern against sample names).
+
+### Storage and watched folders (7)
+
+Create, update and delete for **storage roots** and **hotfolders**, plus `list_hotfolders`.
+
+### Notifications (10)
+
+Create, update, delete and list for **notification targets** and **notification rules**, plus
+`list_notification_deliveries` (the delivery history) and `list_notification_destinations` (the
+kinds of destination there are).
+
+### Intake (8)
+
+Create, update, delete and list for **subscriptions** and **stream channels**. A subscription's
+view in the LinkGrabber, its autoplay and its card aspect ratio are fields like any other
+(`view`, `autoplay`, `card_ratio`).
+
+### Subscription review (8)
+
+`get_subscription_review_summary` · `list_subscription_items` · `list_subscription_runs` ·
+`set_subscription_enabled` · `poll_subscription` (poll now) · `review_subscription_item` ·
+`review_pending_subscription_items` · `clear_subscription_history`. An indexer hit's address
+carries the indexer's key, so every address in these answers comes back masked.
+
+### Recording schedules (6)
+
+`list_stream_schedules` · `create_stream_schedule` · `update_stream_schedule` ·
+`delete_stream_schedule` · `list_stream_runs` · `record_stream_now`
+
+## What is deliberately not a tool
+
+Every capability of the interface is listed with a decision: **69 capabilities, 51 covered, 18
+left out**, each with its reason. **Twelve stay out for one reason**, a line the project holds: a tool
+that hands out a secret, takes one in, gives a consent, or changes something outside this machine
+irreversibly is not offered. That rules out signing in and API tokens, signing in at a provider,
+testing a stored credential, remote logins and trusted host keys, solving captchas, consenting to
+replay a paid link, importing or exporting a whole area, plugin installation and trust, and
+deleting a remote job at the provider — which is why `forget_remote_job` is a tool and discarding
+the job is not. The same line keeps out three parts of capabilities that are otherwise tools:
+
+- **Approving a diagnostic bundle.** Writing it takes the person's approval that they saw what
+  goes in, so `preview_diagnostic_bundle` is a tool and writing and fetching the bundle are not.
+- **Probing an indexer's capabilities.** The probe is the indexer's key test, or takes a new key
+  in; the rest of a subscription's review is a tool.
+- **Reconnecting on demand.** It changes the public address, outside this machine and for good;
+  `get_reconnect_status` is a tool.
+
+The rest follow from that line, repeat a tool that exists — one download's own pause route, the
+per-second rate series behind a chart — or are not something a person does at all, such as the
+desktop agent's own contract or the public health probe, whose answer is already in the MCP
+handshake.
+
+The table is enforced by the test suite, so a new REST route cannot arrive without a decision.
+It lives in the repository as
+[`crates/rd-api/src/mcp/coverage.rs`](https://github.com/degoya/rDownloader/blob/main/crates/rd-api/src/mcp/coverage.rs).
+
+## How the tools behave
+
+**Update tools merge** onto the stored row rather than replacing it, so changing one field leaves
+the rest alone. A `clear` list names the fields to reset to their inherited default.
+
+**Destructive tools are named individually** — `delete_category`, `delete_account`,
+`uninstall_plugin_version` — and say in their description what they destroy. There is no generic
+`delete`.
+
+**Supported providers stay read-only**, because there is no write path behind them to mirror.
+
+MCP tools use the same application logic, validation and error codes as REST.
+
+## No tool takes or returns a credential
+
+A password, API key or cookie jar is entered in the **web interface**. A tool call carrying one is
+refused with `request.credential_rejected`.
+
+The workflow is: create the row over MCP, fill in its secret in the interface.
+
+**Addresses in a tool's answer are masked.** Every answer — result, tool error and refusal —
+passes one mask on its way out: in every address, the values of credential parameters such as an
+indexer's `apikey`, a tracker's `passkey` or a `token` are replaced, the names kept. So a
+LinkGrabber row that came from an indexer hit no longer hands the indexer's key to the model
+through `list_collector` or `list_candidates`. Ids and everything else come out unchanged. One
+form is not masked yet: the classic Newznab link that carries the key as `r=` inside the path.
+
+This is what makes it safe to give an assistant the configuration without giving it your hoster
+passwords.
+
+## Permissions
+
+**Every tool costs the permission its REST route costs**, read from the same table — so a tool is
+never cheaper than the endpoint underneath it, and the check happens at one point rather than in
+a hundred and sixty-two places.
+
+| Tool | Costs |
+| --- | --- |
+| `list_downloads` | `api:read` |
+| `delete_packages` | `api:queue` |
+| `delete_category` | `api:config` |
+| `delete_account` | `api:secrets` |
+| `uninstall_plugin_version` | `api:admin` |
+
+`list_configuration` costs what the section it is asked for costs: `categories` is `api:config`,
+`accounts` is `api:secrets`, `plugins` is `api:admin` — reading the categories and reading the
+accounts are not the same request.
+
+A refused call carries the same stable `auth.scope_insufficient` code the REST layer returns.
+
+**So an assistant can be given the queue without also being given every stored credential.**
+
+### A read-only assistant
+
+Switch on **Read-only token** when creating one and it receives `api:read` instead of `api:*`. It
+may read the download list and summary, packages and their post-processing, the post-processing
+queue, storage capacity, the media tool status, and `/api/v1/events` reduced to queue and progress
+events.
+
+Everything else — intake, queue control, configuration, credentials and `/mcp` itself — answers
+`403 auth.scope_insufficient`.
+
+Scopes are chosen when the token is issued and can be changed later in the token list; a token
+that lacks an area is refused for that tool until you add it.
+
+Capture tokens do not unlock the MCP endpoint, and vice versa.
+
+## Related pages
+
+- [REST API](rest-api) — what the tools sit on
+- [Accounts, sessions and permissions](accounts-sessions-and-permissions)
+- [Command line client](command-line-client)
+- [First run](first-run)

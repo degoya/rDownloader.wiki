@@ -1,0 +1,65 @@
+### [rDownloader](Home)
+
+**Getting started**
+
+- [Installation](installation)
+- [First run](first-run)
+- [Your first download](first-download)
+- [The interface](the-interface)
+
+**Using rDownloader**
+
+- [The download queue](download-queue)
+- [The LinkGrabber](linkgrabber)
+- [Hosters and accounts](hosters-and-accounts)
+- [Usenet and NZB](usenet)
+- [BitTorrent](torrents)
+- [Video and audio downloads](media-downloads)
+- [Image galleries](galleries)
+- [Livestream recording](livestreams)
+- [FTP, SFTP and WebDAV](remote-transfers)
+- [Subscriptions](subscriptions)
+- [Remote jobs](remote-jobs)
+- [Storage, categories and rules](storage-categories-and-rules)
+- [Watched folders](hotfolders)
+- [Post-processing](post-processing)
+- [Bandwidth and power](bandwidth-and-power)
+- [Notifications](notifications)
+- [Automation](automation)
+- [Statistics](statistics)
+- [Keyboard and accessibility](keyboard-and-accessibility)
+
+**Integrations**
+
+- [Browser extension](browser-extension)
+- [Desktop capture agent](capture-agent)
+- [Command line client](command-line-client)
+- [REST API](rest-api)
+- [MCP server](mcp-server)
+- [Automation tool compatibility](automation-tool-compatibility)
+
+**Operating**
+
+- [Docker and NAS](docker-and-nas)
+- [Reverse proxy](reverse-proxy)
+- [Accounts, sessions and permissions](accounts-sessions-and-permissions)
+- [External tools](external-tools)
+- [Backup and restore](backup-and-restore)
+- [Security and privacy](security-and-privacy)
+- [Diagnostics and maintenance](diagnostics-and-maintenance)
+- [Troubleshooting](troubleshooting)
+- [Defaults and limits](defaults-and-limits)
+
+**Plugins**
+
+- [Overview](overview)
+- [Installing and trust](installing-and-trust)
+- [Bundled plugins](bundled-plugins)
+- [Developing a plugin](developing-a-plugin)
+- [Packaging, signing and distribution](packaging-signing-and-distribution)
+
+**Reference**
+
+- [FAQ](faq)
+- [Glossary](glossary)
+- [Transfer states](transfer-states)

@@ -1,0 +1,141 @@
+# First run
+
+The first time you open <http://127.0.0.1:8710/>, rDownloader shows the **Setup assistant**: five
+steps that get the service into a usable state. Only two of them have to be answered — the
+password and at least one storage root. Everything else can be skipped and configured later under
+**Settings**.
+
+You can reopen the assistant at any time; it is offered again from the **System** settings page.
+
+## Step 1 — Password
+
+![Setup assistant, step 1 of 5: setting the administrator password, with the steps Password, Client, Storage, API & MCP and Accounts across the top](images/screenshots/01-setup-wizard-password.png)
+
+> *Set the local administrator password. The service stays bound to loopback by default.*
+
+The password must be **at least 10 characters**. It protects the web interface, the REST API and
+the MCP endpoint.
+
+There is exactly one administrator account. rDownloader has no multi-user model: separate
+identities for scripts and assistants are handled by
+[API tokens](accounts-sessions-and-permissions), not by extra logins.
+
+On a machine you alone use, the login can be switched off later under **Settings → General**.
+Do that only when the service is genuinely unreachable from anywhere else — it removes the only
+thing between the network and your download manager.
+
+Change the password later under **Settings → General**. A second factor and passkeys are added
+under **Settings → Security**; see
+[Accounts, sessions and permissions](accounts-sessions-and-permissions).
+
+## Step 2 — Client
+
+![Setup assistant, step 2: pairing the native capture agent, with no capture agent paired yet](images/screenshots/02-setup-wizard-pairing.png)
+
+> *Pair the desktop capture agent or the browser extension so links reach rDownloader
+> automatically.*
+
+Optional. Pairing issues a **capture token**, shown exactly once. It lets a client push links into
+the LinkGrabber and read a narrow event stream — nothing else. A capture token cannot read
+download paths, change settings or reach the MCP endpoint.
+
+Copy the token and hand it to whichever client you use:
+
+```bash
+rdownloader-capture configure --token <TOKEN>
+```
+
+The browser extension takes the same token in its options page.
+
+You can always add links by hand instead, and you can pair a client later under
+**Settings → Desktop client**.
+
+See [Desktop capture agent](capture-agent) and
+[Browser extension](browser-extension).
+
+## Step 3 — Storage
+
+![Setup assistant, step 3: the form for a new storage root beside the still empty list of storage roots](images/screenshots/03-setup-wizard-storage.png)
+
+> *Downloads need a target directory. Add at least one storage root to continue.*
+
+**This step is required.** A storage root is the base directory downloads are written to. Paths
+must be absolute and are created if they do not exist yet.
+
+Adding the first storage root also creates a default category named **Downloads**, so the queue
+has a destination even for a download that was never assigned a category.
+
+> In a container, only a path on a mounted volume survives the container being recreated.
+> rDownloader marks a root that is not on a mounted volume rather than letting you discover it
+> later.
+
+More roots, per-root free-space thresholds, categories and routing rules are configured under
+**Settings → Storage & rules** — see
+[Storage, categories and rules](storage-categories-and-rules). Watched folders have a
+settings page of their own, **Settings → Hotfolders**.
+
+## Step 4 — API & MCP
+
+> *Optionally create an API token for an external client or register the built-in MCP server with
+> your AI assistant.*
+
+Optional. This creates an API token and shows the command that registers rDownloader with an MCP
+client:
+
+```bash
+claude mcp add --transport http rdownloader http://127.0.0.1:8710/mcp \
+  --header "Authorization: Bearer <TOKEN>"
+```
+
+The token is shown once and stored only as a SHA-256 digest — if you lose it, revoke it and issue
+a new one. Skip this step unless you actually want an assistant driving the queue.
+
+See [MCP server](mcp-server).
+
+## Step 5 — Accounts
+
+> *Add hoster accounts and Usenet servers. You can skip this and add them later in the settings.*
+
+Optional, and split into two tabs:
+
+- **Hoster accounts** — premium hoster or multihoster credentials. They lift speed and captcha
+  limits; without one, the bundled hosters still work through their anonymous flow. See
+  [Hosters and accounts](hosters-and-accounts).
+- **Usenet** — one or more NNTP servers. Without at least one, NZB downloads cannot run. See
+  [Usenet and NZB](usenet).
+
+Credentials entered here go straight into the encrypted vault.
+
+## Finishing
+
+The last step offers **Finish** or **Finish & take the tour**. The tour is an eight-step
+walkthrough of the interface and can be replayed later; both it and this assistant are offered
+again from the **System** settings page.
+
+## What to check next
+
+The **System** settings page carries a readiness card that names what is still missing or
+misconfigured — an unmounted storage root, a missing external tool, an unpaired client. It is
+worth reading once before you queue anything large.
+
+Reasonable next steps:
+
+1. [Add your first download](first-download).
+2. Set the interface language and theme under **Settings → Interface**, or from the gear in the
+   sidebar footer.
+3. Decide which [services](download-queue) you actually need — BitTorrent, Usenet,
+   media, galleries, recordings and remote transfer can each be switched off under
+   **Settings → Services**.
+4. If the service is reachable from outside this machine, read
+   [Security and privacy](security-and-privacy) and
+   [Reverse proxy](reverse-proxy) before exposing it.
+5. If you want widget captchas — reCAPTCHA, hCaptcha, Turnstile — answered by you rather than by
+   a paid service, pair the [browser extension](browser-extension). It is the
+   only way a person answers one; see [Hosters and accounts](hosters-and-accounts).
+
+## Related pages
+
+- [Installation](installation)
+- [Your first download](first-download)
+- [The interface](the-interface)
+- [Accounts, sessions and permissions](accounts-sessions-and-permissions)

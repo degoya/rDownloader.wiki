@@ -1,0 +1,84 @@
+# Watched folders
+
+A watched folder (hotfolder) is a directory rDownloader monitors. Drop a file in, and it is taken
+into the LinkGrabber or straight into the queue, then moved out of the way.
+
+Configure them under **Settings → Hotfolders**, which is a page of its own.
+
+## What is accepted
+
+| Extension | What it is |
+| --- | --- |
+| `.nzb` | A Usenet post |
+| `.torrent` | Torrent metadata |
+| `.dlc` | A DLC link container |
+| `.ccf` | A CCF link container |
+| `.rsdf` | An RSDF link container |
+
+**`.txt` is deliberately not accepted here**, even though the LinkGrabber takes it by drag and
+drop: a folder full of `.txt` files is also somewhere people keep notes.
+
+## Configuring one
+
+![Settings → Hotfolders: the form for a new hotfolder, the poll interval, and one NZB drop folder that sends its files to the LinkGrabber for review](images/screenshots/30-settings-hotfolders.png)
+
+| Field | Notes |
+| --- | --- |
+| **Directory** | The folder to watch. Must be absolute. |
+| **Mode** | *Review in LinkGrabber*, or *Queue directly* |
+| **Recursive** | Whether subdirectories are watched too |
+| **Processed directory** | Where a successfully taken file is moved |
+| **Failed directory** | Where a file that could not be processed is moved |
+
+Separate destinations for processed and failed files mean the watched folder itself stays empty,
+and a failure is visible rather than a file that silently disappeared.
+
+## Modes
+
+**Review in LinkGrabber** puts the import in front of you before anything downloads — the normal
+choice.
+
+**Queue directly** skips the review. Use it for a source you already trust, such as a Sonarr or
+Radarr blackhole directory.
+
+> **A `.dlc` always stops in the LinkGrabber for review**, whatever the mode says. Its links still
+> have to be resolved before they can start, and that resolution is exactly what you want to see
+> before it happens.
+
+## Behaviour
+
+- Watchers **restart automatically** when the configuration changes — no service restart needed.
+- **How often every folder is reconciled is one setting**, above the list: 5 to 3600 seconds, 30
+  by default, one value for all folders, and each row states the interval in force. A saved value
+  reaches every running watcher at once — a watcher re-arms in place rather than restarting, so
+  what it already knows about half-written files and the imports it has already made survives the
+  change.
+- Paths are validated, and escaping the allowed directories through symlinks is refused.
+- **A file that could not be read leaves a visible trace.** An NZB that will not parse is recorded
+  as a failed import, and the LinkGrabber shows a row naming the file with the reason under it;
+  deleting that row is what makes room for the file to be imported again. Torrents and link
+  containers are moved to the failed directory and logged. Without that, a folder somebody set up
+  and walked away from could swallow a file with nothing saying so.
+- **One bad file no longer stops the folder.** A file that vanished between the stability check
+  and the read, a full processed directory, or a single unreadable subdirectory used to end the
+  watcher for good.
+- Routing rules apply to files taken from a watched folder just as they do to a pasted link, and
+  *hotfolder* is its own intake source, so it can be routed separately. See
+  [Storage, categories and rules](storage-categories-and-rules).
+
+## Common uses
+
+- A **blackhole directory** for Sonarr, Radarr, Lidarr or Readarr. Note that those tools can also
+  talk to rDownloader directly — see
+  [Automation tool compatibility](automation-tool-compatibility), which is usually
+  the better route because it gives them status back.
+- A **shared network folder** where other machines drop NZB or torrent files.
+- A **downloads folder** in the browser, so saving a `.torrent` file is enough to queue it.
+
+## Related pages
+
+- [Storage, categories and rules](storage-categories-and-rules)
+- [The LinkGrabber](linkgrabber)
+- [Usenet and NZB](usenet)
+- [BitTorrent](torrents)
+- [Automation tool compatibility](automation-tool-compatibility)
