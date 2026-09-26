@@ -194,10 +194,12 @@ accepts unsigned packages. Package with `--development` to produce one. Local de
 ## Related pages
 
 - [Plugin overview](overview) — what each type may and may not do
+- [Plugin reference](plugin-reference) — the manifest field by field, every plugin type, the
+  contract
 - [Packaging, signing and distribution](packaging-signing-and-distribution)
 - [Installing and trust](installing-and-trust)
 
 **Reference in the repository:**
 [`sdk/README.md`](https://github.com/degoya/rDownloader/blob/main/sdk/README.md) ·
-[`docs/plugins.md`](https://github.com/degoya/rDownloader/blob/main/docs/plugins.md) —
-the manifest field by field, every plugin type, and the WIT contract
+[`rdownloader.wit`](https://github.com/degoya/rDownloader/blob/main/crates/rd-plugin-api/wit/rdownloader.wit),
+the contract

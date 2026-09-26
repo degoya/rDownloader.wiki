@@ -7,8 +7,9 @@ embedded Vue web interface, a desktop capture agent, a browser extension, signed
 plugins and a built-in MCP endpoint for AI assistants.
 
 This wiki is the handbook: it explains what every feature does and how to use it. The
-[repository](https://github.com/degoya/rDownloader) holds the normative technical
-documentation under `docs/`, and each page here links to it where the detail belongs there.
+[repository](https://github.com/degoya/rDownloader) holds the source; building it and writing a
+plugin for it are covered here too, in [Building from source](building-from-source)
+and the [plugin pages](overview).
 
 > This wiki describes the current release. Features that have not been released yet are not documented here.
 

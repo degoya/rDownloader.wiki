@@ -167,11 +167,21 @@ one. The same information is on **Settings → Tools** and in a diagnostic bundl
 
 ## What has actually been verified
 
-The repository is explicit about the limits of the matrix above — read it before treating a floor
-as a guarantee.
+Read the limits of the matrix above before treating a floor as a guarantee:
 
-**Reference in the repository:**
-[`docs/external-tools.md`](https://github.com/degoya/rDownloader/blob/main/docs/external-tools.md)
+- Reading a tool's version — a release, a pre-release, a nightly, a distribution suffix, a git
+  description, garbage and empty output — is tested on every platform CI builds.
+- Starting a real process, its timeout and the cached answer, and an unsupported `yt-dlp` refusing
+  a media probe with the capability named, are tested on Linux and macOS, not on Windows.
+- **The Windows column is derived from how the lookup and the start are written**, not from a run
+  against every listed build. Where no test covers it, treat it as the intended behaviour.
+- The table of managed builds is checked against the signed manifest by a test, so the two cannot
+  drift apart.
+- Unpacking a downloaded build is tested against archives the tests build themselves, including
+  a member path that tries to climb out of its folder and a corrupt or truncated archive.
+- **No managed install has been run against the live download addresses.** Their hashes and sizes
+  come from downloading each asset once and hashing it; the application doing that download itself
+  is tested against a local server only.
 
 ## Related pages
 

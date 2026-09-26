@@ -154,6 +154,3 @@ way that is hard to trace. Pass the prefix through and set `external_url` instea
 - [Docker and NAS](docker-and-nas)
 - [Security and privacy](security-and-privacy)
 - [Diagnostics and maintenance](diagnostics-and-maintenance) — `rdownloader doctor`
-
-**Reference in the repository:**
-[`docs/reverse-proxy.md`](https://github.com/degoya/rDownloader/blob/main/docs/reverse-proxy.md)

@@ -135,6 +135,3 @@ metadata arrives — a converted-by-guesswork hash would never match what the cl
 - [Storage, categories and rules](storage-categories-and-rules) — creating the category
 - [Watched folders](hotfolders) — the blackhole alternative
 - [Usenet and NZB](usenet) · [BitTorrent](torrents)
-
-**Reference in the repository:**
-[`docs/compatibility.md`](https://github.com/degoya/rDownloader/blob/main/docs/compatibility.md)

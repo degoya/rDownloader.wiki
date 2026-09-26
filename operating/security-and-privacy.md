@@ -163,9 +163,6 @@ an edit moves the profile to another host or changes its subdomain setting. A re
 your input in the form and says what was wrong beneath it. In the `yt-dlp` cookie file, rows the
 rule refuses are left out rather than failing the download.
 
-**Reference in the repository:**
-[`docs/auth-profiles.md`](https://github.com/degoya/rDownloader/blob/main/docs/auth-profiles.md)
-
 ## Redaction
 
 Signed query parameters, `Authorization`, `Cookie` and secret-vault references are redacted

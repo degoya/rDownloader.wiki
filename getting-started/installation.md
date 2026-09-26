@@ -164,9 +164,9 @@ before replacing anything. See [Backup and restore](backup-and-restore).
 
 ## Building from source
 
-Building is documented in the repository, not here: it needs Rust 1.98, Node 24 and npm 11, and
-the web frontend must be built before the first `cargo build` because it is embedded into the
-binary.
+Building needs Rust 1.98, Node 24 and npm 11, and the web frontend must be built before the first
+`cargo build` because it is embedded into the binary. The whole procedure, for every platform, is
+on [Building from source](building-from-source).
 
 ## Related pages
 

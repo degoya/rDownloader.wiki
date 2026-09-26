@@ -249,7 +249,3 @@ Per category you can override: post-processing level, script, cleanup list, SFV 
 - [Usenet and NZB](usenet) — where PAR2 matters most
 - [Bandwidth and power](bandwidth-and-power) — quiet hours
 - [External tools](external-tools) — `unrar`, `7z`, `par2`, `rclone`
-
-**Reference in the repository:**
-[`docs/postprocessing.md`](https://github.com/degoya/rDownloader/blob/main/docs/postprocessing.md),
-which also lists what was and was not taken over from SABnzbd.

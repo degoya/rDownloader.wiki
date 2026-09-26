@@ -106,8 +106,8 @@ Two host services cover what that rule alone would leave out:
   sandbox. It needs its own capability, and a plugin whose network access reaches beyond the
   credential's own hosts is refused it.
 
-The design record is
-[`docs/adr/0020-the-host-computes-over-the-secret.md`](https://github.com/degoya/rDownloader/blob/main/docs/adr/0020-the-host-computes-over-the-secret.md).
+What a plugin writes against is in the
+[Plugin reference](plugin-reference#credentials-the-plugin-never-sees).
 
 ## What each type may and may not do
 
@@ -314,7 +314,5 @@ case for anything added since.
 - [Installing and trust](installing-and-trust)
 - [Bundled plugins](bundled-plugins)
 - [Developing a plugin](developing-a-plugin)
+- [Plugin reference](plugin-reference) — the manifest field by field, every plugin type
 - [Hosters and accounts](hosters-and-accounts)
-
-**Reference in the repository:**
-[`docs/plugins.md`](https://github.com/degoya/rDownloader/blob/main/docs/plugins.md)

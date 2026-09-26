@@ -125,10 +125,7 @@ changing is a distraction.
 
 The project is explicit about this: automated checks and a manual pass found and fixed a set of
 issues, but neither proves the interface is usable with every assistive technology in every
-configuration. The repository documents what was verified, how, and what was not.
-
-**Reference in the repository:**
-[`docs/accessibility.md`](https://github.com/degoya/rDownloader/blob/main/docs/accessibility.md)
+configuration.
 
 ## Related pages
 

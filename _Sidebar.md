@@ -3,6 +3,7 @@
 **Getting started**
 
 - [Installation](installation)
+- [Building from source](building-from-source)
 - [First run](first-run)
 - [Your first download](first-download)
 - [The interface](the-interface)
@@ -56,6 +57,7 @@
 - [Installing and trust](installing-and-trust)
 - [Bundled plugins](bundled-plugins)
 - [Developing a plugin](developing-a-plugin)
+- [Plugin reference](plugin-reference)
 - [Packaging, signing and distribution](packaging-signing-and-distribution)
 
 **Reference**

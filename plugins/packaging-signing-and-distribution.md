@@ -112,8 +112,8 @@ from a URL or an upload. There is **no plugin repository or in-app catalogue in 
 - [Developing a plugin](developing-a-plugin)
 - [Installing and trust](installing-and-trust)
 - [Plugin overview](overview)
+- [Plugin reference](plugin-reference) — keys and trust, building a package, superseded versions
 - [Command line client](command-line-client)
 
 **Reference in the repository:**
-[`docs/plugins.md`](https://github.com/degoya/rDownloader/blob/main/docs/plugins.md) ·
 [`sdk/`](https://github.com/degoya/rDownloader/tree/main/sdk)
