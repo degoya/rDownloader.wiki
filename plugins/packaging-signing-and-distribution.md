@@ -54,7 +54,8 @@ application would actually run the package — the check to pass before publishi
 rdownloader plugin install myhoster.rdplug --root data/plugins
 ```
 
-Or through the web interface under **Settings → Plugins**, from a URL or an upload.
+Or through the web interface under **Settings → Plugins**, as an upload or from a plugin
+repository — either way after the install preview.
 
 ## Key management
 
@@ -93,8 +94,54 @@ at it rather than reassembling the steps.
 Third parties can publish standalone resolvers for new hosters and multihosters **without changing
 the core repository**. Provider metadata and translations travel in the package.
 
-Distribution today is a file: publish the `.rdplug` and its key fingerprint, and users install it
-from a URL or an upload. There is **no plugin repository or in-app catalogue in this version**.
+Two ways reach users:
+
+- **A file.** Publish the `.rdplug` and its key fingerprint; users upload it under Settings →
+  Plugins.
+- **A repository.** Publish a signed index beside your packages; users add it with its address
+  and your repository public key, and then see your plugins under *Available plugins* and your
+  new versions under *Updates*. A repository only delivers: every package in it still needs your
+  plugin key, approved by the user.
+
+### A repository index
+
+A repository is one signed JSON document, `rdownloader-plugin-index.json`, listing each package
+with its plugin id, version, type, contract version, minimum rDownloader version, package digest,
+size, address, publisher (key id, fingerprint, author), permissions and plain-text release notes,
+plus the package digests it withdraws. It is signed with a **repository** key — a role of its own,
+separate from the plugin key:
+
+```bash
+rdownloader plugin keygen --role repository --output ./keys
+rdownloader plugin index build ./packages --out rdownloader-plugin-index.json \
+  --key ./keys/rdownloader-repository.key --key-id example-repository-v1 \
+  --base-url https://example.org/plugins/ --notes ./notes
+```
+
+- `index build` reads every signed `.rdplug` in the directory and checks that each is signed by
+  the key its manifest names. `--key` can be omitted when `RDOWNLOADER_REPOSITORY_SIGNING_KEY`
+  holds the PEM text. `--key-id` names your key; without it the index claims the official
+  repository's id, and a key that is not the official one is refused under it.
+- `--sequence` defaults to the signing time in Unix seconds, so a later index always supersedes an
+  earlier one; a client refuses an index older than one it already accepted.
+- The index is valid for 90 days (`--valid-days`, at most 366); an expired index is refused, so
+  publish a new one before then.
+- `--base-url` makes the package addresses absolute. Without it they are relative to the index's
+  own address and cannot leave its directory.
+- `--notes <dir>` takes `<package file stem>.txt` release notes, at most 2,000 characters of plain
+  text each. `--revocations <file>` takes the withdrawal list.
+- `rdownloader plugin index verify <index> --packages <dir>` checks an index against the
+  official repository key compiled into the application, and each listed package against its
+  digest and size — it is the official release's check. A third-party index is checked by adding
+  the repository to a test installation.
+
+The entry must match the package: a client refuses a downloaded package whose id, name, version,
+type, contract, signing key, author or permissions differ from its entry. A third-party
+repository can withdraw only versions that were installed from it.
+
+Give users the index address and the repository public key's Base64, and publish its
+fingerprint: adding the repository shows that fingerprint for them to compare. The limits of the
+format are in the [Plugin reference](plugin-reference#plugin-repository-index).
 
 ## A checklist before publishing
 
@@ -106,6 +153,8 @@ from a URL or an upload. There is **no plugin repository or in-app catalogue in 
    allowlist that works.
 6. `rdownloader plugin conformance <package> --json` is clean.
 7. The key fingerprint is published somewhere users can compare it.
+8. Publishing through a repository: a test installation adds the repository, lists the package
+   under *Available plugins* and installs it.
 
 ## Related pages
 

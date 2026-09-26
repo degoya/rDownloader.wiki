@@ -125,7 +125,8 @@ restart. To start from an empty log instead — before a test run, say — see
 
 *Audit log* in the sidebar: who did what, from where, and how it ended — sign-ins and refusals,
 tokens created, revoked and rescoped, settings changed and reset, plugins installed and removed,
-signing keys revoked and packages withdrawn, downloads, packages, categories and storage roots
+plugin repositories added, changed and removed, every plugin version choice, signing keys revoked
+and packages withdrawn, downloads, packages, categories and storage roots
 deleted, backups restored.
 
 **Records are appended and never edited.** There is no route that changes or deletes a single
@@ -243,8 +244,9 @@ Three things are deliberately **not** persisted, because they are live negotiati
 Stop the service, replace the binaries, start it again. Migrations run on the first start of the
 new version. Bundled plugins newer than the installed ones are installed automatically.
 
-Back up `data/` first — see [Backup and restore](backup-and-restore). There is no in-app updater,
-and migrations are not designed to be undone.
+Back up `data/` first — see [Backup and restore](backup-and-restore). There is no in-app updater
+for the application — plugins update from their [repositories](installing-and-trust#updates)
+— and migrations are not designed to be undone.
 
 ## About rDownloader
 

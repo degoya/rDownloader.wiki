@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **164 tools**.
+It exposes **165 tools**.
 
 ## Setting it up
 
@@ -146,14 +146,16 @@ interface.
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
 
-### Settings, plugins and automations (16)
+### Settings, plugins and automations (17)
 
 `get_settings` · `update_settings` · `list_configuration` · `list_automations` ·
 `toggle_automation` · `create_automation` · `update_automation` · `delete_automation` ·
 `list_automation_runs` · `list_automation_versions` · `get_automation_vocabulary` ·
 `dry_run_automations` (evaluates triggers and conditions, runs nothing) · `set_plugin_enabled` ·
 `uninstall_plugin_version` · `list_plugin_executions` (a plugin's run history) ·
-`get_plugin_messages` (the installed plugins' message catalogue)
+`get_plugin_messages` (the installed plugins' message catalogue) · `list_plugin_updates` (the
+updates and offers of the plugin repositories; adding a repository and installing stay in the
+interface)
 
 ### Power, reconnect and diagnostics (6)
 
@@ -207,7 +209,7 @@ carries the indexer's key, so every address in these answers comes back masked.
 
 ## What is deliberately not a tool
 
-Every capability of the interface is listed with a decision: **71 capabilities, 53 covered, 18
+Every capability of the interface is listed with a decision: **72 capabilities, 54 covered, 18
 left out**, each with its reason. **Twelve stay out for one reason**, a line the project holds: a tool
 that hands out a secret, takes one in, gives a consent, or changes something outside this machine
 irreversibly is not offered. That rules out signing in and API tokens, signing in at a provider,
@@ -292,8 +294,8 @@ A refused call carries the same stable `auth.scope_insufficient` code the REST l
 
 ### A read-only assistant
 
-Switch on **Read-only token** when creating one and it receives `api:read` instead of `api:*`. It
-may read the download list and summary, packages and their post-processing, the post-processing
+Tick only **Read** under **What this token may do** when creating one — the form opens on it —
+and the token receives `api:read`. It may read the download list and summary, packages and their post-processing, the post-processing
 queue, storage capacity, the media tool status, and `/api/v1/events` reduced to queue and progress
 events.
 

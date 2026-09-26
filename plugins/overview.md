@@ -289,14 +289,18 @@ host and port — and the plugin gets the user name, never the password.
 
 ## Versions
 
-**Installing a plugin never removes the older one.** The highest installed SemVer version of a
-provider wins for new jobs; a running service keeps its loaded instances until restart.
+**Installing a plugin never removes the older one.** New jobs run the plugin's active version —
+the newest installed one, unless you activated, rolled back to or put another version under test
+in the plugin manager; a running service keeps its loaded instances, and a changed choice, until
+restart. See [Versions: running, under test,
+previous](installing-and-trust#versions-running-under-test-previous).
 
-Where a plugin is offered for selection, its version is visible, and the plugin manager marks
-which of two installed versions is the one being loaded.
+Where a plugin is offered for selection, its version is visible, and the plugin manager shows
+which version runs and which one the next start runs.
 
 Downloads pinned to a resolver version that is no longer installed are released at startup and
-resolve through the current version of the same plugin.
+resolve through the current version of the same plugin. A download pinned to a **withdrawn**
+version says so and waits for you to resume it.
 
 ## Native fallbacks
 

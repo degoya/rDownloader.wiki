@@ -179,7 +179,10 @@ import a DLC file you downloaded by hand.
 
 1. **Settings → Accounts → Add**.
 2. Pick the provider. If it offers more than one way to hold an account — DDownload does — pick
-   the mode: **Account credentials** or **API key**.
+   the mode: **Account credentials** or **API key**. The provider list comes from the
+   authentication plugins the service loaded at start. Right after a start or a plugin update
+   the picker says *Loading the plugins the providers come from*; the existing accounts are
+   shown meanwhile.
 3. Enter the credential. It goes straight into the encrypted vault.
 4. Optionally assign a **proxy profile**, so this account's traffic goes out through a specific
    route.

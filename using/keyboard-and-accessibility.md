@@ -97,6 +97,10 @@ just a hue.
 English, German, French and Spanish, auto-detected from the browser on the first visit and
 switchable at any time. Every user-facing string exists in all four.
 
+Only the language on screen is loaded. English, the fallback, comes with the interface itself;
+German, French and Spanish are fetched the first time you choose one, and the interface switches
+once it has arrived.
+
 Backend errors carry stable `code` values, translated on the client — so an error message is in
 your language, not in the server's.
 
@@ -123,8 +127,8 @@ changing is a distraction.
 
 ## What a green audit does not prove
 
-The project is explicit about this: automated checks and a manual pass found and fixed a set of
-issues, but neither proves the interface is usable with every assistive technology in every
+The project is explicit about this: automated checks — an axe run over every view, and over every
+settings page — and a manual pass found and fixed a set of issues, but neither proves the interface is usable with every assistive technology in every
 configuration.
 
 ## Related pages

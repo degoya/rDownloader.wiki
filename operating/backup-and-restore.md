@@ -102,6 +102,8 @@ If you want a real disaster-recovery copy, back up the **data directory**:
 | `data/passwords.txt` | The archive password list |
 | `data/scripts/` | Your post-processing scripts |
 | `data/tools/` | Managed external-tool versions — re-downloadable, so optional |
+| `data/plugin-cache/` | Compiled plugin code — rebuilt when missing, so optional |
+| `data/plugin-repositories/` | The last verified index of each plugin repository — fetched again, so optional |
 
 In Docker that is the whole of `/config`.
 

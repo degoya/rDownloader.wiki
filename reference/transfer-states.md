@@ -57,6 +57,7 @@ explains how one is started, chosen from and ended, and this table is the state 
 | A tool version blocks the capability — `media.tool_incompatible` | Update the tool, or use a managed version |
 | A signed address could not be renewed | The partial file is kept; nothing can renew the address |
 | A `POST` the server will not resume | Restart it from the beginning as an explicit action |
+| The plugin version the download was pinned to was withdrawn — `plugin.pinned_version_withdrawn` | Resume it; it continues with the plugin's current version |
 
 ## One failure worth recognising
 

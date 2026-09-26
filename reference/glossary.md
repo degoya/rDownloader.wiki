@@ -118,6 +118,10 @@ ladder: it reaches the metrics endpoint alone. See
 out to need it. It shares its state with a waiting mirror but is not one: there is no second
 source it could come from instead.
 
+**Plugin repository** — a signed index of plugin packages that rDownloader checks for updates and
+offers. It only delivers: every package still needs a plugin key you trust. The official one is
+built in; others are added with their address and public key.
+
 **Post-processing level** — `None`, `+Repair`, `+Unpack` or `+Delete`, inherited package →
 category → global default.
 
@@ -136,6 +140,9 @@ you want, and stays in the account afterwards until somebody deletes it. Followe
 jobs* page. Ending one at the provider and removing it from the list are two separate actions.
 
 **Resolver** — a plugin that turns a hoster page address into a downloadable link.
+
+**Rollback target** — the plugin version that ran before the active one; **Roll back** in the
+plugin's **Versions** panel returns to it from the next start.
 
 **Rule pack** — the project's signed set of site rules, `rdownloader-site-rules.json`, which every
 release carries beside its packages. It carries its own format version and a freshness check.
@@ -174,6 +181,9 @@ recording, remote. All on by default.
 
 **Trust on first use (TOFU)** — showing a third-party plugin key's fingerprint and asking for
 approval before trusting it persistently. SSH host keys work the same way.
+
+**Under test** (plugin version) — an installed plugin version that runs only for downloads started
+with it on purpose, beside the active one, until it is activated or discarded.
 
 **Vendor folder** — where helper binaries are looked for before `PATH`: the configured directory,
 `vendor/` beside the executable, `vendor/` in the data directory.

@@ -218,8 +218,8 @@ touched for months is visible as such.
 Clients that want the header ready to paste — a desktop assistant asking for an environment
 variable, for instance — are offered the complete `Bearer <TOKEN>` form.
 
-`api:*` keeps meaning every area and `api:read` keeps meaning reading, so tokens issued before the
-areas were split keep working unchanged.
+`api:*` is the spelling of every area at once; the SABnzbd and qBittorrent compatibility APIs
+authenticate with it. A token request that names no area receives `api:read`.
 
 ### Refusals
 

@@ -9,6 +9,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 
 | Symptom | Cause and fix |
 | --- | --- |
+| The native Linux binary fails with `GLIBC_2.39 not found` | The system's glibc is older than 2.39 (Debian 12, Raspberry Pi OS bookworm). Run the container image there, which carries its own. |
 | `rd-api` fails to build from source | The web frontend was not built first. It is embedded at compile time. |
 | The Windows launcher says the capture agent is not paired | Not a failure. Pair it under **Settings → Desktop client**, or ignore it if you do not use the agent. |
 | The Windows launcher says port 9666 is busy | Not a failure. A second capture agent from autostart, or JDownloader, has the Click'n'Load port. Decide which should keep it. |
@@ -48,6 +49,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | Symptom | Cause and fix |
 | --- | --- |
 | Only progressive formats are offered | `ffmpeg` and `ffprobe` are not both available. Without them nothing can be merged. See [External tools](external-tools). |
+| A video fails with "yt-dlp could not reach ffmpeg" (`media.merge_ffmpeg_unreachable`) | yt-dlp downloaded video and audio as separate files and could not merge them, so the download does not count as completed. Check the ffmpeg path under **Settings → Media** or the tool under **Settings → Tools**, then retry. |
 | A capability is blocked with `media.tool_incompatible` | The tool is below the tested floor or on the known-bad list. The error names the tool, version, minimum and capability. |
 | A tool version reads as `unknown` | It could not be parsed — an FFmpeg git build, for instance. That **never** blocks anything. |
 | A media link is refused when queued: "no format selected that can be downloaded" | The page offered nothing to choose from — no downloadable format, or video without a single audio track. Check the link again or remove it. A page that merely names no codecs is not this case; it offers **Best**. |
@@ -117,7 +119,12 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | --- | --- |
 | A plugin is listed as incompatible | Built for an older contract, or asking for a permission this version does not know. The reason is shown rather than the plugin being ignored. |
 | A disabled plugin is still listed | Deliberate — so it can be switched back on. It takes effect on the next start. |
-| Two versions of one plugin are installed | Installing never removes the older one; the highest SemVer wins at load time. |
+| Two versions of one plugin are installed | Installing never removes the older one. The **Versions** panel on the plugin's card shows which one runs and which one the next start runs. |
+| A version choice or an update has not taken effect | Every version choice and every installed update applies at the next start; the card says **Restart to apply**. |
+| An update installs only on a click although updates are automatic | It is marked **New permissions**: it asks for more than the installed version, so it waits for your review. |
+| A download says its plugin version "has been withdrawn" (`plugin.pinned_version_withdrawn`) | The version it was pinned to was withdrawn. Resume it to continue with the plugin's current version. |
+| A repository install fails with "does not match its index entry" | The downloaded package differs from what the repository's index says about it — publisher, permissions, version or digest. Nothing was installed; tell the repository's publisher. |
+| A repository shows "Last check failed" | The index could not be fetched or did not verify — expired, older than one already accepted, or signed by another key. The last good index stays in use while it still verifies. |
 
 ## Diagnostics
 

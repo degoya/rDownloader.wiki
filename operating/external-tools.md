@@ -31,9 +31,10 @@ version it reports and its verdict.
 The Linux and Windows packages carry the license texts of the tools they ship under
 `vendor/licenses/`; **Settings → About rDownloader** lists them too.
 
-The Docker image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip, par2 and Apprise at pinned versions.
-`unrar` stays out: it is non-free, and Debian's `unrar-free` cannot read RAR5, which 7-Zip can. A
-newer binary can still be dropped into `/config/vendor`.
+The Docker image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip with its RAR codec, par2 and
+Apprise at pinned versions, so RAR and RAR5 archives unpack there too. `unrar` stays out: 7-Zip
+covers RAR5, and Debian's `unrar-free` cannot read it. A newer binary can still be dropped into
+`/config/vendor`. The licences are listed on [Docker and NAS](docker-and-nas#external-tools-in-the-image).
 
 ## The four verdicts
 
@@ -109,6 +110,10 @@ How it works:
   it started with, held by a lease.
 - **A tool path you configured yourself still wins** over anything managed.
 - Rollback re-points at a version already in the store.
+- **An install from an archive checks that the program is there** under the name this platform
+  looks for — `ffmpeg.exe` on Windows, `ffmpeg` elsewhere. An archive that delivers it under
+  another platform's name is refused — *… could not be installed*, naming the missing file — and nothing
+  is activated.
 
 ### What the manifest covers
 
@@ -178,7 +183,8 @@ Read the limits of the matrix above before treating a floor as a guarantee:
 - The table of managed builds is checked against the signed manifest by a test, so the two cannot
   drift apart.
 - Unpacking a downloaded build is tested against archives the tests build themselves, including
-  a member path that tries to climb out of its folder and a corrupt or truncated archive.
+  a member path that tries to climb out of its folder, a member under the other platform's program
+  name, and a corrupt or truncated archive.
 - **No managed install has been run against the live download addresses.** Their hashes and sizes
   come from downloading each asset once and hashing it; the application doing that download itself
   is tested against a local server only.

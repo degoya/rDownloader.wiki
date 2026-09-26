@@ -1427,6 +1427,22 @@ all. Withdrawals survive a restart, and the plugin's author keeps their key. Not
 running is torn down: the refusal applies the next time plugins are loaded, exactly as a revoked
 key does.
 
+**A download pinned to a withdrawn version.** A job is pinned to the exact resolver version it
+started with. After a withdrawal that version no longer loads, so the pin is released — but not
+silently. A download that would have started on its own (queued, waiting for a retry, or
+interrupted mid-transfer) is held in *blocked*; one that already waits for a person keeps its
+state. Both carry `plugin.pinned_version_withdrawn` with the plugin id and the version, and
+resuming runs the plugin's current version. A withdrawal recorded by digest alone names no
+version, so its pins are released onto the current version without a word, like those of a
+version that is merely gone.
+
+**Withdrawals from a repository** travel in its signed index (see [Plugin repository
+index](#plugin-repository-index)). An accepted index's withdrawn digests join the same store as an
+operator's, and its withdrawn keys a key list read at start: a package signed by a withdrawn key
+is refused outright, trust prompt included, and a trusted key of the same id *and* fingerprint
+stops being trusted. Only the official repository withdraws keys and any digest; a third-party
+repository withdraws only package versions that were installed here from it.
+
 ## Building a package
 
 A `.rdplug` is a ZIP with exactly these members; anything else is rejected:
@@ -1466,8 +1482,10 @@ import check, packaging, verification and conformance against a pinned rDownload
 ## Superseded versions
 
 Installing never removes the version it replaces. Two version directories under one plugin id are
-the normal state after an upgrade, and the highest installed SemVer is the one that loads; the
-other one stays because a job already under way keeps the version that started it.
+the normal state after an upgrade, and the highest installed SemVer is the one that loads unless a
+version choice says otherwise (see [Active, staged and previous
+versions](#active-staged-and-previous-versions)); the other one stays because a job already under
+way keeps the version that started it.
 
 - On startup, `serve` installs the bundled `*.rdplug` packages when their version is not yet
   installed or is newer than every installed version. Older versions are left in place, so jobs
@@ -1495,6 +1513,149 @@ uninstalling a plugin cannot pull a running job's component away either. The ref
 first blocking downloads as well as their number.
 
 Nothing removes a superseded version on its own.
+
+## Active, staged and previous versions
+
+Per plugin the operator can choose which installed version runs, put a second one under test and
+return to the one before. **Every choice takes effect at the next start**, like an install.
+
+- The **default** version — the one new work runs on — is the chosen active version while it
+  loads and is not the staged one, otherwise the newest loaded version that is not staged. A
+  plugin without a choice runs its newest version.
+- A **staged** version is never the default: only a download pinned to it runs it.
+- Every other loaded version is **retained**: it serves the jobs pinned to it and nothing new. An
+  unpinned lookup never falls through to an older version when the default does not claim an
+  address.
+- A withdrawn package or a revoked key never loads, so a withdrawn version can be neither active
+  nor staged.
+
+```
+POST   /api/v1/plugins/{id}/lifecycle/activate   {"version": "1.0.0"}
+POST   /api/v1/plugins/{id}/lifecycle/stage      {"version": "2.0.0"}
+DELETE /api/v1/plugins/{id}/lifecycle/stage
+POST   /api/v1/plugins/{id}/lifecycle/rollback
+PUT    /api/v1/plugins/{id}/lifecycle/policy     {"policy": "manual" | "automatic"}
+POST   /api/v1/plugins/{id}/lifecycle/trial      {"download_id": "…"}
+```
+
+All of them need `api:admin`, like installing, and the MCP toolbox leaves them out. Activating and
+staging first verify the version in full, as the next start would load it — signature,
+withdrawal, manifest, locales and the component's compilation — and refuse with
+`plugin.version_unhealthy` and the reason otherwise. Activating makes the replaced version the
+rollback target; a rollback swaps the two, so everything that starts after the next start runs on
+one version, while downloads already pinned to the other keep it. Staging the version that would
+become the default — a newer one just installed — keeps the running one active instead. `trial`
+points one download that is not running at the staged version; it needs the staged version loaded
+(a restart after staging) and a resolver plugin, because only resolver jobs carry a pin. Removing
+a version clears every choice that names it. Every choice is audited as `plugin_version_chosen`.
+
+The **update policy** is per plugin: `manual` shows an offered update and installs it on a click,
+`automatic` lets the repository check install it on its own — still only under a plugin key that
+is already trusted, and never an update that asks for a permission the installed version lacks.
+An installed update — either way — applies from the next start. A plugin that ran its newest
+version keeps doing so: the update becomes active and the version it replaces the rollback
+target. A plugin held below its newest version on purpose — rolled back, an older version
+activated, or a newer one under test — keeps the version it runs; the update waits installed
+beside it. A first install or an older version from a repository moves nothing.
+
+`GET /api/v1/plugins` reports each plugin's `lifecycle` next to its versions — the version that
+runs now, the one the next start runs, the staged and the previous one, the policy and whether a
+restart is pending.
+
+## Plugin repository index
+
+A repository publishes one signed JSON document, `rdownloader-plugin-index.json`, listing the
+packages it offers and what it withdraws. **A repository delivers; it vouches for nothing.** The
+index is signed by a *repository* key — the compiled-in root `rdownloader-repository-v1` for the
+official repository, a key the person approved for any other — and every package it lists still
+has to verify under a trusted *plugin* key on install. The index names each package by its
+`package_digest` — the hash the plugin signature covers, not the `.rdplug` file hash.
+
+The envelope is a signed document under the domain `rdownloader.plugin-index.v1`. The payload
+(schema version 1, closed — an unknown field anywhere refuses the whole index):
+
+```json
+{
+  "schema_version": 1,
+  "sequence": 1790000000,
+  "issued_at": "2026-09-26T12:00:00Z",
+  "not_after": "2026-12-25T12:00:00Z",
+  "packages": [{
+    "id": "019d…", "name": "DDownload", "version": "0.3.1", "plugin_type": "resolver",
+    "api_version": "0.9.0", "min_app_version": "1.4.0",
+    "package_digest": "<64 lowercase hex>", "size": 412345,
+    "url": "https://example.org/plugins/ddownload-0.3.1.rdplug",
+    "publisher": { "key_id": "example-plugin-v1", "fingerprint": "<64 lowercase hex>", "author": "Example" },
+    "permissions": { "granted": ["net_http", "captcha"], "http_domains": ["ddownload.com"], "stream_hosts": [] },
+    "release_notes": "Plain text."
+  }],
+  "revoked": {
+    "package_digests": ["<64 lowercase hex>"],
+    "keys": [{ "key_id": "leaked-v1", "fingerprint": "<64 lowercase hex>" }]
+  }
+}
+```
+
+- `api_version` is the contract the component was built against; an entry with a type or contract
+  this build does not speak is listed, and only the install refuses it.
+- `url` is absolute `https://`, or a plain relative path resolved against the index's own address
+  that cannot leave its directory (no `/` prefix, `..`, `\`, scheme, query or fragment).
+- `publisher.fingerprint` is the SHA-256 of the manifest's public key.
+- A withdrawn key is named by id *and* fingerprint. An index that offers a package it withdraws,
+  or one signed by a key it withdraws, is refused as contradictory.
+- **The entry is held to the package.** A downloaded package is refused unless its size and
+  `package_digest` match (`plugin_repository.digest_mismatch`), it is signed — development mode
+  or not — and its plugin id, name, version, type, contract, signing key, author and permissions
+  equal the entry's (`plugin_repository.package_mismatch`).
+
+Verification order: size, envelope, revocation and signature, schema version, freshness (the
+sequence must exceed the highest one already accepted from that repository, `not_after` must not
+have passed, `issued_at` at most an hour ahead), content.
+
+| Limit | Value |
+| --- | --- |
+| Signed index | 4 MiB, checked before parsing |
+| Packages per index | 512 |
+| Release notes per package | 2,000 characters of plain text; no control characters except newline and tab |
+| Withdrawn digests / keys | 4,096 / 256 |
+| Declared package size | 96 MiB |
+| Validity window | `not_after` required, at most 366 days after `issued_at`; `plugin index build` uses 90 |
+| Name, author / key id / list entry / URL | 120 / 128 / 256 characters / 1,024 bytes; at most 256 entries per permission list |
+
+Building one is on [Packaging, signing and
+distribution](packaging-signing-and-distribution#a-repository-index).
+
+### Repositories, updates and the install preview
+
+- **The official repository is built in** (`id` `official`): the index attached to the newest
+  release, under the compiled-in repository key. It can be switched off, never removed.
+- **A third-party repository needs its key approved.** `POST /api/v1/plugins/repositories` with
+  `url` (plain `https://`, no credentials) and `public_key` (Base64 Ed25519) fetches the index,
+  checks that the key signs it, and answers `409 plugin_repository.key_unconfirmed` with `key_id`,
+  `fingerprint` and the package count. The same request with `?trust_fingerprint=<fingerprint>`
+  adds it.
+- **Refresh**: two minutes after start, then every `refresh_hours` (default 24, 1–168,
+  `PUT /api/v1/plugins/repositories/settings`), and on `POST /api/v1/plugins/repositories/refresh`.
+  Every redirect hop must be https, at most five. A failure is recorded on the repository
+  (`last_error`, a stable code) and changes neither the replay floor nor the cached index.
+- **Offline**: at start every cached index is verified again — signature, expiry, not below the
+  floor — and one that fails is deleted.
+- `PATCH /api/v1/plugins/repositories/{id}` `{"enabled": false}` switches one off; `DELETE`
+  removes a third-party one. Neither removes an installed plugin.
+- **Updates** (`GET /api/v1/plugins/updates`): per installed plugin the newest compatible offer
+  newer than *every* installed version and signed with the key of the newest installed one.
+  `available` lists the packages of plugins not installed here with their compatibility
+  (`contract_unsupported`, `app_too_old`, `withdrawn`); `installed` every offered version of an
+  installed plugin, with its release notes. `adds_permissions` marks an update that asks for a
+  capability, domain or stream host the installed version lacks.
+- **Installing from a repository**: `POST /api/v1/plugins/repositories/{id}/preview` and
+  `…/install` with `plugin_id` and `version`; an unknown plugin key is confirmed with
+  `trust_fingerprint` in the body. `POST /api/v1/plugins/preview` with a `.rdplug` body previews
+  an upload and reports the key's standing (`trusted`, `untrusted`, `mismatch`, `withdrawn`,
+  `unsigned`) without installing or trusting anything.
+
+All of these routes need `api:admin`, like installing. MCP offers `list_plugin_updates`; adding a
+repository, refreshing, previewing and installing stay in the interface.
 
 ## Diagnostics
 

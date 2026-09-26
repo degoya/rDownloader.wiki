@@ -7,8 +7,14 @@ the remote service.
 
 Images are published for `linux/amd64` and `linux/arm64` to the GitHub Container Registry
 (`ghcr.io`), built by the project's GitHub release workflow for every version tag and tagged with
-the version (`v1.2.3`) and `latest`. They are signed with cosign and carry an SBOM and build
-provenance.
+the version (`v1.2.3`); `latest` follows the newest release. Each holds the same `rdownloader`
+binary as that release's Linux archive for its architecture, on `debian:trixie-slim`. They are
+signed with cosign and carry an SBOM and build provenance.
+
+**The image is the way to run rDownloader on an older Linux.** The native Linux archives need
+glibc 2.39 or newer; Debian 12 and Raspberry Pi OS bookworm have 2.36, and the binaries do not
+start there (`GLIBC_2.39 not found`). The image carries its own glibc and runs there — on a
+Raspberry Pi with a 64-bit OS as well (`linux/arm64`).
 
 ## Quick start
 
@@ -119,8 +125,25 @@ visible under **Settings → Tools**. Media downloads, streams, galleries, unpac
 
 A newer binary can be dropped into `/config/vendor`, which is searched before `PATH`.
 
-**`unrar` is deliberately absent**: it is non-free, and Debian's `unrar-free` cannot read RAR5 —
-which 7-Zip can.
+| Tool | Licence |
+| --- | --- |
+| `ffmpeg`, `ffprobe` (Debian) | GPL-2.0-or-later |
+| `yt-dlp` | Unlicense |
+| `streamlink` | BSD-2-Clause |
+| `gallery-dl` | GPL-2.0-only |
+| `apprise` | BSD-2-Clause |
+| `7z` (Debian `7zip`) | LGPL-2.1-or-later, parts BSD-3-Clause |
+| RAR codec for `7z` (Debian non-free `7zip-rar`) | unRAR licence |
+| `par2` | GPL-2.0-or-later |
+
+The full licence texts are in the image: `/usr/share/doc/<package>/copyright` for the Debian
+packages, the `*.dist-info` folders under `/opt/venv/lib/` for the pip ones.
+
+**RAR and RAR5 archives unpack; RAR is extract only.** Debian builds 7-Zip without the RAR codec,
+so the image adds Debian's `7zip-rar` from the `non-free` component — enabled for that one package
+— which plugs the codec into `7z`. Its unRAR licence allows extracting RAR archives and forbids
+creating them; nothing in the image can create one. `unrar` itself is not included: `7z` covers
+RAR5, and Debian's `unrar-free` cannot read it.
 
 See [External tools](external-tools).
 

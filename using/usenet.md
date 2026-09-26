@@ -85,9 +85,15 @@ The history is retained by default and configurable under **Settings → General
   > **If you saved settings before this changed, the field still reads `8`.** Set it to `0` once
   > to use every connection your servers allow.
 
-- **Two Usenet files download at once**, without raising the connection count, and every
-  connection carries two article requests at a time. An article is written at the offset its own
-  yEnc range names, so one slow article delays nothing but itself.
+- **Several Usenet files download at once, so every connection stays busy across file
+  boundaries.** The setting is *Usenet files at once* under **Settings → General**, `0` —
+  automatic — by default: another file starts while the running ones hold fewer unanswered
+  article requests than two request windows (the primary servers' connections × two requests per
+  connection), at least two files and at most eight. Large files run two at a time, releases of
+  small ones more. A fixed value from 1 to 8 is possible too. However many run, **all Usenet
+  files together take one slot of *Parallel files***, because they share one connection pool.
+- Every connection carries two article requests at a time. An article is written at the offset
+  its own yEnc range names, so one slow article delays nothing but itself.
 - Segments are yEnc-decoded and **CRC-checked**, both per segment and for the complete file.
 - Duplicate or zero-based segment numbers are handled rather than tripped over.
 - File names are reconstructed from the yEnc header and the Subject line, which is what makes
@@ -101,8 +107,11 @@ Confirmed yEnc part ranges are CRC-checked again after a restart and only the ge
 segments are fetched again. Every checkpointed range is judged **on its own** rather than by
 walking from the front to the first gap, so a `.part` file may legitimately have a hole in the
 middle; the gaps no article covered are filled when the file is finished. An article on disk
-without its checkpoint is discarded and fetched again, never counted as confirmed. An existing
-final file is validated against all segment CRCs before it is accepted.
+without its checkpoint is discarded and fetched again, never counted as confirmed. Checkpoints are
+written in batches of up to sixteen articles while articles queue up, so a fast line does not
+wait on the database; a crash costs at most the articles of the unconfirmed batch, which are
+fetched again. An existing final file is validated against all segment CRCs before it is
+accepted.
 
 ### A server that cannot answer costs nothing
 

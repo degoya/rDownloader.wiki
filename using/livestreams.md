@@ -95,12 +95,6 @@ A sidecar that was requested but is unavailable records **why**. Subtitles and l
 reported as unsupported: streamlink passes the muxed stream through, and chat needs a
 per-provider client.
 
-## VOD fallback
-
-Optionally, when a recording covered far less than its scheduled window, rDownloader can fall back
-to the provider's VOD. An **unscheduled** recording never triggers this — there is no expected
-length to fall short of.
-
 ## Settings
 
 **Settings → Media → Stream**:

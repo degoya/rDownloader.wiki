@@ -51,7 +51,9 @@ fetched, not that it is redundant. See [Usenet and NZB](usenet#recovery-volumes-
 - List housekeeping: **Remove completed**, **Delete failed + files**, **Remove all entries**.
 
 **Per package and per file**, from their own rows: start, pause, cancel, remove, rename, extract,
-reset.
+reset. A file whose hoster plugin has a loaded version under test also offers **Test with {name}
+v{version}**, which starts that one download on the tested version — see [Versions: running, under
+test, previous](installing-and-trust#versions-running-under-test-previous).
 
 **For a selection** — tick several files or packages and a bulk bar appears: start, pause, cancel,
 remove, extract, rename, category, priority, post-processing level, reset. Category, priority and
@@ -81,6 +83,7 @@ The order is stored and survives a restart. Two moves are refused rather than qu
 | Chunks per file | 4 | Settings → General |
 | Connections per host | 6 | Settings → General |
 | NNTP connections per file | 0 = as many as the servers allow | Settings → General |
+| Usenet files at once | 0 = automatic (2–8); all of them take one *Parallel files* slot | Settings → General |
 | Parallel media jobs | 2 (1–8) | Settings → Media |
 | Parallel gallery jobs | 2 (1–8) | Settings → Media |
 | Parallel recordings | 2 (1–8) | Settings → Media |

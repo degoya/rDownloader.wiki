@@ -29,7 +29,8 @@ than guessing.
 | Active files | 3 |
 | HTTP chunks per file | 4 |
 | Connections per host | 6; `0` lifts the limit |
-| NNTP connections per file | 8 |
+| NNTP connections per file | `0` = as many as the servers allow |
+| Usenet files at once | `0` = automatic, 2–8; a fixed 1–8; all together take one active-file slot |
 | Retries per file | 8, configurable 0–100 |
 | Global download limit | Unlimited |
 | SHA-256 generation | Enabled |

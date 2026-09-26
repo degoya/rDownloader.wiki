@@ -80,7 +80,7 @@ overview rather than on a guess.
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **General** | Parallel files, chunks per file, connections per host, NNTP connections per file, retries, SHA-256, mirror recognition, auto-removal of finished packages, the UI port and the password protection | [The download queue](download-queue) |
+| **General** | Parallel files, chunks per file, connections per host, NNTP connections per file, Usenet files at once, retries, SHA-256, mirror recognition, auto-removal of finished packages, the UI port and the password protection | [The download queue](download-queue) |
 | **Interface** | Language, theme, byte display, tab-title status, browser notifications | this page |
 | **Desktop client** | Pairing the capture agent and the browser extension | [Desktop capture agent](capture-agent) |
 

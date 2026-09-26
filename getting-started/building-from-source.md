@@ -63,8 +63,10 @@ cargo build --locked --release -p rdownloader -p rd-capture
 ./target/release/rdownloader --version
 ```
 
-The official Linux release is built for `x86_64-unknown-linux-gnu` and linked against the glibc of
-the build system.
+The official Linux release is built for `x86_64-unknown-linux-gnu` on `ubuntu-24.04` and for
+`aarch64-unknown-linux-gnu` on GitHub's native `ubuntu-24.04-arm` runner, and linked against the
+glibc of the build system (2.39). A binary you build runs only on a glibc at least as new as the
+one of the system that built it.
 
 ## macOS
 
@@ -113,22 +115,44 @@ cargo xwin build --locked --release --target x86_64-pc-windows-msvc \
   -p rdownloader -p rd-capture
 ```
 
-`rdownloader doctor` names missing cross-build tools. Without `clang-cl` or `lld-link` and without
-the rights to install them, the Docker build produces both executables in the (ignored) folder
-`artifacts/windows/`:
-
-```bash
-docker build --file docker/Dockerfile.xwin --target artifacts \
-  --output type=local,dest=artifacts/windows .
-```
+`rdownloader doctor` names missing cross-build tools concretely, `clang-cl` and `lld-link` among
+them. `scripts/package-windows.sh` puts the executables into the (ignored) folder
+`artifacts/windows/`; from Windows they are reachable via
+`\\wsl.localhost\<Distro>\home\<user>\projects\rDownloader\artifacts\windows`. Exporting to the
+Windows drive does not work when it is mounted read-only in WSL.
 
 ## The container image
 
-`docker/Dockerfile` is a multi-stage build: the frontend in `node:24-bookworm-slim`, the Rust build
-in `rust:1.98-bookworm`, the runtime in `debian:bookworm-slim`. Beside `rdownloader` the runtime
-carries the external tools the service calls — ffmpeg, yt-dlp, streamlink, gallery-dl, apprise,
-7-Zip and par2. The desktop capture agent is not included. Running it is described in
-[Docker and NAS](docker-and-nas).
+`docker/Dockerfile` is a multi-stage build with two targets over one runtime stage in
+`debian:trixie-slim` (glibc 2.41):
+
+| Target | Binary | Used by |
+| --- | --- | --- |
+| `runtime` (default) | compiled in the image: the frontend in `node:24-bookworm-slim`, the binary in `rust:1.98-bookworm` | `scripts/docker.sh build`, a plain `docker build` |
+| `prebuilt` | copied from `dist/docker/linux-<arch>/rdownloader` in the build context | CI and the release workflow |
+
+Beside `rdownloader` the runtime carries the external tools the service calls — ffmpeg, yt-dlp,
+streamlink, gallery-dl, apprise, 7-Zip with its RAR codec and par2. The desktop capture agent is
+not included.
+
+```bash
+scripts/build-plugins.sh     # otherwise the image ships no bundled plugins
+scripts/docker.sh build      # caps cargo, works around the Docker Desktop credential helper
+```
+
+To use the `prebuilt` target yourself, put a Linux binary built on a system with glibc 2.41 or
+older where it expects one. The target runs `rdownloader --version` as its last step, so a
+missing binary, one for the wrong architecture or one linked against a newer glibc fails the
+image build rather than the first start:
+
+```bash
+mkdir -p dist/docker/linux-amd64
+cp target/release/rdownloader dist/docker/linux-amd64/
+docker build --file docker/Dockerfile --target prebuilt --tag rdownloader:local .
+scripts/docker-smoke.sh rdownloader:local
+```
+
+Running the image is described in [Docker and NAS](docker-and-nas).
 
 ## Plugin components
 
@@ -181,7 +205,9 @@ What they need:
   A contract test whose component is missing fails and names the command.
   `scripts/build-plugins.sh --list-missing` names the missing ones. A checkout without the wasm
   toolchain leaves those tests out on purpose with `cargo nextest run -P no-components --workspace`,
-  which counts them as *skipped*, not passed.
+  which counts them as *skipped*, not passed. CI runs the `ci` profile, which inherits that
+  selection and adds a JUnit report (`target/nextest/ci/junit.xml`), one retry that reports a test
+  passing on it as flaky, and a closing list of slow and flaky tests.
 
 Legal test files for manual download checks are listed in
 [`testfile/README.md`](https://github.com/degoya/rDownloader/blob/main/testfile/README.md).
@@ -191,12 +217,14 @@ How a pull request reaches the project is in
 ## How the release artefacts are built
 
 A tag of the form `v*.*.*` runs `.github/workflows/release.yml`. It builds `rdownloader` and
-`rdownloader-capture` for Linux x86-64, Windows x86-64 and macOS x86-64 and aarch64, packs them with
-the portable launchers, `LICENSE` and `README.md`, and adds the NZB helper app to the macOS
-archives. It also produces an SPDX SBOM and `SHA256SUMS`, signs the checksums with Sigstore and
-publishes a GitHub release. The multi-arch container image goes to `ghcr.io/degoya/rdownloader`
-with the tag's own name, `v<version>`, and `latest`, with provenance and SBOM, signed with
-`cosign`.
+`rdownloader-capture` for Linux x86-64 and aarch64, Windows x86-64 and macOS x86-64 and aarch64,
+packs them with the portable launchers, `LICENSE` and `README.md`, and adds the NZB helper app to
+the macOS archives. It also produces an SPDX SBOM and `SHA256SUMS`, signs the checksums with
+Sigstore and publishes a GitHub release, with the signed plugin packages and the plugin repository
+index `rdownloader-plugin-index.json` beside them. The multi-arch container image is built from
+the two Linux binaries (target `prebuilt`), smoke-tested on amd64 before anything is pushed, and
+pushed to `ghcr.io/degoya/rdownloader` with the tag's own name, `v<version>`, and — for the newest
+`vX.Y.Z` tag only — `latest`, with provenance and SBOM, signed with `cosign`.
 
 ## Related pages
 

@@ -243,6 +243,14 @@ site-rule pack — and a key trusted for one signs nothing under another. **A si
 be withdrawn by its digest** without revoking the key that signed it, and both kinds of withdrawal
 are recorded in the audit log.
 
+**A plugin repository delivers; it vouches for nothing.** Its index is signed with a repository
+key — compiled in for the official one, approved by its fingerprint for any other — and every
+package it offers still has to verify under a plugin key you trust. A downloaded package must
+match the index's size and digest, and its entry must name the package's real publisher, version
+and permissions, or nothing is installed. An automatic update installs only under an already
+trusted key and never grants a permission the installed version lacks; that one waits for your
+review. See [Installing and trust](installing-and-trust#plugin-repositories).
+
 Where a provider encrypts on the client, **the key never reaches the provider**: no request such a
 plugin makes carries it, the application keeps it in the vault, decrypts the stream itself, and
 nothing written down, logged, broadcast or displayed carries it.

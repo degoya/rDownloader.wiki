@@ -7,8 +7,9 @@ Yes — GNU GPL v3.0 or later. The source is at
 <https://github.com/degoya/rDownloader>.
 
 **Where can it run?**
-Windows x86-64, Linux x86-64, macOS Intel and Apple Silicon as native builds, and as a Docker
-image for `linux/amd64` and `linux/arm64`. Desktops, NAS devices and servers alike.
+Windows x86-64, Linux x86-64 and ARM64 (glibc 2.39 or newer), macOS Intel and Apple Silicon as
+native builds, and as a Docker image for `linux/amd64` and `linux/arm64`. Desktops, NAS devices,
+a Raspberry Pi with a 64-bit OS and servers alike.
 
 **Does it include a web interface?**
 Yes, embedded in the server binary — nothing separate to deploy. It is a responsive single-page
@@ -69,7 +70,7 @@ Yes. rDownloader answers as SABnzbd for Usenet and as qBittorrent for torrents. 
 step people miss, creating the tool's category on this side.
 
 **What can an AI assistant control?**
-Through the built-in MCP server, 164 tools — everything the interface can do: the queue, its
+Through the built-in MCP server, 165 tools — everything the interface can do: the queue, its
 order and renaming, packages and unpacking, the LinkGrabber link by link, the NZB review,
 container files, torrents, remote jobs, the statistics, the log and the audit log, site rules
 including writing one, post-processing, the managed external tools, storage capacity, the settings
@@ -140,7 +141,8 @@ purpose.
 
 **How do I upgrade?**
 Stop the service, replace the binaries, start it again. Migrations run on the first start. Back up
-`data/` first — there is no in-app updater in this version.
+`data/` first — there is no in-app updater for the application; plugins update from their
+repositories.
 
 **What do I back up?**
 The data directory (`/config` in Docker): the database, the encrypted secret store, the installed
@@ -168,8 +170,10 @@ rDownloader badges such a root **NOT PERSISTENT** in the routing view. See
 `TZ` defaults to UTC. Set it to your own zone.
 
 **Is there an in-app updater or a plugin repository?**
-No. Plugins are installed from a file or a URL; the application is upgraded by
-replacing the binaries.
+For plugins, yes: Settings → Plugins checks the official plugin repository — and any repository you
+add — for updates and offers them after a review of publisher, key and permissions; per plugin
+they can also install automatically. See [Installing and trust](installing-and-trust).
+The application itself is upgraded by replacing the binaries or the container image.
 
 **Can I scrape it with Prometheus?**
 Yes. `/api/v1/metrics` carries the queue, transfer and error figures, and it has a permission area

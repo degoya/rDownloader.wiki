@@ -19,7 +19,10 @@ when the tree had uncommitted changes), the build time in UTC and the platform.
 Beside the packages, every release carries **`rdownloader-site-rules.json`**, the project's signed
 [site rules](linkgrabber#site-rules--release-pages-recognised-by-rule). No rule is built
 into the program: import the file under **Settings → Site rules → Import rules** if you want release
-pages recognised.
+pages recognised. It also carries **`rdownloader-plugin-index.json`**, the signed index of the
+release's plugins that the built-in official [plugin
+repository](installing-and-trust#plugin-repositories) reads — nothing to download by
+hand.
 
 The container image contains the service only. On a NAS or a server, pair the
 [browser extension](browser-extension) or run the capture agent on your desktop
@@ -53,8 +56,13 @@ Extract the archive and use the launchers next to the executables:
 ./stop-rdownloader.sh capture          # capture agent only
 ```
 
-Logs are appended below `logs/`, PID files are kept below `run/`. The official Linux build targets
-`x86_64-unknown-linux-gnu` and is linked against the glibc of the build system.
+Logs are appended below `logs/`, PID files are kept below `run/`.
+
+There are two Linux archives: `rdownloader-linux-x86_64.tar.gz` for x86-64 and
+**`rdownloader-linux-aarch64.tar.gz`** for 64-bit ARM, a Raspberry Pi with a 64-bit OS included.
+Both are built on Ubuntu 24.04 and **need glibc 2.39 or newer**: Ubuntu 24.04 and later, Debian 13,
+current Fedora and Arch. On Debian 12 or Raspberry Pi OS bookworm (glibc 2.36) they do not start
+(`GLIBC_2.39 not found`) — use the [container image](#docker) there, which carries its own glibc.
 
 The capture agent on Linux is always headless — no tray icon is linked in deliberately. Its status
 comes from the systemd user unit that `autostart install` writes.
@@ -152,7 +160,8 @@ in the interface can never lock you out.
 Stop the service, replace the binaries with the new release, and start it again. The database
 migrates itself on the first start, and a bundled plugin **strictly newer** than the installed one
 is installed automatically; the older version stays and can be removed from the plugin list once
-nothing is bound to it. There is no in-app updater.
+nothing is bound to it. There is no in-app updater for the application itself; plugins update
+from their [repositories](installing-and-trust#updates).
 
 > **When a release raises the plugin contract**, plugins built against the previous contract no
 > longer load. The bundled ones are replaced by the upgrade, and queued downloads re-resolve by
