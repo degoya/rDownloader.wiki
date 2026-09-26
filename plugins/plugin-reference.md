@@ -1620,7 +1620,7 @@ have passed, `issued_at` at most an hour ahead), content.
 | Withdrawn digests / keys | 4,096 / 256 |
 | Declared package size | 96 MiB |
 | Validity window | `not_after` required, at most 366 days after `issued_at`; `plugin index build` uses 90 |
-| Name, author / key id / list entry / URL | 120 / 128 / 256 characters / 1,024 bytes; at most 256 entries per permission list |
+| Name, author / key id / list entry / URL | 120 / 128 / 256 characters / 1,024 bytes; at most 4,096 entries per permission list |
 
 Building one is on [Packaging, signing and
 distribution](packaging-signing-and-distribution#a-repository-index).
