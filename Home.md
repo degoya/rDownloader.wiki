@@ -103,5 +103,6 @@ and the [plugin pages](overview).
 ## For providers
 
 Run a hosting, debrid, Usenet or cloud service and would like rDownloader to support it? Sponsored
-accounts for testing and integration are very welcome — get in touch at
-[contact@rdownloader.net](mailto:contact@rdownloader.net).
+accounts for testing and integration are very welcome — open a
+[provider support request](https://github.com/degoya/rDownloader/issues/new?template=provider_support.yml). Never post credentials there; the account handover is arranged
+privately.
