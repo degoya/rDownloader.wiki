@@ -99,3 +99,9 @@ and the [plugin pages](overview).
 
 **Reference** — [FAQ](faq) · [Glossary](glossary) ·
 [Transfer states](transfer-states)
+
+## For providers
+
+Run a hosting, debrid, Usenet or cloud service and would like rDownloader to support it? Sponsored
+accounts for testing and integration are very welcome — get in touch at
+[contact@rdownloader.net](mailto:contact@rdownloader.net).
