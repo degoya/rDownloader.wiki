@@ -8,7 +8,7 @@ Open it from the sidebar or with <kbd>2</kbd>.
 
 ## What arrives here
 
-![The LinkGrabber with four packages: link states such as online, offline and already in the list, sizes and hosts, category and priority per package, and the Enqueue and Add paused actions](images/screenshots/08-linkgrabber.png)
+![The LinkGrabber with two packages: online links with sizes and hosts, video links with metadata chips and a variant choice, category and priority per package, and the Enqueue and Add paused actions](images/screenshots/08-linkgrabber.png)
 
 | Route | Notes |
 | --- | --- |

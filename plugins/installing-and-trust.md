@@ -6,7 +6,7 @@ start runs, and lists the plugin repositories and the updates they offer.
 
 ## Where plugins come from
 
-![Settings → Plugins: the .rdplug upload, the inventory of 72 installed plugins filtered by type, and each plugin's version, permissions and hosts](images/screenshots/42-settings-plugins.png)
+![Settings → Plugins: the inventory of 69 installed plugins filtered by type, and each plugin's version, permissions, hosts and update setting](images/screenshots/42-settings-plugins.png)
 
 **Bundled.** Sixty-nine ship in the release, next to the executable under `plugins/`. `serve`
 installs newer versions of them automatically at startup.

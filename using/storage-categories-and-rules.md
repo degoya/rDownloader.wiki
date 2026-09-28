@@ -14,7 +14,7 @@ their own.
 
 ## Storage roots
 
-![Settings → Storage & rules, Storage roots tab: the form for a new root and two roots, Downloads (the default) and Media library](images/screenshots/26-settings-routing-roots.png)
+![Settings → Storage & rules, Storage roots tab: the form for a new root and three roots, Downloads (the default), Archive and Media library](images/screenshots/26-settings-routing-roots.png)
 
 A storage root is an allowlisted base directory. You can have several — one on a fast disk, one on
 a big one, one on a network share.
@@ -72,7 +72,7 @@ bare-metal install with a btrfs or zfs root is never accused. `tmpfs` and `ramfs
 
 ## Categories
 
-![The Categories tab: the form for a new category and the category list with folder, colour and post-processing defaults](images/screenshots/27-settings-routing-categories.png)
+![The Categories tab: the form for a new category and the categories grouped by storage root, each with folder, colour and post-processing defaults](images/screenshots/27-settings-routing-categories.png)
 
 A category has a **name**, a **colour** and a **relative destination structure** inside a storage
 root. Packages get their own subdirectory within it.

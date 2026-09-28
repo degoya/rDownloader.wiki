@@ -37,7 +37,7 @@ line. Authentication profiles live under **Settings → Network**.
 
 ## Credentials
 
-![Settings → FTP, SFTP, WebDAV & S3: the form for a stored login and two saved servers, each with Test, Edit login and Delete](images/screenshots/40-settings-transfers.png)
+![Settings → FTP, SFTP, WebDAV & S3: the form for a stored login and two saved servers, each with Test, edit and delete](images/screenshots/40-settings-transfers.png)
 
 **Settings → FTP, SFTP, WebDAV & S3.** A stored login is keyed on server, port and user,
 has a live **Test** action, lives in the encrypted secret store and is **never returned by any

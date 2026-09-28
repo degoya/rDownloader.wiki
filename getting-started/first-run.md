@@ -30,7 +30,7 @@ under **Settings → Security**; see
 
 ## Step 2 — Client
 
-![Setup assistant, step 2: pairing the native capture agent, with no capture agent paired yet](images/screenshots/02-setup-wizard-pairing.png)
+![Setup assistant, step 2: the browser extension status, the three pairing steps, and pairing the native capture agent with no agent paired yet](images/screenshots/02-setup-wizard-pairing.png)
 
 > *Pair the desktop capture agent or the browser extension so links reach rDownloader
 > automatically.*
