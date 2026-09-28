@@ -27,6 +27,11 @@ other address — *including a loopback one on a different port* — is asked fo
 **Save**, so you approve exactly the address you configured. An address the browser cannot parse,
 such as an unbracketed `::1`, is named as invalid rather than failing silently.
 
+**What Firefox shows at installation.** The add-on declares what it sends: the addresses of links
+and downloads you hand over and of the downloads it takes over, and — only with the optional
+cookie permission — the cookies and headers of a session handover. All of it goes only to the
+rDownloader you configured.
+
 Over plain HTTP the token is visible on the network. For a remote server, put a
 [TLS reverse proxy](reverse-proxy) in front.
 
@@ -261,7 +266,10 @@ The site is always the one the provider's plugin declares, carried by the reques
 from the service before a cookie is touched — neither a page nor the popup can name another. Only
 cookies of that host, or of a domain above it, are sent, and only to your paired rDownloader; the
 service refuses the whole set if a single cookie lies outside the site, or if one is set for a
-public suffix such as `com`. A browser with no cookies for the site says so: sign in there first.
+public suffix such as `com`. A cookie the site set with an empty value — DDownload sets several —
+is carried as it is, in the handover as in the account's cookie jar and a cookie-file import. A
+browser with no cookies for the site says so: sign in there first. When the service refuses a
+handover, the popup names the reason in a sentence of its own.
 A request nobody answers expires after **five minutes**, and lives in memory only.
 
 ## Routing intercepted downloads separately

@@ -22,7 +22,8 @@ You need at least one NNTP server before anything can download. Configure server
 | Proxy | An existing SOCKS5 proxy profile |
 
 Servers are ordered by priority — move a row up or down — and each one can be enabled or disabled
-without deleting it. The chain is a fallback order: a block missing on the first server is asked
+without deleting it. **Duplicate** copies a server under a free name and opens the copy in the
+form; the password is not copied and has to be entered again. The chain is a fallback order: a block missing on the first server is asked
 of the next.
 
 **Test** checks the whole path: proxy, TCP, TLS and login. Do that before queueing anything. A
@@ -149,6 +150,10 @@ saying how many segments are missing, for as long as any member of the package i
 resolving, downloading, verifying, repairing or waiting on a retry. The verdict is taken on the
 settled package: repair data present sends it to repair, none fails it. A restart in the middle
 keeps the assembled file rather than fetching it again.
+
+Removing the files it waits for settles the package like any other change, so the verdict is
+taken then. A waiting file can itself be cancelled, and removed or deleted with its package, like
+any other row.
 
 ### Recovery volumes are fetched only when they are needed
 

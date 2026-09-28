@@ -85,6 +85,13 @@ A file may be at most **16 MiB**; one that is larger or not a `.torrent` or `.nz
 not sent, with the reason, and never read. Confirm with **Hand over**. A file the provider refuses
 keeps its reason on its row, and the others go ahead regardless.
 
+**A file keeps its name at the provider.** A job remembers the name of the file it was added
+under and hands it over with the file, so two containers sent at once arrive as two transfers
+with their own names — and their own folders at the provider — instead of being mixed up.
+Premiumize.me and TorBox upload under that name, as when you add a file there by hand; a job
+added without a file name uses the release name the container states plus a tag from its
+content, never one fixed name.
+
 Until the list of services and your accounts have both arrived, the form says *Reading which of
 your accounts can take a job…* instead of showing an empty account picker.
 
@@ -171,7 +178,8 @@ Real-Debrid asks at all, and it keeps the answer.
 ## What comes back
 
 When the job finishes, the addresses it produced go to the [LinkGrabber](linkgrabber) as **one
-batch**, labelled with the plugin's name.
+batch**, labelled with the plugin's name, in **one package per job** — named after the file the
+job was added under, where it came from a file.
 
 - They are **addresses, not bytes.** They go through that provider's resolver and then down the
   ordinary resumable queue — with checkpoints, retries, bandwidth limits and post-processing

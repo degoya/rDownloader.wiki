@@ -34,7 +34,7 @@ is `+Unpack`.
 6. **PAR2 deletion**
 7. **Cleanup**
 8. **User script**
-9. **rclone upload**
+9. **Upload** — to an rclone remote, a plugin destination or an object storage bucket
 
 Every step is persisted with its own history, and an interrupted pipeline resumes after a restart
 rather than starting over. Each step records a stable reason rather than a sentence, so what went
@@ -221,6 +221,17 @@ category.
 Uploading through a **storage plugin** is the other route: the bundled `webdav-storage` plugin
 uploads a finished package to a WebDAV destination, verifying each file before the local copy is
 deleted. See [Bundled plugins](bundled-plugins).
+
+An **object storage profile** is the third: `object-storage:<profile-id>/<bucket>/<prefix>` sends
+the package to an S3-compatible bucket, an Azure container or a Google Cloud Storage bucket in
+parts that continue after a restart. *Use an object storage profile* next to the upload target
+fills it in. See [Object storage](object-storage).
+
+Every route keeps the [upload limit](bandwidth-and-power#uploads). Storage plugins and object
+storage follow a bandwidth profile switch while they upload; rclone is given the rate in force when
+it starts as `--bwlimit` and keeps it for that run.
+
+A failed upload fails the package.
 
 ## Plugin steps
 

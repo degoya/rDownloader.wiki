@@ -19,6 +19,7 @@
 - [Image galleries](galleries)
 - [Livestream recording](livestreams)
 - [FTP, SFTP and WebDAV](remote-transfers)
+- [Object storage](object-storage)
 - [Subscriptions](subscriptions)
 - [Remote jobs](remote-jobs)
 - [Storage, categories and rules](storage-categories-and-rules)

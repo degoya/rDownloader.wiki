@@ -19,6 +19,9 @@ Open **Subscriptions** from the sidebar or with <kbd>4</kbd>.
 | **Release page** | A series, category or tag page whose release pages a [site rule](linkgrabber) reads |
 | **Own script** | A script of yours in the scripts folder, whose output is a list of links — see [Your own script](#your-own-script) |
 
+The form asks for the **Type** first, because the type decides which fields follow. **Duplicate**
+on a subscription makes a copy and opens it in the form to be changed.
+
 ## Two modes
 
 ![A subscription opened to its items: releases waiting for review, each with IMDb rating, genre, language and size and the Queue and Dismiss actions](images/screenshots/15-subscriptions-hits.png)
@@ -162,14 +165,17 @@ list somebody posts every morning.
 1. Put the script into the **scripts folder** — the one [post-processing](post-processing) scripts
    live in, `scripts/` next to the database unless you changed it. Its name is letters, digits,
    `.`, `_` and `-`, directly inside that folder. The ending picks the interpreter: `.sh` runs
-   with `sh`, `.py` with Python, `.bat` and `.cmd` with `cmd`, `.ps1` with PowerShell; any other
-   file is started itself and has to be executable.
-2. **Subscriptions → Add subscription**, **Type:** Own script. **Script** is the file's name.
-3. Choose when it runs: **Check every (minutes)**, or **Schedule (cron)** — five fields in the service's
+   with `sh`, `.py` with Python, `.ps1` with PowerShell. A `.bat` or `.cmd` is started as itself,
+   and so is any other file, which then has to be executable.
+2. **Subscriptions → Add subscription**, **Type:** Own script. **Script** is a list of the files
+   in the scripts folder — the same list the [automation](automation) offers. A script that has
+   left the folder since it was chosen stays visible, marked *no longer in the scripts folder*.
+3. **Arguments**, if the script takes any — see [Arguments](#arguments) below.
+4. Choose when it runs: **Check every (minutes)**, or **Schedule (cron)** — five fields in the service's
    local time, `0 6 * * *` for 06:00 every day. With a schedule the interval only sets how soon a
    failed run is tried again. A new or rescheduled subscription waits for its first time rather
    than running at once; **Check now** runs it immediately.
-4. The mode decides where the links go — **Review first** into the subscription's list in the
+5. The mode decides where the links go — **Review first** into the subscription's list in the
    LinkGrabber, **Queue automatically** straight into the download list — with the subscription's category
    and priority.
 
@@ -197,6 +203,31 @@ because it starts a program on the machine the service runs on. Tools over [MCP]
 can read one but neither create, change, switch nor run it, whatever scopes their token holds. A
 subscriptions export leaves script subscriptions out and its import skips them; the full settings
 backup, an administrator's own action, carries them with their schedule.
+
+### Arguments
+
+**Arguments** is one line, handed to the script as its command-line arguments. It is split at
+spaces the way a shell splits words — `"…"` or `'…'` keep an argument with spaces together — and
+nothing else a shell does happens: there is no shell, so `$HOME`, `>`, `;` and `&` arrive
+unchanged, each argument as one entry. Under the field the form shows every argument as it will
+arrive, and says so when a quotation mark is not closed.
+
+```text
+--list "Morning releases" --since 1d
+```
+
+reaches the script as `--list`, `Morning releases`, `--since` and `1d`.
+
+- At most 32 arguments of at most 1024 characters each, without line breaks.
+- A `.bat` or `.cmd` script is started as itself, so every argument is escaped for `cmd.exe`. An
+  argument that cannot be escaped safely fails the run with *script.batch_arguments_refused*
+  rather than reaching the script altered.
+- **Arguments are not secret.** They are stored in plain text — in the database, in backups, in
+  the audit log and in the API — so a password or token never belongs in one. Have the script read
+  it from a file of its own instead.
+
+Creating or changing a script subscription is recorded in the audit log as *Script subscription
+created or changed*.
 
 A script that runs on a scheduler of its own can hand its links over from outside instead:
 `rdownloader links add` takes `--category`, `--package` and `--enqueue` — see

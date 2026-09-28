@@ -112,8 +112,10 @@ and never queues anything. A hoster link you have no account for stays *not chec
 shows the chip, so you can see that a provider has it. A link to Premiumize's own download servers
 is never checked through Premiumize and shows no chip.
 
-*Already in the list* means the address is already in the LinkGrabber or has already been
-enqueued. It can deliberately be added again after a confirmation.
+*Already in the list* means the address is in the LinkGrabber or in the download list, finished
+or not. A download you have deleted does not count, so a container imported, queued, deleted and
+imported again arrives as new links. A duplicate can deliberately be added again after a
+confirmation.
 
 *Not resolvable* is the one state that **cannot** be queued: the address answered with a page
 rather than with a file. It is told apart from *offline* and from *not checkable* on purpose, and
@@ -299,6 +301,10 @@ sit beside them: they apply to the whole list, stay set for the next package, an
 group offers a choice they pick the matching mirror instead of hiding anything.
 
 **Edit package** opens with the whole name selected, so a pasted name replaces the old one.
+
+Metadata a [metadata enricher](overview#metadata-enrichers) added shows as chips under
+a package or link name. **Show metadata** in the toolbar hides them — nothing is deleted, the
+choice is kept per browser, and they are shown by default.
 
 ### Hiding hosters
 

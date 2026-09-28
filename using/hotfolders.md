@@ -33,6 +33,9 @@ drop: a folder full of `.txt` files is also somewhere people keep notes.
 Separate destinations for processed and failed files mean the watched folder itself stays empty,
 and a failure is visible rather than a file that silently disappeared.
 
+**Duplicate** on a watched folder copies its settings into the form. Two watched folders may not
+watch one path, so the copy is held there until you change its directory.
+
 ## Modes
 
 **Review in LinkGrabber** puts the import in front of you before anything downloads — the normal

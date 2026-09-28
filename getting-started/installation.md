@@ -37,6 +37,10 @@ against the remote service instead.
 3. Open <http://127.0.0.1:8710/> and work through the [setup wizard](first-run).
 4. Run `stop-rdownloader.bat`, then `start-rdownloader.bat` again so the settings take effect.
 
+**Server on a NAS, capture agent on this PC.** Double-click `start-capture.bat`: it starts only the
+capture agent, and `stop-capture.bat` stops it. Pair it once — the service's web interface shows the
+command under Settings → Desktop client. Until then the start reports that it is not paired yet.
+
 The EXE files link the MSVC runtime statically, so no Visual C++ redistributable is required, and
 they carry a long-path manifest.
 
@@ -54,6 +58,8 @@ Extract the archive and use the launchers next to the executables:
 ./start-rdownloader.sh                 # service + capture agent
 ./start-rdownloader.sh server          # service only
 ./stop-rdownloader.sh capture          # capture agent only
+./start-capture.sh                     # capture agent only, server on a NAS or in Docker
+./stop-capture.sh
 ```
 
 Logs are appended below `logs/`, PID files are kept below `run/`.
@@ -74,6 +80,8 @@ Extract the archive and use the `.command` launchers:
 ```bash
 ./start-rdownloader.command            # service + capture agent
 ./stop-rdownloader.command all
+./start-capture.command                # capture agent only, server on a NAS or in Docker
+./stop-capture.command
 ```
 
 Separate builds exist for Intel (`x86_64-apple-darwin`) and Apple Silicon

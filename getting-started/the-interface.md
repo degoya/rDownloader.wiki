@@ -30,6 +30,20 @@ This page is the map: what each screen is, and which wiki page explains it.
 Dialogs appear for anything destructive or ambiguous: deletions, resets, replaying a captured
 request, and bulk actions name what they will affect and how many.
 
+### Forms and copies
+
+Every form has the same shape. The field that decides which others exist comes first — the type
+of a subscription, for example — then one field per row. Success and error messages appear
+above the form, and one action row closes it: the primary action first, and while you edit an
+entry, a cross to leave the edit without saving. <kbd>Enter</kbd> submits everywhere.
+
+Lists whose entries are often near-copies of each other offer **Duplicate**: automation and
+notification rules, notification targets, bandwidth profiles and schedule windows, stream
+schedules, Usenet servers, categories, category rules, watched folders, subscriptions and site
+rules. The copy takes every setting under a free name and opens in the form to be adjusted.
+**Secrets are never copied** — a password, key or token has to be entered again, and until then the
+copy has none.
+
 ## The nine views
 
 | View | Shortcut | What it is for | Page |
@@ -104,7 +118,7 @@ overview rather than on a guess.
 | **Usenet** | The NNTP server chain | [Usenet and NZB](usenet) |
 | **BitTorrent** | Listen port, sharing and seeding, interface binding and kill switch, blocklist, peer proxy | [BitTorrent](torrents) |
 | **Media** | yt-dlp, gallery-dl and streamlink — their paths, host lists, parallelism and output template | [Video and audio downloads](media-downloads) |
-| **FTP, SFTP & WebDAV** | Stored logins, confirmed SSH host keys, transfer limits | [FTP, SFTP and WebDAV](remote-transfers) |
+| **FTP, SFTP, WebDAV & S3** | Stored logins, confirmed SSH host keys, transfer limits, object storage profiles | [FTP, SFTP and WebDAV](remote-transfers), [Object storage](object-storage) |
 
 ### Integrations
 

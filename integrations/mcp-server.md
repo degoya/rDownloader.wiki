@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **165 tools**.
+It exposes **179 tools**.
 
 ## Setting it up
 
@@ -64,10 +64,11 @@ default filter has been narrowed.
 an action needs an id, so an assistant never has to guess one. What stays out is listed under
 [What is deliberately not a tool](#what-is-deliberately-not-a-tool).
 
-### Downloads and the queue (7)
+### Downloads and the queue (8)
 
-`add_downloads` · `list_downloads` · `get_download` · `control_downloads` (pause/resume/cancel/
-remove) · `get_status_summary` · `list_packages` · `delete_packages`
+`add_downloads` · `list_downloads` · `get_download` · `get_download_sources` (a Metalink
+download's mirrors and their state) · `control_downloads` (pause/resume/cancel/remove) ·
+`get_status_summary` · `list_packages` · `delete_packages`
 
 ### Queue order, renaming and unpacking (10)
 

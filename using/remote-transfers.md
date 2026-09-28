@@ -4,7 +4,7 @@ rDownloader downloads from FTP, FTPS, SFTP and WebDAV servers natively — no ex
 directory is reviewed as a file tree before anything is queued, and each selected file becomes its
 own queue row, so it resumes and retries on its own.
 
-Credentials and SSH host keys are managed under **Settings → FTP, SFTP & WebDAV**.
+Credentials and SSH host keys are managed under **Settings → FTP, SFTP, WebDAV & S3**.
 
 ## Supported schemes
 
@@ -37,9 +37,9 @@ line. Authentication profiles live under **Settings → Network**.
 
 ## Credentials
 
-![Settings → FTP, SFTP & WebDAV: the form for a stored login and two saved servers, each with Test, Edit login and Delete](images/screenshots/40-settings-transfers.png)
+![Settings → FTP, SFTP, WebDAV & S3: the form for a stored login and two saved servers, each with Test, Edit login and Delete](images/screenshots/40-settings-transfers.png)
 
-**Settings → FTP, SFTP & WebDAV.** A stored login is keyed on server, port and user,
+**Settings → FTP, SFTP, WebDAV & S3.** A stored login is keyed on server, port and user,
 has a live **Test** action, lives in the encrypted secret store and is **never returned by any
 API**.
 
@@ -121,3 +121,4 @@ to *Blocked*.
 - [The LinkGrabber](linkgrabber)
 - [Security and privacy](security-and-privacy) — the encrypted secret store
 - [Post-processing](post-processing) — uploading what finished
+- [Object storage](object-storage) — `s3://`, `az://` and `gs://` links and uploads to buckets

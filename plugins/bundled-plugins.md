@@ -1,6 +1,6 @@
 # Bundled plugins
 
-Seventy-two signed WebAssembly components ship with the release, in `plugins/` next to the
+Sixty-nine signed WebAssembly components ship with the release, in `plugins/` next to the
 executable. `serve` installs newer versions of them automatically at startup.
 
 > **A new plugin version does not always mean new behaviour.** When the plugin interface library
@@ -13,11 +13,9 @@ the highest version per id and the other one would be skipped silently.
 
 ## Resolvers (27)
 
-Hoster, cloud-storage and multihoster resolvers. Fifteen of the twenty-seven are also compiled into
-the application as native fallbacks, from the same source; the twelve without one are `dropbox`,
-`google-drive`, `onedrive`, `box`, `pcloud`, `putio`, `seedr`, `torbox`, `offcloud`,
-`pixeldrain`, `realdebrid` and `xfs-generic` — everything added since the plugin platform exists
-only as a plugin.
+Hoster, cloud-storage and multihoster resolvers. Each exists only as a plugin — nothing is
+compiled into the application as a fallback. The bundled ones are installed at startup before the
+service answers; everything else comes from a repository.
 
 | Plugin | Type | Does |
 | --- | --- | --- |
@@ -89,7 +87,7 @@ unreadable answer — and **repeat nothing the provider wrote**: an error value 
 code-shaped is dropped whole rather than filtered, because filtering keeps the digits of a leaked
 credential.
 
-## OAuth providers (8)
+## OAuth providers (7)
 
 Authorization code with PKCE, or a device code, with automatic renewal from stored refresh
 material.
@@ -102,10 +100,9 @@ material.
 | `box-oauth` | Box, with your own application's client id and secret |
 | `pcloud-oauth` | pCloud, with your own application's key and secret |
 | `putio-oauth` | Put.io, with your own application's client id and secret |
-| `realdebrid-auth` | Real-Debrid, with a device code, keeping the token renewed |
-| `example-oauth` | Reference authorization-code-with-PKCE **and** device-code provider |
+| `realdebrid-auth` | Real-Debrid, by device code — the account's **Connect with a code** sign-in |
 
-The scaffold `example-oauth` is built from is the starting point for a provider whose token
+`rdownloader plugin new --type oauth` scaffolds the starting point for a provider whose token
 expires. See [Developing a plugin](developing-a-plugin).
 
 ## Remote jobs (6)
@@ -126,7 +123,7 @@ and the account keeps it afterwards until somebody deletes it. Only Real-Debrid 
 files you want; the others hand every finished file to the LinkGrabber, where you pick. See
 [Remote jobs](remote-jobs).
 
-## Stream transforms (2)
+## Stream transforms (1)
 
 A provider that encrypts on the client hands over an address *and a description of how its bytes
 become a file*. The bytes never leave the application, and the key never reaches the provider.
@@ -134,16 +131,14 @@ become a file*. The bytes never leave the application, and the key never reaches
 | Plugin | Does |
 | --- | --- |
 | `mega` | Resolves MEGA file links — public ones and files of the signed-in account — and describes how the host decrypts their bytes. It also carries the MEGA account row |
-| `example-stream-transform` | Reference plugin demonstrating the stream-transform contract |
 
-## Transfer backend (1)
+## Examples, not bundled
 
-| Plugin | Does |
-| --- | --- |
-| `example-transfer` | Reference transfer backend, for the host `example.invalid` |
-
-A working example rather than a useful transport — the starting point for carrying a protocol
-rDownloader does not know.
+The three reference plugins — `example-oauth` (authorization code with PKCE **and** device code),
+`example-stream-transform` and `example-transfer` (a transfer backend for the host
+`example.invalid`) — are in the repository's `plugins/` folder, built and checked with every
+change, but do not ship: they show a plugin author how a type works and do nothing useful for
+anybody else. No transfer backend is bundled. See [Developing a plugin](developing-a-plugin).
 
 ## Intake parsers (2)
 
@@ -151,7 +146,7 @@ Turn a file format the built-in scanner does not understand into LinkGrabber can
 
 | Plugin | Reads |
 | --- | --- |
-| `metalink-intake` | RFC 5854 `.meta4` and the older Metalink 3.0 `.metalink`, proposing each listed file with its name and size — **the first mirror only**, since the LinkGrabber lists things to download rather than ways to download them |
+| `metalink-intake` | RFC 5854 `.meta4` and the older Metalink 3.0 `.metalink`, proposing each listed file with its name and size under its best-ranked HTTP mirror, since the LinkGrabber lists things to download rather than ways to download them. Every mirror, with priority, location and the whole-file and piece hashes, travels beside the link and becomes the download's sources — see [Metalink](download-queue#metalink-one-download-several-sources) |
 | `crawljob-intake` | JDownloader `.crawljob` files, turning `packageName` into a grouping hint. It reads **only** `text`, `packageName` and `filename`, because such a file is written for another application and may also say where to download to and what to run afterwards |
 
 ## Metadata enrichers (2)

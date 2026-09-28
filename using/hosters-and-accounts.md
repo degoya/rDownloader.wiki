@@ -38,12 +38,13 @@ Configure accounts under **Settings → Accounts**.
 | AllDebrid | Multihoster | API key | No, by design |
 | Debrid-Link | Multihoster | API key | No, by design |
 | LinkSnappy | Multihoster | Username and password | No, by design |
-| Real-Debrid | Multihoster | Your own OAuth application | No, by design |
+| Real-Debrid | Multihoster | Connect with a code, **or** private API token | No, by design |
 | Offcloud | Multihoster | API key | No, by design |
 | TorBox | Debrid service | API key | No, by design |
 
-Most of them are also compiled into the application as **native fallbacks**, built from the same
-source as their packaged counterparts, so the plugin and the fallback cannot behave differently.
+Every one of them is a plugin, and only a plugin: nothing is compiled into the application. The bundled plugins are installed when the service starts, before it answers, so the
+list above is there from the first start; a plugin that no longer verifies — a withdrawn key, a
+damaged package — is missing from it and listed with its reason under **Settings → Plugins**.
 
 **A multihoster needs an account by design** and is excluded from the anonymous path: the whole
 point of the service is that your subscription resolves somebody else's hoster link.
@@ -178,8 +179,9 @@ import a DLC file you downloaded by hand.
 ![Settings → Provider accounts: the form for a new account with provider, sign-in method, display name, connection route and API key, beside the still empty account list](images/screenshots/34-settings-accounts.png)
 
 1. **Settings → Accounts → Add**.
-2. Pick the provider. If it offers more than one way to hold an account — DDownload does — pick
-   the mode: **Account credentials** or **API key**. The provider list comes from the
+2. Pick the provider. If it offers more than one way to hold an account, pick the **Sign-in
+   method**: for DDownload **Account credentials** or **API key**, for Real-Debrid **Connect with
+   a code** or **API key**. The provider list comes from the
    authentication plugins the service loaded at start. Right after a start or a plugin update
    the picker says *Loading the plugins the providers come from*; the existing accounts are
    shown meanwhile.
@@ -247,6 +249,10 @@ open it in the browser that is signed in at the hoster, and **Hand over this ses
 that hoster's cookies are sent, they are stored encrypted with the account like typed-in cookies,
 and the account is checked as soon as they arrive.
 
+Without a paired extension, an account waiting for the browser's session warns about it and
+offers **Pair the browser extension** in a dialog on the same page — in the settings as in the
+setup assistant. The warning goes as soon as an extension reports in.
+
 This is also the way out when a sign-in meets a browser that is already signed in. The hoster
 then skips its login form, no captcha appears to be answered, and the account test stops
 within 15 seconds with a message saying so — take the session over, or sign out of the hoster in
@@ -258,10 +264,10 @@ a public suffix such as `com` is refused and nothing is stored; see
 
 ### Providers you sign in to with a code
 
-Some providers are not a stored password at all. For Real-Debrid, Google Drive, OneDrive,
-SharePoint, Dropbox, Box, pCloud, Put.io and Premiumize the account is a sign-in you complete once,
-and rDownloader renews the token afterwards without asking you again — where the provider issues
-renewal material at all; pCloud and Put.io tokens simply do not expire.
+Some providers are not a stored password at all. For Google Drive, OneDrive,
+SharePoint, Dropbox, Box, pCloud, Put.io, Premiumize and Real-Debrid the account is a sign-in you
+complete once, and rDownloader renews the token afterwards without asking you again — where the
+provider issues renewal material at all; pCloud and Put.io tokens simply do not expire.
 
 Two shapes, depending on the provider: a **device code** — the interface shows a short code, you
 confirm it on the provider's own site — or a **browser redirect**. A provider that does not serve
@@ -275,12 +281,30 @@ unreadable reply, or the sign-in refused.
 > per application, so one shipped registration would put every installation in the world into one
 > bucket. Your own means your own limits and your own revocation. Until one is registered, the
 > sign-in refuses and the message names the steps. The registration path per provider is in the
-> repository's `README.md`; for Real-Debrid the client id goes in as the account's **username**
-> and the client secret as its **credential**.
+> repository's `README.md`. Real-Debrid is the exception: it issues each person a client of their
+> own during the sign-in, so there is nothing to register.
 
-**Renewal with your own application works for Real-Debrid, Put.io and Box.** Such a renewal sends
+**Renewal with your own application works for Put.io and Box.** Such a renewal sends
 two stored secrets at once — the application's client secret and the refresh material of your
 sign-in, and each goes where it belongs.
+
+### Real-Debrid
+
+A Real-Debrid account offers two sign-in methods:
+
+- **Connect with a code** (the default) — there is no credential to type in. Save the account;
+  the sign-in starts at once and its row shows an address and a code. Open real-debrid.com/device,
+  signed in to Real-Debrid, and confirm the code. From then on rDownloader keeps the sign-in
+  renewed without asking you again — no username, no token to copy, no application to register.
+  You can close the page while it waits; the sign-in carries on. If the code expires or the
+  sign-in stops being accepted, press **Connect** on the row for a new one.
+- **API token** — the private API token. Open real-debrid.com/apitoken, signed in, copy the token
+  and enter it as the account's credential; no username is needed. The token stays valid until
+  you renew it there — then enter the new one.
+
+Links of other hosters and torrent jobs both use whichever of the two the account holds. A refused
+sign-in says why: the consent was declined, the code expired, Real-Debrid asked for two-factor
+confirmation, or it is receiving too many requests right now.
 
 ### Turbobit and HitFile
 

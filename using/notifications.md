@@ -30,6 +30,9 @@ while the service runs may need a restart of the service before a target can use
 **The secret goes straight into the encrypted vault.** When you edit a target the secret field
 starts empty; leave it empty to keep the stored one.
 
+**Duplicate** copies a target under a free name and opens the copy in the form — **without its
+secret**, which you enter again. Rules can be duplicated the same way.
+
 The setup guides below go through each kind:
 
 - [Discord](#discord)

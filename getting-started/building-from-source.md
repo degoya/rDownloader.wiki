@@ -10,26 +10,33 @@ change is expected to pass.
 | Tool | Version | Notes |
 | --- | --- | --- |
 | Rust | 1.98 (stable), Edition 2024 | `rust-toolchain.toml` installs Rustfmt, Clippy, `llvm-tools` and the targets `wasm32-unknown-unknown`, `wasm32-wasip1`, `wasm32-wasip2` and `x86_64-pc-windows-msvc` automatically on the first `cargo` invocation. |
-| Node / npm | 24 / 11 | Only needed for the web frontend. |
+| Node / pnpm | 24 / 12 | Only needed for the web frontend; the web tests need Node 24.15 or later. `web/package.json` pins the pnpm version (`packageManager`), and `corepack enable` provides exactly that one. |
 | C toolchain | platform-specific | See the platform sections below. |
 
 **Build the web frontend before the first `cargo build`.** The interface is embedded into the
 binary at compile time from `web/dist`, so without it the build of `rd-api` fails:
 
 ```bash
-npm ci --prefix web
-npm run build --prefix web
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web run build
 ```
 
 Release builds use `--locked`, so exactly the versions from `Cargo.lock` are used. The release
 profile uses thin LTO, `codegen-units = 1` and symbol stripping. Results land under
 `target/release/`, or `target/<TARGET>/release/` when `--target` is passed.
 
+A second profile, `release-test`, inherits `release` but builds in 16 code units without LTO: the
+same optimisation level, much faster to build, slightly larger and slower binaries. It is for test
+packages — `scripts/package-linux.sh --profile release-test`, `scripts/package-windows.sh
+--profile release-test`, or `RD_PACKAGE_PROFILE=release-test` for both — and for the packager
+`rd-pack`. A package's `VERSION.txt` names the profile it was built with; a release is always
+built with `release`. Results land under `target/release-test/`.
+
 ## Running from source
 
 ```bash
-npm ci --prefix web
-npm run build --prefix web
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web run build
 cargo run -p rdownloader -- serve \
   --database data/rdownloader.sqlite3 \
   --downloads downloads \
@@ -58,7 +65,7 @@ Needs a C compiler and linker, for example `build-essential` on Debian and Ubunt
 system libraries: TLS uses `rustls`, and SQLite is bundled.
 
 ```bash
-npm ci --prefix web && npm run build --prefix web
+pnpm --dir web install --frozen-lockfile && pnpm --dir web run build
 cargo build --locked --release -p rdownloader -p rd-capture
 ./target/release/rdownloader --version
 ```
@@ -75,7 +82,7 @@ separately for Intel (`x86_64-apple-darwin`) and Apple Silicon (`aarch64-apple-d
 the host target is enough:
 
 ```bash
-npm ci --prefix web && npm run build --prefix web
+pnpm --dir web install --frozen-lockfile && pnpm --dir web run build
 cargo build --locked --release -p rdownloader -p rd-capture
 ```
 
@@ -89,8 +96,8 @@ compiler, Windows SDK including `rc.exe`) and Rust through `rustup` with the
 `stable-x86_64-pc-windows-msvc` toolchain.
 
 ```powershell
-npm ci --prefix web
-npm run build --prefix web
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web run build
 cargo build --locked --release --target x86_64-pc-windows-msvc -p rdownloader -p rd-capture
 & target/x86_64-pc-windows-msvc/release/rdownloader.exe --version
 & target/x86_64-pc-windows-msvc/release/rdownloader-capture.exe --version
@@ -110,7 +117,7 @@ and the Windows SDK itself on its first run.
 sudo apt-get install -y clang cmake lld llvm nasm ninja-build
 cargo install cargo-xwin --version 0.23.1 --locked
 rustup target add x86_64-pc-windows-msvc
-npm ci --prefix web && npm run build --prefix web
+pnpm --dir web install --frozen-lockfile && pnpm --dir web run build
 cargo xwin build --locked --release --target x86_64-pc-windows-msvc \
   -p rdownloader -p rd-capture
 ```
@@ -174,7 +181,14 @@ CI runs the same script. Without `wasm-tools` it falls back to a byte scan and s
 `scripts/build-plugins.sh --components-only` builds every bundled component that is missing or
 stale, unsigned, which is what the tests need; `--development` packages them unsigned into
 `dist/dev-plugins` for a service started with `--plugin-development-mode`. Signed packages need the
-project's release key. Writing a plugin of your own starts at
+project's release key.
+
+Packaging, verifying and signing do not need the service. The publishing commands —
+`plugin package|verify|conformance|new|index` and `site-rules sign|verify` — come in the small
+`rd-pack` binary (`cargo build --profile release-test -p rd-pack`) with the same arguments as
+`rdownloader`'s; `scripts/build-plugins.sh`, CI and the release workflow use it, so no web build
+and no build of the whole service is needed to sign plugins. The three example plugins are built
+and checked in CI but not bundled. Writing a plugin of your own starts at
 [Developing a plugin](developing-a-plugin).
 
 ## Checks
@@ -187,16 +201,16 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo nextest run --workspace
 SQLX_OFFLINE=true cargo sqlx prepare --check --workspace
-npm run typecheck --prefix web          # incremental; typecheck:full is the CI one
-npm run test --prefix web
-npm run build --prefix web
+pnpm --dir web run typecheck          # incremental; typecheck:full is the CI one
+pnpm --dir web run test
+pnpm --dir web run build              # no longer type-checks; see typecheck:full
 scripts/build-extension.sh
 ```
 
 What they need:
 
 - `cargo sqlx prepare --check`: the SQLx CLI,
-  `cargo install sqlx-cli --version 0.8.6 --locked --no-default-features --features sqlite-unbundled`.
+  `cargo install sqlx-cli --version 0.9.0 --locked --no-default-features --features sqlite-unbundled`.
 - `cargo nextest`: the Nextest CLI. The supply-chain check is `cargo deny check` against `deny.toml`.
 - `scripts/build-extension.sh`: `zip` and `unzip`, because the two archives are the extension's
   release artefact.

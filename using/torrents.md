@@ -83,6 +83,9 @@ came from are shown per torrent, and either override can be set or cleared on it
 Defaults: seeding **disabled**; target ratio **1.0** once seeding is enabled; upload limit
 **unlimited**.
 
+Seeding also follows the general [upload limit](bandwidth-and-power#uploads): the stricter of that
+limit and the torrent upload limit applies.
+
 Seed time is persisted, so it keeps counting across service restarts instead of resetting, and
 ongoing seeding resumes after a restart.
 

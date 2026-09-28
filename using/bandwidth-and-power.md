@@ -19,7 +19,7 @@ The reconnect script is neither: it lives under **Settings → Network**.
 A profile bundles:
 
 - a global **download rate**,
-- an optional **torrent upload rate**,
+- an optional **upload rate**,
 - a **parallelism cap**,
 - **traffic budgets**.
 
@@ -38,6 +38,24 @@ limit it was.
 The speed limit you set by hand in the Downloads toolbar is a limit of its own: it survives every
 profile switch, and whichever of the two is stricter takes effect.
 
+### Uploads
+
+Uploads have a limit of their own; they never count against a download limit. Two values set it:
+
+- the active profile's **Upload limit**,
+- the **Upload limit** set by hand under **Settings → General**, which survives every profile
+  switch.
+
+The stricter of the two wins; both are unlimited by default. The limit applies to every upload:
+torrent seeding, [object storage](object-storage#uploading-finished-packages) uploads, the
+[rclone step and upload destination plugins](post-processing#upload). The status card shows the
+**Strictest upload limit** beside the download one.
+
+Object storage uploads and upload destination plugins follow a profile switch while they run;
+object storage holds a part back until the limit has released it, so the rate holds on average
+across the upload. rclone is given the rate in force when it starts and keeps it for that run; a
+switch reaches its next run.
+
 ### What a limit cannot reach
 
 Stated rather than silently ignored:
@@ -45,13 +63,18 @@ Stated rather than silently ignored:
 | Transport | Enforcement |
 | --- | --- |
 | HTTP, Usenet | Paced in-band |
-| Torrent | The session takes the stricter of profile and setting |
+| Torrent | The session takes the stricter of profile and setting; seeding the stricter of the upload limit and the torrent setting |
+| Object storage uploads, upload destination plugins | Paced in-band, following a profile switch |
+| rclone upload | Given `--bwlimit` for the whole run |
 | `yt-dlp`, `gallery-dl` | Given `--limit-rate` for the whole job |
 | `streamlink` | **Unenforceable** — reported as such in `GET /api/v1/bandwidth/capabilities` |
 
 ## The schedule
 
 Windows are **local times in a configurable IANA time zone** and may wrap past midnight.
+
+**Duplicate** on a window adds a copy right below it, stored with the schedule; **Duplicate** on a
+profile makes a copy and opens it in the form.
 
 Overlaps resolve by an explicit priority, then by the later start. Everything is evaluated from a
 UTC instant into local time, so a daylight-saving change neither skips a switch nor invents a

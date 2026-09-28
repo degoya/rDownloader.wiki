@@ -42,6 +42,9 @@ configurable **pre-roll** and **post-roll** for broadcasts that start early or o
 - A channel **without** one is polled continuously.
 - **Record now** works alongside either.
 
+**Duplicate** on a schedule makes a copy and opens it in the form. Deleting a schedule — like deleting a
+channel — asks first; recordings already made are kept.
+
 ### Time zones done properly
 
 Windows are stored against an **IANA time zone name**, not a UTC offset, so a weekly slot keeps

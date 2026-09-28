@@ -13,7 +13,7 @@ one can be bookmarked or linked to.
 | --- | --- |
 | **General** | General · Interface · Desktop client |
 | **Downloads** | Storage & rules · Hotfolders · Bandwidth · Unattended operation · Post-processing |
-| **Sources & protocols** | Accounts · Captcha & solver · Site rules · Usenet · BitTorrent · Media · FTP, SFTP & WebDAV |
+| **Sources & protocols** | Accounts · Captcha & solver · Site rules · Usenet · BitTorrent · Media · FTP, SFTP, WebDAV & S3 |
 | **Integrations** | Services · Plugins · Tools · Notifications · API & MCP |
 | **Network & security** | Network · Security |
 | **Administration** | Backup & restore · System |
@@ -33,6 +33,7 @@ than guessing.
 | Usenet files at once | `0` = automatic, 2–8; a fixed 1–8; all together take one active-file slot |
 | Retries per file | 8, configurable 0–100 |
 | Global download limit | Unlimited |
+| Upload limit (every upload; set by hand and per bandwidth profile) | Unlimited |
 | SHA-256 generation | Enabled |
 | Import history | Retained |
 | Mirror recognition | Enabled |

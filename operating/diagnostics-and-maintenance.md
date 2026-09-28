@@ -254,8 +254,10 @@ for the application — plugins update from their [repositories](installing-and-
 **Commit**, **Built**, **Plugin contract** and **Platform** — the build a bug report should quote.
 Below it are the project's addresses (source code, website, the handbook, the changelog and private
 vulnerability reporting), the author, and the licenses of what the packages ship: rDownloader
-itself, the bundled helper tools, and every Rust crate and npm package it is built from, summarised
-by license and listed in full with **Show all**, filterable by name or license. An address that is
+itself, the bundled helper tools, and every Rust crate and web package that ends up in a shipped
+package — the crates linked into the Linux, Windows and macOS binaries and into the plugins, not
+the ones only used while building — summarised by license and listed in full with **Show all**,
+filterable by name or license. An address that is
 not public yet reads *not yet published*.
 
 The page is behind the sign-in (`api:read`); the public health check names only the version. The

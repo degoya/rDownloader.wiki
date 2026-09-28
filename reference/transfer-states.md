@@ -13,7 +13,7 @@ and what takes it out.
 | **Paused** | You stopped it | You start it again |
 | **Mirror** | Another link in this package is downloading the same file; this one is its fallback | The active link finishes (this one is done too) or gives up for good (this one takes over) |
 | **Retrying** | It failed and is waiting out the backoff before the next attempt | The wait elapses, or the retry budget runs out |
-| **Verifying** | A checksum or SFV index is being checked | Verification passes or fails |
+| **Verifying** | A checksum or SFV index is being checked, or a Usenet file with missing segments waits for its set's PAR2 verdict | Verification passes or fails; a file waiting for its PAR2 verdict can also be cancelled or removed |
 | **Repairing** | PAR2 repair is running | Repair succeeds or the recovery set is unusable |
 | **Extracting** | An archive is being unpacked | Extraction finishes or fails |
 | **Blocked** | Something outside this transfer is stopping it | The reason goes away — see below |

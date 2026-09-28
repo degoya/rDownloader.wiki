@@ -68,6 +68,8 @@ root is always the default.
 Subscriptions, stream channels with their schedules, and automations each export to their own
 bundle, from their own view (**Subscriptions**, **Streams**, **Automation**). Site rules export and
 import the same way, from **Settings → Site rules**; an imported rule arrives switched off.
+Categories and routing rules export together or on their own from **Settings → Storage & rules**
+— see [Exporting and importing](storage-categories-and-rules#exporting-and-importing).
 
 They behave differently from the settings bundle on purpose:
 

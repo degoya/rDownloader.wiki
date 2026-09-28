@@ -1,8 +1,8 @@
 # Plugin overview
 
 Almost everything provider-specific in rDownloader is a **plugin**: a signed WebAssembly
-component that runs in a sandbox and reaches exactly what its manifest declares. Seventy-two
-ship with the release, across twelve plugin types.
+component that runs in a sandbox and reaches exactly what its manifest declares. Sixty-nine
+ship with the release, across eleven plugin types.
 
 Plugins are `.rdplug` packages: a manifest, a WebAssembly component, optional translations, and an
 **Ed25519 signature**. The contract is the versioned WIT interface `rdownloader:plugin@0.9.0`,
@@ -17,7 +17,7 @@ reason, and has to be rebuilt.
 > current version of the same plugin, and remote jobs find their plugin by its id and carry on.
 > The one exception is a download **in progress on a transfer-backend plugin**, whose half-written
 > checkpoint only the old build can read: it fails with `plugin.pinned_version_missing` and has to
-> be started again. The only bundled transfer backend is `example-transfer`.
+> be started again. No transfer backend is bundled.
 
 ## Why plugins rather than compiled-in code
 
@@ -37,15 +37,15 @@ reason, and has to be rebuilt.
 | --- | --- | --- |
 | **Resolver** | Turns a hoster page address into a downloadable link | 27 |
 | **Folder crawler** | Turns one address that stands for many files into those files | 12 |
-| **OAuth provider** | Authorization-code with PKCE, or device code, with automatic renewal | 8 |
+| **OAuth provider** | Authorization-code with PKCE, or device code, with automatic renewal | 7 |
 | **Auth provider** | Signs an account in through the provider itself, instead of pasting an API key | 5 |
 | **Notification destination** | Delivers one message to a service | 3 |
 | **Post-processing step** | Contributes one more step to the pipeline | 3 |
 | **Intake parser** | Turns a file format or text the built-in scanner does not understand into LinkGrabber candidates | 2 |
 | **Metadata enricher** | Adds fields to a link that has just resolved | 2 |
-| **Stream transform** | Resolves an address whose bytes the application itself has to decrypt | 2 |
+| **Stream transform** | Resolves an address whose bytes the application itself has to decrypt | 1 |
 | **Remote job** | Runs work at a provider that outlives the call that started it | 6 |
-| **Transfer backend** | Carries a protocol's bytes on the shared queue | 1 (reference) |
+| **Transfer backend** | Carries a protocol's bytes on the shared queue | none (reference in the repository) |
 | **Upload destination** | Sends a finished package to a remote store | 1 |
 
 See [Bundled plugins](bundled-plugins) for the full list.
@@ -248,6 +248,10 @@ itself is dropped, so an enricher cannot rewrite a file name, a size or a provid
 
 **Off by default**, because an enricher reaches a service outside this machine. Only links a
 plugin claims are sent at all.
+
+What an enricher adds shows as chips under the package or link name in the download list and the
+LinkGrabber, labelled in your language (a field the interface does not know keeps its own name).
+**Show metadata** in either toolbar hides them without deleting anything.
 
 ### Notification destinations
 

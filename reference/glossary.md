@@ -14,7 +14,7 @@ sidebar.
 **Automation** — a rule of the form "when this happens, if this holds, do that", configured in the
 application. See [Automation](automation).
 
-**Bandwidth profile** — a reusable bundle of a download rate, an optional torrent upload rate, a
+**Bandwidth profile** — a reusable bundle of a download rate, an optional upload rate, a
 parallelism cap and traffic budgets, activated by a weekly schedule. See
 [Bandwidth and power](bandwidth-and-power).
 

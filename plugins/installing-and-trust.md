@@ -8,7 +8,7 @@ start runs, and lists the plugin repositories and the updates they offer.
 
 ![Settings → Plugins: the .rdplug upload, the inventory of 72 installed plugins filtered by type, and each plugin's version, permissions and hosts](images/screenshots/42-settings-plugins.png)
 
-**Bundled.** Seventy-two ship in the release, next to the executable under `plugins/`. `serve`
+**Bundled.** Sixty-nine ship in the release, next to the executable under `plugins/`. `serve`
 installs newer versions of them automatically at startup.
 
 > A build that shipped **without** bundled plugins says so at startup, rather than presenting an

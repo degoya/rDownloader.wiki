@@ -27,6 +27,15 @@ A package header shows `{finished} of {total} files finished`, the number of act
 error count, its own speed and its own estimated time remaining. It has start, pause, extract,
 edit and delete actions, and expands to show the individual files.
 
+Its menu also opens **Collisions and duplicates**: what happens when one of its file names is
+already taken, and which of its files already exist — see
+[Name collisions and duplicates](storage-categories-and-rules#name-collisions-and-duplicates).
+
+Where a [metadata enricher](overview#metadata-enrichers) found out more about a
+package — title, series, season, episode, year, rating, genre, runtime — it shows as chips under
+the name. **Show metadata** in the toolbar hides them; nothing is deleted, the choice is kept per
+browser, and they are shown by default.
+
 ## States
 
 A row is always in exactly one of fourteen states — *Queued*, *Resolving*, *Downloading*,
@@ -54,6 +63,10 @@ fetched, not that it is redundant. See [Usenet and NZB](usenet#recovery-volumes-
 reset. A file whose hoster plugin has a loaded version under test also offers **Test with {name}
 v{version}**, which starts that one download on the tested version — see [Versions: running, under
 test, previous](installing-and-trust#versions-running-under-test-previous).
+
+**A refused action says so.** When a pause, resume, cancel, removal or delete is not possible —
+a state that does not allow it, another link to the file already downloading — the reason stays
+above the list until your next action or until you close it.
 
 **For a selection** — tick several files or packages and a bulk bar appears: start, pause, cancel,
 remove, extract, rename, category, priority, post-processing level, reset. Category, priority and
@@ -142,6 +155,32 @@ mirror gave, not whichever happened to be tried last.
 
 How a mirror group is formed in the first place is the LinkGrabber's business — see
 [The LinkGrabber](linkgrabber).
+
+### Metalink: one download, several sources
+
+A mirror group is several downloads of which one runs. A file from a **Metalink** document
+(`.meta4` or `.metalink`) is different: it is **one** download with every mirror the document
+names as a source, ordered by the document's priority and then by its order, with each mirror's
+location and protocol kept.
+
+- **When the document states a whole-file or piece hash**, the chunks of the file come from
+  several mirrors at once. Without a hash, one mirror works at a time and the others stand by.
+- **A mirror that fails** hands its chunk to the next one, which continues from the last confirmed
+  byte; the failed mirror waits out a backoff of 30 seconds, doubling up to 30 minutes, before it
+  is asked again.
+- **A piece that does not match its hash** excludes the mirror that sent it, and the file does not
+  complete until another mirror has delivered that piece. A mirror that offers a different file
+  size is excluded as well.
+- **A mirror pointing at an internal address** — this machine or your own network — is refused,
+  unless the Metalink document itself came from your own network. A document from the internet
+  cannot make rDownloader fetch from a machine behind your router.
+- Order, backoffs and exclusions survive a restart.
+
+The details of such a transfer list its **Sources**: each mirror with its priority, what it has
+delivered, its failures and its state — *Ready*, *Waiting* (with the time it is asked again),
+*Excluded* (with the reason) or *Not used yet*. FTP and SFTP mirrors are kept and shown but not
+used for chunks. The same list is available as `GET /api/v1/downloads/{id}/sources` and
+through the MCP tool `get_download_sources`.
 
 ## Reset
 

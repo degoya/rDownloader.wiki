@@ -47,6 +47,14 @@ rdownloader-capture configure --token <TOKEN>
 
 The browser extension takes the same token in its options page.
 
+**Pair the browser extension here if an account will need it.** Hoster accounts that take over
+your browser's sign-in — DDownload, for example — can only receive that session through the
+extension. The step lists the three steps (install the extension in the browser you are signed in
+to the hoster with, press **Pair** and copy the token, enter this server's address and the token
+in the extension options, **Test connection**, **Save**) and shows live whether an extension has
+reported in: *Browser extension connected*, or *No browser extension has reported in yet*,
+checked every few seconds. Without the extension, a username and password or an API key remain.
+
 You can always add links by hand instead, and you can pair a client later under
 **Settings → Desktop client**.
 
@@ -100,7 +108,10 @@ Optional, and split into two tabs:
 
 - **Hoster accounts** — premium hoster or multihoster credentials. They lift speed and captcha
   limits; without one, the bundled hosters still work through their anonymous flow. See
-  [Hosters and accounts](hosters-and-accounts).
+  [Hosters and accounts](hosters-and-accounts). While no extension has reported in, the
+  tab names the providers that can take over your browser's sign-in; an account waiting for the
+  browser's session opens **Pair the browser extension** in a dialog, without leaving the
+  assistant.
 - **Usenet** — one or more NNTP servers. Without at least one, NZB downloads cannot run. See
   [Usenet and NZB](usenet).
 

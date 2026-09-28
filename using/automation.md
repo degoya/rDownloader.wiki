@@ -54,6 +54,9 @@ Built from the **server's own vocabulary** rather than a second hand-kept list, 
 the engine cannot drift apart. Nested `all`/`any`/`not` is shown in reading order rather than on a
 canvas.
 
+**Duplicate** on an automation copies it under a free name and opens the copy in the editor, for a
+rule that differs from an existing one in a detail.
+
 ### Dry run
 
 A dry run evaluates a trigger against a **real package** and reports, per automation, whether the

@@ -467,7 +467,7 @@ transform may also carry a `[provider]` section — see [Stream transforms](#str
 | --- | --- | --- |
 | `resolver` | `resolver-plugin` | Turns a hoster link into a downloadable URL and checks links |
 | `transfer` | `transfer-plugin` | Carries the bytes of a protocol the core does not know |
-| `intake` | `intake-plugin` | Turns text and URLs into LinkGrabber candidates |
+| `intake` | `intake-plugin` | Turns text and URLs into LinkGrabber candidates (`intake-mirrors-plugin` also states every source of a file) |
 | `auth` | `auth-plugin` | Runs a provider authentication flow |
 | `oauth` | `oauth-plugin` | Runs an OAuth redirect or device sign-in and renews its token |
 | `crawler` | `crawler-plugin` | Turns one address into the files behind it |
@@ -566,7 +566,7 @@ The contract is deliberately lopsided:
   attempt and rechecked before every continuation; a mismatch keeps the partial file and refuses
   the transfer. A backend reporting `resumable: false` starts over instead.
 
-The bundled `example-transfer` is the reference implementation.
+The repository's `plugins/example-transfer` is the reference implementation; it is not bundled.
 
 ### Intake parsers
 
@@ -578,6 +578,15 @@ path it has no claim to.
 
 `normalize` may tidy an address. A rewrite that is not a URL, or that changes the host or the
 scheme, is discarded: a normaliser canonicalises, it does not redirect.
+
+A parser that knows every source of a file may also implement `mirror-sets` and point its world
+at `intake-mirrors-plugin`. `sets` answers, per file, the address it proposed through `parse`,
+every other address of the same bytes with priority and location, and the whole-file and piece
+hashes. The host checks each field — a known scheme, no password in the address, at most 32
+sources, hex of the right width, a piece list that covers the stated size exactly — keeps the set
+beside the candidate and hands it to the queue, where one transfer fetches chunks from several
+sources. An intake plugin without the interface keeps the plain `intake-plugin` world and is
+asked nothing more. The bundled Metalink parser implements it.
 
 Start one with `rdownloader plugin new --type intake`.
 
@@ -753,8 +762,9 @@ held to the hosts the provider's own credential may reach.
   nothing, and a `refresh` that honestly refuses. The refusal is safe because `poll` stores
   neither refresh material nor an expiry, so the renewal sweep never asks.
 
-The bundled `example-oauth` is the reference plugin: the same code the template scaffolds,
-serving both entrances, pointed at `oauth.example.invalid`, which resolves nowhere.
+The repository's `plugins/example-oauth` is the reference plugin, not bundled: the same code the
+template scaffolds, serving both entrances, pointed at `oauth.example.invalid`, which resolves
+nowhere.
 
 Start one with `rdownloader plugin new --type oauth`.
 
