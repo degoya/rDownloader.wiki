@@ -12,10 +12,17 @@ negotiate a versioned capture contract between them. The popup shows that number
 
 ## Installing and pairing
 
-Build artefacts for both browsers live under `artifacts/browser-extensions/` after
-`scripts/build-extension.sh`, as unpacked bundles and as ZIP files. Load the unpacked bundle in
-`chrome://extensions` with developer mode on, or the manifest in
-`about:debugging#/runtime/this-firefox` for Firefox.
+**Firefox, permanently:** every [GitHub release](https://github.com/degoya/rDownloader/releases)
+carries `rdownloader-firefox.xpi`, signed by Mozilla for distribution outside the add-on store.
+Open it in Firefox — or drag it onto `about:addons` — and confirm; it stays installed across
+restarts and updates like any add-on. Its checksum is in the release's `SHA256SUMS`.
+
+**Chrome/Edge, and your own build:** the release's `rdownloader-chrome.zip` and
+`rdownloader-firefox.zip`, or `artifacts/browser-extensions/` after `scripts/build-extension.sh`,
+hold the bundles. Unzip the Chrome one and load the folder in `chrome://extensions` with developer
+mode on (*Load unpacked*). In Firefox, the manifest in `about:debugging#/runtime/this-firefox` loads an unsigned
+build **temporarily** — it is gone after a restart, because release Firefox keeps only add-ons
+Mozilla signed.
 
 Pairing uses a **capture token** from **Settings → Desktop client** — the same kind the desktop
 agent uses. The pairing card offers the raw token for exactly this purpose. Enter it in the
