@@ -12,12 +12,13 @@ negotiate a versioned capture contract between them. The popup shows that number
 
 ## Installing and pairing
 
-**Firefox, permanently:** every [GitHub release](https://github.com/degoya/rDownloader/releases)
-carries `rdownloader-firefox.xpi`, signed by Mozilla for distribution outside the add-on store.
-Open it in Firefox — or drag it onto `about:addons` — and confirm; it stays installed across
-restarts and updates like any add-on. Its checksum is in the release's `SHA256SUMS`.
+**From the stores:** Chrome and Edge install it from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/rdownloader/nfdbhbkjnbdnaaekabaochlhgkaafnda),
+Firefox from [Firefox Add-ons](https://addons.mozilla.org/addon/rdownloader/). Updates arrive through
+the store. A store may list an older version for a while after a release, until its review is
+through; an older extension keeps working with a newer service.
 
-**Chrome/Edge, and your own build:** the release's `rdownloader-chrome.zip` and
+**Without the store, and your own build:** the release's `rdownloader-chrome.zip` and
 `rdownloader-firefox.zip`, or `artifacts/browser-extensions/` after `scripts/build-extension.sh`,
 hold the bundles. Unzip the Chrome one and load the folder in `chrome://extensions` with developer
 mode on (*Load unpacked*). In Firefox, the manifest in `about:debugging#/runtime/this-firefox` loads an unsigned

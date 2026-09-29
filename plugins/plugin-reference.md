@@ -464,6 +464,8 @@ A manifest of an extension type must not declare `[transfer]`, and a resolver or
 manifest must not declare `[extension]`. Each section grants a different thing, and a manifest
 naming two of them is either confused or trying for both. Of the extension types, only a stream
 transform may also carry a `[provider]` section — see [Stream transforms](#stream-transforms).
+A notification destination may also declare `[[extension.settings]]`, what each of its targets
+can be set to — see [Settings of a target](notifier-plugin#settings-of-a-target).
 
 | `plugin_type` | World | What it does |
 | --- | --- | --- |
@@ -1725,7 +1727,7 @@ for the world `<name>-plugin`.
 | `auth-plugin` | `host`, `http`, `credentials`, `key-derivation` | `auth` | `--type auth` |
 | `oauth-plugin` | `host`, `http`, `credentials` | `oauth` | `--type oauth` |
 | `enricher-plugin` | `host`, `http` | `enricher` | `--type enricher` |
-| `notifier-plugin` | `host`, `http` | `notifier` | `--type notifier` |
+| `notifier-plugin` | `host`, `http`, `destination-settings` | `notifier` | `--type notifier` |
 | `postprocess-plugin` | `host`, `source` | `postprocess` | `--type postprocess` |
 | `storage-plugin` | `host`, `http`, `net`, `source` | `storage` | `--type storage` |
 | `stream-transform-plugin` | `host`, `http`, `key-derivation` | `stream-transform` | `--type stream-transform` |
@@ -2795,6 +2797,23 @@ Uses `failure` from `types`.
 | --- | --- | --- |
 | `name` | `string` |  |
 | `value` | `string` |  |
+
+
+#### Interface `destination-settings`
+
+The settings a notification target was saved with.
+
+Additive (still `rdownloader:plugin@0.9.0`): an interface of its own, imported by
+`notifier-plugin` only, so a destination built before it existed links unchanged and the
+`notification` record keeps its shape. What a destination may be set to is declared in its
+manifest (`[[extension.settings]]`, a name and the values it accepts); the host refuses
+anything else when the target is saved, so what arrives here is always one of those values.
+
+- `setting: func(name: string) -> option<string>`
+
+  The value of the declared setting `name` for the delivery in progress: what the person
+  chose, else the manifest's default. `none` when neither exists -- a setting left unset on
+  purpose, or a name the manifest does not declare.
 
 
 #### Interface `notifier`

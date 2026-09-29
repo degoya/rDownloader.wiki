@@ -121,6 +121,11 @@ The **ntfy** plugin publishes to a topic on **ntfy.sh** or on an ntfy server of 
      `https://ntfy.example.org/downloads`
    - **Token:** leave empty for a public topic. For a reserved or protected topic, an ntfy
      **access token** (`tk_…`); it is sent as `Authorization: Bearer <token>`.
+   - **Priority for info messages / warnings / errors:** the ntfy priority each kind of message
+     is sent with, from **1 – min** (silent) to **5 – max** (overrides do-not-disturb on the
+     phone). Left alone, they are **2**, **3** and **4**.
+   - **Fixed priority:** one priority for every message of this target, whatever its severity.
+     Leave it at *Not set* to use the three above.
 3. **Create target**, then [send a test](#testing).
 
 **Each delivery reaches exactly the one host its destination names**, and the token goes nowhere
@@ -134,8 +139,9 @@ internet readable, so such a destination is refused — already when the target 
 
 Title, priority and tags go to ntfy as the `title`, `priority` and `tags` query parameters, which
 ntfy reads the same way as its headers. The title is the message title on a single line, and it
-keeps accented and other non-ASCII characters. Priority follows the severity: **4** (high) for
-errors, **3** (default) for warnings, **2** (low) for everything else. The event name,
+keeps accented and other non-ASCII characters. Priority is what the target sets: the fixed
+priority when there is one, otherwise the one for the message's severity — by default **4**
+(high) for errors, **3** (default) for warnings and **2** (low) for everything else. The event name,
 `package_completed` for example, becomes the tag. A 429 or a 5xx answer is retried; any other
 refusal fails at once.
 

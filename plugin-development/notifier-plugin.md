@@ -10,6 +10,7 @@ backoff and quiet hours belong to the application.
 | `plugin_type` | `notifier` |
 | World | `notifier-plugin` |
 | Exports | `deliver` |
+| Imports beyond `host` and `http` | `destination-settings` |
 | Template | [`sdk/templates/notifier`](https://github.com/degoya/rDownloader/tree/main/sdk/templates/notifier) |
 | Contract | [Interface `notifier`](plugin-reference#interface-notifier) |
 
@@ -30,6 +31,34 @@ host its destination names, and requires `https` outside the person's own networ
 
 `[extension] claims` stays empty: a destination is chosen by name when a notification target is
 created.
+
+## Settings of a target
+
+A destination can let each target choose among fixed values — ntfy's priority per severity is
+one. Declare each setting in the manifest:
+
+```toml
+[[extension.settings]]
+name = "priority_info"                  # a-z, 0-9 and _
+choices = ["1", "2", "3", "4", "5"]     # every value offered, in this order
+default = "2"                           # optional; without it the setting may stay unset
+```
+
+The target editor offers each setting as a select. Its label is your own code
+`<slug>.setting.<name>` in `locales/*.json` (an optional hint `<slug>.setting.<name>.description`),
+each value's label `<slug>.choice.<value>`; without them the name and the value are shown.
+Saving a target refuses a name you did not declare and a value you do not offer. During
+`deliver`, ask the host through the interface `destination-settings`:
+
+```rust
+use rdownloader::plugin::destination_settings;
+
+let priority = destination_settings::setting("priority_info"); // Option<String>
+```
+
+You hear the target's value, otherwise your default, otherwise `None`. Read `None` and anything
+unexpected as "use the default" rather than failing the delivery. At most 16 settings, each with
+1–32 choices.
 
 Ask for exactly what you use. The install preview shows every grant to the person deciding
 whether to install the plugin, and a component importing an interface its manifest does not
