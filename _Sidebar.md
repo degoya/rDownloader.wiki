@@ -43,6 +43,7 @@
 **Operating**
 
 - [Docker and NAS](docker-and-nas)
+- [Synology NAS](synology)
 - [Reverse proxy](reverse-proxy)
 - [Accounts, sessions and permissions](accounts-sessions-and-permissions)
 - [External tools](external-tools)

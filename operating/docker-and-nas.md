@@ -163,9 +163,9 @@ Plus `PUID`, `PGID`, `TZ` and `RUST_LOG`.
 
 ## Synology and other NAS devices
 
-The repository carries a step-by-step Synology walkthrough — preparing the folders, finding the
-user ids, creating the container, the first start, and reaching it from outside. The same shape
-applies to QNAP, Unraid and TrueNAS.
+[Synology NAS](synology) walks through it step by step — preparing the folders, finding the user
+ids, creating the project in Container Manager, the first start, reaching it from outside and
+updating. The same shape applies to QNAP, Unraid and TrueNAS.
 
 The three things that decide whether it works:
 
@@ -205,11 +205,11 @@ password stays required.
 ## Related pages
 
 - [Installation](installation)
+- [Synology NAS](synology)
 - [Storage, categories and rules](storage-categories-and-rules)
 - [Reverse proxy](reverse-proxy)
 - [External tools](external-tools)
 - [Troubleshooting](troubleshooting)
 
 **Reference in the repository:**
-[`docker/README.md`](https://github.com/degoya/rDownloader/blob/main/docker/README.md),
-which carries the full Synology walkthrough.
+[`docker/README.md`](https://github.com/degoya/rDownloader/blob/main/docker/README.md)

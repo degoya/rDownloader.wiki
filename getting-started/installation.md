@@ -143,8 +143,8 @@ further setup.
 > container is recreated. rDownloader flags such a root in the routing view and in the readiness
 > card rather than letting you find out the hard way.
 
-The full deployment guide, including a Synology walkthrough, is
-[Docker and NAS](docker-and-nas).
+The full deployment guide is [Docker and NAS](docker-and-nas); a Synology NAS has a
+walkthrough of its own, [Synology NAS](synology).
 
 ## Running it at login
 
@@ -227,6 +227,7 @@ on [Building from source](building-from-source).
 
 - [First run](first-run) — the setup wizard
 - [Docker and NAS](docker-and-nas)
+- [Synology NAS](synology)
 - [External tools](external-tools) — yt-dlp, ffmpeg and friends
 - [Desktop capture agent](capture-agent)
 
