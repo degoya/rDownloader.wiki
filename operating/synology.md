@@ -208,7 +208,8 @@ at pairing time for the same reason.
 | Symptom | Cause and fix |
 | --- | --- |
 | Pulling the image fails with `no matching manifest` | The NAS has a 32-bit ARM CPU; the image is for x86-64 and ARM64 only. |
-| Downloads fail with permission errors | `PUID`/`PGID` are not a user with read/write on the folder. Check `id <user>` and the folder's permissions. |
+| Saving the download folder in the setup assistant fails with a permission error | The path is the DSM path (`/volume1/downloads`), which does not exist inside the container, so creating it fails. Enter the path inside the container: `/downloads` or a folder below it. |
+| Downloads fail with permission errors | `PUID`/`PGID` are not a user with read/write on the folder. Check `id <user>`, and in *Control Panel → Shared Folder → (folder) → Edit → Permissions* give that user **Read/Write** — DSM's shared-folder permissions take precedence over the folder's owner. |
 | The project does not start: port 8710 is already allocated | Another container or package uses it. Change the left-hand side only (`"8711:8710"`) and open that port. |
 | `403` with `request.host_not_allowed` | You opened the service by a name that is neither an IP address nor the external URL's host. Add it under **Settings → Security → Allowed host names**. |
 | Every device shows the same address in the session list | **Trusted proxies** does not cover the container network. |
