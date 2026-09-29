@@ -66,7 +66,9 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | NZB downloads do not start | No NNTP server is configured, or none is enabled. **Settings → Usenet**, then **Test**. |
 | An NZB is refused | Over the 64 MiB limit, or already in the history as a duplicate. Delete the history entry to import it again. |
 | PAR2 repair says the set is unusable | A main index that will not parse is retried against its `.vol` siblings before the package is given up on. If all of them fail, the recovery set is genuinely damaged. |
-| Unpacking fails with `extract.tool_too_old` | The `unrar` in use is older than 6.10. Point **External RAR tool** under **Settings → Post-processing & delivery** at a current one, or remove the old binary from `PATH`; the packages ship 7.23. See [External tools](external-tools). |
+| Unpacking fails with `extract.tool_outdated` | The `unrar` in use is older than 6.12, or the 7-Zip older than 25.00: both let an archive write outside the destination, so neither is started. Point **External RAR tool** under **Settings → Post-processing & delivery** at a current `unrar`, drop a current 7-Zip into the vendor folder, or remove the old binary from `PATH`. See [External tools](external-tools#the-archive-tools-security-floor). |
+| Unpacking fails with `extract.tool_too_old` | The `unrar` in use is older than 6.10 and does not know the switch the destination is passed in. Replace it as above. |
+| Unpacking fails with *archive created a hard link* | A file the archive tool wrote has a second name, a hard link to a file outside the extraction folder. The unpack is refused before anything reaches the package folder; the archive is not safe to unpack. |
 | A password with a `"` is skipped on Windows (`extract.password_has_quote`) | 7-Zip cannot receive a quotation mark in a password on Windows, so that candidate is not tried and the next one is. Unpack such an archive by hand. |
 | PAR2 repair treats a set as unreadable although its files look fine | The set names a file outside its own package (an absolute path or `../`). It is ignored on purpose and repairs nothing. |
 | A package is stuck after a failed verification | "Post-process only verified packages" is on. Use **Post-process anyway** on the package to run the pipeline once without changing the setting. |
@@ -116,7 +118,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | --- | --- |
 | Permission errors on every write | `PUID`/`PGID` do not match the folder owner on the host. |
 | A storage root is badged **NOT PERSISTENT** | The path is not mounted. Add a volume before downloading anything you want to keep. |
-| Sonarr, Radarr or the browser get `403` by the container's name | The name — `rdownloader`, `nas` — is not an allowed host name. Add it under **Settings → Security → Allowed host names**. |
+| Sonarr, Radarr or the browser get `403` by a name with a dot | A name without a dot (`rdownloader`, `nas`) and names under `.local`, `.home.arpa` and `.internal` are always accepted; a name such as `nas.lan` or `rdownloader.example.org` is not. Add it under **Settings → Security → Allowed host names**. |
 | The login is switched off, yet every request asks for it | Behind a port mapping no request comes from the container's own loopback address, so the login always applies in Docker. |
 | Schedules fire at the wrong time | `TZ` is unset, so the container runs on UTC. |
 | No hoster resolvers | The startup log says `no bundled plugin packages found`. |

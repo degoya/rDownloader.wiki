@@ -21,8 +21,9 @@ assistant's [Your services](first-run#step-5--your-services) step, and
 - To install every bundled plugin, as releases before 1.6 did, start the service with
   `--install-all-bundled-plugins` (Docker: `RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS=true`).
 
-New plugins take over downloads from the next start of the service; their provider appears in the
-accounts list at once.
+A newly installed hoster, multihoster or sign-in plugin runs at once, and its provider appears in
+the accounts list at once. Other kinds of plugins, and updates of plugins that already run, take
+over from the next start of the service; the message after installing says which.
 
 > **A new plugin version does not always mean new behaviour.** When the plugin interface library
 > the bundled plugins link changes, every plugin built with it gets a new patch version with no
@@ -199,7 +200,7 @@ globally or per category.
 | --- | --- |
 | `sha256-postprocess` | Verifies `.sha256` sidecar files |
 | `md5-postprocess` | Verifies `.md5` sidecar files |
-| `rename-postprocess` | **Tidy file names** — replaces spaces with dots and collapses runs of separators. Leaves extensions and hidden files' leading dots alone, and reports *skipped* when a package is already tidy |
+| `rename-postprocess` | **Tidy file names** — replaces spaces with dots and collapses runs of separators. Leaves extensions and hidden files' leading dots alone, renames a file inside the folder it is in and never the folder, and reports *skipped* when a package is already tidy |
 
 The two checksum steps are one format each, so they can be updated and switched off separately.
 
@@ -207,7 +208,7 @@ The two checksum steps are one format each, so they can be updated and switched 
 
 | Plugin | Does |
 | --- | --- |
-| `webdav-storage` | Creates a folder per package, uploads each file, and confirms each one with a `PROPFIND` **before anything local is deleted** |
+| `webdav-storage` | Creates a folder per package and the package's own folders inside it, uploads each file, and confirms each one with a `PROPFIND` **before anything local is deleted** |
 
 Set the post-processing upload target to `plugin:<plugin-id>/<destination>` to use it. See
 [Post-processing](post-processing).

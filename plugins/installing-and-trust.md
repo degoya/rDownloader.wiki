@@ -47,7 +47,13 @@ new. The key line says where the key stands:
 | Unsigned package | Only a development installation accepts it |
 
 A package that was withdrawn, or that this build cannot run, says so and cannot be installed.
-**A plugin becomes active after the next restart.**
+
+**When it runs.** A plugin installed for the first time runs at once when it is a hoster, a
+multihoster or a sign-in plugin — an account you add right after installing it can be tested
+straight away. Every other kind of plugin, and every update of a plugin that already runs, becomes
+active after the next restart: a download already under way must not change plugin half-way. The
+message after installing says which of the two it was. Until the restart, testing an account whose
+plugin waits for it says exactly that: **installed; it runs after the next restart**.
 
 ## Trust
 
@@ -147,7 +153,7 @@ your review in every case; hovering the mark names exactly what is new.
 Each plugin's **Versions** panel has **Install updates automatically**. Switched on, the next
 repository check installs an update on its own — only under a plugin key that is already trusted,
 and never one marked **New permissions**. Either way, an installed update becomes active at a
-restart.
+restart; only a plugin installed for the first time can run at once.
 
 ## Versions: running, under test, previous
 

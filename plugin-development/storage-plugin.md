@@ -18,7 +18,9 @@ for it; `verify` asks, separately, whether the destination really holds it.
 - **Nothing local is deleted until `verify` says the destination holds the object.** That is why
   the check is a call of its own: an upload that returned success and lost the file would
   otherwise take the only copy with it.
-- **You read the package through a handle, never a path**, and only the file the job names.
+- **You read the package through a handle, never a path**, and only the file the job names. A
+  file inside one of the package's folders is named by its relative path (`Film/film.mkv`), and
+  the destination is expected to keep that path, creating the folders it needs.
 - **A password never reaches you.** Credentials come from the stored remote logins, matched on the
   destination's host and port; the password reaches the request as `{{secret}}`.
 

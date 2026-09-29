@@ -160,9 +160,10 @@ type is rather than something it asks for. A transfer backend imports `sink`; a 
 step and an upload destination import `source`; an authentication plugin imports `credentials`.
 Neither of the first two can name a file: a `source` reader is given a package handle and the
 list of files it may read, and a read outside that list is refused even when the path would
-resolve inside the directory. `source` is not read-only: `rename` gives one file from that list
-a new bare name inside the same package, and a name carrying a separator, or one that already
-exists, is refused. No manifest can ask for any of the three.
+resolve inside the directory. The list holds every file of the package, folders walked, as paths
+relative to it with `/` between folders (`Film/film.mkv`); symbolic links are not listed. `source`
+is not read-only: `rename` gives one file from that list a new bare name in the folder it is in,
+and a name carrying a separator, or one that already exists, is refused. No manifest can ask for any of the three.
 
 **The domain allowlist.** `capabilities.net_http.domains` is the sandbox allowlist and the only
 authority for it. In a domain pattern, `*.suffix` matches sub-domains and **not** the bare
@@ -1224,9 +1225,10 @@ be, and the script stays the last word. It is switched on globally or per catego
 one changes nothing until somebody enables it — and the list is ordered. A category's empty list
 is not "inherit" but "none here", which is how a category switches a globally enabled step off.
 
-A step is given a package handle and the list of files it may read. It cannot name a file outside
-that list, because it cannot name paths at all. It may rename a file from that list — to a bare
-name inside the same package, never over an existing one. Stopping is normal: return `stopped`
+A step is given a package handle and the list of files it may read — every file of the package,
+folders walked, as relative paths (`Film/film.mkv`). It cannot name a file outside that list,
+because it cannot name paths at all. It may rename a file from that list — to a bare name in the
+folder it is in, never over an existing one. Stopping is normal: return `stopped`
 with a checkpoint and the host stores it, so a service restart resumes the step instead of running
 it again from the start. `skipped` exists because "nothing to do here" is an ordinary outcome, and
 reporting it as a failure would fail every package in a category the step was switched on for.
@@ -1245,6 +1247,11 @@ destination's own identifier for it; `verify` is a *separate* call that asks whe
 destination really holds it, and only a `true` allows the local copy to be removed under
 `upload_mode = "move"`. A server that answers `201` and stores nothing would otherwise take the
 only copy with it.
+
+A file in a folder of the package is offered under its relative path (`Film/film.mkv`), and the
+destination keeps that path: the WebDAV one creates each folder as a collection before the `PUT`.
+Under `move`, a folder goes once every file in it is confirmed and removed, and only when nothing
+else is left in it.
 
 Two grants are narrower than they look. A storage manifest declares `domains = ["*"]`, because
 where somebody put their server is not knowable in advance; what actually applies is the host of

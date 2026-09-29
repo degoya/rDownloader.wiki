@@ -25,6 +25,8 @@ Press <kbd>?</kbd> anywhere for the list.
 | <kbd>n</kbd> | Import NZB/torrent |
 | <kbd>p</kbd> | Start or pause all downloads |
 | <kbd>?</kbd> | Show keyboard shortcuts |
+| <kbd>/</kbd> | Open the search |
+| <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) | Open the search, also from inside a text field |
 
 The navigation keys are the sidebar, read top to bottom: <kbd>1</kbd> through <kbd>9</kbd> and
 then <kbd>0</kbd> for Settings, the last entry. Learning them costs one glance at the sidebar.

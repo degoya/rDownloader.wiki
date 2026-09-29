@@ -16,8 +16,9 @@ ordered list — installing one changes nothing until somebody enables it.
 ## What the host promises
 
 - **You never name a file.** A package handle plus the names in `files` is all there is, and both
-  only mean anything inside this invocation. A file may be renamed to a bare name inside the same
-  package, never over an existing one.
+  only mean anything inside this invocation. `files` holds every file of the package, folders
+  walked, as relative paths (`Film/film.mkv`). A file may be renamed to a bare name in the folder
+  it is in, never over an existing one.
 - **Stopping is normal.** Check `should-stop` and return `stopped` with a checkpoint; the host
   stores it and hands it back, so a service restart resumes instead of starting over.
 

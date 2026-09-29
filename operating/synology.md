@@ -72,7 +72,7 @@ ordinary user keeps both inside the folders you granted.
 ```yaml
 services:
   rdownloader:
-    image: ghcr.io/degoya/rdownloader:v1.6.1
+    image: ghcr.io/degoya/rdownloader:v1.7.0
     container_name: rdownloader
     restart: unless-stopped
     ports:

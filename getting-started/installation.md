@@ -44,8 +44,18 @@ Then open <http://127.0.0.1:8710/> for the [setup wizard](first-run). The servic
 `data/`, the default download folder in `downloads/`, the log in
 `$(brew --prefix)/var/log/rdownloader.log`. `brew upgrade rdownloader` keeps all of it; restart
 with `brew services restart rdownloader`. Leave the login start to `brew services` — `rdownloader
-autostart install` would register the path of the installed version, which the next upgrade
-removes. `rdownloader-capture` is installed beside it. The external tools come from Homebrew as
+autostart install` would run the service in the installed version's folder and keep its database
+there, not in `var/rdownloader`. `rdownloader-capture` is installed beside it; to start it at every login as well, pair
+it once and use its own formula:
+
+```bash
+brew install degoya/rdownloader/rdownloader-capture
+rdownloader-capture configure --token-stdin   # the capture token from Settings → Desktop client
+brew services start rdownloader-capture
+```
+
+On macOS it runs in your login session with its tray icon ([capture
+agent](capture-agent#with-homebrew)). The external tools come from Homebrew as
 well, for example `brew install ffmpeg yt-dlp`. The macOS binaries are ad-hoc signed, not
 notarized; a Homebrew download carries no quarantine flag, so Gatekeeper lets them run. Linux still
 needs glibc 2.39 or newer (below).
@@ -64,6 +74,18 @@ launchers run the service in the app folder, and Scoop keeps its `data` and `dow
 its persist folder, so `scoop update rdownloader` keeps the database, the plugins and the
 downloads. Stop the service and the capture agent before updating. Typed into a shell,
 `rdownloader serve` uses the current folder instead, as it does from the archive.
+
+To start both at every login, pair the capture agent once and register them:
+
+```powershell
+rdownloader autostart install
+'<TOKEN>' | rdownloader-capture configure --token-stdin   # the capture token from Settings → Desktop client
+rdownloader-capture autostart install
+```
+
+The login entries — and `rdownloader-capture scheme install` and `association install` — name
+Scoop's `current` folder, not the version folder, so they survive `scoop update rdownloader` and
+`scoop cleanup` without being installed again.
 
 ## Windows
 

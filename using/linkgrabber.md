@@ -66,6 +66,12 @@ You can override all of it: **Regroup** re-derives automatically named packages,
 makes a package from the current selection, and links can be moved between packages. Individual
 links and whole packages can be renamed.
 
+To select several rows at once, tick one checkbox, hold <kbd>Shift</kbd> and tick a later one:
+every package or link between them is selected too, as in a file manager (<kbd>Shift</kbd>+<kbd>Space</kbd>
+on a focused checkbox does the same).
+The status bar at the bottom then shows how much is selected, for example "3 selected · 5.4 GiB"
+("≥" when some sizes are not known yet).
+
 ## The online check
 
 An online check runs automatically after intake; **Check links** repeats it on demand. How a link

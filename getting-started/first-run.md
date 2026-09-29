@@ -121,9 +121,10 @@ MEGA installs its downloads, its sign-in and its folders at once.
   **Settings → Plugins**, which asks first.
 
 **Continue** installs what you ticked, with a progress bar, and opens the accounts step once every
-service has landed — so that step offers exactly what you chose. New plugins take over downloads
-from the next start of the service; their accounts can be added right away. **Skip** installs
-nothing.
+service has landed — so that step offers exactly what you chose. Hosters, multihosters and their
+sign-ins run at once, so an account you add there can be tested straight away. If something you
+chose runs only after a restart, the accounts step says so; its accounts can still be added right
+away. **Skip** installs nothing.
 
 Everything you did not choose stays under **Settings → Plugins → Available services**, where one
 click installs it later; a release that adds a new plugin lists it there too, instead of

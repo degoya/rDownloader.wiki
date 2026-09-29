@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **179 tools**.
+It exposes **193 tools**.
 
 ## Setting it up
 
@@ -125,11 +125,12 @@ tool** — see below. See [Remote jobs](remote-jobs).
 
 `get_transfer_stats` · `list_log_records` · `list_audit_records`, with the filters the views offer.
 
-### Clearing stored records (5)
+### Clearing stored records (6)
 
 `get_data_reset_preview` (how many records each store holds) · `clear_log_records` ·
 `clear_audit_records` · `clear_transfer_stats` · `clear_notification_deliveries` (the finished
-deliveries of the notification history). Each costs `api:admin`, and each clear is refused
+deliveries of the notification history) · `discard_pending_notification_deliveries` (the
+notifications still queued or retrying, which are then never sent). Each costs `api:admin`, and each clear is refused
 unless the call carries `confirmed: true` — the argument is the statement the dialog makes in the
 interface. See
 [Clearing logs, audit records and statistics](diagnostics-and-maintenance#clearing-logs-audit-records-and-statistics).

@@ -112,11 +112,15 @@ object-storage:<profile-id>/<bucket>/<prefix>
 On Azure the container takes the bucket's place. For a profile bound to a bucket or container it
 is left out: `object-storage:<profile-id>/<prefix>`. Each package goes into a folder of its own under the prefix.
 
+- The whole package goes up, its folders included — a file in a [folder per
+  archive](post-processing#a-folder-per-archive) keeps its path, so `Film/film.mkv` becomes
+  `<prefix>/<package>/Film/film.mkv`. Symbolic links are not followed.
 - Files above 16 MiB go up in parts. Every confirmed part is recorded, so an upload that was
   stopped or killed continues at the first missing part after a restart.
 - A local file that changed since its upload began gets the old upload aborted rather than
   continued. Uploads nobody continued within a week are aborted when the service starts.
-- Nothing local is deleted before the service reports the whole size of the file.
+- Nothing local is deleted before the service reports the whole size of the file. Under **Move**,
+  a folder goes once that has emptied it.
 - Uploads keep the [upload limit](bandwidth-and-power#uploads) and follow a profile switch while
   they run.
 - A failed upload fails the package.

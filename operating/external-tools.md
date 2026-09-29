@@ -83,10 +83,8 @@ Each floor is the **oldest version this project tests against**, not a guess at 
 | `ffmpeg` | 4.4 | — | `media_merge`, `audio_extraction` |
 | `ffprobe` | 4.4 | — | `media_merge`, `audio_extraction` |
 
-`unrar`, `7z`, `rclone` and `apprise` carry no rule — no capability is derived from their version, and their
-own failures are already reported by the tools themselves. One floor is enforced when the tool is
-used instead: extraction refuses an `unrar` older than **6.10** with `extract.tool_too_old`,
-because it does not know the `-op` switch the destination is passed in; the packages ship a newer one. `par2` is absent entirely: repair runs
+`rclone` and `apprise` carry no rule — no capability is derived from their version, and their
+own failures are already reported by the tools themselves. `par2` is absent entirely: repair runs
 in-process, with no binary to check.
 
 **Nothing is shipped as known bad.** Withdrawing a specific release is a statement about the world
@@ -94,6 +92,33 @@ in-process, with no binary to check.
 The mechanism is there and tested; the shipped list is empty on purpose.
 
 Rules that cannot be read fall back to the ones compiled into the release.
+
+### The archive tools' security floor
+
+| Tool | Minimum | Why |
+| --- | --- | --- |
+| `unrar` (also the full `rar`) | **6.12** | Older versions let a link inside the archive write outside the destination (CVE-2022-30333) |
+| `7z` (7-Zip, p7zip) | **25.00** | The same through symbolic links (CVE-2025-11001, CVE-2025-11002); p7zip 16.02, the last p7zip, is far below |
+
+These two floors are about safety, not features, and they behave differently from the table
+above:
+
+- **A tool below the floor is not started.** The archive set fails with `extract.tool_outdated`,
+  naming the tool, the version found and the minimum, and the RAR integrity test is skipped.
+  **Settings → Tools** and `rdownloader doctor` show the tool as `too_old` with its floor.
+- **Nothing lifts them.** They are part of the program: the signed manifest cannot change them
+  and `tool_compatibility_overrides` cannot name either tool.
+- **An unreadable version still extracts.** A renamed or wrapped binary whose version cannot be
+  read is `unknown` like everywhere else here: extraction runs and a warning goes to the log.
+- **The version is read from the banner.** Neither tool has a version flag; both are started
+  without arguments and the first line they print (`UNRAR 7.01 freeware`,
+  `7-Zip (z) 25.01 (x64)`) is read.
+
+A tool below its floor is replaced, not configured around: point **External RAR tool** under
+**Settings → Post-processing & delivery** at a current `unrar`, drop a current 7-Zip into the
+vendor folder, or remove the old binary from `PATH`. An `unrar` older than **6.10** whose
+version could not be read is still refused when it runs, with `extract.tool_too_old`, because it
+does not know the `-op` switch the destination is passed in.
 
 ## Managed tools
 

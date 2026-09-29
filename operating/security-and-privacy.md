@@ -15,8 +15,9 @@ Signing in, sessions, tokens and permissions have their own page:
   address that no proxy forwarded gets in without the password; every other machine still signs
   in.
 - **Only names it knows.** Every request's host name is checked: IP addresses, `localhost` and the
-  external URL's host always work, other names only once they are listed under **Allowed host
-  names**. A web page on a stranger's domain can therefore not reach the service by pointing its
+  external URL's host always work, and so do names that exist only on the local network — a
+  single label, `.local`, `.home.arpa` and `.internal`; other names only once they are listed under
+  **Allowed host names**. A web page on a stranger's domain can therefore not reach the service by pointing its
   own name at `127.0.0.1` (DNS rebinding). See [Reverse proxy](reverse-proxy#allowed-host-names).
 - Remote access is meant to go through a **TLS reverse proxy**. See [Reverse proxy](reverse-proxy).
 - **There is no public multi-user or role management**, on purpose. Delegation is done with scoped
@@ -317,6 +318,17 @@ What a download brings along stays inside its package: a ZIP member, an SFV entr
 set** naming an absolute path or a `../` is refused — the PAR2 set is treated as unreadable and
 repairs nothing. An archive password reaches the unpacker as a password, never as extra switches;
 on Windows a password containing a `"`, which 7-Zip cannot receive, is not tried at all.
+
+An `unrar` older than 6.12 or a 7-Zip older than 25.00 is never started, because both let a link
+inside an archive write outside the destination; nothing lifts that floor (see [External
+tools](external-tools#the-archive-tools-security-floor)). Every file an unpack writes must have
+exactly one name, so a hard link to a file outside the extraction folder fails the unpack before
+anything reaches the package (Linux and macOS).
+
+User scripts and the programs post-processing starts — archive tools, ffmpeg, rclone — do not
+inherit the service's environment: they get `PATH`, `HOME`, the temporary folder, time zone and
+locale, and the values rDownloader sets for the run. A credential the service was started with
+does not reach them. See [Post-processing](post-processing#what-a-script-inherits).
 
 ## Crash safety
 

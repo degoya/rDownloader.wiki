@@ -65,6 +65,25 @@ Linux uses systemd user units, macOS LaunchAgents, Windows a windowless per-user
 The portable launchers (`start-rdownloader.sh`, `.bat`, `.command`) start the agent alongside the
 service; pass `capture` to start only the agent.
 
+### With Homebrew
+
+Installed through [Homebrew](installation#homebrew-and-scoop), the agent's
+login start is a formula of its own — Homebrew gives each formula one service, and the
+`rdownloader` formula's is the service:
+
+```bash
+brew install degoya/rdownloader/rdownloader-capture
+rdownloader-capture configure --token-stdin
+brew services start rdownloader-capture
+```
+
+It runs the `rdownloader-capture` of the `rdownloader` formula, so `brew upgrade` keeps it
+current. On macOS it is a LaunchAgent in your login session, so the tray icon appears; the tray's
+**Quit** stays quit until the next login or `brew services restart rdownloader-capture`, while a
+failure restarts it. The log is `$(brew --prefix)/var/log/rdownloader-capture.log`. Use this
+instead of `rdownloader-capture autostart install`, which would register the path of the
+installed version and start a second agent that finds port 9666 taken.
+
 ## What it captures
 
 ### Click'n'Load 2

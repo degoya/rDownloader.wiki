@@ -36,13 +36,17 @@ rDownloader checks the host name of every request before it answers. These alway
 
 - an **IP address** — `http://192.168.1.20:8710`, `http://127.0.0.1:8710`;
 - **`localhost`**, and names ending in `.localhost`;
+- a **name that exists only on the local network** — a single label without a dot (`nas`,
+  `syno-xyz`, the Docker Compose service name `rdownloader`), a name ending in `.local`, and names
+  under `.home.arpa` or `.internal`. Nobody can register these in public DNS, so no page can
+  rebind to them;
 - the **host of the external URL**.
 
 Any other name is refused with `403` and the code `request.host_not_allowed` until it is listed
-under **Allowed host names** (`allowed_hosts`), one bare name per line — `nas.lan`, `rdownloader`,
-no `http://`, no port. List the names you type into the browser yourself: a NAS hostname, or the
-Docker Compose service name that Sonarr or Radarr use to reach rDownloader. Open the interface by
-its IP address to add one.
+under **Allowed host names** (`allowed_hosts`), one bare name per line — `nas.lan`,
+`downloads.example.org`, no `http://`, no port. List the names you type into the browser
+yourself, such as a NAS hostname under a router's own domain. Open the interface by its IP
+address to add one.
 
 This is the defence against **DNS rebinding**: a web page on a stranger's domain points its own
 name at `127.0.0.1` and would then be treated by your browser as part of rDownloader. The name it

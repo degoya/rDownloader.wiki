@@ -135,11 +135,19 @@ Two smaller things worth knowing if an archive opens by hand but not in the serv
 code, so a failure can be read back exactly as it was called. The password appears as `-p***`,
 never in clear.
 
-**RAR archives unpack under Windows into a folder whose path contains a space.** The destination travels
-as `unrar`'s `-op` switch, which is why an **`unrar` older than 6.10 is refused** with `extract.tool_too_old`
-rather than run. The `unrar` shipped with the Windows and Linux packages is new enough; an older one
-can only come from **External RAR tool** or `PATH`. A password containing `"` also reaches `unrar`
-under Windows exactly as typed.
+**An `unrar` older than 6.12 or a 7-Zip older than 25.00 is not started.** Both let a link inside
+the archive write outside the destination before rDownloader can look at the result, so the set
+fails with `extract.tool_outdated`, naming the tool, its version and the minimum. Nothing lifts
+this floor; replace the tool — see [External tools](external-tools#the-archive-tools-security-floor).
+
+**RAR archives unpack under Windows into a folder whose path contains a space.** The destination
+travels as `unrar`'s `-op` switch. A password containing `"` also reaches `unrar` under Windows
+exactly as typed.
+
+**Every unpacked file must have exactly one name.** A hard link inside the extraction folder to a
+file outside it would look like a file of the package while naming, say, a key in the home
+directory; such an unpack fails before anything is moved into the package folder. This check runs
+on Linux and macOS; Windows does not report the number of names a file has.
 
 Long release names do not push a Windows path past its limit before extraction has contributed
 anything, and an archive bomb is stopped **while** it unpacks rather than after the disk is
@@ -159,6 +167,34 @@ passes. **Disabled by default**, configurable globally and per category.
 
 Successfully extracted inner archives are always removed. Recursive extraction is **disabled for
 torrent packages**, to protect payloads that may still be seeding.
+
+### A folder per archive
+
+By default everything an archive holds is unpacked straight into the package folder. With
+**Unpack into subfolders** on, under **Settings → Post-processing & delivery**, every archive set
+is unpacked into a folder of its own inside the package folder instead, named after the archive
+without its volume and extension suffix:
+
+| Archive | Folder |
+| --- | --- |
+| `Film.part1.rar`, `Film.part2.rar` | `Film/` |
+| `Extras.zip` | `Extras/` |
+| `x.7z.001`, `x.7z.002` | `x/` |
+
+- **Off by default.** A category overrides it with **Subfolder per archive** — *Inherit*, *On* or
+  *Off*.
+- **The archives stay where they are**, in the package folder; only what they hold goes into the
+  new folder. Deleting them afterwards is still the `+Delete` level's decision.
+- **An archive found inside one** is unpacked, with recursive extraction on, inside the folder its
+  outer archive went into — never beside it in the package folder.
+- **A file in the way** — a file or a symbolic link already carrying the folder's name — moves the
+  name on to `Film (1)`, `Film (2)` and so on. A **folder** of that name is used as it is, so a
+  second run, after a crash or a manual extraction, merges into the folder the first run chose.
+- The name follows the same rules as a package folder: it cannot leave the package folder, and it is
+  shortened where needed to leave room for what the archive holds.
+
+A user script still receives the package folder as its final directory. Every upload route and
+every plugin step sees the files inside these folders — see [Upload](#upload).
 
 ## Deleting the PAR2 recovery set
 
@@ -213,6 +249,24 @@ argument that cannot be escaped safely — a package name, say — is not handed
 | `RD_KIND` | — | Package kind (HTTP, Usenet, …) |
 | `RD_SCRIPT_DIR` | `SAB_SCRIPT_DIR` | Scripts directory |
 
+### What a script inherits
+
+A script does **not** inherit the service's environment. It starts from an empty one plus:
+
+- `PATH`, `HOME`, `TMPDIR`, `TZ`, `LANG` and every `LC_*` variable;
+- on Windows also `USERPROFILE`, `SystemRoot`, `windir`, `SystemDrive`, `ComSpec`, `PATHEXT`,
+  `TEMP`, `TMP`, `APPDATA` and `LOCALAPPDATA`;
+- the `RD_*` and `SAB_*` variables in the table above, set by rDownloader for this run.
+
+Nothing else passes — not a credential the service was started with, not a variable a container
+runtime injected. The same applies to every program post-processing starts: the archive tools,
+ffmpeg and rclone, which additionally keeps its own `RCLONE_*` variables, `XDG_CONFIG_HOME`,
+`XDG_CACHE_HOME` and the proxy variables (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`, `ALL_PROXY`).
+
+A script that needs anything else — `PYTHONPATH`, a virtual environment, an API key for a
+notification — sets it itself: read it from a file in the scripts directory, or start the real
+program through a small wrapper script that exports what it needs.
+
 ### Timeout, output and exit status
 
 - The timeout is configurable; the default is **3,600 seconds**. A script that exceeds it is
@@ -238,6 +292,13 @@ the package to an S3-compatible bucket, an Azure container or a Google Cloud Sto
 parts that continue after a restart. *Use an object storage profile* next to the upload target
 fills it in. See [Object storage](object-storage).
 
+**Every route uploads the whole package, folders included.** rclone copies the package folder; a
+storage plugin and object storage are given every file in it, folders walked, under its path
+relative to the package, so `Film/film.mkv` arrives as `<prefix>/<package>/Film/film.mkv` and the
+WebDAV destination creates the folders it needs. Symbolic links are not followed. Under **Move**,
+each file is deleted only once the destination has confirmed it, and a folder only once that has
+emptied it; the package folder itself stays.
+
 Every route keeps the [upload limit](bandwidth-and-power#uploads). Storage plugins and object
 storage follow a bandwidth profile switch while they upload; rclone is given the rate in force when
 it starts as `--bwlimit` and keeps it for that run.
@@ -249,6 +310,10 @@ A failed upload fails the package.
 Post-processing plugins add steps of their own. Three are bundled: SHA-256 and MD5 sidecar
 verification, and a file-name tidier that replaces spaces with dots. Enable them under
 **Settings → Post-processing**.
+
+A step sees every file of the package, including those inside a [folder per
+archive](#a-folder-per-archive), and a file it renames keeps its folder: the tidier renames
+`Film/My Film.mkv` to `Film/My.Film.mkv`, never the folder.
 
 ## Controls
 
@@ -262,7 +327,8 @@ verification, and a file-name tidier that replaces spaces with dots. Enable them
 ## Category overrides
 
 Per category you can override: post-processing level, script, cleanup list, SFV verification,
-"post-process only verified packages", PAR2 deletion and upload target.
+"post-process only verified packages", PAR2 deletion, recursive extraction, a folder per archive
+(**Subfolder per archive**) and upload target.
 
 ## Related pages
 

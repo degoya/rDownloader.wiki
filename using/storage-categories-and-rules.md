@@ -99,6 +99,9 @@ A category can also carry defaults that override the global ones:
 - SFV verification,
 - "post-process only verified packages",
 - PAR2 deletion,
+- recursive unpacking,
+- **Subfolder per archive** — *Inherit*, *On* or *Off*: unpack each archive into a folder of its
+  own,
 - rclone upload target,
 - **On a name collision** — see [Name collisions and duplicates](#name-collisions-and-duplicates).
 

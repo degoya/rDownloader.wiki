@@ -327,6 +327,14 @@ delivery still **Queued** or **Retrying** stays — it is a notification not yet
 of one — and so do the targets, the rules, the logs and the statistics. The clear needs the
 administration area and is recorded in the audit log with the number removed.
 
+**Discard pending** appears beside it while deliveries are still **Queued** or **Retrying** — for
+example when a target has been unreachable for a while and the queue holds messages nobody needs
+any more. Its dialog, *Discard the pending notifications?*, says how many there are and that they
+will never be sent; **Discard for good** deletes exactly those, and the delivered and failed
+deliveries stay in the history. A delivery the service is sending at that very moment still goes
+out, but its result is not recorded. Like the clear, the discard needs the administration area
+and is recorded in the audit log with the number removed.
+
 ## Secrets
 
 Every target secret lives in the encrypted vault as a reference. It is never returned by the API,

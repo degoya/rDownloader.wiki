@@ -301,6 +301,7 @@ directory** as well:
 | `data/tools/` | Managed external-tool versions — re-downloadable, so optional |
 | `data/plugin-cache/` | Compiled plugin code — rebuilt when missing, so optional |
 | `data/plugin-repositories/` | The last verified index of each plugin repository — fetched again, so optional |
+| `data/pre-migration/` | Copies of the database from before the last upgrades — see below, so optional |
 
 In Docker that is the whole of `/config`.
 
@@ -315,6 +316,23 @@ copy of a live database can be inconsistent.
 
 Back up `data/` before replacing binaries. Migrations run automatically on the first start of a
 new version and are not designed to be undone.
+
+Since 1.7 that first start also copies the database itself before it changes anything, into
+`data/pre-migration/rdownloader-<from>-to-<to>-<time>.sqlite3` (the numbers are the database's
+schema before and after). The newest three copies are kept; a fresh installation gets none. The
+copy is not encrypted — it holds exactly what `rdownloader.sqlite3` beside it holds, and your
+credentials are not in either: they are in the encrypted secret store.
+
+If an upgrade of the database fails, rDownloader puts that copy back in place of the database
+and stops with an error `db.migration_failed` that names the copy. Nothing else has changed, so:
+
+- **Go back:** start the version you had before; it opens the database as it left it.
+- **Or stay:** keep the new version installed and report the error with a diagnostic bundle;
+  every start tries the upgrade again from the same state.
+
+Should the error say the database *could not be put back*, do it by hand: stop rDownloader,
+delete `rdownloader.sqlite3-wal` and `rdownloader.sqlite3-shm` in `data/`, replace
+`rdownloader.sqlite3` with the copy the error names, and start the previous version.
 
 ## Related pages
 

@@ -64,7 +64,8 @@ is something to watch and answer, not a setting.
 ## Keyboard shortcuts
 
 Press <kbd>?</kbd> anywhere for the list. Shortcuts are suppressed while a dialog is open or a
-text field has focus.
+text field has focus — all but <kbd>Ctrl</kbd>+<kbd>K</kbd>, which opens the search from
+anywhere.
 
 | Key | Action |
 | --- | --- |
@@ -74,12 +75,32 @@ text field has focus.
 | <kbd>n</kbd> | Import NZB/torrent |
 | <kbd>p</kbd> | Start or pause all downloads |
 | <kbd>?</kbd> | Show keyboard shortcuts |
+| <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) | Open the search |
 
 The numbers follow the sidebar order, read top to bottom, so the key is where the entry is:
 <kbd>1</kbd> is the first entry and <kbd>0</kbd> the last, Settings.
 
 Package and file ordering is reachable without a pointer too: focus a drag handle and use
 <kbd>↑</kbd> / <kbd>↓</kbd>. See [Keyboard and accessibility](keyboard-and-accessibility).
+
+## Search
+
+The search finds every view, every settings page and the cards and fields on them, so you do
+not need to know on which page a setting lives. Open it with <kbd>Ctrl</kbd>+<kbd>K</kbd>
+(<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) — that works even while you are typing in a field — with
+<kbd>/</kbd> anywhere else, or with **Search** at the top of the sidebar (a magnifier on the
+collapsed rail).
+
+- Type a few letters in the interface language: *proxy*, *passphrase*, *allowed host names*,
+  *hotfolder*. Synonyms work too (*dark mode*, *watch folder*, *quota*), and so do names that are
+  the same in every language: *ntfy*, *rclone*, *7-Zip*, *S3*, *SFTP*, *TOTP*.
+- Results come in three groups: **Go to** (the main views, with their number key), **Settings
+  pages** and **Settings** — cards and single fields, with the page they are on beside them.
+- <kbd>↑</kbd> / <kbd>↓</kbd> choose, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> closes.
+- Opening a setting goes to its page — on **Storage & rules** also to the right tab — scrolls
+  the card or field into view and outlines it for a moment. A field gets the cursor, so you can
+  type straight away. With reduced motion switched on in the system, the page jumps instead of
+  scrolling.
 
 ## Settings
 
