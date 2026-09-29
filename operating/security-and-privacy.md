@@ -10,8 +10,14 @@ Signing in, sessions, tokens and permissions have their own page:
 ## Local by default
 
 - Binds **exclusively to `127.0.0.1`** unless told otherwise.
-- The administrator login set up on first run can be disabled for trusted local networks — a
-  deliberate choice, not the default.
+- The administrator login set up on first run can be switched off for use **on this computer
+  only** — a deliberate choice, not the default. Only a request from this machine's loopback
+  address that no proxy forwarded gets in without the password; every other machine still signs
+  in.
+- **Only names it knows.** Every request's host name is checked: IP addresses, `localhost` and the
+  external URL's host always work, other names only once they are listed under **Allowed host
+  names**. A web page on a stranger's domain can therefore not reach the service by pointing its
+  own name at `127.0.0.1` (DNS rebinding). See [Reverse proxy](reverse-proxy#allowed-host-names).
 - Remote access is meant to go through a **TLS reverse proxy**. See [Reverse proxy](reverse-proxy).
 - **There is no public multi-user or role management**, on purpose. Delegation is done with scoped
   tokens instead.
@@ -113,7 +119,9 @@ For a site you allow in the extension's popup, an NZB, torrent or ZIP download g
 the browser would send to it**. rDownloader fetches that address **once**, sends the cookies only to
 its own scheme, host and port — a redirect elsewhere goes without them — and **keeps them nowhere**:
 no cookie store, no row, no log line. Without a consent for the site nothing is handed over, and the
-consent is revocable in the popup and the options page. See
+consent is revocable in the popup and the options page. The address, and every address a redirect
+leads to, may be in your own network but never on this machine: a handed-over address cannot make
+rDownloader request its own API. See
 [Browser extension](browser-extension#files-from-a-site-you-allow).
 
 ## Fetching a page by rule
@@ -198,6 +206,20 @@ Nothing, unless you sent it.
   from the internet, so the interface is complete without internet access.
 
 See [Diagnostics and maintenance](diagnostics-and-maintenance).
+
+## Links a document or a page proposes
+
+A Metalink document, an NZB, a container file or a release page decides which addresses
+rDownloader is asked to fetch — so none of them may point it at this machine. **A proposed link
+never reaches a loopback address, the service's own address, a link-local or a cloud metadata
+address**, and it reaches **your own network only when you handed the document over yourself**.
+
+The rule holds all the way, not only at the online check: for the download itself, a mirror, an
+NZB such a link names when it is queued, and FTP, SFTP and WebDAV connections. The address is
+checked before the request and again when the connection opens; FTP and SFTP resolve the host once
+and connect only to the addresses checked, and FTP ignores the address a passive-mode reply names.
+yt-dlp, gallery-dl and streamlink are refused such an address before it is handed to them; what
+they do afterwards is their own.
 
 ## Tracker URLs and peer addresses
 
@@ -286,8 +308,15 @@ See [Plugin overview](overview) and
 
 ## File system
 
-Downloads are confined to configured **storage roots** with validated paths. Watched folders
-refuse to escape their allowed directories through symlinks.
+Downloads are confined to configured **storage roots** with validated paths. A storage root may
+not be, contain or lie inside the data folder, the scripts folder, the vendor or tool folders or
+the plugin folder, so a download can never become a script or a helper program rDownloader runs.
+Watched folders refuse to escape their allowed directories through symlinks.
+
+What a download brings along stays inside its package: a ZIP member, an SFV entry or a **PAR2
+set** naming an absolute path or a `../` is refused — the PAR2 set is treated as unreadable and
+repairs nothing. An archive password reaches the unpacker as a password, never as extra switches;
+on Windows a password containing a `"`, which 7-Zip cannot receive, is not tried at all.
 
 ## Crash safety
 

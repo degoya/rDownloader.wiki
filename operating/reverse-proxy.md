@@ -13,10 +13,10 @@ that never look like a configuration problem.
 | The page loads blank under a sub-path | The mount point is not configured, so the asset references point at the root |
 | Anyone can claim to be any address | A forwarded header is believed from a peer that is not a configured proxy — this is why nothing is trusted by default |
 
-## The three settings
+## The settings
 
 All under **Settings → Security**; in the settings document they are `external_url`,
-`trusted_proxies` and `cookie_security`.
+`trusted_proxies`, `cookie_security` and `allowed_hosts`.
 
 **`external_url`** — what the outside world calls this installation, scheme and path included:
 `https://rd.example.com`, or `https://home.example.com/downloads`. One setting rather than three,
@@ -30,8 +30,31 @@ headers ignored entirely and is treated as the client itself. **Empty is the saf
 every deployment. `always` is for a proxy that terminates TLS but is described by an `http` URL;
 `never` is for a plain-HTTP LAN deployment, where a `Secure` cookie would simply be dropped.
 
+### Allowed host names
+
+rDownloader checks the host name of every request before it answers. These always work:
+
+- an **IP address** — `http://192.168.1.20:8710`, `http://127.0.0.1:8710`;
+- **`localhost`**, and names ending in `.localhost`;
+- the **host of the external URL**.
+
+Any other name is refused with `403` and the code `request.host_not_allowed` until it is listed
+under **Allowed host names** (`allowed_hosts`), one bare name per line — `nas.lan`, `rdownloader`,
+no `http://`, no port. List the names you type into the browser yourself: a NAS hostname, or the
+Docker Compose service name that Sonarr or Radarr use to reach rDownloader. Open the interface by
+its IP address to add one.
+
+This is the defence against **DNS rebinding**: a web page on a stranger's domain points its own
+name at `127.0.0.1` and would then be treated by your browser as part of rDownloader. The name it
+sends is its own, and that name is not on the list.
+
+**Switching the administrator login off applies to this machine only.** Without a login, a
+request is let in only when it comes from a loopback address and no proxy forwarded it. Behind a
+reverse proxy — even one on the same machine — and from any other computer the password is still
+required.
+
 `rdownloader doctor` prints the resolved contract and warns about the half-configured
-combinations.
+combinations. The settings are read at start and applied again whenever they are saved.
 
 The whole application works under a sub-path — API, event stream and MCP endpoint included — with
 the asset and manifest references rewritten as they are served.

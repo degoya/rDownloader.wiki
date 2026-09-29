@@ -171,15 +171,18 @@ location and protocol kept.
 - **A piece that does not match its hash** excludes the mirror that sent it, and the file does not
   complete until another mirror has delivered that piece. A mirror that offers a different file
   size is excluded as well.
-- **A mirror pointing at an internal address** — this machine or your own network — is refused,
-  unless the Metalink document itself came from your own network. A document from the internet
-  cannot make rDownloader fetch from a machine behind your router.
+- **A mirror pointing at this machine** — a loopback address, the service's own address — is
+  never requested, and neither is a link-local or cloud metadata address. **A mirror in your own
+  network** is used only when you handed the Metalink document over yourself; a document that
+  arrived otherwise cannot make rDownloader fetch from a machine behind your router.
+- **FTP and SFTP mirrors** deliver chunks like HTTP ones, through the FTP and SFTP transfers, with
+  the login stored for their host. Their host is resolved once, and only the addresses checked
+  are connected to; an FTP server's passive-mode reply cannot redirect the connection elsewhere.
 - Order, backoffs and exclusions survive a restart.
 
 The details of such a transfer list its **Sources**: each mirror with its priority, what it has
 delivered, its failures and its state — *Ready*, *Waiting* (with the time it is asked again),
-*Excluded* (with the reason) or *Not used yet*. FTP and SFTP mirrors are kept and shown but not
-used for chunks. The same list is available as `GET /api/v1/downloads/{id}/sources` and
+*Excluded* (with the reason) or *Not used yet*. The same list is available as `GET /api/v1/downloads/{id}/sources` and
 through the MCP tool `get_download_sources`.
 
 ## Reset

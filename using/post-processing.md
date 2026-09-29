@@ -50,6 +50,10 @@ treated as unrepairable. (SABnzbd calls this `promote_par2`.)
 
 PAR2 files are detected by **content**, not only by extension.
 
+**A PAR2 set repairs only inside its own package.** The file names in a set come from whoever
+posted it. A set that names an absolute path or a `../` outside the package folder is treated as
+unreadable: it repairs nothing and writes nothing — the rule ZIP members and SFV entries follow too.
+
 ### SFV
 
 Any `.sfv` index found in the package is CRC32-verified **before** extraction, for every package
@@ -123,6 +127,9 @@ Two smaller things worth knowing if an archive opens by hand but not in the serv
 - The configured `unrar` executable is checked against the tool actually selected before anything
   runs, because unrar's own syntax sent to 7-Zip makes `-p-` mean *the password is a hyphen* and
   produces a wrong-password verdict for a correct password.
+- **On Windows, 7-Zip cannot receive a password containing a `"`.** Such a password is not tried:
+  that attempt fails with *The password contains a quotation mark (")* and the next candidate
+  is tried. Every other character reaches 7-Zip exactly as written, never as extra switches.
 
 **Every run of `unrar` or `7z` is written to the log** with the tool, its arguments and its exit
 code, so a failure can be read back exactly as it was called. The password appears as `-p***`,
@@ -176,6 +183,10 @@ They are executed **without a shell**:
 
 - **Unix** — executable files, `.sh`, `.py`
 - **Windows** — `.bat`, `.cmd`, `.ps1`, `.py`, `.exe`
+
+A `.bat` or `.cmd` script is started as itself, so every argument is escaped for `cmd.exe`; an
+argument that cannot be escaped safely — a package name, say — is not handed over altered — the step fails with
+`script.batch_arguments_refused` and the script does not start.
 
 ### Arguments (SABnzbd-compatible, positional)
 

@@ -143,6 +143,10 @@ Give users the index address and the repository public key's Base64, and publish
 fingerprint: adding the repository shows that fingerprint for them to compare. The limits of the
 format are in the [Plugin reference](plugin-reference#plugin-repository-index).
 
+Running the repository over time — hosting, adding versions, re-signing before the index
+expires, withdrawing a version, a lost key, and the SDK workflow that publishes it on GitHub
+Pages — is [Running a plugin repository](running-a-plugin-repository).
+
 ## A checklist before publishing
 
 1. `cargo test` passes in the scaffold's own tests.
@@ -162,6 +166,7 @@ format are in the [Plugin reference](plugin-reference#plugin-repository-index).
 - [Installing and trust](installing-and-trust)
 - [Plugin overview](overview)
 - [Plugin reference](plugin-reference) — keys and trust, building a package, superseded versions
+- [Running a plugin repository](running-a-plugin-repository)
 - [Command line client](command-line-client)
 
 **Reference in the repository:**

@@ -157,6 +157,15 @@ clients — a SABnzbd-compatible API and a qBittorrent Web API v2 subset. They a
 apart from the native API. See
 [Automation tool compatibility](automation-tool-compatibility).
 
+## Stability
+
+`/api/v1` changes only by addition: new routes, new optional request fields, new response
+fields. A route stays until another replaces it. A release that has to break the API anyway — a
+removed route or response field, a newly required request field or parameter, a narrowed set of
+values, a changed type — names each break with its reason in `scripts/compat-breaks.toml` and in
+its changelog; `scripts/compat-check.sh` refuses the release otherwise. Clients should ignore
+response fields they do not know.
+
 ## After changing the API
 
 If you build against a checkout: `scripts/api-contract.sh` regenerates both `web/openapi.json` and

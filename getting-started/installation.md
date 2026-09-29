@@ -1,7 +1,7 @@
 # Installation
 
-rDownloader ships as a portable archive for Windows, Linux and macOS, and as a container image
-for `amd64` and `arm64`. Nothing needs a system-wide installation: the web interface is compiled
+rDownloader ships as a portable archive for Windows, Linux and macOS, through
+[Homebrew and Scoop](#homebrew-and-scoop), and as a container image for `amd64` and `arm64`. Nothing needs a system-wide installation: the web interface is compiled
 into the server binary, TLS and SQLite are bundled, and the optional helper tools live in one
 folder beside the executable.
 
@@ -27,6 +27,43 @@ hand.
 The container image contains the service only. On a NAS or a server, pair the
 [browser extension](browser-extension) or run the capture agent on your desktop
 against the remote service instead.
+
+## Homebrew and Scoop
+
+From 1.6.0 a package manager installs and upgrades rDownloader with one command.
+
+**Homebrew** (macOS on Apple Silicon and Intel, Linux on x86-64 and arm64):
+
+```bash
+brew install degoya/rdownloader/rdownloader
+brew services start rdownloader        # now and at every login
+```
+
+Then open <http://127.0.0.1:8710/> for the [setup wizard](first-run). The service runs in
+`$(brew --prefix)/var/rdownloader`: the database, the secret store and the installed plugins in
+`data/`, the default download folder in `downloads/`, the log in
+`$(brew --prefix)/var/log/rdownloader.log`. `brew upgrade rdownloader` keeps all of it; restart
+with `brew services restart rdownloader`. Leave the login start to `brew services` — `rdownloader
+autostart install` would register the path of the installed version, which the next upgrade
+removes. `rdownloader-capture` is installed beside it. The external tools come from Homebrew as
+well, for example `brew install ffmpeg yt-dlp`. The macOS binaries are ad-hoc signed, not
+notarized; a Homebrew download carries no quarantine flag, so Gatekeeper lets them run. Linux still
+needs glibc 2.39 or newer (below).
+
+**Scoop** (Windows x86-64):
+
+```powershell
+scoop bucket add rdownloader https://github.com/degoya/scoop-rdownloader
+scoop install rdownloader
+start-rdownloader
+```
+
+The launchers (`start-rdownloader`, `stop-rdownloader`, `start-capture`, `stop-capture`) and both
+executables are on `PATH`, and the Start menu has *rDownloader* and *rDownloader Capture*. The
+launchers run the service in the app folder, and Scoop keeps its `data` and `downloads` folders in
+its persist folder, so `scoop update rdownloader` keeps the database, the plugins and the
+downloads. Stop the service and the capture agent before updating. Typed into a shell,
+`rdownloader serve` uses the current folder instead, as it does from the archive.
 
 ## Windows
 
@@ -165,7 +202,8 @@ in the interface can never lock you out.
 
 ## Upgrading
 
-Stop the service, replace the binaries with the new release, and start it again. The database
+Stop the service, replace the binaries with the new release, and start it again — or let
+`brew upgrade` or `scoop update` do it ([above](#homebrew-and-scoop)). The database
 migrates itself on the first start, and a bundled plugin **strictly newer** than the installed one
 is installed automatically; the older version stays and can be removed from the plugin list once
 nothing is bound to it. There is no in-app updater for the application itself; plugins update

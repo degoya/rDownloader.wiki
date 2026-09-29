@@ -7,7 +7,9 @@ and come back here for the details.
 
 The contract is the WIT package `rdownloader:plugin@0.9.0`, manifest version 3. Its source is
 [`crates/rd-plugin-api/wit/rdownloader.wit`](https://github.com/degoya/rDownloader/blob/main/crates/rd-plugin-api/wit/rdownloader.wit),
-and every scaffold carries a byte-identical copy in `wit/rdownloader.wit`.
+and every scaffold carries a byte-identical copy in `wit/rdownloader.wit`. [The
+contract](#the-contract) at the end of this page lists every world and interface of it, generated
+from that file.
 
 ## The manifest
 
@@ -523,7 +525,9 @@ Patterns from the bundled resolvers worth copying rather than rediscovering:
   field would be one nothing can use.
 
 A newly installed resolver runs after the next restart; see
-[Superseded versions](#superseded-versions).
+[Superseded versions](#superseded-versions). Start one with `rdownloader plugin new --type
+resolver`; [Writing a resolver plugin](resolver-plugin) walks from the
+scaffold to a published package.
 
 ### Transfer backends
 
@@ -566,7 +570,8 @@ The contract is deliberately lopsided:
   attempt and rechecked before every continuation; a mismatch keeps the partial file and refuses
   the transfer. A backend reporting `resumable: false` starts over instead.
 
-The repository's `plugins/example-transfer` is the reference implementation; it is not bundled.
+Start one with `rdownloader plugin new --type transfer`; [Writing a transfer
+backend](transfer-plugin) walks from the scaffold to a published package.
 
 ### Intake parsers
 
@@ -588,7 +593,10 @@ beside the candidate and hands it to the queue, where one transfer fetches chunk
 sources. An intake plugin without the interface keeps the plain `intake-plugin` world and is
 asked nothing more. The bundled Metalink parser implements it.
 
-Start one with `rdownloader plugin new --type intake`.
+Start one with `rdownloader plugin new --type intake`, or `--type intake-mirrors` for a parser
+that states every source: [Writing an intake parser](intake-plugin) and
+[Writing an intake parser with mirrors](intake-mirrors-plugin) walk from the
+scaffold to a published package.
 
 ### Authentication providers
 
@@ -619,7 +627,8 @@ browser in the middle of a sign-in, or restart the service, and find the flow st
 The waiting is the host's: a plugin answers `pending(n)` and the host asks again in `n` seconds.
 A plugin that slept would spend its own execution budget doing nothing.
 
-Start one with `rdownloader plugin new --type auth`.
+Start one with `rdownloader plugin new --type auth`; [Writing a sign-in plugin](auth-plugin) walks
+from the scaffold to a published package.
 
 ### OAuth providers
 
@@ -762,11 +771,8 @@ held to the hosts the provider's own credential may reach.
   nothing, and a `refresh` that honestly refuses. The refusal is safe because `poll` stores
   neither refresh material nor an expiry, so the renewal sweep never asks.
 
-The repository's `plugins/example-oauth` is the reference plugin, not bundled: the same code the
-template scaffolds, serving both entrances, pointed at `oauth.example.invalid`, which resolves
-nowhere.
-
-Start one with `rdownloader plugin new --type oauth`.
+Start one with `rdownloader plugin new --type oauth`; [Writing an OAuth sign-in plugin](oauth-plugin) walks
+from the scaffold to a published package.
 
 ### Folder crawlers
 
@@ -878,7 +884,8 @@ and both the online check and the transfer send the same `Authorization: Basic` 
 When no crawler claims the address at all, the fragment is dropped instead of stored.
 
 The bundled `premiumize-crawler` is the reference implementation, and `pixeldrain-crawler` the
-smallest. Start one with `rdownloader plugin new --type crawler`.
+smallest. Start one with `rdownloader plugin new --type crawler`; [Writing a folder crawler](crawler-plugin) walks
+from the scaffold to a published package.
 
 ### Remote jobs
 
@@ -1036,9 +1043,9 @@ empty `crawl` is.
   folder) is polled where both states are visible. `discard` removes the job, never the files it
   produced, and a 404 there is success.
 
-`rdownloader plugin new --type remote-job` scaffolds one; see
-[Developing a plugin](developing-a-plugin#remote-job). The bundled `realdebrid-torrents` is the
-reference implementation.
+`rdownloader plugin new --type remote-job` scaffolds one; [Writing a remote job
+plugin](remote-job-plugin) walks from the scaffold to a published package.
+The bundled `realdebrid-torrents` is the reference implementation.
 
 ### Stream transforms
 
@@ -1103,12 +1110,9 @@ therefore carry a `[provider]` section beside its `[extension]` section, and the
 does. A manifest's message namespace is its provider slug when it has one, so the provider row
 belongs on the plugin whose codes already live in that namespace.
 
-There is no `plugin new --type stream-transform`: no SDK template has been written for this
-world. Start from any template — every one of them ships the complete contract in
-`wit/rdownloader.wit` — set `plugin_type = "stream-transform"` in `manifest.toml` and point
-`[package.metadata.component.target] world` at `stream-transform-plugin`.
-[`plugins/example-stream-transform`](https://github.com/degoya/rDownloader/tree/main/plugins/example-stream-transform)
-is a working reference. The bundled `mega` is the first real plugin of this world, with
+Start one with `rdownloader plugin new --type stream-transform`; [Writing a stream
+transform](stream-transform-plugin) walks from the scaffold to a published
+package. The bundled `mega` is the first real plugin of this world, with
 `mega-crawler` beside it for folders.
 
 ### Metadata enrichers
@@ -1176,7 +1180,8 @@ into the database:
   `"1"`.
 - At most 40 attributes, 1024 bytes per value, 8192 bytes in total.
 
-Start one with `rdownloader plugin new --type enricher`.
+Start one with `rdownloader plugin new --type enricher`; [Writing a metadata enricher](enricher-plugin) walks
+from the scaffold to a published package.
 
 ### Notification destinations
 
@@ -1207,7 +1212,8 @@ and a single-label name such as `ntfy` — and anything else is refused as
 saved. A manifest without `*` keeps its list for every destination, whatever the destination
 says.
 
-Start one with `rdownloader plugin new --type notifier`.
+Start one with `rdownloader plugin new --type notifier`; [Writing a notification destination](notifier-plugin) walks
+from the scaffold to a published package.
 
 ### Post-processing steps
 
@@ -1223,7 +1229,8 @@ with a checkpoint and the host stores it, so a service restart resumes the step 
 it again from the start. `skipped` exists because "nothing to do here" is an ordinary outcome, and
 reporting it as a failure would fail every package in a category the step was switched on for.
 
-Start one with `rdownloader plugin new --type postprocess`.
+Start one with `rdownloader plugin new --type postprocess`; [Writing a post-processing step](postprocess-plugin) walks
+from the scaffold to a published package.
 
 ### Upload destinations
 
@@ -1251,7 +1258,8 @@ plugin's own and count the file it is sending; the host adds what the earlier fi
 already contributed, so the bar does not fall back to zero at every file boundary, and throttles
 the writes — a plugin may report per chunk.
 
-Start one with `rdownloader plugin new --type storage`.
+Start one with `rdownloader plugin new --type storage`; [Writing an upload destination](storage-plugin) walks
+from the scaffold to a published package.
 
 ## Compatibility
 
@@ -1281,6 +1289,12 @@ What a contract change means for a component that is already built:
   builds unchanged against the new contract, but a component built before the change fails to
   instantiate, because the canonical ABI checks records and variants for their exact shape.
 - **A replaced or removed field** breaks a plugin at the source level too.
+
+**The policy: a break is versioned.** Every change a component already built cannot survive —
+removed, renamed or re-typed functions, fields and cases, and the binary-only breaks above — moves
+the contract version by a minor step while it is below 1.0 (`0.9.0` → `0.10.0`), and by a major
+step after that. A release checks this against the previous one before it is tagged
+(`scripts/compat-check.sh`), so a contract that breaks without a new version does not ship.
 
 ## Translations
 
@@ -1682,6 +1696,1274 @@ The message passes the same redaction every persisted failure passes, so a crede
 token in a plugin's error text never reaches the history. Each entry carries a bare correlation id
 that names the entry and nothing else, so it can be quoted in a report. The history is capped per
 plugin and is not backed up: it is a diagnostic, not a record.
+
+## The contract
+
+Every world, interface, function and type of the WIT, with the WIT's own comments. This part is
+generated from `rdownloader.wit` whenever the contract changes and is never edited by hand; the
+sections above explain what the host does with each call.
+
+<!-- BEGIN wit-reference -->
+<!-- Generated by scripts/wit-reference.sh from crates/rd-plugin-api/wit/rdownloader.wit. Edit the WIT, not this part. -->
+
+### Contract reference: `rdownloader:plugin@0.9.0`
+
+Every world a plugin can be built against, and every interface in the contract, as the WIT
+states them. A world's name is also the scaffold's: `rdownloader plugin new --type <name>`
+for the world `<name>-plugin`.
+
+#### Worlds
+
+| World | Imports | Exports | Scaffold |
+| --- | --- | --- | --- |
+| `resolver-plugin` | `host`, `http`, `cookies`, `captcha` | `resolver` | `--type resolver` |
+| `transfer-plugin` | `host`, `net`, `sink`, `http` | `transfer` | `--type transfer` |
+| `intake-plugin` | `host`, `http` | `intake` | `--type intake` |
+| `intake-mirrors-plugin` | `host`, `http` | `intake`, `mirror-sets` | `--type intake-mirrors` |
+| `crawler-plugin` | `host`, `http`, `cookies`, `captcha`, `key-derivation` | `crawler` | `--type crawler` |
+| `remote-job-plugin` | `host`, `http`, `job-context` | `remote-job` | `--type remote-job` |
+| `auth-plugin` | `host`, `http`, `credentials`, `key-derivation` | `auth` | `--type auth` |
+| `oauth-plugin` | `host`, `http`, `credentials` | `oauth` | `--type oauth` |
+| `enricher-plugin` | `host`, `http` | `enricher` | `--type enricher` |
+| `notifier-plugin` | `host`, `http` | `notifier` | `--type notifier` |
+| `postprocess-plugin` | `host`, `source` | `postprocess` | `--type postprocess` |
+| `storage-plugin` | `host`, `http`, `net`, `source` | `storage` | `--type storage` |
+| `stream-transform-plugin` | `host`, `http`, `key-derivation` | `stream-transform` | `--type stream-transform` |
+
+- `intake-mirrors-plugin`: An intake parser that also states every source of the files it proposes.
+
+#### Interface `types`
+
+**variant `failure-kind`**
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `transient` | `option<u64>` |  |
+| `permanent` |  |  |
+| `offline` |  |  |
+| `auth-required` |  |  |
+| `account-invalid` |  |  |
+| `rate-limited` | `option<u64>` |  |
+| `needs-captcha` |  |  |
+| `unsupported` |  |  |
+| `ip-blocked` | `option<u64>` | This IP may not start another free download yet; the scheduler blocks only this hoster for the given number of seconds and keeps other hosters running. |
+| `captcha-failed` |  | A captcha was solved but the hoster rejected the answer. |
+
+**record `failure`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `category` | `failure-kind` |  |
+| `message` | `string` | English, redaction-safe text. |
+| `code` | `option<string>` | Stable translation code such as `plugin.account_invalid`. |
+| `params` | `list<tuple<string, string>>` | Flat parameters referenced by the translated text. |
+
+**record `client-identity`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `account-id` | `option<string>` |  |
+| `proxy-profile-id` | `option<string>` |  |
+| `tls-revision` | `u64` |  |
+
+**record `resolve-request`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | `string` |  |
+| `client` | `client-identity` |  |
+
+**record `resolved-header`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `string` |  |
+| `value` | `string` |  |
+
+**record `resolved-download`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | `string` |  |
+| `file-name` | `option<string>` |  |
+| `size` | `option<u64>` |  |
+| `headers` | `list<resolved-header>` |  |
+| `checksum-algorithm` | `option<string>` |  |
+| `checksum-value` | `option<string>` |  |
+| `client` | `client-identity` |  |
+
+**record `label-part`**
+
+One translatable part of what stands next to a provider account.
+
+Translated exactly like `failure`: the interface looks `code` up in the active language,
+then in English, interpolates `params`, and only when no catalogue knows the code does
+it print `message`. A part without a code is refused by the host as
+`plugin.account_label_invalid` -- the text is the last rung, never a second channel.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `code` | `string` | Stable translation code: `plugin.account.*` from the core catalogue, which every installation carries in four languages, or `<provider.slug>.*` from the plugin's own. |
+| `params` | `list<tuple<string, string>>` | Flat parameters referenced by the translated text. |
+| `message` | `string` | English, redaction-safe text for a code no catalogue translates. |
+
+**record `account-status`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `valid` | `bool` |  |
+| `premium` | `bool` |  |
+| `label` | `list<label-part>` | What the interface prints next to the account, one translated part after another, joined with a separator of its own choosing. Empty when the check has nothing to add to `valid` and `premium`; a provider's name or the word "premium" belong to the row, not here. |
+| `traffic-left` | `option<u64>` | Remaining traffic **in bytes**. A provider whose API reports another unit has to convert; the host stores this verbatim and the interface formats it as bytes. |
+
+**enum `link-status`**
+
+| Case | Meaning |
+| --- | --- |
+| `online` |  |
+| `offline` |  |
+| `unknown` |  |
+| `cached` | The provider holds the file in its own cache **right now**. Not the same as `online`, which says the file exists: this says it is ready to hand over at once, and that expires without notice. The host stamps it with the moment of the check and shows it with that time, never as a promise. Answer it only for a file your provider said is cached; a file it knows but has not fetched is `online`. |
+
+**record `link-check-result`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | `string` |  |
+| `status` | `link-status` |  |
+| `file-name` | `option<string>` |  |
+| `size` | `option<u64>` |  |
+
+**record `check-request`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `urls` | `list<string>` |  |
+| `client` | `client-identity` |  |
+
+
+#### Interface `host`
+
+Always granted. Nothing here reaches the network, a credential value or the user.
+
+Uses `failure` from `types`.
+
+- `log: func(level: string, message: string)`
+- `wait: func(seconds: u32) -> result<_, failure>`
+
+  Waits out a hoster countdown. The host owns the clock, so the guest neither busy-loops
+  nor burns its compute budget; the wait does not count towards the execution timeout,
+  but it is capped by the plugin's wait budget and aborts with the download.
+
+- `secret-available: func(account-id: string, reference: string) -> bool`
+
+  Reports whether a credential exists, never its value.
+
+- `now-unix-seconds: func() -> u64`
+
+  Seconds since the Unix epoch, from the host's clock.
+
+  Not a capability: the time of day identifies nobody and reaches nothing. A guest has no
+  clock of its own — there is no WASI here — so without this it cannot answer questions as
+  ordinary as whether an account's premium period has run out.
+
+- `random-bytes: func(count: u32) -> list<u8>`
+
+  Cryptographically strong random bytes, from the host's own operating-system source.
+
+  Not a capability either: it hands entropy out, it reads nothing back. A guest has no
+  random source — there is no WASI here, and a clock plus an account id is a value anyone
+  can recompute — so without this a plugin cannot produce the one thing a PKCE verifier or
+  an OAuth `state` has to be, which is unguessable.
+
+  The host answers with exactly `count` bytes, or with an empty list when `count` is zero
+  or above the host's cap of 1024. An answer shorter than what was asked for is a refusal:
+  a guest must fail on it rather than fall back to a value it derived itself.
+
+
+#### Interface `http`
+
+Capability `net_http`: outbound HTTPS confined to the declared domains.
+
+Uses `failure` from `types`.
+
+- `http-request: func(method: string, url: string, query: list<request-query>, headers: list<request-header>, body: list<u8>) -> result<http-response, failure>`
+
+**record `request-header`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `string` |  |
+| `value-template` | `string` |  |
+
+**record `request-query`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `string` |  |
+| `value-template` | `string` |  |
+
+**record `http-response`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `status` | `u16` |  |
+| `final-url` | `string` |  |
+| `headers` | `list<tuple<string, string>>` |  |
+| `body` | `list<u8>` |  |
+
+
+#### Interface `cookies`
+
+Capability `cookies`: read cookies scoped to one account and URL, never the jar itself.
+
+- `cookies-get: func(account-id: string, url: string) -> list<tuple<string, string>>`
+
+
+#### Interface `captcha`
+
+Capability `captcha`: hand a challenge to the application, which solves it through a
+configured solver service or by asking the user.
+
+Uses `failure` from `types`.
+
+- `solve-captcha: func(challenge: captcha-challenge) -> result<captcha-solution, failure>`
+
+  Token-shaped solving. A `click-point` challenge is refused here with `captcha.answer_shape`
+  before anyone is asked, because this function cannot carry its answer.
+
+- `solve-challenge: func(challenge: captcha-challenge) -> result<captcha-answer, failure>`
+
+  Solves any challenge and returns the answer in its own shape.
+
+**record `widget-challenge`**
+
+Challenge served by a captcha widget, solved from its site key and page URL.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `site-key` | `string` |  |
+| `page-url` | `string` |  |
+| `invisible` | `bool` |  |
+
+**record `image-challenge`**
+
+Classic image captcha; `data` is the raw image as served by the hoster. The same record
+carries a click-point captcha, where the answer is a spot in the picture rather than text.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `mime` | `string` |  |
+| `data` | `list<u8>` |  |
+| `prompt` | `option<string>` |  |
+
+**record `cutcaptcha-challenge`**
+
+CutCaptcha widget. Its solver task needs both keys the page loads the widget with: the
+widget's own identifier (`site-key`, the `data-apikey` of its script) and the page's
+`CUTCAPTCHA_MISERY_KEY`. Answered by a solver service only — no browser reads its token.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `site-key` | `string` |  |
+| `misery-key` | `string` |  |
+| `page-url` | `string` |  |
+
+**variant `captcha-challenge`**
+
+Cases are only ever appended. The first four answer with a token through `solve-captcha`;
+`click-point` answers with a coordinate and therefore only through `solve-challenge`.
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `recaptcha-v2` | `widget-challenge` |  |
+| `hcaptcha` | `widget-challenge` |  |
+| `turnstile` | `widget-challenge` |  |
+| `image` | `image-challenge` |  |
+| `click-point` | `image-challenge` |  |
+| `cutcaptcha` | `cutcaptcha-challenge` |  |
+
+**record `captcha-solution`**
+
+Widget token, or the typed text of an image captcha.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `token` | `string` |  |
+
+**record `click-point`**
+
+Where the person clicked, in pixels of the image exactly as it was served — never of the
+rendering, which the application may have scaled.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `x` | `u32` |  |
+| `y` | `u32` |  |
+
+**variant `captcha-answer`**
+
+The answer in the shape the challenge has: a token for every widget and the typed text of
+an image captcha, a point for a click-point captcha.
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `token` | `string` |  |
+| `point` | `click-point` |  |
+
+
+#### Interface `net`
+
+Capability `net_stream`: raw TCP, optionally upgraded to TLS, to the declared hosts and
+ports. A transfer backend needs this because FTP and SFTP are not HTTP derivatives; with
+`http-request` alone the plugin type would be limited to protocols that already are.
+
+A connection is an opaque number, not a resource handle. The number is meaningful only
+inside the invocation that received it and only to the host, which owns every socket and
+closes all of them when the invocation ends — so a leaked handle costs nothing and a
+forged one addresses nothing.
+
+Uses `failure` from `types`.
+
+- `connect: func(host: string, port: u16, tls: bool) -> result<u32, failure>`
+
+  Opens a connection and returns its handle. `tls` starts the handshake immediately; a
+  protocol that negotiates encryption in-band connects plain and calls `start-tls`.
+
+- `read: func(connection: u32, max: u32) -> result<list<u8>, failure>`
+
+  Reads up to `max` bytes. An empty result means the peer closed the connection.
+
+- `write: func(connection: u32, bytes: list<u8>) -> result<u32, failure>`
+- `start-tls: func(connection: u32, server-name: string) -> result<_, failure>`
+- `close: func(connection: u32)`
+
+  Releases the handle early. Not required — every connection is closed when the
+  invocation ends — but it frees a slot for a protocol that opens a channel per file.
+
+
+#### Interface `sink`
+
+The destination of the transfer this invocation is running.
+
+There is deliberately no handle and no path here. The store already knows which download
+it belongs to, so the guest writes into "its" file and cannot name, reach or even refer to
+another one — the storage root is not guarded, it is unreachable.
+
+Uses `failure` from `types`.
+
+- `write-at: func(offset: u64, bytes: list<u8>) -> result<_, failure>`
+- `committed: func() -> u64`
+
+  Bytes the host has already accepted, so a resumed transfer knows where it stopped.
+
+- `sync: func() -> result<_, failure>`
+- `progress: func(committed: u64, total: option<u64>)`
+
+  Reports progress and, when the backend knows it, the total size.
+
+- `should-stop: func() -> bool`
+
+  Whether the download was paused or cancelled; a backend that ignores this is stopped by
+  its own execution budget instead.
+
+
+#### Interface `credentials`
+
+Writing back what an authentication flow produced. Imported by `auth-plugin` and
+`oauth-plugin`.
+
+The plugin names no vault reference and reads nothing: it hands over the token it just
+obtained for the account this invocation is running for, and the host decides where that
+belongs — which reference the claimed provider owns — before storing it. There is no
+counterpart that reads a value back, so this interface can only ever add a secret the
+plugin already held in its own hands.
+
+Uses `failure` from `types`.
+
+- `store-token: func(account-id: string, value: string) -> result<_, failure>`
+- `store-oauth-token: func(account-id: string, access-token: string, refresh-token: option<string>, expires-in-seconds: option<u64>) -> result<_, failure>`
+
+  Stores what an OAuth exchange produced: the access token, the refresh material that mints
+  the next one, and how long the access token is good for.
+
+  Three values rather than one because a host that cannot tell them apart cannot renew
+  anything — it would have to ask the person again every time a token aged out. Both tokens
+  go to the vault. The expiry is the only part kept in the clear, and only because a sweep
+  has to be able to ask whether a flow is due without decrypting a secret to find out.
+
+- `store-flow-secret: func(account-id: string, name: string, value: string) -> result<_, failure>`
+
+  Stores one named part of what a sign-in produced, beside its token.
+
+  For a provider whose renewal needs more than a refresh token: Real-Debrid's open-source
+  device flow hands every person a client id and a client secret of their own, and every
+  renewal needs both. `name` must be a slot the account's provider declares with
+  `filled_by = "flow"` other than the one the access token fills. The host keeps each part
+  as a vault entry of its own, so parts are never joined into one value that would have to
+  be split again, and replaces a part stored under the same name. There is no call that
+  reads one back: a later request names it as `{{secret:<name>}}`, expanded by the host
+  towards the slot's own domains and nowhere else.
+
+
+#### Interface `source`
+
+Reading the files of a package, for the plugin types that work on finished downloads.
+
+The counterpart of `sink`: a handle, never a path. A post-processing or storage plugin
+cannot name a file outside the package it was given, because it never names files at all.
+
+Uses `failure` from `types`.
+
+- `read-at: func(handle: string, file: string, offset: u64, length: u32) -> result<list<u8>, failure>`
+
+  Reads up to `length` bytes of one file of the package.
+
+- `size-of: func(handle: string, file: string) -> result<u64, failure>`
+
+  Size of one file of the package.
+
+- `progress: func(done: u64, total: option<u64>)`
+
+  Reports progress of a long-running step.
+
+- `should-stop: func() -> bool`
+
+  Whether the work was cancelled.
+
+- `rename: func(handle: string, file: string, new-name: string) -> result<_, failure>`
+
+  Renames one file of the package.
+
+  Still a handle and a name, never a path: `file` must be one of the entries the host
+  offered, and `new-name` is a bare file name inside the same package. The host refuses a
+  name carrying a separator, and refuses to overwrite an existing file. Added to `source`
+  rather than as a new interface so a plugin that only reads is unaffected.
+
+
+#### Interface `transfer`
+
+Uses `failure` from `types`.
+
+- `probe: func(url: string, credential-ref: option<string>) -> result<remote-file, failure>`
+- `run: func(job: job) -> transfer-end`
+
+**record `remote-file`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `size` | `option<u64>` |  |
+| `last-modified` | `option<string>` | RFC 3339, as reported by the server; compared verbatim on every continuation. |
+| `resumable` | `bool` | Whether this backend can continue a partial file at all. |
+
+**record `job`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | `string` |  |
+| `credential-ref` | `option<string>` | Opaque reference to a stored login; the value never reaches the guest. |
+| `checkpoint` | `option<list<u8>>` | The checkpoint this backend wrote when it last stopped, if any. |
+
+**variant `transfer-end`**
+
+How a transfer ended. The payload is the backend's own checkpoint, opaque to the host,
+persisted as it arrives and handed back verbatim on the next attempt.
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `complete` | `option<list<u8>>` |  |
+| `stopped` | `list<u8>` |  |
+| `failed` | `failure` |  |
+
+
+#### Interface `resolver`
+
+Uses `account-status`, `check-request`, `failure`, `link-check-result`, `resolve-request`, `resolved-download` from `types`.
+
+- `match-url: func(url: string) -> bool`
+- `check-account: func(account-id: string) -> result<account-status, failure>`
+- `resolve: func(request: resolve-request) -> result<resolved-download, failure>`
+- `check: func(request: check-request) -> result<list<link-check-result>, failure>`
+- `hosters: func(account-id: string) -> result<list<string>, failure>`
+
+  Hoster domains the account can download from (multihosters return their catalogue).
+
+
+#### Interface `intake`
+
+Turning raw text and URLs into LinkGrabber candidates.
+
+A parser proposes; it never decides. Everything it returns goes through the same review,
+validation and routing a pasted link does, so a plugin cannot queue anything by itself.
+
+Uses `failure` from `types`.
+
+- `claims: func(input: string) -> bool`
+
+  Whether this plugin wants to look at the given text at all.
+
+- `parse: func(input: string) -> result<list<intake-candidate>, failure>`
+
+  Extracts candidates. An empty list means "nothing here", not an error.
+
+- `normalize: func(url: string) -> result<option<string>, failure>`
+
+  Rewrites one URL into its canonical form, or leaves it alone.
+
+**record `intake-candidate`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | `string` |  |
+| `file-name` | `option<string>` |  |
+| `size` | `option<u64>` |  |
+| `package-hint` | `option<string>` | Groups candidates the parser considers one release. The host decides whether that grouping survives; it is a suggestion, not a package. |
+
+
+#### Interface `mirror-sets`
+
+Every source of a file, not just the first.
+
+`intake` proposes one link per file, which is right for the LinkGrabber and loses what a
+Metalink document is for: the same bytes at several addresses, ranked, with the hashes they
+must match. A parser that knows a file's sources states them here as well; the host checks
+every field, keeps the set beside the candidate it proposed through `parse`, and hands it
+to the transfer, which fetches chunks from several sources at once.
+
+Its own interface and world, so every intake plugin that does not implement it keeps
+satisfying `intake-plugin` exactly as before. The host asks it only of a component that
+exports it.
+
+Uses `failure` from `types`.
+
+- `sets: func(input: string) -> result<list<source-set>, failure>`
+
+  The source sets in `input`, one per file. Empty when there are none.
+
+**record `set-source`**
+
+One address of the file.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | `string` |  |
+| `priority` | `option<u32>` | Lower is preferred, as Metalink 4 counts it (1 to 999999). Absent sorts last. |
+| `location` | `option<string>` | ISO 3166-1 alpha-2 country code the document gave. |
+
+**record `stated-hash`**
+
+A digest the document states, e.g. `sha-256` and its hex value.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `algorithm` | `string` |  |
+| `value` | `string` |  |
+
+**record `piece-hashes`**
+
+Hashes of consecutive pieces of `length` bytes; the last piece may be shorter.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `algorithm` | `string` |  |
+| `length` | `u64` |  |
+| `hashes` | `list<string>` |  |
+
+**record `source-set`**
+
+One file and every place it can be fetched from.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `primary-url` | `string` | The address this file was proposed under in `parse`; the host matches the two by it. |
+| `file-name` | `option<string>` |  |
+| `size` | `option<u64>` |  |
+| `sources` | `list<set-source>` | In document order; the host sorts them by priority. |
+| `hashes` | `list<stated-hash>` |  |
+| `pieces` | `option<piece-hashes>` |  |
+
+
+#### Interface `crawler`
+
+Turning one address into the many files behind it.
+
+The counterpart of `resolver`, and the reason it is not part of it: `resolve` answers with
+exactly one `resolved-download`, so an address pointing at a folder has no shape to come
+back in. Teaching `resolved-download` to be either would break every `.rdplug` already
+signed and in the field, and teaching `intake` to fetch a page would mean lifting the rule
+that a parser may not change a link's host — the rule that stops a parser redirecting
+somebody. So a folder gets its own interface and its own world, and every shipped resolver
+is left exactly as it is.
+
+A crawler proposes, like a parser does. What it returns goes through the same review,
+validation and routing a pasted link does; a crawler queues nothing by itself, and the
+host bounds how many links it will take from one answer.
+
+Uses `failure` from `types`.
+
+- `claims-url: func(url: string) -> bool`
+
+  Whether this plugin claims `url`. The counterpart of the resolver's `match-url`, and
+  asked first so a plugin that has nothing to do with an address never fetches it.
+
+- `crawl: func(url: string) -> result<list<crawled-link>, failure>`
+
+  Enumerates what lies behind `url`.
+
+  An empty list is not a result: a folder that is empty, gone or unreachable is a failure
+  with a stable code, so the person is told rather than handed a package with nothing in
+  it. Depth, count and cycles are the plugin's own to bound — one invocation runs under
+  one fuel and time budget, and a crawler that walks forever spends it and is stopped.
+
+**record `crawled-link`**
+
+One file found behind the crawled address.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | `string` | The address of the file itself. It may point at another host: unlike `normalize` in `intake`, which rewrites *one* link and must not move it, a crawler was asked what lies behind an address and answering that is its whole purpose. |
+| `file-name` | `option<string>` |  |
+| `size` | `option<u64>` |  |
+| `package-hint` | `option<string>` | Where this file sat, as a path relative to the crawled address — `Season 1` for a file one folder down, empty or absent for one lying directly behind it. The host reads the outermost segment as the package suggestion and keeps the rest as the file's place in the structure; it is a suggestion, not a package. |
+
+
+#### Interface `job-context`
+
+What the host knows about the job a `remote-job` call is made for, beyond the source.
+
+Additive (still `rdownloader:plugin@0.9.0`): an interface of its own, imported by
+`remote-job-plugin` only, so a component built before it existed links unchanged and a
+record the guest already knows keeps its shape.
+
+- `source-name: func() -> option<string>`
+
+  The name the person's source was added under -- a container's file name, reduced by the
+  host to one path segment without control characters -- during `submit`, when the
+  client sent one. `none` in every other call and for a source that came without a name.
+
+  It exists for providers that name a job after the uploaded file's name: an upload under a
+  fixed name gave every job one name, and at Premiumize one cloud folder, so two jobs read
+  each other's files back (2026-09-27). It is a label, never a path, and never a key: the
+  content key stays what `identify` derives from the bytes.
+
+
+#### Interface `remote-job`
+
+A job that runs at the provider, for days if it has to.
+
+The fifth shape of long-running work, and the first that none of the other worlds could
+hold. `resolve` answers with one file, `crawl` with a list in one call, `parse` with what
+was already in hand, and `run` carries bytes for exactly as long as one download lasts. A
+magnet handed to a debrid provider is none of those: it answers with an identifier, works
+for minutes or hours, stops half-way to ask which files are wanted, and leaves something in
+the account afterwards that only an explicit delete removes.
+
+So the work is split. Every function here is short and returns on the provider's next
+answer -- nothing waits, nothing sleeps, nothing carries state of its own between calls. The
+waiting, the remote identifier, the clock, the person's answer and the restart all belong to
+the host, which writes them down. `docs/adr/0003-a-job-that-runs-at-the-provider.md` records
+why that line is where it is, and the four designs that were refused.
+
+Two functions reach no job at all. `cache-kinds` and `check-cached` ask whether
+the provider holds something ready *before* anybody hands it over -- the LinkGrabber's
+question, not the sweep's. They read and never create: nothing at the provider changes, no
+row is written, and `submit` is still the only call that puts anything in an account.
+
+Uses `failure` from `types`.
+
+- `cache-kinds: func() -> list<cache-kind>`
+
+  The kinds this plugin can ask its provider's cache about. Reaches nothing, and is asked
+  once per load, not per check. Empty for a provider without a cache query: the host then
+  never calls `check-cached`. A kind listed twice counts once.
+
+- `check-cached: func(account-id: string, queries: list<cache-query>) -> result<list<cache-answer>, failure>`
+
+  Whether the provider holds each source ready right now.
+
+  Exactly one answer per query, in the order given. The host pairs them by position and
+  refuses a list of any other length as a whole -- a shifted list would put one link's
+  cache on another. At most 100 queries arrive per call, and only of kinds `cache-kinds`
+  named; a query this plugin cannot answer is `unknown`, not a failure.
+
+  Read-only at the provider: it creates nothing and costs nothing but a request. A
+  provider whose only way to find out is to submit answers `unknown`. A `failure` drops
+  the whole call's answers and changes no link -- the check without it is what the
+  person would have seen anyway.
+
+- `claims: func(source: job-source) -> bool`
+
+  Whether this plugin takes the source at all. Reaches nothing: answered from the source
+  alone, before anything is handed to any provider.
+
+- `identify: func(source: job-source) -> result<string, failure>`
+
+  The content key of a source: derived locally, without a request, and the same for the
+  same content every time.
+
+  This is what makes a duplicate preventable. The host writes it into the row before it
+  calls `submit`, and refuses a second row for the same key on the same account -- so a
+  magnet submitted twice cannot become two jobs, whatever happens to the process in
+  between. A plugin that cannot derive one refuses rather than inventing something
+  unstable; a key that changed between two calls would defeat the guard it exists for.
+
+- `submit: func(request: submit-request) -> result<remote-handle, failure>`
+
+  Hands the source to the provider and answers with the job it created.
+
+  Assumed **not** idempotent, because at every provider this world was designed for it is
+  not: calling it twice creates two jobs and charges for both. Everything protecting that
+  is on the host's side of the line -- the key, the unique row, the two-attempt ceiling --
+  so a plugin here has one obligation: answer with the identifier, or fail.
+
+- `adopt: func(account-id: string, content-key: string) -> result<option<remote-handle>, failure>`
+
+  The job the provider already holds for `content-key`, if there is one.
+
+  The one window the row cannot close: a crash between the request going out and the
+  identifier coming back. The host asks this before it would ever submit a second time,
+  so the answer comes from the provider's own list instead of from a guess. `none` means
+  the provider has nothing for that key, which is a real answer and not an error.
+
+- `poll: func(handle: remote-handle) -> result<remote-progress, failure>`
+
+  Where the job stands now. Called on the host's schedule and never on the plugin's.
+
+- `choose: func(handle: remote-handle, chosen: list<u32>) -> result<_, failure>`
+
+  Answers the question `awaiting-choice` asked, with the entry ids that were chosen.
+
+  Never called with an empty list. At one provider that is an error and at another it
+  silently means "all of them", and neither is an answer anybody gave.
+
+- `discard: func(handle: remote-handle) -> result<_, failure>`
+
+  Removes the job at the provider.
+
+  Reached from one explicit, confirmed request and from no other path -- not from removing
+  the local package, not from a job that failed, not from a cleanup sweep. What
+  rDownloader did not put in somebody's account on its own it does not take out on its own.
+
+**variant `job-source`**
+
+What a person handed over.
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `magnet` | `string` | A `magnet:` address, verbatim. |
+| `container` | `list<u8>` | The bytes of a container the provider accepts -- a `.torrent` file, or an `.nzb`. |
+| `address` | `string` | A plain address the provider fetches for itself. The third shape, and the one the first two could not hold. A debrid provider's `src` takes an ordinary `http(s)` link as readily as a magnet, and answers about it the same way -- an identifier, then minutes of work, then files. Handing that link to the local HTTP engine instead would be a different download with a different outcome: the provider is what makes the address fetchable at all. It is an address and not a download: the host checks the scheme before it ever reaches a plugin, so a `file:` or a `data:` address is refused here rather than somewhere further in. |
+
+**record `remote-handle`**
+
+The provider's job, once it exists.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `remote-id` | `string` | The provider's own identifier for it. The host writes this the moment `submit` answers, because until it is written down a crash cannot tell "already submitted" from "not submitted yet" -- and at a provider whose submit is not idempotent, that difference is a duplicate in somebody's account. |
+| `account-id` | `string` | The account the job runs on. The plugin never learns the credential behind it. |
+| `job-state` | `option<string>` | Whatever the plugin needs on the next call, stored verbatim by the host and handed back, because a guest is instantiated fresh for every call and remembers nothing of its own. Not a credential and never shown, exactly as `auth`'s `flow-state`. |
+
+**record `submit-request`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `source` | `job-source` |  |
+| `account-id` | `string` |  |
+| `content-key` | `string` | What `identify` answered for this source. Passed back so a provider that can index by it does not have to derive it a second time. |
+
+**record `remote-entry`**
+
+One thing inside the remote job that a person may or may not want.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | The provider's own identifier for this entry, stable for the life of the job. It is what `choose` names, so it is the provider's numbering and not a position in the list. |
+| `path` | `string` | Where it sits inside the job, as a relative path -- `Show/Season 1/episode.mkv`. |
+| `size` | `option<u64>` |  |
+| `selected` | `bool` | Whether the provider already considers this entry chosen. A provider that preselects everything is showing a default, not an answer. |
+
+**record `remote-artifact`**
+
+One address the finished job produced.
+
+An address and not bytes: at a debrid provider the links a finished torrent carries are
+still restricted ones, so what comes back here goes through the resolver that already
+exists and then down the ordinary resumable queue.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | `string` |  |
+| `file-name` | `option<string>` |  |
+| `size` | `option<u64>` |  |
+| `package-hint` | `option<string>` | Where the file sat inside the job, as `crawled-link.package-hint` means it. |
+
+**record `remote-work`**
+
+How far a job that needs nobody has got.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `progress-permille` | `option<u16>` | Thousandths, so a long job's progress is visible without floating point. Above 1000 is clamped by the host rather than believed. |
+| `speed-bytes-per-second` | `option<u64>` |  |
+| `seconds-remaining` | `option<u64>` |  |
+
+**enum `cache-kind`**
+
+What the host knows a source to be, beyond its shape.
+
+Decided by the host before it asks -- from the scheme, the extension, or the content type
+an indexer declared -- because an address alone cannot say it: an indexer's
+NZB link and a hoster's file link are both `https`. The plugin derives its own key from
+the source, exactly as `identify` does; the kind only says which of its caches to ask.
+
+| Case | Meaning |
+| --- | --- |
+| `torrent` | BitTorrent content: a magnet. A `.torrent` the host holds arrives as the magnet of its info hash, never as bytes. |
+| `usenet` | An NZB: an address that serves one, or the bytes of one as `container`. |
+| `hoster` | A file address that one of the installed hoster plugins resolves. Asking about it does not change who resolves it. |
+
+**record `cache-query`**
+
+One source the host asks after.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `source` | `job-source` |  |
+| `kind` | `cache-kind` |  |
+
+**enum `cache-state`**
+
+What the provider said about one source.
+
+| Case | Meaning |
+| --- | --- |
+| `cached` | Held ready right now and handed over at once. Expires without notice; the host shows it with the time it was measured, as `link-status::cached` means it. |
+| `known` | Known to the provider, not held. The host stores it as `online`. |
+| `unknown` | Nothing to say -- and that includes "not in my cache". There is no `offline` here on purpose: a cache that does not hold a file has not shown the file is gone. |
+
+**record `cache-answer`**
+
+The answer for one `cache-query`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `state` | `cache-state` |  |
+| `file-name` | `option<string>` | The name the provider knows the content by, when it said one. Reduced to a plain name by the host, like every other name a provider sends. |
+| `size` | `option<u64>` |  |
+
+**variant `remote-progress`**
+
+Where the job stands, as the provider last described it.
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `preparing` | `option<u64>` | The provider has it and is doing something that needs nobody -- converting a magnet, compressing, uploading. The optional value is a suggested wait in seconds, which the host treats as a suggestion: it owns the clock, because a plugin that set the poll interval could spend the whole account's request budget. |
+| `awaiting-choice` | `list<remote-entry>` | Nothing moves until a person has chosen. The list is what they are shown, and the next call the host makes for this job is `choose`. Only for a provider that keeps the answer itself. `choose` returns nothing and the host never hands the recorded choice back, so the `poll` after it has to read the answer from the provider -- Real-Debrid leaves `waiting_files_selection` once `selectFiles` succeeded. A job that asks again after its answer is ended under `remote_job.choice_not_kept`; it never goes back to waiting. |
+| `working` | `remote-work` | The provider is fetching. Same clock rule as `preparing`. |
+| `ready` | `list<remote-artifact>` | Finished, with the addresses it produced. An empty list is a failure, not a result: a job that finished with nothing has to say why, in a language somebody reads. |
+| `failed` | `failure` | The provider ended it. Terminal; the host stops polling and keeps the row so the person can see what happened and delete it if they want to. |
+
+
+#### Interface `key-derivation`
+
+Capability `key_derivation`: the host computes over a credential the guest never sees.
+
+`auth` states in its own header that a plugin never sees a credential, and the host keeps
+that promise by substituting `{{username}}` and `{{secret:<reference>}}` on the way *out*
+of the guest. A guest can therefore *send* a credential; it cannot *compute* with one.
+That is enough for every provider whose sign-in posts the password and for none whose
+sign-in posts a value derived from it -- MEGA's `us` wants the second half of
+PBKDF2(password, salt, 100 000), and the first half unwraps the account's master key.
+
+So the host computes and the guest only names. `derive` takes a handle -- the same
+reference the plugin would have written into a `{{secret:<reference>}}` marker, and
+nothing else -- runs the named steps over the credential behind it, and answers with the
+last step's output. No step's input is ever returned, so the credential and every
+intermediate value stay on the host's side of the boundary; what comes back is the one
+value the provider is meant to receive.
+
+Three things bound it, and all three are enforced by the host:
+
+* The handle names a reference this manifest already declares under
+  `capabilities.secrets`, so the primitive reaches no credential the plugin could not
+  already have caused to be sent. It changes the direction of the computation, not what
+  may be touched.
+* A credential a person typed must pass through `pbkdf2-hmac-sha512` first, and below the
+  host's round floor it is refused. Without that rule this interface would be an oracle
+  cheaper than the guest's own arithmetic, and a dictionary would run through it.
+* What a call costs is charged against the caller's fuel, at the price the same
+  computation was measured to cost inside the sandbox. Computing here is therefore never
+  a discount -- only the credential's whereabouts change.
+
+`docs/adr/0020-the-host-computes-over-the-secret.md` records why the derived bytes do not
+reconstruct the credential, and what the host refuses in order to keep that true.
+
+Uses `failure` from `types`.
+
+- `derive: func(secret: secret-handle, steps: list<step>) -> result<list<u8>, failure>`
+
+  Runs `steps` over the credential behind `secret` and answers with the last step's
+  output.
+
+  An empty list is refused: it would be asking for the credential itself.
+
+**record `secret-handle`**
+
+Which credential a computation runs over. A name, never a value.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `reference` | `string` | One of the references this plugin's manifest declares under `capabilities.secrets`. |
+
+**record `pbkdf2`**
+
+PBKDF2-HMAC-SHA512 over the running value.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `salt` | `list<u8>` | The provider's salt, as the provider sent it. |
+| `rounds` | `u32` | Iterations. The host refuses anything below its floor. |
+| `length` | `u32` | How many bytes of output the next step works on. Bounded by the host. |
+
+**record `span`**
+
+A window onto the running value.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `offset` | `u32` |  |
+| `length` | `u32` |  |
+
+**variant `step`**
+
+One stage of a derivation.
+
+Each step's output is the next step's input; the first step's input is the credential
+behind the handle, and only the last step's output is returned.
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `pbkdf2-hmac-sha512` | `pbkdf2` | PBKDF2-HMAC-SHA512 over the running value, with the provider's salt and rounds. |
+| `aes-ecb-decrypt` | `list<u8>` | AES-128-ECB, decrypting these bytes under the first sixteen bytes of the running value. How a provider hands a wrapped key over: the running value is the key and the wrapped bytes are what the guest already holds in the clear. The key width is not in the name because a WIT identifier has no segment that begins with a digit; it is sixteen bytes, always. |
+| `take` | `span` | Narrows the running value. The step that makes one half of a derivation sendable while the other half stays on the host. |
+
+
+#### Interface `auth`
+
+Provider-specific authentication flows.
+
+The plugin never sees a credential. It is handed an opaque reference and asks the host to
+use it; what comes back is a state, never a token.
+
+Uses `failure` from `types`.
+
+- `begin: func(account-id: string, credential-ref: option<string>) -> result<auth-state, failure>`
+
+  Starts a flow for one account. `credential-ref` is opaque and stays that way.
+
+- `poll: func(account-id: string, flow-state: option<string>) -> result<auth-state, failure>`
+
+  Continues a flow the host started earlier, with the bookkeeping `begin` handed over.
+
+**variant `auth-state`**
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `authorized` |  | Authentication succeeded; the host stores whatever the flow produced. |
+| `user-action` | `user-prompt` | The user has to visit a URL and confirm, then the host polls again. |
+| `pending` | `u64` | Still waiting; retry after this many seconds. |
+| `failed` | `failure` |  |
+
+**record `user-prompt`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `verification-url` | `string` |  |
+| `user-code` | `option<string>` |  |
+| `expires-in-seconds` | `option<u64>` |  |
+| `flow-state` | `option<string>` | Whatever the plugin needs on the next poll — a device code, a PIN check value. The host stores it verbatim and hands it back, because a guest is instantiated fresh for every call and remembers nothing of its own. It is not a credential and is never shown; a plugin that put one here would be storing it somewhere it does not belong. |
+
+
+#### Interface `oauth`
+
+OAuth, and the refresh that keeps it alive.
+
+Separate from `auth` on purpose. `auth` covers the flows that ask nothing of a token after
+it was granted, and its `auth-state` has no way to say that one dies in an hour. Teaching
+`auth` the difference would mean adding an export, and every plugin already exporting `auth`
+would stop satisfying its world the moment the host learned to ask for it. So the renewable
+flows get an interface and a world of their own, and the three shipped auth plugins are
+left exactly as they are.
+
+Two ways in, one way on. `begin`/`poll` run a redirect; `device-begin`/
+`device-poll` run a device code, for the providers whose sign-in is a short code typed on
+another screen. They meet at `refresh`: whichever entrance a person came through, the
+renewal that follows is the same one, and that is the whole reason the device path lives
+here rather than in `auth`. Which entrances a plugin actually serves is stated in its
+manifest (`oauth_flows`), so the host never calls one that was not offered.
+
+The plugin still never sees a credential. It is handed an opaque reference, and what comes
+back from a call is a state, never a token.
+
+Uses `failure` from `types`.
+
+- `begin: func(account-id: string, credential-ref: option<string>) -> result<authorization-request, failure>`
+
+  Builds the address to send the person to, with the challenge already in it.
+
+- `poll: func(account-id: string, code: string, flow-state: option<string>) -> result<token-outcome, failure>`
+
+  Exchanges the code the callback carried, using the bookkeeping `begin` handed over.
+
+- `device-begin: func(account-id: string, credential-ref: option<string>) -> result<device-authorization, failure>`
+
+  Asks the provider for a device code and reports what the person has to be shown.
+
+  The host only calls this on a plugin whose manifest offers `device`. A plugin that
+  serves the redirect alone still has to export it — the world says so — and answers with
+  a stable code rather than a trap.
+
+- `device-poll: func(account-id: string, flow-state: option<string>) -> result<token-outcome, failure>`
+
+  Asks whether the person has confirmed yet, with the bookkeeping `device-begin` handed
+  over. `authorization-pending` and `slow-down` are waiting, not failure: both come back
+  as `pending`, and only a refusal the provider actually made becomes `failed`.
+
+- `refresh: func(account-id: string, credential-ref: option<string>) -> result<token-outcome, failure>`
+
+  Mints a new access token from the stored refresh material. Driven by the host's sweep,
+  never by the person — the point of it is that nobody is asked twice. The one call both
+  entrances share, and the reason they share an interface.
+
+**variant `token-outcome`**
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `authorized` |  | The exchange succeeded and the host has stored what it produced. |
+| `pending` | `u64` | Not finished yet; ask again after this many seconds. |
+| `failed` | `failure` |  |
+
+**record `authorization-request`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `authorization-url` | `string` | Where the person has to go. The host shows this; it never opens it by itself. |
+| `state` | `string` | The value the host must find in the callback before it believes a word of it. |
+| `expires-in-seconds` | `option<u64>` |  |
+| `flow-state` | `option<string>` | The plugin's own bookkeeping for the exchange — the PKCE verifier belongs here. Stored verbatim and handed back, because a guest is instantiated fresh for every call and remembers nothing of its own. It is never shown and never serialised out of the API. |
+
+**record `device-authorization`**
+
+What a device flow puts in front of the person.
+
+The counterpart of `authorization-request` for the entrance that has no redirect: there
+is no callback, so there is no `state` to echo, and what takes its place is the device
+code the plugin keeps in `flow-state` and polls with.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `verification-url` | `string` | Where the person has to go. The host shows this and never opens it by itself, and it is held to the same rule as an authorization address: it must be on a domain the manifest declares, or the host refuses it. |
+| `user-code` | `option<string>` | The short code the person types there. Absent when the provider put the code into `verification-url` itself and asks for nothing to be typed. |
+| `expires-in-seconds` | `option<u64>` |  |
+| `interval-seconds` | `option<u64>` | How long the provider asked to be left alone between polls. The host treats it as a floor, never as permission to ask faster. |
+| `flow-state` | `option<string>` | The plugin's own bookkeeping for the exchange — the device code belongs here. Stored verbatim and handed back, because a guest is instantiated fresh for every call and remembers nothing of its own. It is never shown and never serialised out of the API. |
+
+
+#### Interface `enricher`
+
+Additional metadata for a link or a queued item.
+
+Uses `failure` from `types`.
+
+- `enrich: func(subject: enrich-subject) -> result<list<enrich-field>, failure>`
+
+  Returns additional fields only. The host never lets these overwrite a core field; a
+  name that collides with one is dropped and reported.
+
+**record `enrich-subject`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | `string` |  |
+| `file-name` | `option<string>` |  |
+| `known` | `option<string>` | Normalised media metadata the core already resolved, as JSON. |
+
+**record `enrich-field`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `string` |  |
+| `value` | `string` |  |
+
+
+#### Interface `notifier`
+
+A notification destination.
+
+Uses `failure` from `types`.
+
+- `deliver: func(message: notification) -> result<_, failure>`
+
+  Delivers one notification. Retrying is the host's decision, driven by the failure kind.
+
+  A destination's token is written as `{{secret}}` in a header, a query value or the body:
+  the host substitutes the one secret this invocation was granted on the way out, so the
+  plugin never holds it and never names which one it is.
+
+**record `notification`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `title` | `string` |  |
+| `body` | `string` |  |
+| `event` | `string` | Stable event name, e.g. `package.completed`. |
+| `severity` | `string` |  |
+| `idempotency-key` | `string` | Derived key; a destination that can deduplicate should use it. |
+| `destination` | `string` | Where this destination sends: a topic, a channel, a chat id — whatever the person configured. Never a secret; a token belongs in the vault and reaches the request as `{{secret}}` instead. |
+| `has-secret` | `bool` | Whether a secret is stored for this destination. Not the secret, and not a reference to it: only whether there is one, so a plugin whose service takes an optional token can leave the header off instead of sending an empty one. |
+
+
+#### Interface `postprocess`
+
+One step in the post-processing pipeline.
+
+Uses `failure` from `types`.
+
+- `run: func(input: step-input) -> step-end`
+
+**record `step-input`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `handle` | `string` | Package-scoped handle. Not a path: the plugin cannot name a file of its own. |
+| `files` | `list<string>` | Files in the package, relative to its directory. |
+| `checkpoint` | `option<list<u8>>` | The checkpoint this step wrote when it last stopped, if any. |
+
+**variant `step-end`**
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `complete` | `option<list<u8>>` | Finished; the payload is an optional final checkpoint the host stores. |
+| `stopped` | `list<u8>` | Interrupted with a checkpoint to resume from. |
+| `skipped` |  | Nothing to do for this package, which is not a failure. |
+| `failed` | `failure` |  |
+
+
+#### Interface `storage`
+
+An upload or storage destination.
+
+Uses `failure` from `types`.
+
+- `put: func(job: upload-job) -> upload-end`
+
+  Reads the next chunk of the file being uploaded. The host owns the file.
+
+- `verify: func(handle: string, remote-id: string) -> result<bool, failure>`
+
+  Confirms the destination holds the object at the expected size. The host deletes
+  nothing until this says so.
+
+**record `upload-job`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `handle` | `string` | Package-scoped handle; the plugin reads through the host, never by path. |
+| `file-name` | `string` |  |
+| `size` | `u64` |  |
+| `destination` | `string` | Where this destination writes, as configured — for a WebDAV target the collection's address. Never a secret: a password belongs in the vault and reaches the request as `{{secret}}`, which the host substitutes on the way out. |
+| `username` | `option<string>` | The stored login's user name, when the destination has one. Not a secret, and shown in the interface next to the address it belongs to. |
+| `credential-ref` | `option<string>` | Opaque handle of the stored credential, and nothing more: `some` says a password was found for this destination and `{{secret}}` will expand, `none` says it was not. |
+| `checkpoint` | `option<list<u8>>` |  |
+
+**variant `upload-end`**
+
+| Case | Payload | Meaning |
+| --- | --- | --- |
+| `complete` | `option<string>` | Uploaded and verified by the plugin's own destination check. |
+| `stopped` | `list<u8>` |  |
+| `failed` | `failure` |  |
+
+
+#### Interface `stream-transform`
+
+A stream the host has to transform before it is a file.
+
+Some providers encrypt every file on the client and keep the key out of their own reach:
+it rides in a link fragment, the storage server never sees it, and what a plain `GET`
+returns is ciphertext. `resolver` cannot carry that -- `resolved-download` is an address
+and headers, with no field key material could travel in, and a header would be logged and
+replayed on every chunk request.
+
+So the key travels here, and the bytes never leave the host. A plugin answers with the
+address **and a declarative description of the transform**: a named primitive with its
+parameters. The host owns the byte stream, applies the primitive on its own write path --
+no second pass, no second copy on disk -- and checks the provider's integrity value before
+the part file is promoted. `docs/adr/0011-mega-a-stream-the-host-must-decrypt.md` records
+why the alternatives (a transfer backend, a post-processing step, a new field on
+`resolved-download`) were refused.
+
+The rule that makes this safe to review: **the plugin describes, the host computes.** What
+crosses the boundary is parameters for primitives this repository implements, never code
+and never a callback per buffer. A primitive the host does not know is a refusal when the
+description is taken in, not a fallback -- so which ciphers exist in the product stays a
+decision of this repository and not of a signed blob.
+
+Uses `failure`, `resolve-request`, `resolved-download` from `types`.
+
+- `claims-url: func(url: string) -> bool`
+
+  Whether this plugin claims `url`. Asked first, so a plugin that has nothing to do with
+  an address never fetches it.
+
+- `resolve: func(request: resolve-request) -> result<transformed-download, failure>`
+
+  Answers with the address and how its bytes must be treated.
+
+**record `stream-cipher`**
+
+The cipher the host applies to every byte it writes.
+
+`algorithm` is a name rather than a closed variant so the set can grow without a
+contract change, and an older host refuses a name it does not know instead of guessing.
+One name exists today: `aes-128-ctr`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `algorithm` | `string` | `aes-128-ctr`: AES-128 in counter mode, counter block `nonce` followed by a big-endian u64 block index. The index of the file's first plaintext byte is `first-block` and grows by one every 16 bytes, so every 16-byte boundary decrypts on its own, with no preceding byte -- which is what keeps ranges, resume and parallel chunks working exactly as they do for an ordinary download. |
+| `key` | `list<u8>` | The raw key. It is a secret from the moment this call returns: the host puts it in the vault, keeps a reference, and excludes it from every surface that prints an address or a header. It is never written into a download row and never logged. |
+| `nonce` | `list<u8>` | The counter prefix. Exactly 8 bytes for `aes-128-ctr`. |
+| `first-block` | `u64` | Block index the first plaintext byte of the file sits at; `0` for a file encrypted from its start. |
+
+**record `stream-integrity`**
+
+How the host proves the plaintext it wrote is what the provider stored.
+
+Without this a wrong key is indistinguishable from a correct download: the length
+matches, the file is named correctly, and every byte of it is rubbish.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `algorithm` | `string` | `cbc-mac-chain`: one CBC-MAC per chunk over the plaintext (zero-padded to 16 bytes, keyed with the cipher's key, each starting from `iv`), then a second CBC-MAC over those chunk MACs in order under the same key and a zero IV, then the 16 result bytes folded to 8 as `m[0..4] xor m[4..8]` followed by `m[8..12] xor m[12..16]`. |
+| `boundaries` | `list<u64>` | Where one chunk ends and the next begins, as absolute plaintext offsets, strictly ascending, the last one the file's size. The MAC is sequential *within* a chunk and independent *between* chunks, so these are also the boundaries at which the host may still split the download across parallel connections. The host bounds how many it accepts. |
+| `iv` | `list<u8>` | The 16 bytes every chunk MAC starts from. |
+| `expected` | `list<u8>` | The expected condensed value, byte for byte. 8 bytes for `cbc-mac-chain`. |
+
+**record `content-transform`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `cipher` | `stream-cipher` |  |
+| `integrity` | `option<stream-integrity>` | Absent when the provider publishes nothing to check the plaintext against. The host then downloads and transforms, and says so; it does not invent a check. |
+
+**record `transformed-download`**
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `download` | `resolved-download` | The address, exactly as `resolver` would have answered it. Short-lived addresses are no problem: the scheduler re-asks before it resumes, and gets a fresh description with it. |
+| `transform` | `content-transform` |  |
+<!-- END wit-reference -->
 
 ## Related pages
 

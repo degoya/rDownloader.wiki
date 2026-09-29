@@ -21,7 +21,7 @@ and the [plugin pages](overview).
 | Looking for a specific feature | [The interface](the-interface), which maps every screen to its page |
 | Running it on a NAS or a server | [Docker and NAS](docker-and-nas) → [Reverse proxy](reverse-proxy) → [Accounts, sessions and permissions](accounts-sessions-and-permissions) |
 | Wiring it into other tools | [REST API](rest-api), [MCP server](mcp-server), [Sonarr, Radarr and other automation tools](automation-tool-compatibility) |
-| Writing a plugin | [Plugin overview](overview) → [Developing a plugin](developing-a-plugin) |
+| Writing a plugin | [Plugin overview](overview) → [Developing a plugin](developing-a-plugin) → the page of its type, e.g. [Resolver](resolver-plugin) |
 | Stuck | [Troubleshooting](troubleshooting) · [FAQ](faq) |
 
 ## What it does
@@ -93,9 +93,25 @@ and the [plugin pages](overview).
 
 **Plugins** — [Overview](overview) ·
 [Installing and trust](installing-and-trust) ·
-[Bundled plugins](bundled-plugins) ·
-[Developing a plugin](developing-a-plugin) ·
-[Packaging, signing and distribution](packaging-signing-and-distribution)
+[Bundled plugins](bundled-plugins)
+
+**Plugin development** — [Developing a plugin](developing-a-plugin) ·
+[Resolver](resolver-plugin) ·
+[Transfer backend](transfer-plugin) ·
+[Intake parser](intake-plugin) ·
+[Intake parser with mirrors](intake-mirrors-plugin) ·
+[Folder crawler](crawler-plugin) ·
+[Remote job](remote-job-plugin) ·
+[Sign-in](auth-plugin) ·
+[OAuth sign-in](oauth-plugin) ·
+[Metadata enricher](enricher-plugin) ·
+[Notification destination](notifier-plugin) ·
+[Post-processing step](postprocess-plugin) ·
+[Upload destination](storage-plugin) ·
+[Stream transform](stream-transform-plugin) ·
+[Plugin reference](plugin-reference) ·
+[Packaging, signing and distribution](packaging-signing-and-distribution) ·
+[Running a plugin repository](running-a-plugin-repository)
 
 **Reference** — [FAQ](faq) · [Glossary](glossary) ·
 [Transfer states](transfer-states)

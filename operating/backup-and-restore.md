@@ -1,13 +1,207 @@
 # Backup and restore
 
-Two different things are called "backup" here, and they solve different problems:
+Three different things are called "backup" here, and they solve different problems:
 
-1. **The settings bundle** — everything you configured, exported as one versioned JSON file, with
+1. **The scheduled full backup** — the whole installation, encrypted, on a schedule, to a folder or
+   NAS share, a cloud bucket or an rclone remote.
+2. **The settings bundle** — everything you configured, exported as one versioned JSON file, with
    or without your credentials.
-2. **Per-area bundles** — subscriptions, stream channels or automations on their own, portable
+3. **Per-area bundles** — subscriptions, stream channels or automations on their own, portable
    between installations.
 
-Neither backs up your **downloaded files**. That is your storage's job.
+None of them backs up your **downloaded files**. That is your storage's job.
+
+## The scheduled full backup
+
+**Settings → Backup & restore → Scheduled encrypted full backup.**
+
+### What it contains
+
+One archive (`rdownloader-backup-<installation>-<time>.rdbackup`) with:
+
+- a consistent copy of the **database** — the queue and its history, the LinkGrabber,
+  post-processing, packages, configuration;
+- the **settings bundle** with your credentials, sealed under the same passphrase;
+- the **torrent session** and the stored `.torrent` files;
+- the **plugin trust**: confirmed signing keys, withdrawn versions, plugin repositories with their
+  withdrawn keys and installs, and which plugin version runs;
+- the list of **unfinished transfers** with how far each got.
+
+A manifest inside names every part with its size and SHA-256.
+
+**Downloads keep running while it is written.** The database copy is taken in one step between two
+writes, and everything else is read from that copy, so the archive is one point in time — no
+stopping the service, no half-copied database.
+
+### The passphrase
+
+Set it up once, in the card's **Passphrase** form (at least 8 characters). rDownloader turns it
+into a key, keeps **the key** in its secret store so scheduled runs need nobody to type anything,
+and stores **the passphrase nowhere**. The card shows only the key's fingerprint.
+
+- **Without a passphrase no full backup is written at all** — there is no unencrypted variant.
+- **Write the passphrase down somewhere safe.** A restore asks for it again; without it the
+  archive cannot be opened, by anyone.
+- **Changing it** asks for the current passphrase first, and applies to future backups. Older archives still open with the passphrase they
+  were written with.
+
+The archive is encrypted with **XChaCha20-Poly1305** in 1 MiB chunks, with an **Argon2id** key: a
+changed byte, a missing or reordered piece and a cut-off file are all refused.
+
+### Schedule
+
+- **Schedule** — a cron expression with five fields (minute, hour, day, month, weekday), e.g.
+  `0 3 * * *` for every night at three, read in the **time zone** you choose. It keeps its
+  wall-clock time across the summer-time changes: a time that does not exist that night runs right
+  after the gap, a time that exists twice runs once.
+- **Verification schedule** — optional, another cron expression, e.g. `0 5 * * 0` for Sunday
+  morning: it checks the newest archive at every destination (see *Verification* below). Empty is
+  off.
+- **After a restart** the next due times are read back, so a run is neither repeated nor skipped.
+  If the service was off when a run was due, it runs once at the next start — not once per missed
+  night.
+
+The schedule can only be switched on once a passphrase is set up and at least one destination is
+there. **Back up now** starts a run by hand. Only one run happens at a time.
+
+### Destinations
+
+**Add destination** in the card's *Destinations* list. Add as many as you like — every destination
+gets **its own copy** of every archive:
+
+| Type | What you enter | How the archive gets there |
+| --- | --- | --- |
+| **Folder or NAS** | an absolute path on the machine running rDownloader; a mounted NAS share works | checked like a storage root (absolute, a folder, writable); copied under a temporary name, both sides hashed, then renamed |
+| **Object storage** | one of your [object storage profiles](object-storage) and `<bucket>/<folder>` (without a bucket, the profile's own bucket) | S3, Azure Blob or Google Cloud Storage; a large archive goes up in parts, an interrupted upload continues at the first missing part, and the archive only becomes visible once it is complete |
+| **rclone remote** | `name:path` of a remote you configured in rclone — **WebDAV**, SFTP, cloud drives and everything else rclone knows | the rclone rDownloader finds (settings, vendor folder or `PATH`), uploaded under a temporary name, then renamed, then its size checked |
+
+- An archive **never replaces** another file, and only ever appears under its name complete.
+- Uploads keep the **upload limit** of your bandwidth settings; rclone gets it as `--bwlimit`.
+- No destination stores a password: an object storage profile keeps its credentials where you set
+  it up, and an rclone remote uses rclone's own configuration.
+- There is no separate WebDAV destination — a WebDAV share is an rclone remote.
+- **Remove** a destination and its archives stay where they are; rDownloader only forgets them.
+
+**A destination that is down costs only itself.** It is tried three times, with a longer pause each
+time; the other destinations get their copy regardless, no download is touched, and the history
+shows which destination did not get the archive and why. A run counts as succeeded when at least
+one destination has the archive.
+
+### Retention
+
+Each destination has its own rules:
+
+- **Keep newest** — this many archives;
+- **Keep days** — archives younger than this.
+
+With both set, an archive stays when either rule wants it; with neither, every archive stays. The
+**newest archive always stays**, whatever the rules say. Old archives are removed only after the
+new one arrived at that destination.
+
+Retention **only ever removes archives this installation wrote there**: rDownloader keeps a list
+of every archive it placed at each destination, and every archive name carries this installation's
+id. A file someone else put in the folder, an archive of another installation writing to the same
+place, or a file you renamed are never touched.
+
+**Preview** (in the destination's edit form) shows which archives the rules you are typing would
+keep and remove — nothing is deleted by looking.
+
+### Verification
+
+**Verify newest** on a destination fetches its newest archive back and checks it where it lies:
+
+1. against what was written — its size and SHA-256. A truncated, extended or changed archive
+   fails here;
+2. against itself — opened with your backup key and read to the end, every part checked against
+   the manifest. An archive written under an **earlier passphrase** is checked by its digest only;
+   the result says so.
+
+The verification schedule does the same for the newest archive at every destination. Results are
+listed under *Verifications*, and the destination shows the last result. A check never changes an
+archive.
+
+### History
+
+Every run is listed with its state — running, succeeded, failed, interrupted — whether it was
+scheduled or started by hand, the archive's name and size, how many old archives retention removed,
+or the reason it failed, per destination. A failed backup **never stops or slows a download**; it
+is only recorded here, in the log and in the [audit log](diagnostics-and-maintenance). A run the
+service stopped in the middle of is marked *interrupted* at the next start, and its leftovers are
+removed.
+
+### Restoring a full backup
+
+**Settings → Backup & restore → Restore a full backup → Restore from a backup …**
+
+A restore replaces the **whole installation** — database, configuration, credentials, torrent
+session, plugin trust — with the state in the archive. It never touches downloaded files, and it
+never happens while the service runs: it is prepared now and switched at the next start.
+
+**You need the passphrase the archive was made with.** Every step asks for it again — the key
+the schedule keeps is never used to open an archive, so an archive made before you changed the
+passphrase needs the old one. A wrong passphrase is refused and recorded in the audit log.
+
+1. **Choose the archive** — from the history, by uploading an `.rdbackup` file (any size; it is
+   sent in pieces), or by naming its path on the machine running rDownloader.
+2. **Show contents** — reads the whole archive, checks every part against its manifest and
+   **changes nothing**: when and by which version it was made, its parts and sizes, the storage
+   roots and folders it refers to, how many categories, accounts, proxies, servers,
+   subscriptions and watched folders it holds, and whether its credentials are included. A
+   backup from a newer version than yours is flagged — update first.
+3. **Map the storage roots** — for each storage root, the folder it lies in on this machine.
+   Leave a field empty to keep the path. Every stored path below a root moves with it: package
+   folders, watched folders inside it, unfinished transfers, torrent output folders. No moved path
+   can end up outside its root — a stored `..` refuses the restore.
+4. **Test restore** — unpacks a throwaway copy, brings its database to your version, applies the
+   mapping and reports what it finds, then deletes the copy. The running service, its database
+   and its secret store are untouched. **Errors** (a path that would leave its root, a reference
+   to something that is not there) block the restore; **notes** tell you what to do afterwards:
+   - *paths from another system* nothing maps — they will not be found here;
+   - *storage roots that do not exist yet* — created on first use;
+   - *credentials the backup has no value for* — the account asks for them again;
+   - *secrets outside the settings bundle* (notification targets, remote logins, object storage
+     profiles, provider sign-ins) that this machine cannot open — set them up again;
+   - *the second factor* cannot be read on another machine — sign in with a **recovery code** and
+     set it up again;
+   - *missing `.torrent` files* and *unfinished transfers whose folder is not here* — those start
+     over.
+5. **Confirm and restore at the next start.** The same checks run again, the credentials go into
+   this machine's secret store, and the result is staged next to the live data. The card says a
+   restore is waiting; until you restart, **Discard restore** undoes it completely.
+
+#### What happens at the next start
+
+Before the database is opened, rDownloader moves the current database and torrent folders aside
+into `data/restore-previous/` and puts the restored ones in their place. They stay there until
+the restored installation has **started once**; then they are removed.
+
+If the restored database does not open, or that first start does not complete, the next start
+**puts the previous installation back** by itself and keeps the restored state in
+`data/restore-failed/` with the reason. The card then shows *the restore did not start* and why,
+until you dismiss it. You are never left without a working installation.
+
+#### Moving to another machine or system
+
+A full backup is the way to move an installation, including **between Windows and Linux** (or
+macOS, or into Docker):
+
+1. Install rDownloader on the new machine and complete the setup.
+2. Copy the `.rdbackup` file somewhere the new machine can read it — or upload it in the dialog.
+3. In the mapping step, give every storage root its folder on the new machine. Windows paths are
+   understood as Windows paths even on Linux: `D:\Downloads`, `D:/Downloads`, `\\nas\media` and
+   `\\?\D:\Downloads` are all recognised, with drive letters and names compared regardless of
+   case. For example `D:\Downloads` → `/srv/downloads` moves `D:\Downloads\Movies\Film` to
+   `/srv/downloads/Movies/Film`.
+4. Run the test restore, read its notes, then restore and restart.
+5. Afterwards: move or copy the **downloaded files** into the mapped folders yourself, re-enter
+   what the notes named, and check the watched folders — a watched folder outside every storage
+   root keeps its old path and must be edited.
+
+Credentials in the settings bundle travel with the archive and land in the new machine's secret
+store; the backup schedule keeps its key when the archive was made with it, otherwise it is
+switched off until you set up a passphrase there.
+
+
 
 ## The settings bundle
 
@@ -94,7 +288,8 @@ A subscription can be duplicated as the starting point for a similar one. The co
 
 ## What to back up on disk
 
-If you want a real disaster-recovery copy, back up the **data directory**:
+The scheduled full backup above is the easy route. If you want a copy of the whole **data
+directory** as well:
 
 | Path | Holds |
 | --- | --- |

@@ -19,6 +19,12 @@ their own.
 A storage root is an allowlisted base directory. You can have several — one on a fast disk, one on
 a big one, one on a network share.
 
+**A storage root stays away from rDownloader's own folders.** It may not be, contain or lie inside
+the data folder, the scripts folder, the vendor or managed-tool folders or the plugin folder, so a
+download can never become a script or a program the service runs. Such a root is refused with
+`storage_root.protected_directory`, naming the folder it collides with. Point the root at a folder
+of its own — in the container, `/downloads` or `/media/movies`, never a folder under `/config`.
+
 **Exactly one root is always the default**, and rDownloader enforces that rather than hoping —
 and categories behave the same way, so creating the first one without ticking the switch, or
 deleting the default one, cannot leave routing with no fallback:

@@ -8,8 +8,11 @@ start runs, and lists the plugin repositories and the updates they offer.
 
 ![Settings → Plugins: the inventory of 69 installed plugins filtered by type, and each plugin's version, permissions, hosts and update setting](images/screenshots/42-settings-plugins.png)
 
-**Bundled.** Sixty-nine ship in the release, next to the executable under `plugins/`. `serve`
-installs newer versions of them automatically at startup.
+**Bundled.** Sixty-nine ship in the release, next to the executable under `plugins/`. Only the
+services you chose are installed — in the setup assistant, or with one click under **Available
+services** on this page — and `serve` updates the installed ones automatically at startup. An
+update never installs a plugin you did not choose; see
+[Bundled plugins](bundled-plugins#choosing-what-is-installed).
 
 > A build that shipped **without** bundled plugins says so at startup, rather than presenting an
 > installation with no hoster resolvers and nothing explaining why. In Docker the log line is
@@ -31,7 +34,9 @@ Every install from the web interface — an upload or a package from a repositor
 trusted key or not — first opens **Review before installing**: the package's name and version,
 the versions already installed here, the publisher (author and signing key), every permission it
 asks for — capabilities, **Web addresses**, **Direct connections to** — its release notes and its
-package digest. The key line says where the key stands:
+package digest. For an update, **New compared with v…** comes first: the permissions the newest
+installed version does not have yet, each as a red badge, or a line saying it asks for nothing
+new. The key line says where the key stands:
 
 | Key | What happens |
 | --- | --- |
@@ -137,7 +142,7 @@ needs another plugin contract, a newer rDownloader, or was withdrawn.
 
 **Review update** opens the install preview. An update that asks for a capability, a web address
 or a stream host the installed version does not have is marked **New permissions** and waits for
-your review in every case.
+your review in every case; hovering the mark names exactly what is new.
 
 Each plugin's **Versions** panel has **Install updates automatically**. Switched on, the next
 repository check installs an update on its own — only under a plugin key that is already trusted,
@@ -150,12 +155,14 @@ Installing never removes the version it replaces: a download already under way k
 it started with. Each plugin card has a **Versions** panel:
 
 - **Running** — the version that runs now; **From the next start** — the one the next start
-  runs, with **Restart to apply** when the two differ.
+  runs, with **Restart to apply** when the two differ. Right after an update is installed,
+  **Running** still names the old version: the new one runs only after the restart.
 - **Activate** another installed version (**Another installed version**), or **Roll back to** the
   one that ran before.
 - **Test** puts a version **Under test** beside the running one. **Only downloads started with
   this version on purpose run it**, until you activate it; **Discard** ends the test.
 - **Release notes** — what the repositories say about each version, as plain text, newest first.
+  For the official plugins these are the changelog entries of that version.
 
 Activating and testing first check the version in full, as the next start would load it, and
 refuse a version that would not load. **Every choice takes effect at the next start.** New work

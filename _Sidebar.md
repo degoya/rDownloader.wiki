@@ -57,9 +57,26 @@
 - [Overview](overview)
 - [Installing and trust](installing-and-trust)
 - [Bundled plugins](bundled-plugins)
+
+**Plugin development**
+
 - [Developing a plugin](developing-a-plugin)
+- [Resolver](resolver-plugin)
+- [Transfer backend](transfer-plugin)
+- [Intake parser](intake-plugin)
+- [Intake parser with mirrors](intake-mirrors-plugin)
+- [Folder crawler](crawler-plugin)
+- [Remote job](remote-job-plugin)
+- [Sign-in](auth-plugin)
+- [OAuth sign-in](oauth-plugin)
+- [Metadata enricher](enricher-plugin)
+- [Notification destination](notifier-plugin)
+- [Post-processing step](postprocess-plugin)
+- [Upload destination](storage-plugin)
+- [Stream transform](stream-transform-plugin)
 - [Plugin reference](plugin-reference)
 - [Packaging, signing and distribution](packaging-signing-and-distribution)
+- [Running a plugin repository](running-a-plugin-repository)
 
 **Reference**
 

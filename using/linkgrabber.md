@@ -194,6 +194,15 @@ the hosters may simply be wrong.
 Quality, language and hoster are read from what the source said or from what the release name
 spells out, using a closed list of tokens. Nothing is guessed, so `Show.2160.mkv` is not 2160p.
 
+### A file with several sources
+
+A link that arrives from a **Metalink** document (`.meta4` or `.metalink`) is not a mirror group but
+one file with several sources. Its row carries a layers badge — hovering it reads *5 sources* —
+and its details list **Sources (5)**: every address the transfer will try, in the order it tries
+them, each with its priority and with any credential in it redacted. HTTP, FTP and SFTP sources
+are all used. An address that points at this machine, or into your own network for a document you
+did not hand over yourself, is listed but never requested.
+
 What happens when the running mirror fails is the queue's business — see
 [The download queue](download-queue).
 

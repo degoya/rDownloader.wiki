@@ -24,6 +24,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | --- | --- |
 | Everything sits in *Queued* | Check the global **Start all / Pause all** state, and the active-files limit (default 3). |
 | Entries are *Blocked* with a service reason | That transfer service is switched off under **Settings → Services**. Switching it back on returns them to the queue. |
+| A storage root is refused with `storage_root.protected_directory` | The path is, contains or lies inside rDownloader's data, scripts, vendor, tool or plugin folder. Choose a folder of its own. See [Storage, categories and rules](storage-categories-and-rules#storage-roots). |
 | Entries are *Blocked* with `storage.capacity_blocked` | The storage root is below its free-space threshold. Free space, then release it — the block is persisted and survives a restart. See [Storage, categories and rules](storage-categories-and-rules). |
 | Downloads never start after a certain hour | A [bandwidth profile](bandwidth-and-power) or an exhausted traffic budget. The status names which limit applies. |
 | The queue is held with a battery or metered reason | [Power settings](bandwidth-and-power) are holding it deliberately. |
@@ -66,6 +67,8 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | An NZB is refused | Over the 64 MiB limit, or already in the history as a duplicate. Delete the history entry to import it again. |
 | PAR2 repair says the set is unusable | A main index that will not parse is retried against its `.vol` siblings before the package is given up on. If all of them fail, the recovery set is genuinely damaged. |
 | Unpacking fails with `extract.tool_too_old` | The `unrar` in use is older than 6.10. Point **External RAR tool** under **Settings → Post-processing & delivery** at a current one, or remove the old binary from `PATH`; the packages ship 7.23. See [External tools](external-tools). |
+| A password with a `"` is skipped on Windows (`extract.password_has_quote`) | 7-Zip cannot receive a quotation mark in a password on Windows, so that candidate is not tried and the next one is. Unpack such an archive by hand. |
+| PAR2 repair treats a set as unreadable although its files look fine | The set names a file outside its own package (an absolute path or `../`). It is ignored on purpose and repairs nothing. |
 | A package is stuck after a failed verification | "Post-process only verified packages" is on. Use **Post-process anyway** on the package to run the pipeline once without changing the setting. |
 
 ## Torrents
@@ -91,6 +94,8 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 
 | Symptom | Cause and fix |
 | --- | --- |
+| `403` with `request.host_not_allowed` — "This service does not answer to the name …" | You opened rDownloader by a host name that is not the external URL's host. Open it by its IP address or `localhost`, then add the name under **Settings → Security → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names). |
+| The login is switched off, but the password is still asked for | **Disable admin login** applies to this computer only. Another machine, a reverse proxy and a Docker port mapping always sign in. |
 | Signing in works, then the login screen returns | The session cookie is `Secure` on a plain-HTTP deployment, so the browser drops it. Set `cookie_security`. See [Reverse proxy](reverse-proxy). |
 | Everyone shares one rate limit; one address for every session | No trusted proxy configured, so the proxy's address is treated as the client's. |
 | The page loads blank under a sub-path | The mount point is not configured. Set `external_url` including the path. |
@@ -103,6 +108,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | An MCP client's token is always refused | Two `Authorization` header sources — only the first is read. Configure exactly one. |
 | An API call answers `auth.scope_insufficient` | The token lacks that permission area. Add the missing area to the token in the token list (areas can be changed after issue), or issue one with it. |
 | A capture token does not work on the API | By design. Capture and API tokens are strictly separated. |
+| A file the extension hands over is refused with `capture.fetch_address_refused` | Its address, or an address a redirect leads to, is on this machine. rDownloader never fetches those for the extension; addresses in your own network work. |
 
 ## Docker
 
@@ -110,6 +116,8 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | --- | --- |
 | Permission errors on every write | `PUID`/`PGID` do not match the folder owner on the host. |
 | A storage root is badged **NOT PERSISTENT** | The path is not mounted. Add a volume before downloading anything you want to keep. |
+| Sonarr, Radarr or the browser get `403` by the container's name | The name — `rdownloader`, `nas` — is not an allowed host name. Add it under **Settings → Security → Allowed host names**. |
+| The login is switched off, yet every request asks for it | Behind a port mapping no request comes from the container's own loopback address, so the login always applies in Docker. |
 | Schedules fire at the wrong time | `TZ` is unset, so the container runs on UTC. |
 | No hoster resolvers | The startup log says `no bundled plugin packages found`. |
 

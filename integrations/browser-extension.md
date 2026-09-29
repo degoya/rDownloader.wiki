@@ -193,6 +193,8 @@ rDownloader takes the file in one of two ways, and **never fetches it a second t
   **once**, sends the cookies only to that address's own scheme, host and port — a redirect
   elsewhere goes without them — and **keeps them nowhere**: no cookie store, no row, no log line.
   The browser has usually fetched the file already, so an indexer counts this as a second download.
+  The address, and every address a redirect leads to, may lie in your own network but never on
+  this machine; such a hand-over is refused with `capture.fetch_address_refused`.
 
 **Known limit in Firefox:** Firefox may drop the copy of a response it turns into a download
 (Mozilla bug 1787119). The address hand-over then takes its place.

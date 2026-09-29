@@ -20,14 +20,24 @@ cd myhoster
 cargo component build --release --target wasm32-unknown-unknown
 ```
 
-`--type` takes eleven of the twelve worlds: `resolver`, `transfer`, `intake`, `auth`, `oauth`,
-`crawler`, `remote-job`, `enricher`, `notifier`, `postprocess`, `storage`.
+`--type` takes every world of the contract, thirteen in all, and each has a page of its own under
+**Plugin development** that goes from the scaffold to a published package:
 
-**`stream-transform` has no template yet.** Start from any other one — every scaffold ships the
-complete contract in `wit/rdownloader.wit` — set `plugin_type = "stream-transform"` in
-`manifest.toml` and point `[package.metadata.component.target] world` at
-`stream-transform-plugin`. `plugins/example-stream-transform/` in the repository is a working
-reference.
+| `--type` | What it does |
+| --- | --- |
+| [`resolver`](resolver-plugin) | Turns a hoster link into a downloadable address and checks links |
+| [`transfer`](transfer-plugin) | Carries the bytes of a protocol the application does not know |
+| [`intake`](intake-plugin) | Turns text and URLs into LinkGrabber candidates |
+| [`intake-mirrors`](intake-mirrors-plugin) | An intake parser that also states every source of a file |
+| [`crawler`](crawler-plugin) | Turns one address into the files behind it |
+| [`remote-job`](remote-job-plugin) | Runs a job that lives at a provider and outlives the call |
+| [`auth`](auth-plugin) | Signs an account in through the provider's own flow |
+| [`oauth`](oauth-plugin) | Signs an account in by OAuth and renews the token |
+| [`enricher`](enricher-plugin) | Adds metadata to a link |
+| [`notifier`](notifier-plugin) | Delivers notifications to one more destination |
+| [`postprocess`](postprocess-plugin) | Runs one more step after a package has been downloaded |
+| [`storage`](storage-plugin) | Uploads finished packages somewhere |
+| [`stream-transform`](stream-transform-plugin) | Answers with an address and how its bytes become a file |
 
 The directory name becomes the crate name and the manifest's provider slug; `--name` sets a
 different one.
@@ -77,94 +87,27 @@ The interface is offered in German, English, Spanish and French, and the bundled
 four as `de.json`, `en.json`, `es.json` and `fr.json`. A language a plugin lacks falls back to
 English.
 
-## The three scaffolds that arrive with real logic
+## Every scaffold is a working example
 
-Both keep everything that does not need a WebAssembly toolchain **outside** the component, so
-`cargo test` runs in a fresh scaffold straight away.
+Each scaffold is a small, working plugin of its type rather than a set of signatures: a PIN
+sign-in, a resumable chunked upload, a CRC-32 over a package, a bounded folder walk, a key read out
+of a link's fragment. The promises the host makes to the type are written at the top of
+`src/lib.rs`; they are what shapes the code, so read them before changing it.
 
-### `oauth`
-
-A full authorization-code flow with PKCE **and** a device-code flow beside it, including SHA-256
-and base64url written out in `src/pkce.rs` — a guest has no WASI to borrow them from.
+Everything that can run without a WebAssembly toolchain lives outside the component, and
+`src/guest.rs` — the translation into the contract's types — exists only on `wasm32`, so
+`cargo test` runs a fresh scaffold's unit tests straight away:
 
 ```bash
 rdownloader plugin new --type oauth --out ./myprovider
 cd myprovider && cargo test
 ```
 
-**The PKCE verifier and the `state` are built from `host.random-bytes`** — 32 bytes of operating
-system entropy each, drawn separately, and from nothing else. A value computed from the clock and
-the account id is one anybody holding those public inputs can recompute, and a recomputable
-verifier defeats the whole point of PKCE. **An empty answer from `host.random-bytes` is a
-refusal**: fail the sign-in on it.
-
-It ships serving both ways in — `oauth_flows = ["redirect", "device"]` at the top of
-`manifest.toml`, **above the first `[table]` header**, or TOML makes it a key of that table.
-Delete the entrance your provider does not offer, from the manifest **and** from `src/guest.rs`:
-the host calls only what the manifest names, so there is no stub to keep working. A manifest that
-leaves the field out serves the redirect and nothing else.
-
-Three rules the flow turns on, before you change it:
-
-1. **A provider that refuses ends the sign-in; one that cannot be reached must not.**
-2. **"Not confirmed yet" is waiting**, neither of the above.
-3. **Nothing a provider wrote is ever repeated verbatim.**
-
-### `crawler`
-
-A breadth-first walk of a folder tree with its own limits on depth, breadth and cycles, an address
-matcher that claims narrowly, and a listing reader. Twelve unit tests run in a fresh scaffold.
-
-```bash
-rdownloader plugin new --type crawler --out ./myfolders
-cd myfolders && cargo test
-```
-
-Two rules that matter most:
-
-1. **The walk bounds itself** rather than leaning on the fuel budget.
-2. **An empty or unreachable folder is a failure with a stable code** — never an empty list, which
-   would create a package with nothing in it.
-
-### `remote-job`
-
-The seven short calls of a job, none of which waits, and the two calls of the cache question;
-the content key derived locally in `src/source.rs`
-from a magnet or a bencoded container; SHA-1 written out in `src/digest.rs` so the only dependency
-stays `wit-bindgen`; and the provider's state vocabulary mapped in `src/reply.rs`. Twelve unit
-tests run in a fresh scaffold.
-
-```bash
-rdownloader plugin new --type remote-job --out ./myprovider
-cd myprovider && cargo test
-```
-
-Three rules to keep before you change it:
-
-1. **`identify` never makes a request, and never invents a key.** It is what stops a duplicate:
-   the key is written down *before* `submit` is called, so a second submission of the same content
-   is impossible before any network call happens. A key that changed between two calls, or that
-   needed a request to compute, would defeat the guard it exists for.
-2. **Nothing waits.** Each function returns on the provider's next answer; the row, the remote
-   identifier, the clock, the person's answer and the restart belong to the application.
-3. **An unknown state waits** rather than failing a job that is going perfectly well. That is the
-   arm of `src/reply.rs` that matters.
-4. **Only a provider that keeps the answer may ask.** After `choose`, the next poll has to read
-   the selection back from the provider. A job that answers `awaiting-choice` a second time is
-   ended by the application under `remote_job.choice_not_kept`, never asked again.
-
-**The cache question** is two functions that reach no job. `cache-kinds` names what the plugin can
-ask its provider about — `torrent` (a magnet; a `.torrent` the application holds arrives as the
-magnet of its info hash), `usenet` (an NZB address or its bytes) and `hoster` (a file address
-another installed plugin resolves). It reaches nothing and is asked once per load; the scaffold
-returns an empty list, and then `check-cached` is never called. `check-cached` takes an account
-and up to 100 queries and answers **exactly one answer per query, in the order given** — a list of
-any other length is refused whole, because a shifted list would put one link's cache on another.
-Each answer is `cached`, `known` (the provider knows it but does not hold it; stored as online) or
-`unknown`, with an optional file name and size. There is deliberately no *offline*: a cache that
-does not hold a file has not shown the file is gone. The call is **read-only at the provider** — a
-provider whose only way to find out is to submit answers `unknown` — and a failure drops the
-whole call's answers and changes no link.
+Every scaffold carries a `README.md` naming its files and the rules worth knowing first. The
+templates themselves are in
+[`sdk/templates`](https://github.com/degoya/rDownloader/tree/main/sdk/templates), and every one of
+them is built, tested, packaged and checked for conformance against the current contract with
+every change.
 
 ## Conformance
 
@@ -193,6 +136,8 @@ accepts unsigned packages. Package with `--development` to produce one. Local de
 
 ## Related pages
 
+- The page of your type under **Plugin development**, from the table under
+  [Scaffolding](#scaffolding)
 - [Plugin overview](overview) — what each type may and may not do
 - [Plugin reference](plugin-reference) — the manifest field by field, every plugin type, the
   contract

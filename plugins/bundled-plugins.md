@@ -1,7 +1,28 @@
 # Bundled plugins
 
 Sixty-nine signed WebAssembly components ship with the release, in `plugins/` next to the
-executable. `serve` installs newer versions of them automatically at startup.
+executable. **Only the ones you use are installed**: you choose them by service in the setup
+assistant's [Your services](first-run#step-5--your-services) step, and
+`serve` keeps what is installed up to date at every start.
+
+## Choosing what is installed
+
+- **A fresh installation** starts with the services that need no account or destination — link
+  lists and folder crawlers, the account-less hosters (XFileSharing, MediaFire, KrakenFiles),
+  metadata and post-processing — so it works before anybody opens the assistant.
+- **Your services** in the setup assistant installs the ones you tick. A service is every plugin
+  that belongs to it: MEGA is its downloads, its sign-in, its folders and its login check.
+- **Settings → Plugins → Available services** lists every bundled service that is not installed,
+  by category and with a search; **Install** adds it with one click. A plugin you removed shows up
+  here again rather than coming back on its own.
+- **An update never installs something new.** It brings newer versions of what is installed; a
+  plugin that is new in the release is listed as available.
+- An installation that already had plugins when this arrived keeps exactly those.
+- To install every bundled plugin, as releases before 1.6 did, start the service with
+  `--install-all-bundled-plugins` (Docker: `RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS=true`).
+
+New plugins take over downloads from the next start of the service; their provider appears in the
+accounts list at once.
 
 > **A new plugin version does not always mean new behaviour.** When the plugin interface library
 > the bundled plugins link changes, every plugin built with it gets a new patch version with no
@@ -14,8 +35,8 @@ the highest version per id and the other one would be skipped silently.
 ## Resolvers (27)
 
 Hoster, cloud-storage and multihoster resolvers. Each exists only as a plugin — nothing is
-compiled into the application as a fallback. The bundled ones are installed at startup before the
-service answers; everything else comes from a repository.
+compiled into the application as a fallback. The ones you chose are installed and kept up to date
+at startup before the service answers; everything else comes from a repository.
 
 | Plugin | Type | Does |
 | --- | --- | --- |
@@ -134,11 +155,10 @@ become a file*. The bytes never leave the application, and the key never reaches
 
 ## Examples, not bundled
 
-The three reference plugins — `example-oauth` (authorization code with PKCE **and** device code),
-`example-stream-transform` and `example-transfer` (a transfer backend for the host
-`example.invalid`) — are in the repository's `plugins/` folder, built and checked with every
-change, but do not ship: they show a plugin author how a type works and do nothing useful for
-anybody else. No transfer backend is bundled. See [Developing a plugin](developing-a-plugin).
+Three example plugins — `example-oauth`, `example-stream-transform` and `example-transfer` — are
+in the repository's `plugins/` folder, where the contract tests use them, but do not ship: they do
+nothing useful for anybody. No transfer backend is bundled. The starting point for a plugin of
+your own is the scaffold of its type; see [Developing a plugin](developing-a-plugin).
 
 ## Intake parsers (2)
 

@@ -1,6 +1,6 @@
 # First run
 
-The first time you open <http://127.0.0.1:8710/>, rDownloader shows the **Setup assistant**: five
+The first time you open <http://127.0.0.1:8710/>, rDownloader shows the **Setup assistant**: six
 steps that get the service into a usable state. Only two of them have to be answered — the
 password and at least one storage root. Everything else can be skipped and configured later under
 **Settings**.
@@ -20,9 +20,11 @@ There is exactly one administrator account. rDownloader has no multi-user model:
 identities for scripts and assistants are handled by
 [API tokens](accounts-sessions-and-permissions), not by extra logins.
 
-On a machine you alone use, the login can be switched off later under **Settings → General**.
-Do that only when the service is genuinely unreachable from anywhere else — it removes the only
-thing between the network and your download manager.
+On a machine you alone use, the login can be switched off later with **Disable admin login** under
+**Settings → General**. Switched off, it applies to **this computer only**: a request from this machine's loopback address
+that no proxy forwarded gets in without the password, and every other request — another computer
+in your network, a reverse proxy, a Docker port mapping — still has to sign in. In a container the
+login is therefore always required.
 
 Change the password later under **Settings → General**. A second factor and passkeys are added
 under **Settings → Security**; see
@@ -100,11 +102,39 @@ a new one. Skip this step unless you actually want an assistant driving the queu
 
 See [MCP server](mcp-server).
 
-## Step 5 — Accounts
+## Step 5 — Your services
+
+> *Pick the services you use. Only their plugins are installed — everything else stays available
+> in Settings → Plugins, one click away.*
+
+rDownloader ships its hosters, multihosters, cloud drives, notification destinations and
+post-processing steps as plugins, and installs only the ones you use. This step lists them by
+service, filtered by category — **Hosters**, **Multihosters & debrid**, **Torrents & remote
+jobs**, **Cloud drives & storage**, **Link lists & folders**, **Metadata**, **Notifications**,
+**Post-processing** — and searchable by name. A service is everything that belongs to it: ticking
+MEGA installs its downloads, its sign-in and its folders at once.
+
+- Services that need **no account** are ticked by default; a fresh installation already has them.
+- A service marked **Needs an account or destination** does nothing until you add its account in
+  the next step or its destination in the settings.
+- A service that is **installed** stays ticked here; removing one is done under
+  **Settings → Plugins**, which asks first.
+
+**Continue** installs what you ticked, with a progress bar, and opens the accounts step once every
+service has landed — so that step offers exactly what you chose. New plugins take over downloads
+from the next start of the service; their accounts can be added right away. **Skip** installs
+nothing.
+
+Everything you did not choose stays under **Settings → Plugins → Available services**, where one
+click installs it later; a release that adds a new plugin lists it there too, instead of
+installing it unasked. See [Bundled plugins](bundled-plugins).
+
+## Step 6 — Accounts
 
 > *Add hoster accounts and Usenet servers. You can skip this and add them later in the settings.*
 
-Optional, and split into two tabs:
+Optional, and split into two tabs. If none of the services you chose takes an account, the step
+says so and offers **Choose services** to go back.
 
 - **Hoster accounts** — premium hoster or multihoster credentials. They lift speed and captcha
   limits; without one, the bundled hosters still work through their anonymous flow. See
