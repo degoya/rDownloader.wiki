@@ -42,9 +42,8 @@ Configure accounts under **Settings → Accounts**.
 | Offcloud | Multihoster | API key | No, by design |
 | TorBox | Debrid service | API key | No, by design |
 
-Every one of them is a plugin, and only a plugin: nothing is compiled into the application. The bundled plugins are installed when the service starts, before it answers, so the
-list above is there from the first start; a plugin that no longer verifies — a withdrawn key, a
-damaged package — is missing from it and listed with its reason under **Settings → Plugins**.
+A bundled plugin that no longer verifies — a withdrawn key, a damaged package — is missing from
+this list and shown with its reason under **Settings → Plugins → Installed**.
 
 **A multihoster needs an account by design** and is excluded from the anonymous path: the whole
 point of the service is that your subscription resolves somebody else's hoster link.
@@ -64,26 +63,22 @@ so, and the search carries on to the next one rather than the link becoming an e
 
 ### MEGA
 
-MEGA encrypts every file in your own browser, so the key is not the service's to hand out — it
-travels in the part of the link after the `#`. rDownloader takes that key into the encrypted
-vault at intake and describes the decryption to its own download engine, which decrypts as it
-writes, verifies MEGA's own integrity value before the file is put in its place, and so costs
-neither a second pass over the file nor a second copy on disk. Public **file** links
+MEGA encrypts every file; the key travels in the part of the link after the `#`. rDownloader keeps
+that key in the encrypted vault, decrypts while it writes and verifies MEGA's integrity value
+before the file is put in place — no second pass and no second copy on disk. Public **file** links
 (`mega.nz/file/…#key`) and public **folder** links (`mega.nz/folder/…#key`) both work; a folder's
 names, sizes and structure are read in one call.
 
 - **A folder comes back whole or not at all.** One folder link brings at most a thousand files; a
   larger one is refused with a message saying so rather than arriving as a package quietly
   missing its end.
-- **A used-up quota waits the time MEGA names.** MEGA's transfer quota answer carries its own
-  countdown, and that wait is honoured and reported as a quota, not as a generic failure.
-- The key stays in the vault for as long as the download exists and is forgotten with it, so a
-  resumed download still decrypts with the key it started with.
+- **A used-up quota waits the time MEGA names** and is reported as a quota, not as a generic
+  failure.
+- The key is kept as long as the download exists, so a resumed download still decrypts, and is
+  forgotten with it.
 
-**A MEGA account signs in with your e-mail address and password**, and the password still never
-enters the plugin. MEGA's sign-in does not take the password but values computed from it; the
-plugin names the steps, rDownloader does the arithmetic inside the application, and only what
-MEGA is meant to receive comes back. The session is kept beside the password, not over it.
+**A MEGA account signs in with your e-mail address and password.** The password never enters the
+plugin: rDownloader computes the values MEGA's sign-in needs itself.
 
 **Files in your own account download too.** Paste `mega.nz/fm/<handle>` for a folder of the
 signed-in account and the LinkGrabber lists it like a shared folder; `mega.nz/fm/file/<handle>`
@@ -96,8 +91,7 @@ account path has not been run against a real MEGA account yet.
 ### Pixeldrain
 
 Public files (`pixeldrain.com/u/…`) need nothing, and a list (`/l/…`) is unpacked into its files
-under the list's own title. The address a job carries is the file's identifier, not a signed
-link, so a download that waits in the queue still works when its turn comes.
+under the list's own title. A download that waits in the queue does not expire.
 
 Without an account Pixeldrain's own limits — the per-address allowance, the transfer volume, the
 number of parallel downloads, a captcha — are **reported with their own message rather than
@@ -110,8 +104,7 @@ from your Pixeldrain settings, with no user name. The key goes to `pixeldrain.co
 Three more drives you sign in to with an application of your own (see
 [Providers you sign in to with a code](#providers-you-sign-in-to-with-a-code)). Unlike Google
 Drive, OneDrive and Dropbox, all three also need the **client secret** in the account's secret
-field, because their sign-in does not work without one; the token the sign-in obtains is kept
-beside it, never over it. None of them has a device code, so a browser that can reach this
+field. None of them has a device code, so a browser that can reach this
 machine is needed for the sign-in. The redirect address to register is
 `http://127.0.0.1:8710/api/v1/oauth/callback` (adjust the port if you serve on another one).
 
@@ -121,9 +114,7 @@ machine is needed for the sign-in. The redirect address to register is
   password goes to Box in a header, never in the download address, and is struck from every log
   line. Every download is pinned to the file version it was resolved at, so a file somebody
   replaced during a pause is not spliced onto what is already on disk. A wrong password and a
-  missing permission look the same, because Box answers them the same way. Box opens a shared
-  link only through its `boxapi` request header; the plugin sandbox allows that header and never
-  puts a stored credential into it.
+  missing permission look the same, because Box answers them the same way.
 - **pCloud** — public links in every spelling pCloud uses, and folders and files of your own
   drive. pCloud runs two separate data centres, Europe and the United States; **you do not
   configure which one you are on**. rDownloader reads it from the address, retries the other
@@ -146,14 +137,11 @@ machine is needed for the sign-in. The redirect address to register is
   jobs. The key travels in a header, never in an address that could end up in a log.
 - **Seedr** takes the **e-mail address and password** you sign in to Seedr with; its API knows no
   other credential and is available only on a premium plan. Magnets and `.torrent` files run as
-  remote jobs. The pair is sent to `www.seedr.cc` only — the API calls and the downloads of
-  finished files alike, and never to another host a redirect leads to. An HTTP authentication
-  profile for `www.seedr.cc`, which an earlier build needed, can be deleted.
+  remote jobs. The pair is sent to `www.seedr.cc` only, never to another host a redirect leads to.
 
 ### Where a hoster deliberately has no resolver
 
-Several well-known services were measured and refused, each with the reason written down rather
-than left as a gap somebody might fill by guessing:
+These services have no resolver on purpose:
 
 | Service | Why not |
 | --- | --- |
@@ -166,11 +154,10 @@ than left as a gap somebody might fill by guessing:
 | IcerBox | The terms forbid automated downloading, the service sells premium only, and the files the shipped AvaxHome rule leads to have free downloads switched off |
 | `nfile.cc`, `dwp.la` | Not hosters but link cloakers that redirect to one. Their redirect is not followed at intake yet, so open such a link in the browser and paste the address it lands on |
 
-The common line: rDownloader answers a captcha, it does not defeat a bot check. Where passing a
-service would mean faking a browser fingerprint or inventing evidence about how a person moved
-their mouse, the answer is no.
+The common line: rDownloader answers a captcha, it does not defeat a bot check by faking a
+browser fingerprint or a person's mouse movements.
 
-For filecrypt.cc specifically, the route that works is unchanged: open the folder in your browser
+For filecrypt.cc, open the folder in your browser
 and press Click'n'Load, which the [capture agent](capture-agent) receives, or
 import a DLC file you downloaded by hand.
 
@@ -181,64 +168,53 @@ import a DLC file you downloaded by hand.
 1. **Settings → Accounts → Add**.
 2. Pick the provider. If it offers more than one way to hold an account, pick the **Sign-in
    method**: for DDownload **Account credentials** or **API key**, for Real-Debrid **Connect with
-   a code** or **API key**. The provider list comes from the
-   authentication plugins the service loaded at start. Right after a start or a plugin update
-   the picker says *Loading the plugins the providers come from*; the existing accounts are
-   shown meanwhile.
+   a code** or **API key**. Right after a start or a plugin update the picker says *Loading the
+   plugins the providers come from* for a moment.
 3. Enter the credential. It goes straight into the encrypted vault.
 4. Optionally assign a **proxy profile**, so this account's traffic goes out through a specific
    route.
 
-A newly saved account is checked on its own straight afterwards, without the dialog waiting for
-it — a check reaches into the provider's resolver, which can park on a captcha for as long as
-somebody takes to answer. The result appears on the row.
+A newly saved account is checked in the background straight afterwards (the check can wait on a
+captcha); the result appears on the row.
 
 Accounts can be enabled, disabled, tested and deleted from the list. Where the provider reports
-it, the row shows account status, premium status, label and remaining traffic — in the language
-of the interface, not in whatever English the provider's plugin happened to write.
+it, the row shows account status, premium status, label and remaining traffic.
 
 ### What a green test means
 
 **A green account test means the stored session actually works**, not that something is stored:
 
-- Where an account holds cookies, the test makes a request that only a live session can answer,
-  so an expired jar fails the test rather than leaving the download to meet a captcha with
-  nothing explaining why. An expired session has its own message, separate from an invalid account, and says which of the two to replace: the API key is
-  fine, the browser session is not.
+- Where an account holds cookies, the test makes a request only a live session can answer, so an
+  expired session fails the test instead of the download. An expired session has its own message,
+  separate from an invalid account, and says which to replace: the API key or the browser session.
 - **Premium is claimed only where it was read.** A sign-in that never saw a subscription date
-  reports *the subscription was not checked* rather than *Premium active*. A false premium flag
-  can also mean the expiry was missing or unreadable, which is why the wording is *premium status
-  not confirmed* rather than *no premium*.
-- Zero cookies stays green on purpose where the provider's link checks run on the API key alone.
-  The label states the absence in words.
-- **A session that cannot be confirmed either way is not a failure.** For DDownload with an API
-  key and an imported cookie session, the test asks the account page. An expired session is
-  still reported as expired; a page that says neither leaves the test green, with premium status
-  and traffic from the API and the label *cookie session not confirmed*. **KatFile with an API key** behaves the same
-  way.
-- **A DDownload account holding cookies only** — no key, no sign-in — asks the account page too.
-  Here nothing else proves the account, so a page that says
-  neither is reported as *DDownload did not confirm the cookie session*, with the advice to try
-  again later. KatFile and FileJoker still ask the homepage.
+  reports *the subscription was not checked*; an expiry that was missing or unreadable reads
+  *premium status not confirmed* rather than *no premium*.
+- Zero cookies stays green on purpose where the provider's link checks run on the API key alone;
+  the label says so.
+- **A session that cannot be confirmed either way is not a failure.** For DDownload or KatFile
+  with an API key and an imported cookie session, the test asks the account page. An expired
+  session is reported as expired; a page that says neither leaves the test green, with premium
+  status and traffic from the API and the label *cookie session not confirmed*.
+- **A DDownload account holding cookies only** — no key, no sign-in — has nothing else to prove
+  it, so a page that says neither is reported as *DDownload did not confirm the cookie session*,
+  with the advice to try again later.
 - A page the test cannot read is written to the [log](diagnostics-and-maintenance)
-  as a warning naming its title, its length and which known markers it carries — **never its
-  content**, which can hold your address and API key.
+  as a warning naming its title and length — **never its content**, which can hold your address
+  and API key.
 
-**Credential modes are enforced.** A manifest declares one credential slot per mode, each with its
-own hosts, and the account records which mode it uses. An API key is never sent to a login form,
-and a password never to an API host — even though the same account field holds both.
+**A credential goes only where it belongs.** An API key is only ever sent to the provider's API
+host and a password only to its login form, even though the same account field holds both. The
+plugin never sees either.
 
 ### DDownload, specifically
 
-An account holds either credentials or the API key from the provider's own settings page, for
-anyone who would rather not store a password. A cookie session does not have to be pasted as a whole
-`Cookie:` header out of the browser developer tools: see
-[Taking a session over from the browser](#taking-a-session-over-from-the-browser).
+An account holds either credentials or the API key from the provider's own settings page. A
+cookie session does not have to be pasted as a whole `Cookie:` header out of the browser developer
+tools: see [Taking a session over from the browser](#taking-a-session-over-from-the-browser).
 
-Neither credential is ever visible to the plugin: both are substituted inside the application,
-each pinned to its own host, so the password only ever reaches the login form and the key only
-ever reaches the API. The sign-in answers the Cloudflare Turnstile widget on the login form
-through the same captcha broker the free flow uses. The session lives as long as the process.
+The sign-in answers the Cloudflare Turnstile widget on the login form through the captcha broker,
+like the free flow. It lasts until the service restarts.
 
 ### Taking a session over from the browser
 
@@ -276,17 +252,14 @@ front of you, and a refusal says which it was: consent denied, the code's window
 unreadable reply, or the sign-in refused.
 
 > **Each installation registers its own application.** rDownloader ships no OAuth client id and no
-> client secret, for the obvious reason: a secret in an open-source repository stands in the git
-> history, in every signed plugin and in every release archive, and the provider's rate limits are
-> per application, so one shipped registration would put every installation in the world into one
-> bucket. Your own means your own limits and your own revocation. Until one is registered, the
-> sign-in refuses and the message names the steps. The registration path per provider is in the
-> repository's `README.md`. Real-Debrid is the exception: it issues each person a client of their
-> own during the sign-in, so there is nothing to register.
+> client secret: a secret in an open-source project is public, and the provider's rate limits are
+> per application. Your own registration means your own limits and your own revocation. Until one
+> is registered, the sign-in refuses and the message names the steps. The registration path per
+> provider is in the repository's `README.md`. Real-Debrid is the exception: it issues each person
+> a client of their own during the sign-in, so there is nothing to register.
 
-**Renewal with your own application works for Put.io and Box.** Such a renewal sends
-two stored secrets at once — the application's client secret and the refresh material of your
-sign-in, and each goes where it belongs.
+**Box renews its sign-in with your own application's client secret.** Put.io and pCloud issue
+tokens that stay valid until you revoke them, so there is nothing to renew.
 
 ### Real-Debrid
 
@@ -308,7 +281,7 @@ confirmation, or it is receiving too many requests right now.
 
 ### Turbobit and HitFile
 
-One operator, two brands, one shared implementation. Without an account a link downloads the way
+One operator, two brands. Without an account a link downloads the way
 the site's own page does it — the Turnstile answered through the captcha broker, then the
 countdown the site states, one file per guest window. With an account the premium mirror is taken
 without captcha or countdown, and the password only ever reaches the operator's API host.
@@ -325,10 +298,7 @@ folder. **Premium is deliberately not offered**: MediaFire's official route need
 registered in your own account, and this project ships no key for it.
 
 KrakenFiles downloads through the file page's own form with a Turnstile answer obtained through
-the host. Premium accounts, password-protected files and folder links are not part of this cut.
-
-The download form answers only with the page's `hash` request header; the plugin sandbox allows
-that header and never puts a stored credential into it.
+the captcha broker. Premium accounts, password-protected files and folder links are not supported.
 
 ## How a link finds its provider
 
@@ -336,32 +306,22 @@ rDownloader picks the provider and the account from the URL and, for a multihost
 service's hoster catalogue. The account and resolver route actually used are recorded on every
 download.
 
-**A provider exists exactly while its plugin does.** The provider table is filled solely from
-installed plugin manifests — nothing is compiled into the list. It is rebuilt whenever a plugin is
-installed, removed or switched off, not only at startup, so the accounts list offers exactly what
-this installation can resolve.
-
-An account whose plugin was uninstalled stays, and stays editable, so you can switch it off. Only
-creating a *new* account for an unknown provider is refused.
+**A provider exists exactly while its plugin does.** The list follows installing, removing and
+switching off plugins at once, so the accounts list offers exactly what this installation can
+resolve. An account whose plugin was uninstalled stays editable, so you can switch it off; only a
+*new* account for an unknown provider is refused.
 
 Where a plugin is offered for selection, its version is visible: installing a plugin never removes
 the older one, and the highest version wins at load time.
 
 ## The generic XFileSharing resolver
 
-One resolver claims **140 XFileSharing sites across 211 domains**, and takes no account at all —
-which is exactly what a resolver spanning many independent installations of the same hosting
-script needs, because an account at one clone is not an account at another. Such a provider
-resolves links and stays out of the accounts list entirely.
+One resolver claims **140 XFileSharing sites across 211 domains** — independent installations of
+the same hosting script. It takes no account, because an account at one site is not an account at
+another, so it stays out of the accounts list. The list holds only sites that still served the
+XFileSharing login form when it was compiled.
 
-The domain list is derived, not guessed: JDownloader models 315 of its hoster plugins as stock
-XFileSharing installations naming 682 domains; the dead ones and those already served by
-rDownloader's own resolvers were removed, and each of the remainder was asked whether it still
-serves the XFileSharing login form. What answered is what is in the list. The manifest states how
-far each site deviates from the base flow rather than implying they all behave identically.
-
-Video and image hosts among them take nothing away from the media and gallery pipelines — link
-intake asks those first.
+Video and image hosts among them still go to the media and gallery downloaders first.
 
 ## Downloading without an account
 
@@ -372,24 +332,23 @@ service or from you, in your own browser.
 
 Three rules govern it:
 
-- **One free download at a time per hoster.** Free flows share the anonymous HTTP client and its
-  cookie jar, and hosters allow one free download per IP anyway — a second attempt would break the
-  first one's session and earn both an IP block.
+- **One free download at a time per hoster.** Hosters allow one free download per IP; a second
+  attempt would break the first one's session and earn both an IP block.
 - **An IP block holds back every free link of that host** until it expires. When the hoster names
   no duration, rDownloader waits **fifteen minutes**. Premium downloads are unaffected.
 - **A hoster landing page is never stored as the finished file.** A plugin-resolved link whose
   response turns out to be markup fails with `download.not_a_file`, quoting the hoster's own
   wording.
 
-Waiting captchas and active IP blocks are held in memory only. Restarting the service drops a
-captcha still waiting for an answer — the download behind it returns to the queue and is resolved
-again, raising a fresh challenge. An IP block is likewise forgotten, so the first free link of
-that hoster is tried once more after a restart and re-arms the block if the hoster still refuses.
+Waiting captchas and IP blocks do not survive a restart: a download whose captcha was waiting
+returns to the queue and raises a fresh one, and the first free link of a blocked hoster is tried
+once more and re-arms the block if the hoster still refuses.
 
 ### Reconnect
 
 Hosters limit anonymous downloads per address, so a script you write can ask your router for a new
-one when free downloads are stuck behind such a limit. Configure it under **Settings → Network**.
+one when free downloads are stuck behind such a limit. Configure it under **Settings → Network →
+Reconnect**.
 
 It runs in the same sandbox as post-processing scripts, only inside the times you allow, keeps its
 distance from the previous attempt, and by default waits until nothing is transferring.
@@ -424,8 +383,7 @@ A click captcha is a picture with a prompt asking you to click one particular sp
 the picture to place a mark, click again to move it, and press the button to send. **Nothing is
 sent on the click itself**, because a wrong spot fails the download. The keyboard works too: the
 arrow keys move the mark by one pixel, <kbd>Shift</kbd> with them by ten, <kbd>Enter</kbd> sends
-it. Whatever size the picture was rendered at, the coordinate is translated into the image's own
-pixels before it leaves.
+it.
 
 ### Widget captchas
 
@@ -441,9 +399,7 @@ Two ways to answer one:
 
 The prompt says which of the two applies to you: that the extension is connected and will open
 the page, or that none is and a solver service is therefore the only route, with a link to the
-pairing page. It does **not** tell you to start the desktop agent: there is no desktop captcha window, because
-Cloudflare recognises an embedded browser, and hiding that would be defeating a bot check rather
-than answering one.
+pairing page. There is no desktop captcha window: Cloudflare recognises an embedded browser.
 
 A **CutCaptcha** is the one kind no browser rDownloader drives can read. It is neither queued for
 a person nor offered to the extension: without a configured solver service the download fails at
@@ -464,19 +420,13 @@ Behaviour when the solver cannot help:
   to asking you.
 - A service that is merely **busy** falls back to asking you — for image captchas only.
 
-The answer timeout is configurable between **15 and 600 seconds** (default 180). The waiting time
-is reserved from the resolver's own budget, so a generous timeout is never cut short mid-answer.
+The answer timeout is configurable between **15 and 600 seconds** (default 180).
 
 ## Work that runs at a provider
 
-Some things are not a download but a job somebody else's service performs for you — handing a
-magnet, a `.torrent` or an `.nzb` to a provider account is the example. Those have their own view,
-**Remote jobs** in the sidebar (<kbd>5</kbd>), beside Subscriptions: a job that runs elsewhere is
-something to watch and answer, not a setting. It has its own states, a selection step where you pick
-which entries of the job you actually want, and two different ways to end one — at the provider, or
-only in the list here.
-
-Six providers offer this: Real-Debrid, TorBox, Premiumize.me, Put.io, Offcloud and Seedr. See
+Handing a magnet, a `.torrent` or an `.nzb` to a provider account is not a download but a job the
+provider runs for you. Those have their own view, **Remote jobs** in the sidebar (<kbd>5</kbd>).
+Six providers offer this: Real-Debrid, TorBox, Premiumize.me, Put.io, Offcloud and Seedr — see
 [Remote jobs](remote-jobs) for which takes what.
 
 ## Related pages

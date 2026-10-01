@@ -22,9 +22,8 @@ and what takes it out.
 | **Completed** | Done | Nothing; it can be removed or reset |
 | **Seeding** | A finished torrent is sharing data | The seeding policy's ratio or time is reached, or you stop it |
 
-The same state carries a second label: a Usenet **recovery volume** that is held back until a
-repair turns out to need it reads **Postponed**, not *Mirror*. It is not a fallback for anything;
-it is released — only as many volumes as the repair asks for — when PAR2 reports missing blocks.
+A Usenet **recovery volume** held back until a repair needs it reads **Postponed**, not *Mirror*;
+only as many volumes as the repair asks for are released when PAR2 reports missing blocks.
 
 *Mirror* is neither a failure nor an end state. **If the link that was downloading dies, one of the
 mirrors takes over** instead of the package failing. You can also start a mirror by hand, which
@@ -61,10 +60,9 @@ explains how one is started, chosen from and ended, and this table is the state 
 
 ## One failure worth recognising
 
-A download from a provider that **encrypts on the client** can fail on its integrity value rather
-than on its bytes. That is not a network problem: a wrong key otherwise produces a file of exactly
-the right length under exactly the right name. The attempt fails, the partial file is kept, and
-nothing is promoted.
+A download from a provider that **encrypts on the client**, such as MEGA, can fail on its
+integrity value. That is not a network problem but a wrong key, which would otherwise produce a
+file of exactly the right length. The partial file is kept, and nothing is put in place.
 
 ## Priorities
 
@@ -95,7 +93,7 @@ The "remaining bytes" figure beside the estimate does count them, and says so.
 Everything in this table, plus the manual ordering, the retry budget, seed time, and a persisted
 capacity block.
 
-Two things do **not**, deliberately, because they are live negotiations:
+Two things do **not**:
 
 - a **waiting captcha** — the download returns to the queue and raises a fresh challenge;
 - an **active IP block** — the first free link of that hoster is tried once more.

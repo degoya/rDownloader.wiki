@@ -57,9 +57,8 @@ id rdownloader
 but read the real values — **wrong ids are the most common reason downloads fail with permission
 errors on a Synology.**
 
-**Not root (`PUID=0`).** The service and every helper it starts — yt-dlp, ffmpeg, 7-Zip — would then
-run as root with access to every share on the NAS, and the files it writes would belong to root. An
-ordinary user keeps both inside the folders you granted.
+**Not root (`PUID=0`).** The service and every helper it starts — yt-dlp, ffmpeg, 7-Zip — would
+then run as root with access to every share on the NAS, and its files would belong to root.
 
 ## 2. Create the project
 
@@ -108,10 +107,9 @@ and starts the container.
 
 Open `http://<nas-ip>:8710`, for example `http://192.168.1.20:8710`.
 
-**Give it a minute or two.** Before it listens, the service installs the bundled plugins and loads
-the resolver components, which is slower on NAS hardware than on a desktop. The image's health
-check allows 90 seconds for that, and Container Manager may show the container as unhealthy until
-then. *Container Manager → Container → rdownloader → Log* shows progress; the line to wait for is
+**Give it a minute or two.** Before it listens, the service installs and loads the bundled
+plugins, which is slower on NAS hardware. The health check allows 90 seconds, and Container Manager
+may show the container as unhealthy until then. *Container Manager → Container → rdownloader → Log* shows progress; the line to wait for is
 `rDownloader listening`.
 
 Then the [setup assistant](first-run) opens:
@@ -126,7 +124,7 @@ Then the [setup assistant](first-run) opens:
   [Mount every path you use as a storage root](docker-and-nas#mount-every-path-you-use-as-a-storage-root).
 
 A further storage root later means: add its volume line to the project, rebuild it (below), then
-add the root under **Settings → Storage & rules**.
+add the root under **Settings → Storage & rules → Storage roots**.
 
 ## 4. Access from outside the NAS
 
@@ -145,8 +143,8 @@ router forwards port 443 to the NAS.
 | **Source** | HTTPS | `rd.example.com` | 443 |
 | **Destination** | HTTP | `localhost` | 8710 |
 
-No custom headers are needed: rDownloader's live updates are Server-Sent Events, not WebSockets,
-and the stream sends a keep-alive often enough for DSM's default timeouts. Afterwards assign the
+No custom headers are needed: the live updates are Server-Sent Events, not WebSockets, and keep
+within DSM's default timeouts. Afterwards assign the
 certificate to the new entry under *Control Panel → Security → Certificate → Settings*.
 
 **Tell rDownloader about it.** Under **Settings → Security → Reverse proxy**:
@@ -156,13 +154,13 @@ certificate to the new entry under *Control Panel → Security → Certificate �
 - **Trusted proxies** — the container network, `172.16.0.0/12`. DSM's proxy reaches the container
   through the port mapping, so its requests arrive from Docker's bridge, not from loopback.
   `sudo docker network inspect rdownloader_default` over SSH shows the actual range.
-- **Allowed host names** — the host of the external URL is always accepted, and so is any IP
-  address. Every other name you open the service by — the NAS's LAN name such as `diskstation`, or
-  a public name you use without setting it as the external URL — is refused with `403` and the code
-  `request.host_not_allowed` until it is listed here, one bare name per line. Open the interface by
-  its IP address to add one.
+- **Allowed host names** — the external URL's host, any IP address and a name that exists only on
+  the local network — a single label such as `diskstation`, or a name under `.local`,
+  `.home.arpa` or `.internal` — are always accepted. Any other name you open the service by, such
+  as `nas.example.com`, is refused with `403` and `request.host_not_allowed` until it is listed
+  here, one bare name per line. Open the interface by its IP address to add one.
 
-The details, and why nothing is trusted by default, are on [Reverse proxy](reverse-proxy).
+The details are on [Reverse proxy](reverse-proxy).
 
 ## 5. Updates
 
@@ -211,7 +209,7 @@ at pairing time for the same reason.
 | Saving the download folder in the setup assistant fails with a permission error | The path is the DSM path (`/volume1/downloads`), which does not exist inside the container, so creating it fails. Enter the path inside the container: `/downloads` or a folder below it. |
 | Downloads fail with permission errors | `PUID`/`PGID` are not a user with read/write on the folder. Check `id <user>`, and in *Control Panel → Shared Folder → (folder) → Edit → Permissions* give that user **Read/Write** — DSM's shared-folder permissions take precedence over the folder's owner. |
 | The project does not start: port 8710 is already allocated | Another container or package uses it. Change the left-hand side only (`"8711:8710"`) and open that port. |
-| `403` with `request.host_not_allowed` | You opened the service by a name that is neither an IP address nor the external URL's host. Add it under **Settings → Security → Allowed host names**. |
+| `403` with `request.host_not_allowed` | You opened the service by a name that is neither an IP address nor the external URL's host. Add it under **Settings → Security → Reverse proxy → Allowed host names**. |
 | Every device shows the same address in the session list | **Trusted proxies** does not cover the container network. |
 | The container stays unhealthy | *Container Manager → Container → rdownloader → Log*. Within the first 90 seconds that is the start; later, the log names the reason. |
 | A storage root is badged **NOT PERSISTENT** | It is a DSM path or an unmounted one. Add a volume and use the path inside the container. |

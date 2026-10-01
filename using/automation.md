@@ -1,8 +1,7 @@
 # Automation
 
-An automation is a rule of the form **"when this happens, if this holds, do that"**. They are
-configured in the application, not compiled in, and edited in a visual editor under **Automation**
-(sidebar, or <kbd>6</kbd>).
+An automation is a rule of the form **"when this happens, if this holds, do that"**, edited in a
+visual editor under **Automation** (sidebar, or <kbd>6</kbd>).
 
 ![Automation: three automations with their trigger, version and last run, two switched on and one off](images/screenshots/17-automation.png)
 
@@ -19,11 +18,11 @@ Twelve, covering the whole lifecycle:
 | Download failed | |
 | Package finished | |
 | Package failed | |
-| Unpack step finished | |
-| Script step finished | |
-| Upload step finished | |
-| Storage threshold changed | A storage root crossed its free-space threshold |
-| Subscription accepted an item | |
+| Unpacking finished | |
+| Script finished | |
+| Upload finished | |
+| Storage threshold | A storage root crossed its free-space threshold |
+| Subscription item | A subscription accepted an item |
 
 ## Conditions
 
@@ -44,18 +43,15 @@ Up to **ten per automation**:
 - pause the package,
 - resume the package.
 
-**An action cannot name a URL, a path or a secret.** It picks from what is already configured —
-which is what keeps an automation from becoming a way to make the service fetch or write anything
-you like.
+**An action cannot name a URL, a path or a secret.** It picks from what is already configured, so
+an automation cannot make the service fetch or write anything else.
 
 ## The editor
 
-Built from the **server's own vocabulary** rather than a second hand-kept list, so the editor and
-the engine cannot drift apart. Nested `all`/`any`/`not` is shown in reading order rather than on a
-canvas.
+Nested `all`/`any`/`not` is shown in reading order.
 
-**Duplicate** on an automation copies it under a free name and opens the copy in the editor, for a
-rule that differs from an existing one in a detail.
+**Duplicate** on an automation creates a switched-off copy under a free name and opens it in the
+editor, for a rule that differs from an existing one in a detail.
 
 ### Dry run
 
@@ -73,15 +69,13 @@ letting a rule loose on the queue.
 
 ### At-least-once, deliberately
 
-The idempotency is on the **run**, not on the individual action. A webhook that was delivered but
-interrupted while answering **is retried** — so a receiver can see the same call twice, and should
-use the idempotency key to drop the repeat. The alternative, at-most-once, would mean losing
-actions to a badly timed restart.
+A webhook that was delivered but interrupted while answering **is retried**, so a receiver can see
+the same call twice and should use the idempotency key to drop the repeat. The alternative would
+be losing actions to a badly timed restart.
 
 ## Isolation
 
-The engine subscribes to the **event bus** rather than hooking into the queue. A failing
-automation therefore cannot affect the download that triggered it.
+A failing automation cannot affect the download that triggered it.
 
 ## Backing automations up
 

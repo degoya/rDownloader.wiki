@@ -1,12 +1,11 @@
 # Running a plugin repository
 
 A plugin repository is how people get your plugins — and every later version of them — without
-downloading files by hand. They add it once under Settings → Plugins → **Plugin repositories**
-with its address and your repository public key; from then on your plugins appear under
-*Available plugins* and your new versions under **Updates**. This page is for whoever publishes
-one: the keys, the hosting, the first publication, and what has to happen afterwards so that
-the repository keeps working. How a single package is built and signed is in
-[Packaging, signing and distribution](packaging-signing-and-distribution).
+downloading files by hand. They add it once under Settings → Plugins → Repositories → **Plugin
+repositories** with its address and your repository public key; from then on your plugins appear
+under *Available plugins* and your new versions under **Updates**, both on the **Updates** tab. This
+page is for whoever publishes one; how a single package is built and signed is in [Packaging,
+signing and distribution](packaging-signing-and-distribution).
 
 ## What a repository is, and what it is not
 
@@ -111,17 +110,13 @@ directly under it.
    ```
 
    `--key` can be left out when `RDOWNLOADER_REPOSITORY_SIGNING_KEY` holds the PEM text. The
-   command warns that the application embeds no repository root under your key id; that is
-   expected, because only the official repository's key is built in. It refuses to sign an index
-   the application would refuse, and prints how many packages it signed and until when the index
-   is valid.
+   warning that the application embeds no repository root under your key id is expected. The
+   command refuses to sign an index the application would refuse, and prints how many packages it
+   signed and until when the index is valid.
 3. Upload the directory to the host.
-4. Add the repository on a test installation (see [Testing](#testing-with-a-test-installation)).
+4. Add the repository on a test installation (see [Testing](#testing-with-a-test-installation)) —
+   `rdownloader plugin index verify` checks only the official repository's index.
 5. Publish the index address, the public key and the fingerprint.
-
-`rdownloader plugin index verify` checks an index against the official repository key built into
-the application; it is the official release's check and refuses every other repository's index.
-A test installation is the check for yours.
 
 ## Automating it with GitHub Pages
 
@@ -151,10 +146,9 @@ index runs out.
 Add the new package to the directory, build the index again over all packages, and upload both.
 Nothing else is needed:
 
-- **The sequence takes care of itself.** Every index carries a sequence number, and an
-  installation refuses an index whose sequence is not higher than the last one it accepted from
-  your repository — an older index cannot be replayed. `index build` uses the signing time in
-  seconds, which only grows. Pass `--sequence` only with a reason: after an index with a very
+- **The sequence takes care of itself.** An installation refuses an index whose sequence is not
+  higher than the last one it accepted, so an older index cannot be replayed; `index build` uses
+  the signing time in seconds. Pass `--sequence` only with a reason: after an index with a very
   high sequence, every installation that saw it refuses all lower ones.
 - **Installations see it within a day.** Each installation checks its repositories shortly after
   it starts and then every 24 hours by default (between 1 and 168, set by the person), or when
@@ -279,19 +273,19 @@ rdownloader serve --listen 127.0.0.1:8711
 The index has to be on a real HTTPS host; the application refuses anything else, including a
 local plain-HTTP server. Publish it at its final address or at a staging copy, then:
 
-1. Settings → Plugins → **Plugin repositories** → *Add a repository*: the index address and the
-   Base64 public key.
+1. Settings → Plugins → Repositories → **Plugin repositories** → *Add a repository*: the index
+   address and the Base64 public key.
 2. Compare the fingerprint the dialog shows with yours, and approve.
-3. Check that *Available plugins* lists every package, with its release notes, and that
-   *Index valid until* shows the expected date.
+3. Check that *Available plugins* on the **Updates** tab lists every package, with its release
+   notes, and that *Index valid until* shows the expected date.
 4. Install one plugin, restart, and check that it runs.
 5. Publish a newer version, click *Check now*, and check that it appears under **Updates**.
 
 ## Troubleshooting
 
-When a check fails, the repository in Settings → Plugins shows *Last check failed* with the
-reason. The index accepted before stays in use until it expires, so a broken publication does not
-remove anything at once.
+When a check fails, the repository in Settings → Plugins → Repositories shows *Last check failed*
+with the reason. The index accepted before stays in use until it expires, so a broken publication
+does not remove anything at once.
 
 | Code | Cause | Fix |
 | --- | --- | --- |

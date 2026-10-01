@@ -10,8 +10,7 @@ rdownloader plugin keygen --output ./keys --role plugin
 ```
 
 `--role` takes `plugin`, `release`, `tool-manifest`, `repository` or `site-rules`. For a plugin
-you want `plugin`. A key trusted for one role signs nothing under another, so the choice is not
-cosmetic.
+you want `plugin`: a key trusted for one role signs nothing under another.
 
 Keep the private key in your secret store, **not** in version control. The scaffold from
 `rdownloader plugin new` writes one into `plugin-signing.key` to get you started — move it out
@@ -54,8 +53,8 @@ application would actually run the package — the check to pass before publishi
 rdownloader plugin install myhoster.rdplug --root data/plugins
 ```
 
-Or through the web interface under **Settings → Plugins**, as an upload or from a plugin
-repository — either way after the install preview.
+Or through the web interface under **Settings → Plugins** — as an upload on the **Add** tab, or from
+a plugin repository on the **Updates** tab — either way after the install preview.
 
 ## Key management
 
@@ -70,18 +69,12 @@ approve it. Publish that fingerprint somewhere they can compare it against.
 
 ### Rotation and withdrawal
 
-Trust roots carry a **role** and an optional **expiry**, so rotating a key is an entry with an
-overlap window — not a moment where everything signed with the old key stops being trusted.
+A trusted key carries a **role** and an optional **expiry**, so a key can be rotated with an
+overlap window.
 
-**An individual artefact can be withdrawn by its digest** without revoking the key that signed it.
-Revoking a key takes down every artefact that author ever signed, which is almost never what you
-want for one bad build.
-
-## The digest framing never changes
-
-The length-prefixed digest framing is pinned by a byte-literal test. Every `.rdplug` already
-published keeps verifying, forever — which is why it is not something a release is allowed to
-adjust.
+**One bad build is withdrawn by its digest**, not by revoking the key: revoking a key takes down
+every package that author ever signed. A published `.rdplug` keeps verifying in every later
+release.
 
 ## CI
 
@@ -91,13 +84,11 @@ at it rather than reassembling the steps.
 
 ## Distribution
 
-Third parties can publish standalone resolvers for new hosters and multihosters **without changing
-the core repository**. Provider metadata and translations travel in the package.
-
-Two ways reach users:
+A plugin is published **without changing the core repository**; provider metadata and
+translations travel in the package. Two ways reach users:
 
 - **A file.** Publish the `.rdplug` and its key fingerprint; users upload it under Settings →
-  Plugins.
+  Plugins → Add.
 - **A repository.** Publish a signed index beside your packages; users add it with its address
   and your repository public key, and then see your plugins under *Available plugins* and your
   new versions under *Updates*. A repository only delivers: every package in it still needs your
@@ -132,8 +123,8 @@ rdownloader plugin index build ./packages --out rdownloader-plugin-index.json \
   text each. `--revocations <file>` takes the withdrawal list.
 - `rdownloader plugin index verify <index> --packages <dir>` checks an index against the
   official repository key compiled into the application, and each listed package against its
-  digest and size — it is the official release's check. A third-party index is checked by adding
-  the repository to a test installation.
+  digest and size. A third-party index is checked by adding the repository to a test
+  installation.
 
 The entry must match the package: a client refuses a downloaded package whose id, name, version,
 type, contract, signing key, author or permissions differ from its entry. A third-party

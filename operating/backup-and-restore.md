@@ -29,9 +29,8 @@ One archive (`rdownloader-backup-<installation>-<time>.rdbackup`) with:
 
 A manifest inside names every part with its size and SHA-256.
 
-**Downloads keep running while it is written.** The database copy is taken in one step between two
-writes, and everything else is read from that copy, so the archive is one point in time — no
-stopping the service, no half-copied database.
+**Downloads keep running while it is written**, and the archive is still one consistent point in
+time.
 
 ### The passphrase
 
@@ -42,8 +41,8 @@ and stores **the passphrase nowhere**. The card shows only the key's fingerprint
 - **Without a passphrase no full backup is written at all** — there is no unencrypted variant.
 - **Write the passphrase down somewhere safe.** A restore asks for it again; without it the
   archive cannot be opened, by anyone.
-- **Changing it** asks for the current passphrase first, and applies to future backups. Older archives still open with the passphrase they
-  were written with.
+- **Changing it** asks for the current passphrase first and applies to future backups. Older
+  archives still open with the passphrase they were written with.
 
 The archive is encrypted with **XChaCha20-Poly1305** in 1 MiB chunks, with an **Argon2id** key: a
 changed byte, a missing or reordered piece and a cut-off file are all refused.
@@ -57,9 +56,8 @@ changed byte, a missing or reordered piece and a cut-off file are all refused.
 - **Verification schedule** — optional, another cron expression, e.g. `0 5 * * 0` for Sunday
   morning: it checks the newest archive at every destination (see *Verification* below). Empty is
   off.
-- **After a restart** the next due times are read back, so a run is neither repeated nor skipped.
-  If the service was off when a run was due, it runs once at the next start — not once per missed
-  night.
+- **After a restart** a run is neither repeated nor skipped. If the service was off when a run was
+  due, it runs once at the next start — not once per missed night.
 
 The schedule can only be switched on once a passphrase is set up and at least one destination is
 there. **Back up now** starts a run by hand. Only one run happens at a time.
@@ -71,9 +69,9 @@ gets **its own copy** of every archive:
 
 | Type | What you enter | How the archive gets there |
 | --- | --- | --- |
-| **Folder or NAS** | an absolute path on the machine running rDownloader; a mounted NAS share works | checked like a storage root (absolute, a folder, writable); copied under a temporary name, both sides hashed, then renamed |
-| **Object storage** | one of your [object storage profiles](object-storage) and `<bucket>/<folder>` (without a bucket, the profile's own bucket) | S3, Azure Blob or Google Cloud Storage; a large archive goes up in parts, an interrupted upload continues at the first missing part, and the archive only becomes visible once it is complete |
-| **rclone remote** | `name:path` of a remote you configured in rclone — **WebDAV**, SFTP, cloud drives and everything else rclone knows | the rclone rDownloader finds (settings, vendor folder or `PATH`), uploaded under a temporary name, then renamed, then its size checked |
+| **Folder or NAS** | an absolute path on the machine running rDownloader; a mounted NAS share works | must be an absolute, writable folder; the copy is hash-checked |
+| **Object storage** | one of your [object storage profiles](object-storage) and `<bucket>/<folder>` (without a bucket, the profile's own bucket) | S3, Azure Blob or Google Cloud Storage; an interrupted upload continues where it stopped |
+| **rclone remote** | `name:path` of a remote you configured in rclone — **WebDAV**, SFTP, cloud drives and everything else rclone knows | the rclone rDownloader finds (settings, vendor folder or `PATH`); the size is checked afterwards |
 
 - An archive **never replaces** another file, and only ever appears under its name complete.
 - Uploads keep the **upload limit** of your bandwidth settings; rclone gets it as `--bwlimit`.
@@ -98,10 +96,9 @@ With both set, an archive stays when either rule wants it; with neither, every a
 **newest archive always stays**, whatever the rules say. Old archives are removed only after the
 new one arrived at that destination.
 
-Retention **only ever removes archives this installation wrote there**: rDownloader keeps a list
-of every archive it placed at each destination, and every archive name carries this installation's
-id. A file someone else put in the folder, an archive of another installation writing to the same
-place, or a file you renamed are never touched.
+Retention **only ever removes archives this installation wrote there**. A file someone else put in
+the folder, an archive of another installation writing to the same place, or a file you renamed
+are never touched.
 
 **Preview** (in the destination's edit form) shows which archives the rules you are typing would
 keep and remove — nothing is deleted by looking.
@@ -137,12 +134,12 @@ A restore replaces the **whole installation** — database, configuration, crede
 session, plugin trust — with the state in the archive. It never touches downloaded files, and it
 never happens while the service runs: it is prepared now and switched at the next start.
 
-**You need the passphrase the archive was made with.** Every step asks for it again — the key
-the schedule keeps is never used to open an archive, so an archive made before you changed the
-passphrase needs the old one. A wrong passphrase is refused and recorded in the audit log.
+**You need the passphrase the archive was made with** — every step asks for it, and an archive
+made before you changed the passphrase needs the old one. A wrong passphrase is refused and
+recorded in the audit log.
 
-1. **Choose the archive** — from the history, by uploading an `.rdbackup` file (any size; it is
-   sent in pieces), or by naming its path on the machine running rDownloader.
+1. **Choose the archive** — from the history, by uploading an `.rdbackup` file (any size), or by
+   naming its path on the machine running rDownloader.
 2. **Show contents** — reads the whole archive, checks every part against its manifest and
    **changes nothing**: when and by which version it was made, its parts and sizes, the storage
    roots and folders it refers to, how many categories, accounts, proxies, servers,
@@ -165,15 +162,15 @@ passphrase needs the old one. A wrong passphrase is refused and recorded in the 
      set it up again;
    - *missing `.torrent` files* and *unfinished transfers whose folder is not here* — those start
      over.
-5. **Confirm and restore at the next start.** The same checks run again, the credentials go into
-   this machine's secret store, and the result is staged next to the live data. The card says a
-   restore is waiting; until you restart, **Discard restore** undoes it completely.
+5. **Confirm and restore at the next start.** The same checks run again and the result is staged
+   next to the live data. The card says a restore is waiting; until you restart, **Discard
+   restore** undoes it completely.
 
 #### What happens at the next start
 
-Before the database is opened, rDownloader moves the current database and torrent folders aside
-into `data/restore-previous/` and puts the restored ones in their place. They stay there until
-the restored installation has **started once**; then they are removed.
+rDownloader moves the current database and torrent folders aside into `data/restore-previous/`
+and puts the restored ones in their place. The previous ones are removed once the restored
+installation has **started once**.
 
 If the restored database does not open, or that first start does not complete, the next start
 **puts the previous installation back** by itself and keeps the restored state in
@@ -200,8 +197,6 @@ macOS, or into Docker):
 Credentials in the settings bundle travel with the archive and land in the new machine's secret
 store; the backup schedule keeps its key when the archive was made with it, otherwise it is
 switched off until you set up a passphrase there.
-
-
 
 ## The settings bundle
 
@@ -238,21 +233,13 @@ Two export modes:
 - **With encrypted credentials** — protected by a passphrase you choose. Key derivation is
   **Argon2id**, encryption is **XChaCha20-Poly1305**.
 
-> The TOTP seed **never** travels in a settings backup, in either mode. A test fails if that
-> changes.
+> The TOTP seed **never** travels in a settings backup, in either mode.
 
 ### Restoring
 
-Before anything is written, the bundle is validated: format version, ids, references and settings.
-
-The restore then **atomically replaces** the configuration tables, so no partially imported
-configuration can remain if something goes wrong halfway.
-
-Encrypted secrets are transferred into **new vault references** during import — the old
-references are not reused.
-
-Afterwards you get a summary of what was imported, and settings that can change at runtime take
-effect immediately.
+The bundle is validated before anything is written, then the configuration is replaced **in one
+step** — a failure halfway leaves nothing partially imported. Afterwards you get a summary of what
+was imported, and settings that can change at runtime take effect immediately.
 
 A bundle that claims no default storage root, or several, is **repaired** on import — exactly one
 root is always the default.
@@ -265,21 +252,15 @@ import the same way, from **Settings → Site rules**; an imported rule arrives 
 Categories and routing rules export together or on their own from **Settings → Storage & rules**
 — see [Exporting and importing](storage-categories-and-rules#exporting-and-importing).
 
-They behave differently from the settings bundle on purpose:
-
-- They **merge by name** rather than replacing.
-- They carry **no credentials**, and therefore need no passphrase.
-- They reference categories, notification targets and channels **by name**, so the bundle means
-  the same thing on another installation.
-
-Two consequences:
+Unlike the settings bundle, they **merge by name** rather than replacing, carry **no
+credentials** (so no passphrase), and reference categories, notification targets and channels
+**by name**, so the bundle means the same thing on another installation. Consequences:
 
 - **A subscription that needed an API key arrives switched off.** Enter the key, then enable it.
 - **A script subscription is neither exported nor imported** in a bundle, because it starts a
-  program on the machine. The settings backup, which only the administrator makes and restores,
-  carries it.
-- **An automation whose action cannot be resolved is skipped whole**, rather than imported without
-  the action — a rule that silently does nothing is worse than a rule that is missing.
+  program on the machine. The settings backup carries it.
+- **An automation whose action cannot be resolved is skipped whole**, rather than imported as a
+  rule that silently does nothing.
 
 ### Duplicating a subscription
 
@@ -296,12 +277,18 @@ directory** as well:
 | `data/rdownloader.sqlite3` | The database: queue, packages, configuration, history |
 | `data/secrets/` | The encrypted secret store |
 | `data/plugins/` | Installed plugin versions |
+| `data/torrents/`, `data/torrent-session/` | Uploaded `.torrent` files and the BitTorrent engine's session |
 | `data/passwords.txt` | The archive password list |
 | `data/scripts/` | Your post-processing scripts |
+| `data/vendor/` | Helper binaries you placed there |
 | `data/tools/` | Managed external-tool versions — re-downloadable, so optional |
 | `data/plugin-cache/` | Compiled plugin code — rebuilt when missing, so optional |
 | `data/plugin-repositories/` | The last verified index of each plugin repository — fetched again, so optional |
 | `data/pre-migration/` | Copies of the database from before the last upgrades — see below, so optional |
+| `data/pre-update/` | The backup before each update rDownloader installed itself — see [Updates](updates#the-backup-before-an-update), so optional |
+| `data/diagnostics/` | Diagnostic bundles you created — optional |
+
+The full layout is under [The data directory](diagnostics-and-maintenance#the-data-directory).
 
 In Docker that is the whole of `/config`.
 
@@ -315,13 +302,15 @@ copy of a live database can be inconsistent.
 ## Before an upgrade
 
 Back up `data/` before replacing binaries. Migrations run automatically on the first start of a
-new version and are not designed to be undone.
+new version and are not designed to be undone. An update rDownloader installs itself writes its own
+backup first, encrypted when a passphrase is set up — see
+[The backup before an update](updates#the-backup-before-an-update).
 
-Since 1.7 that first start also copies the database itself before it changes anything, into
+That first start also copies the database before it changes anything, into
 `data/pre-migration/rdownloader-<from>-to-<to>-<time>.sqlite3` (the numbers are the database's
-schema before and after). The newest three copies are kept; a fresh installation gets none. The
-copy is not encrypted — it holds exactly what `rdownloader.sqlite3` beside it holds, and your
-credentials are not in either: they are in the encrypted secret store.
+schema before and after). The newest three copies are kept. The copy is not encrypted, like
+`rdownloader.sqlite3` beside it; your credentials are in neither, but in the encrypted secret
+store.
 
 If an upgrade of the database fails, rDownloader puts that copy back in place of the database
 and stops with an error `db.migration_failed` that names the copy. Nothing else has changed, so:

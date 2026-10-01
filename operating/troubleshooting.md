@@ -2,21 +2,34 @@
 
 Symptom first. Each entry names the likely cause and the page that explains it properly.
 
-Before working through a symptom, look at **Settings → System**: the readiness card names most
-misconfigurations directly, and `rdownloader doctor` names the rest.
+Before working through a symptom, look at **Settings → System → Status**: the readiness card names
+most misconfigurations directly, and `rdownloader doctor` names the rest.
 
 ## Starting up
 
 | Symptom | Cause and fix |
 | --- | --- |
-| The native Linux binary fails with `GLIBC_2.39 not found` | The system's glibc is older than 2.39 (Debian 12, Raspberry Pi OS bookworm). Run the container image there, which carries its own. |
+| The native Linux binary fails with `GLIBC_2.39 not found` | The system's glibc is older than 2.39 (Debian 12, Raspberry Pi OS bookworm). Run the container image there, which carries its own. The minimums of every platform are on the [support matrix](support-matrix#server). |
 | `rd-api` fails to build from source | The web frontend was not built first. It is embedded at compile time. |
 | The Windows launcher says the capture agent is not paired | Not a failure. Pair it under **Settings → Desktop client**, or ignore it if you do not use the agent. |
 | The Windows launcher says port 9666 is busy | Not a failure. A second capture agent from autostart, or JDownloader, has the Click'n'Load port. Decide which should keep it. |
-| The launcher window closes before you can read the error | Only for a *real* failure it stays open. `RDOWNLOADER_NO_PAUSE=1` suppresses that pause. |
+| The launcher window closes before you can read the error | It stays open only for a *real* failure. `RDOWNLOADER_NO_PAUSE=1` suppresses that pause. |
 | The container never becomes healthy | The first start takes about a minute for plugin installation. Wait for `rDownloader listening` in `docker logs`. |
 | A wrong UI port locked me out | It cannot. `--listen` and `RDOWNLOADER_LISTEN` always override the `ui_port` setting. |
-| A settings page is not where you expected it | The settings are grouped into six rubrics, each page with an address of its own. The overview at **Settings** lists all of them; old `?tab=` links still resolve. See [Defaults and limits](defaults-and-limits). |
+| A settings page is not where you expected it | The settings are grouped into six rubrics, each page with an address of its own; the overview at **Settings** lists all of them. See [Defaults and limits](defaults-and-limits). |
+
+## Installing and updating
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Windows shows *Windows protected your PC* for the installer | The installer is not code-signed yet. Check it against `SHA256SUMS` on the release page, then **More info → Run anyway**. See [Installation](installation#windows-installer-msi). |
+| `start-rdownloader` is not found after `winget install` | The terminal was open before the install and does not see the changed `PATH`. Open a new one. |
+| The deb or rpm package is installed, but nothing answers at port 8710 | The package starts nothing by itself. `systemctl --user daemon-reload && systemctl --user enable --now rdownloader`. |
+| An installed build does not see the data of the portable copy | An installed build keeps its data in your user's data folder, not beside the program. Move `data/` and `downloads/` there — see [where the data lives](installation#installed-or-portable-where-the-data-lives). |
+| An update is refused with `update.backup_failed` | The backup before the update could not be written and checked; the message names the step and the cause, usually free space or the backup passphrase. Nothing changed. See [Updates](updates#the-backup-before-an-update). |
+| After **Install and restart** the old version runs again | The new version did not start properly, so rDownloader went back to the previous one with the database from before the update. The dialog names why; report it with a [diagnostic bundle](diagnostics-and-maintenance). |
+| An update through the Windows installer ends with `update.msi_rollback_unavailable` | The first update after installing by hand has no previous installer to go back to, so the new version stays. Install the previous version from its release page if you need it. See [Updates](updates#when-the-new-version-does-not-start). |
+| Every other `update.…` code | See the table on [Updates](updates#troubleshooting). |
 
 ## Nothing downloads
 
@@ -41,7 +54,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | Saving a cookie profile or account cookies is refused | A cookie is set for a public suffix such as `com`, or for a domain outside the profile's host. Nothing was stored; export the cookies for the site itself. See [Where a cookie may go](security-and-privacy#where-a-cookie-may-go). |
 | The solver refuses | Test the key under **Settings → Captcha & solver** — it reports the balance or a translated reason. A rejected key or empty balance stops the attempt rather than quietly asking you. |
 | A captcha vanished after a restart | Waiting captchas are held in memory only. The download returns to the queue and raises a fresh challenge. |
-| A link is refused with `plugin.address_carries_marker` — *the address contains a credential placeholder* | The address contains `{{`, as written or percent-encoded, which a plugin could have filled with an account's credential. Refused on purpose, before any plugin sees it; a link check shows it as unknown. A genuine link does not carry one — check where it came from. See [A credential placeholder counts only where the plugin wrote it](security-and-privacy#a-credential-placeholder-counts-only-where-the-plugin-wrote-it). |
+| A link is refused with `plugin.address_carries_marker` — *the address contains a credential placeholder* | The address contains `{{`, as written or percent-encoded, which a plugin could have filled with an account's credential; a link check shows it as unknown. A genuine link does not carry one — check where it came from. See [A credential placeholder counts only where the plugin wrote it](security-and-privacy#a-credential-placeholder-counts-only-where-the-plugin-wrote-it). |
 | The finished file is a hoster's landing page | It is not — a plugin-resolved link answering with markup fails with `download.not_a_file`, quoting the hoster's wording. |
 | An account's provider disappeared | Its plugin was uninstalled. The account stays editable so you can switch it off; a provider exists exactly while its plugin does. |
 
@@ -65,7 +78,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | --- | --- |
 | NZB downloads do not start | No NNTP server is configured, or none is enabled. **Settings → Usenet**, then **Test**. |
 | An NZB is refused | Over the 64 MiB limit, or already in the history as a duplicate. Delete the history entry to import it again. |
-| PAR2 repair says the set is unusable | A main index that will not parse is retried against its `.vol` siblings before the package is given up on. If all of them fail, the recovery set is genuinely damaged. |
+| PAR2 repair says the set is unusable | The main index and every `.vol` file failed to parse: the recovery set is genuinely damaged. |
 | Unpacking fails with `extract.tool_outdated` | The `unrar` in use is older than 6.12, or the 7-Zip older than 25.00: both let an archive write outside the destination, so neither is started. Point **External RAR tool** under **Settings → Post-processing & delivery** at a current `unrar`, drop a current 7-Zip into the vendor folder, or remove the old binary from `PATH`. See [External tools](external-tools#the-archive-tools-security-floor). |
 | Unpacking fails with `extract.tool_too_old` | The `unrar` in use is older than 6.10 and does not know the switch the destination is passed in. Replace it as above. |
 | Unpacking fails with *archive created a hard link* | A file the archive tool wrote has a second name, a hard link to a file outside the extraction folder. The unpack is refused before anything reaches the package folder; the archive is not safe to unpack. |
@@ -96,7 +109,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 
 | Symptom | Cause and fix |
 | --- | --- |
-| `403` with `request.host_not_allowed` — "This service does not answer to the name …" | You opened rDownloader by a host name that is not the external URL's host. Open it by its IP address or `localhost`, then add the name under **Settings → Security → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names). |
+| `403` with `request.host_not_allowed` — "This service does not answer to the name …" | You opened rDownloader by a host name that is not the external URL's host. Open it by its IP address or `localhost`, then add the name under **Settings → Security → Reverse proxy → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names). |
 | The login is switched off, but the password is still asked for | **Disable admin login** applies to this computer only. Another machine, a reverse proxy and a Docker port mapping always sign in. |
 | Signing in works, then the login screen returns | The session cookie is `Secure` on a plain-HTTP deployment, so the browser drops it. Set `cookie_security`. See [Reverse proxy](reverse-proxy). |
 | Everyone shares one rate limit; one address for every session | No trusted proxy configured, so the proxy's address is treated as the client's. |
@@ -104,7 +117,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | Passkeys are refused | Without `external_url`, passkeys work only at `http://localhost:<port>` — not at `127.0.0.1`, because a relying party id must be a domain. |
 | Passkeys stopped working after a move | Changing `external_url` invalidates them. The password still signs in; enrol them again. |
 | I lost my authenticator | Use a recovery code, or switch the second factor off with your password. |
-| I want to change the administrator password | **Settings → Security → Administrator password**, with the current one. Every other session ends; API tokens keep working, so review them. |
+| I want to change the administrator password | **Settings → Security → Sign-in → Administrator password**, with the current one. Every other session ends; API tokens keep working, so review them. |
 | I forgot the administrator password | There is no recovery without the current password. A passkey still signs you in, but changing the password needs the current one. |
 | Pairing the capture agent over the network is refused | A non-loopback address must be `https`, or pairing needs `--allow-insecure-service`. The token rides on every poll, so it must not travel in the clear. |
 | An MCP client's token is always refused | Two `Authorization` header sources — only the first is read. Configure exactly one. |
@@ -118,7 +131,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 | --- | --- |
 | Permission errors on every write | `PUID`/`PGID` do not match the folder owner on the host. |
 | A storage root is badged **NOT PERSISTENT** | The path is not mounted. Add a volume before downloading anything you want to keep. |
-| Sonarr, Radarr or the browser get `403` by a name with a dot | A name without a dot (`rdownloader`, `nas`) and names under `.local`, `.home.arpa` and `.internal` are always accepted; a name such as `nas.lan` or `rdownloader.example.org` is not. Add it under **Settings → Security → Allowed host names**. |
+| Sonarr, Radarr or the browser get `403` by a name with a dot | A name without a dot (`rdownloader`, `nas`) and names under `.local`, `.home.arpa` and `.internal` are always accepted; a name such as `nas.lan` or `rdownloader.example.org` is not. Add it under **Settings → Security → Reverse proxy → Allowed host names**. |
 | The login is switched off, yet every request asks for it | Behind a port mapping no request comes from the container's own loopback address, so the login always applies in Docker. |
 | Schedules fire at the wrong time | `TZ` is unset, so the container runs on UTC. |
 | No hoster resolvers | The startup log says `no bundled plugin packages found`. |
@@ -140,7 +153,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 
 | Symptom | Cause and fix |
 | --- | --- |
-| The log viewer says records were dropped | The store could not keep up. Nothing stalled because of it — logging is deliberately allowed to lose records rather than hold up a download. Lower `RUST_LOG` if it keeps happening. |
+| The log viewer says records were dropped | The store could not keep up; logging drops records rather than hold up a download. Lower `RUST_LOG` if it keeps happening. |
 | A log line you expected is missing | The store sees exactly what stderr sees, and `trace` is never stored. Raise `RUST_LOG` and reproduce. |
 | Creating a diagnostic bundle is refused as stale | The inventory changed between the preview and the approval. Draw the preview again and approve that one. |
 | A bundle cannot be written | No data directory is configured; there is nowhere to put it. |
@@ -159,5 +172,7 @@ misconfigurations directly, and `rdownloader doctor` names the rest.
 
 - [Diagnostics and maintenance](diagnostics-and-maintenance)
 - [Defaults and limits](defaults-and-limits)
+- [Support matrix](support-matrix) — what runs where, and how it is tested
+- [Updates](updates) — every update code
 - [Transfer states](transfer-states)
 - [FAQ](faq)

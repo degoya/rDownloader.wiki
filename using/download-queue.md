@@ -43,10 +43,8 @@ A row is always in exactly one of fourteen states — *Queued*, *Resolving*, *Do
 *Cancelled*, *Completed*, *Seeding*. [Transfer states](transfer-states) explains each
 one and what moves a row between them.
 
-A Usenet recovery volume held back until a repair needs it reads **Postponed** where a waiting
-mirror reads *Mirror*. Both are the same state underneath — set aside, settled for auto-removal —
-but a postponed volume has no second source to fall back on; the label says *when* it will be
-fetched, not that it is redundant. See [Usenet and NZB](usenet#recovery-volumes-are-fetched-only-when-they-are-needed).
+A Usenet recovery volume held back until a repair needs it reads **Postponed** rather than
+*Mirror*. See [Usenet and NZB](usenet#recovery-volumes-are-fetched-only-when-they-are-needed).
 
 ## Controls
 
@@ -57,7 +55,9 @@ fetched, not that it is redundant. See [Usenet and NZB](usenet#recovery-volumes-
   restart, no re-queue.
 - **Live** — the current combined rate of everything running.
 - Filters: **All**, **Active**, **Waiting**, **Completed**.
-- List housekeeping: **Remove completed**, **Delete failed + files**, **Remove all entries**.
+- List housekeeping: **Remove completed packages** (also <kbd>k</kbd>),
+  **Remove failed packages + files**, **Remove all stopped packages**, and — the only red
+  entry — **Clear the entire list**.
 
 **Per package and per file**, from their own rows: start, pause, cancel, remove, rename, extract,
 reset. A file whose hoster plugin has a loaded version under test also offers **Test with {name}
@@ -71,7 +71,7 @@ above the list until your next action or until you close it.
 **For a selection** — tick several files or packages and a bulk bar appears: start, pause, cancel,
 remove, extract, rename, category, priority, post-processing level, reset. Category, priority and
 post-processing level apply to whole packages, so the interface asks you to select all of a
-package's files rather than silently applying it to part of one.
+package's files.
 
 ## Priorities and ordering
 
@@ -79,10 +79,10 @@ Three priorities: **High**, **Normal**, **Low**. Within a priority you set the o
 drag a row's handle, or focus the handle and use <kbd>↑</kbd> / <kbd>↓</kbd>, so ordering works
 without a pointer.
 
-The order is stored and survives a restart. Two moves are refused rather than quietly ignored:
+The order survives a restart. Two moves are refused with a reason:
 
-- Reordering while a **filter is active**, because the visible list is only part of the package
-  and the hidden rows would end up somewhere you did not choose.
+- Reordering while a **filter is active**, because the hidden rows would end up somewhere you did
+  not choose.
 - Moving a package **out of its priority tier** — set the priority first, then order within it.
 
 ## How many things run at once
@@ -101,14 +101,12 @@ The order is stored and survives a restart. Two moves are refused rather than qu
 | Parallel gallery jobs | 2 (1–8) | Settings → Media |
 | Parallel recordings | 2 (1–8) | Settings → Media |
 
-**Connections per host is a budget shared by every running transfer**, not a per-file figure. A
-file is split into chunks, each its own ranged request, and several files of one hoster can run at
-once — without a ceiling, one installation could open dozens of connections against one service,
-which hosters answer with throttling, a landing page or a refusal. `0` lifts it. Bytes per second
-is a separate budget; see [Bandwidth and power](bandwidth-and-power).
+**Connections per host is a budget shared by every running transfer**, not a per-file figure:
+chunks and parallel files of one hoster all count against it, which keeps hosters from answering
+with throttling or a refusal. `0` lifts it. Bytes per second is a separate budget; see
+[Bandwidth and power](bandwidth-and-power).
 
-All of them apply at dispatch time, so a change takes effect on the next job rather than after a
-restart.
+A change takes effect on the next job, without a restart.
 
 ## Retries
 
@@ -123,10 +121,10 @@ budget.
 
 When one package holds several links to the same file, rDownloader downloads one and parks the
 rest as its fallback, shown as **Mirror** instead of an error. If the active link gives up for
-good, another takes over. A link backed by an account wins the turn, because it is not subject to
-the free-download limits the others would queue behind.
+good, another takes over. A link backed by an account wins the turn, because it avoids the
+free-download limits.
 
-The recognition is deliberately conservative:
+The recognition is conservative:
 
 - Only a name the source itself gave — or one the online check read from the server — counts as
   evidence. A guessed name does not.
@@ -141,17 +139,15 @@ A waiting mirror can be promoted by hand. The whole feature can be switched off 
 
 If the link holding a group's turn fails for a reason that lies **at the hoster** — offline, gone,
 a limit, a login refused, a web page served instead of the file — the next mirror takes over by
-itself. The partial data of the one that was given up is discarded, so a file can never contain
-bytes from two sources, and the abandoned mirror's row says what happened and who took over.
+itself. The partial data of the one given up is discarded, so a file never mixes bytes from two
+sources, and the abandoned mirror's row says what happened and who took over.
 
 A cause that lies **on this machine** never moves the job on: a full disk, a destination that
-cannot be written to, a file that could not be put in its place. Five mirrors are not burnt
-discovering what the first one already said. A plain server hiccup still waits for its retry on
-the same mirror rather than spending one.
+cannot be written to, a file that could not be put in its place. A plain server hiccup waits for
+its retry on the same mirror.
 
-Each mirror is tried at most once per attempt, so a fallback cannot become a loop, and which ones
-have been through survives a restart. A group that has run out ends with the reason the **chosen**
-mirror gave, not whichever happened to be tried last.
+Each mirror is tried at most once per attempt, also across restarts. A group that has run out ends
+with the reason the **chosen** mirror gave.
 
 How a mirror group is formed in the first place is the LinkGrabber's business — see
 [The LinkGrabber](linkgrabber).
@@ -175,9 +171,9 @@ location and protocol kept.
   never requested, and neither is a link-local or cloud metadata address. **A mirror in your own
   network** is used only when you handed the Metalink document over yourself; a document that
   arrived otherwise cannot make rDownloader fetch from a machine behind your router.
-- **FTP and SFTP mirrors** deliver chunks like HTTP ones, through the FTP and SFTP transfers, with
-  the login stored for their host. Their host is resolved once, and only the addresses checked
-  are connected to; an FTP server's passive-mode reply cannot redirect the connection elsewhere.
+- **FTP and SFTP mirrors** deliver chunks like HTTP ones, with the login stored for their host.
+  The same address checks apply; an FTP server's passive-mode reply cannot redirect the
+  connection elsewhere.
 - Order, backoffs and exclusions survive a restart.
 
 The details of such a transfer list its **Sources**: each mirror with its priority, what it has
@@ -193,8 +189,7 @@ steps.
 
 It works for every transfer kind and every state a job can rest in — including a finished one.
 A finished file is only deleted when the confirmation explicitly asks for it; otherwise the new
-attempt lands beside it under a collision-free name, so a reset never destroys your only copy by
-accident.
+attempt lands beside it under a collision-free name.
 
 Available per row, over a whole selection, through the REST API and over MCP.
 
@@ -206,69 +201,63 @@ The queue would rather fail a transfer than hand you a file that is not the file
   size the hoster announced, the transfer fails instead of completing. Both numbers have to exist
   and to disagree by more than one percent, so a small file is never affected by rounding.
 - **A page instead of the payload.** A resolved link whose response turns out to be markup fails
-  and quotes the hoster's own wording, rather than a hoster's landing page being stored under the
-  name of your file.
-- **A remote file that moved.** Size and validators are recorded on the first attempt and
-  rechecked before a resume continues. If either moved, the partial file is kept and the transfer
-  is refused rather than corrupted.
+  and quotes the hoster's own wording.
+- **A remote file that moved.** Size and validators are rechecked before a resume continues. If
+  either moved, the partial file is kept and the transfer is refused rather than corrupted.
 - **A range request that was ignored.** A server that answers a range request with the whole body
-  is judged by what it actually sent rather than by its status code. A genuine refusal is retried,
-  and that host is planned as a single connection for the rest of the session.
+  is retried, and that host gets a single connection for the rest of the session.
 
 Each of these carries its own translated reason, so the row says which one it was.
 
 ## Where a package's name comes from
 
-A package is named after what it holds. When a single link arrives with nothing better than its
-hoster to go by, the package is briefly called after the hoster; the moment the resolver reports a
-real file name, a package still called exactly after its hoster and holding that one file takes
-the release name instead. **The folder is named, not renamed** — this runs before the destination
-directory is created, so normally nothing on disk moves.
+A single link that arrives with nothing but its hoster to go by is briefly named after the
+hoster; as soon as the resolver reports a real file name, the package takes the release name. This
+happens before the destination folder is created, so nothing on disk moves. A package you named
+yourself keeps its name.
 
-A package you named yourself keeps its name, a package with a second file is left to grouping, and
-a resume with committed bytes is not moved.
-
-The package editor can also rename the folder on purpose, as a switch beside the name — renaming
-the label alone deliberately does not move data. A name that is already taken is refused rather
-than given a numbered suffix, and a package with a file still transferring is refused outright.
+The package editor can rename the folder too, with a switch beside the name; renaming the label
+alone does not move data. A folder name that is already taken is refused, and so is a package with
+a file still transferring.
 
 ## Speed, time remaining and statistics
 
-The **service** measures the rate, not each client. The web interface, the desktop tray, MCP and
-automations therefore all read the same figure instead of each computing its own. A two-minute
-throughput history is charted in the queue summary.
+The service measures the rate, so the web interface, the desktop tray, MCP and automations all
+show the same figure. A two-minute throughput history is charted in the queue summary.
 
 Time remaining is derived from the current rate, per running row, per package and for the queue as
-a whole. It is left **blank** rather than invented where there is no honest number: an unknown
-total size, a paused transfer, or a rate of zero shows nothing at all — no placeholder, no
-infinity.
-
-Entries that are waiting, verifying, repairing, unpacking or seeding are outstanding but are not
-being fetched, so they stay out of the estimate. The "remaining bytes" figure beside it counts
-them and says so.
+a whole. It is left **blank** for an unknown total size, a paused transfer or a rate of zero.
+Entries that are waiting, verifying, repairing, unpacking or seeding stay out of the estimate; the
+"remaining bytes" figure beside it counts them and says so.
 
 The statistics row carries active, queued, completed and failed counts, transferred and remaining
 data, the queue's remaining time, and free space per storage destination.
 
 Those are the figures of the moment. The **Statistics** view in the sidebar holds the ones that
-survive a restart: six totals, bytes per hour or per day as bars, and the range broken down by
-kind and by provider. Every completion, retry and final failure is added to its bucket in the same
-transaction that changes the download's state, so the figures never disagree with the queue. See
-[Statistics](statistics).
+survive a restart — see [Statistics](statistics).
 
 ## Housekeeping
 
 **Finished packages can leave the queue by themselves** after a configurable number of hours
-(**Settings → General**, off by default). Clearing the list by hand — *Remove completed*,
-*Delete failed + files*, *Remove all entries* — works on **whole packages**: a package goes
-completely or not at all, so clearing can never strip finished files out of a package whose
-post-processing still needs them. A package with a member still running, waiting, paused, seeding
-or being post-processed is kept, and the notice groups the skipped packages by reason.
+(**Settings → General**, off by default). Clearing the list by hand — *Remove completed
+packages*, *Remove failed packages + files*, *Remove all stopped packages* — works on **whole
+packages**: a package with a
+member still running, waiting, paused, seeding or being post-processed is kept, and the notice
+groups the skipped packages by reason. *Remove all stopped packages* takes every package that has
+stopped working, whatever the outcome — finished, failed or cancelled.
 
-Deleting a package outright does cancel running files and discard partial data, which is why it is
-refused unless the confirmation — which names that cost — is answered. Anything still unpacking, still seeding, or — unless you
-say otherwise — holding a file that did not finish, stays where it is. A package records when it
-finished, so renaming it or changing its priority does not restart the clock.
+**Clear the entire list** removes every package, running ones included. Running and waiting
+downloads are cancelled and seeding stops before anything is removed; only a package that is
+being post-processed stays. Finished files always stay in their destination folder. The question
+says how many packages go and how many of them are still active, and offers **Also delete
+partially downloaded files** (off): ticked, it also deletes unfinished torrent data and the
+fragments a media download leaves beside its file. Incomplete files in the staging folder are
+removed by every removal anyway.
+
+Deleting a package outright cancels running files and discards partial data, so it asks for a
+confirmation that names that cost. Anything still unpacking, still seeding, or — unless you say
+otherwise — holding a file that did not finish, stays where it is. Renaming a package or changing
+its priority does not restart its automatic-removal clock.
 
 ## Switching whole services off
 
@@ -279,21 +268,16 @@ default.
 A switched-off service:
 
 - refuses matching links **at intake**, reporting how many links a paste lost, and
-- moves anything it already had queued to **Blocked** with that reason, rather than leaving
-  entries waiting for a runner that will never come.
+- moves anything it already had queued to **Blocked** with that reason.
 
-Switching it back on returns those entries to the queue. Enforcement happens when a job is
-dispatched, so the change takes effect at once.
+Switching it back on returns those entries to the queue. Both take effect at once.
 
 ## Direct HTTP downloads
 
 For plain HTTP(S) links the engine:
 
 - downloads several files at once, and each file in several byte-range chunks;
-- detects size, range support, `ETag` and `Last-Modified`, and resumes against those validators
-  rather than assuming the remote file is unchanged;
-- writes checkpoints only after data has actually been synchronised to the file system;
-- falls back from `HEAD` to a one-byte range request when the server gives no metadata;
+- detects size, range support, `ETag` and `Last-Modified`, and resumes against those validators;
 - completes atomically into the destination directory, with collision-free names;
 - optionally generates SHA-256, and validates expected MD5, SHA-1, SHA-256 and CRC32 values.
 
@@ -303,10 +287,9 @@ Neither runs JavaScript. When nothing can renew the address, the download is blo
 explanation and the partial file is kept.
 
 A download captured from a form-based browser download is repeated as a `POST` with its original
-body and user agent, and is deliberately **never** split into parallel chunks: no specification
-defines range semantics for a `POST`, and repeating it could trigger the site's side effect more
-than once. A `POST` the server will not resume is blocked rather than silently sent again, and can
-be restarted from the beginning as an explicit action.
+body and user agent, and is **never** split into parallel chunks, because repeating it could
+trigger the site's side effect more than once. A `POST` the server will not resume is blocked
+rather than silently sent again, and can be restarted from the beginning as an explicit action.
 
 ## Notifications
 

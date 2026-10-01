@@ -32,8 +32,8 @@ and the [plugin pages](overview).
   the same post-processing.
 - **A LinkGrabber in front of it.** Links are grouped into packages, checked for availability and
   reviewed before anything is downloaded, exactly as JDownloader users expect. Release pages are
-  recognised by *site rules* — the project's arrive as a signed file you import — and the several hosters one release is posted to arrive as a
-  single row with the rest behind it as mirrors.
+  recognised by *site rules*, imported as a signed file, and a release posted to several hosters
+  arrives as a single row with the rest behind it as mirrors.
 - **Automatic intake.** A desktop capture agent (Click'n'Load, clipboard, `.nzb` files), a browser
   extension, watched folders, subscriptions to channels and feeds, and a REST API.
 - **Post-processing that finishes the job.** PAR2 repair, checksum verification, unpacking,
@@ -61,6 +61,7 @@ and the [plugin pages](overview).
 ## All pages
 
 **Getting started** — [Installation](installation) ·
+[Building from source](building-from-source) ·
 [First run](first-run) · [Your first download](first-download) ·
 [The interface](the-interface)
 
@@ -69,7 +70,7 @@ and the [plugin pages](overview).
 [Usenet and NZB](usenet) · [BitTorrent](torrents) ·
 [Video and audio downloads](media-downloads) · [Image galleries](galleries) ·
 [Livestream recording](livestreams) · [FTP, SFTP and WebDAV](remote-transfers) ·
-[Subscriptions](subscriptions) · [Remote jobs](remote-jobs) ·
+[Object storage](object-storage) · [Subscriptions](subscriptions) · [Remote jobs](remote-jobs) ·
 [Storage, categories and rules](storage-categories-and-rules) ·
 [Watched folders](hotfolders) · [Post-processing](post-processing) ·
 [Bandwidth and power](bandwidth-and-power) · [Notifications](notifications) ·
@@ -83,13 +84,15 @@ and the [plugin pages](overview).
 [Automation tool compatibility](automation-tool-compatibility)
 
 **Operating** — [Docker and NAS](docker-and-nas) ·
-[Reverse proxy](reverse-proxy) ·
+[Synology NAS](synology) · [Reverse proxy](reverse-proxy) ·
 [Accounts, sessions and permissions](accounts-sessions-and-permissions) ·
 [External tools](external-tools) · [Backup and restore](backup-and-restore) ·
+[Updates](updates) ·
 [Security and privacy](security-and-privacy) ·
 [Diagnostics and maintenance](diagnostics-and-maintenance) ·
 [Troubleshooting](troubleshooting) ·
-[Defaults and limits](defaults-and-limits)
+[Defaults and limits](defaults-and-limits) ·
+[Support matrix](support-matrix)
 
 **Plugins** — [Overview](overview) ·
 [Installing and trust](installing-and-trust) ·

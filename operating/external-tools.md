@@ -4,9 +4,8 @@ rDownloader runs a handful of programs it does not ship. `yt-dlp`, `gallery-dl`,
 `ffmpeg` and `ffprobe` do the work for media, galleries and recordings; `unrar`, `7z` and `rclone`
 do the work after it; `apprise` delivers [Apprise notifications](notifications#apprise).
 
-Their versions move on their own schedule, which means an installation can be perfectly configured
-and still fail because the binary on disk predates something rDownloader asks it to do. So the
-versions are checked.
+Their versions move on their own schedule, so a binary on disk can be too old for what rDownloader
+asks of it. The versions are therefore checked.
 
 ## Where a tool is looked up
 
@@ -38,8 +37,6 @@ covers RAR5, and Debian's `unrar-free` cannot read it. A newer binary can still 
 
 ## The four verdicts
 
-A verdict is not a boolean, because the four answers call for different actions.
-
 | Verdict | Meaning | Effect |
 | --- | --- | --- |
 | `supported` | At or above the floor and not on a known-bad list | Nothing |
@@ -47,11 +44,9 @@ A verdict is not a boolean, because the four answers call for different actions.
 | `known_bad` | A specific release listed as broken | Blocks the named capabilities |
 | `unknown` | The version could not be read, or no rule covers the tool | **Never blocks** |
 
-`unknown` is the important one. *"We could not read the version"* is not evidence of a fault:
-FFmpeg git builds print `N-113522-g8b0a3d5c`, which carries no number to compare, and a build like
-that is usually **newer** than every release rather than older. Treating an unreadable version as
-an old one would turn every unusual build into a broken installation — so it warns and gates
-nothing.
+An unreadable version is not a fault: FFmpeg git builds print `N-113522-g8b0a3d5c`, which
+carries no number to compare and is usually **newer** than every release. So `unknown` warns and
+gates nothing.
 
 ## What a verdict costs
 
@@ -67,13 +62,12 @@ queue, torrents and everything else keep running.
 | `gallery_download` | Downloading an image gallery | `gallery-dl` |
 | `stream_recording` | Recording a live stream | `streamlink` |
 
-A blocked job fails with the stable code `media.tool_incompatible`, carrying the tool, the version,
-the minimum and the capability as parameters — so the interface can say which capability was lost,
-in your language.
+A blocked job fails with `media.tool_incompatible`, naming the tool, its version, the minimum and
+the capability that was lost.
 
 ## The floors
 
-Each floor is the **oldest version this project tests against**, not a guess at where a tool broke.
+Each floor is the **oldest version rDownloader accepts**: below it a tool lacks something rDownloader relies on or has a known security problem. Which versions are actually exercised is in the [support matrix](support-matrix).
 
 | Tool | Minimum | Known bad | Capabilities gated |
 | --- | --- | --- | --- |
@@ -83,15 +77,12 @@ Each floor is the **oldest version this project tests against**, not a guess at 
 | `ffmpeg` | 4.4 | — | `media_merge`, `audio_extraction` |
 | `ffprobe` | 4.4 | — | `media_merge`, `audio_extraction` |
 
-`rclone` and `apprise` carry no rule — no capability is derived from their version, and their
-own failures are already reported by the tools themselves. `par2` is absent entirely: repair runs
-in-process, with no binary to check.
+`rclone` and `apprise` carry no rule; their own failures are reported by the tools themselves.
+PAR2 repair runs inside rDownloader, with no binary to check.
 
-**Nothing is shipped as known bad.** Withdrawing a specific release is a statement about the world
-*after* this build was made, so it belongs in the signed manifest rather than frozen into a binary.
-The mechanism is there and tested; the shipped list is empty on purpose.
-
-Rules that cannot be read fall back to the ones compiled into the release.
+**No release is listed as known bad.** Such a listing would arrive with the signed manifest (see
+[Overriding a rule](#overriding-a-rule)). Rules that cannot be read fall back to the ones built
+into the release.
 
 ### The archive tools' security floor
 
@@ -100,8 +91,7 @@ Rules that cannot be read fall back to the ones compiled into the release.
 | `unrar` (also the full `rar`) | **6.12** | Older versions let a link inside the archive write outside the destination (CVE-2022-30333) |
 | `7z` (7-Zip, p7zip) | **25.00** | The same through symbolic links (CVE-2025-11001, CVE-2025-11002); p7zip 16.02, the last p7zip, is far below |
 
-These two floors are about safety, not features, and they behave differently from the table
-above:
+These two floors are about safety, not features, and behave differently from the table above:
 
 - **A tool below the floor is not started.** The archive set fails with `extract.tool_outdated`,
   naming the tool, the version found and the minimum, and the RAR integrity test is skipped.
@@ -110,9 +100,8 @@ above:
   and `tool_compatibility_overrides` cannot name either tool.
 - **An unreadable version still extracts.** A renamed or wrapped binary whose version cannot be
   read is `unknown` like everywhere else here: extraction runs and a warning goes to the log.
-- **The version is read from the banner.** Neither tool has a version flag; both are started
-  without arguments and the first line they print (`UNRAR 7.01 freeware`,
-  `7-Zip (z) 25.01 (x64)`) is read.
+- **The version is read from the first line the tool prints** when started without arguments
+  (`UNRAR 7.01 freeware`, `7-Zip (z) 25.01 (x64)`).
 
 A tool below its floor is replaced, not configured around: point **External RAR tool** under
 **Settings → Post-processing & delivery** at a current `unrar`, drop a current 7-Zip into the
@@ -129,10 +118,9 @@ does not know the `-op` switch the destination is passed in.
 How it works:
 
 - Every build comes from a **signed manifest** with its SHA-256, checked before it is activated.
-- It lands in `<data>/tools/<name>/<version>/`, and an `active.json` pointer says which version is
-  current.
+- It lands in `<data>/tools/<name>/<version>/`.
 - **Activating one takes effect for the next job**; a download already running keeps the version
-  it started with, held by a lease.
+  it started with.
 - **A tool path you configured yourself still wins** over anything managed.
 - Rollback re-points at a version already in the store.
 - **An install from an archive checks that the program is there** under the name this platform
@@ -150,40 +138,31 @@ How it works:
 The version of each is the one the signed manifest names; [`rdownloader doctor`](#checking-what-you-have)
 shows the one in use.
 
-**macOS has no managed versions at all.** The manifest carries no macOS entry, so every tool there
-resolves through the vendor folders or `PATH`, exactly as it would with managing switched off.
+**macOS has no managed versions.** Every tool there resolves through the vendor folders or `PATH`.
 
 FFmpeg comes from **BtbN's builds** — a third party, because the FFmpeg project publishes no
-binaries itself. They are the builds FFmpeg's own download page points Windows and Linux users to,
-are reproducible from a public workflow, and are pinned by hash to an **immutable dated release**
-rather than to a `latest` tag that gets re-uploaded on every rebuild.
+binaries itself; FFmpeg's own download page points to them. They are pinned by hash to an
+immutable dated release.
 
 ### What is not managed, and why
 
-`gallery-dl` and `streamlink` are still managed tool *names* — the store would hold them — but the
-manifest offers no build, so they resolve through the vendor folders and `PATH` exactly as before.
+The manifest offers no build of `gallery-dl` or `streamlink`, so they resolve through the vendor
+folders and `PATH`; both are fully supported when installed that way.
 
-- **gallery-dl** publishes to PyPI, not as release assets. There is no per-platform binary to pin
-  a hash against.
-- **Streamlink** publishes no standalone Linux binary at all, and its Windows bundle is a
-  2,471-entry ZIP carrying a complete Python runtime. Managing it needs structure-preserving
-  extraction, which is separate work rather than a manifest entry.
-
-Neither is a defect in the tools. Both are fully supported when installed by other means; only the
-*managed* half is absent.
+- **gallery-dl** publishes to PyPI, not as per-platform binaries to pin a hash against.
+- **Streamlink** publishes no standalone Linux binary, and its Windows bundle is a complete Python
+  runtime.
 
 ## Overriding a rule
 
-The rule set travels in the same signed manifest as the builds, so a rule can be corrected without
-a new release. The rule set in force degrades to the one compiled into the release on any error,
-and the manifest URL is a setting: empty means the built-in manifest, which works with no network
-at all.
+The rules travel in the same signed manifest as the builds, so a rule can be corrected without a
+new release; on any error the rules built into the release apply. The manifest URL is a setting:
+empty means the built-in manifest, which needs no network.
 
 When a verdict is wrong for your installation, **Settings → Tools → Override compatibility rules**
-takes the tools whose verdict should be reported but not enforced. The warning stays, the badge
-stays, and only the block goes. Every evaluation that skipped a block is written to the log, so an
-override is visible afterwards and not only at the moment it was set. A tool with no rule behind it
-is refused when the settings are saved, because storing it would look like it did something.
+takes the tools whose verdict should be reported but not enforced. The warning and the badge stay;
+only the block goes, and every skipped block is written to the log. A tool with no rule behind it
+is refused when the settings are saved.
 
 ## Checking what you have
 
@@ -197,22 +176,8 @@ one. The same information is on **Settings → Tools** and in a diagnostic bundl
 
 ## What has actually been verified
 
-Read the limits of the matrix above before treating a floor as a guarantee:
-
-- Reading a tool's version — a release, a pre-release, a nightly, a distribution suffix, a git
-  description, garbage and empty output — is tested on every platform CI builds.
-- Starting a real process, its timeout and the cached answer, and an unsupported `yt-dlp` refusing
-  a media probe with the capability named, are tested on Linux and macOS, not on Windows.
-- **The Windows column is derived from how the lookup and the start are written**, not from a run
-  against every listed build. Where no test covers it, treat it as the intended behaviour.
-- The table of managed builds is checked against the signed manifest by a test, so the two cannot
-  drift apart.
-- Unpacking a downloaded build is tested against archives the tests build themselves, including
-  a member path that tries to climb out of its folder, a member under the other platform's program
-  name, and a corrupt or truncated archive.
-- **No managed install has been run against the live download addresses.** Their hashes and sizes
-  come from downloading each asset once and hashing it; the application doing that download itself
-  is tested against a local server only.
+A minimum is not a guarantee that a tool has been run: how each tool is tested, and what is not
+tested yet, is on the [support matrix](support-matrix#external-tools).
 
 ## Related pages
 
@@ -221,3 +186,4 @@ Read the limits of the matrix above before treating a floor as a guarantee:
 - [Post-processing](post-processing) — `unrar`, `7z`, `rclone`
 - [Diagnostics and maintenance](diagnostics-and-maintenance)
 - [Docker and NAS](docker-and-nas)
+- [Support matrix](support-matrix)

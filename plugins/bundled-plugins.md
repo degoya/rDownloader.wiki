@@ -10,34 +10,28 @@ assistant's [Your services](first-run#step-5--your-services) step, and
 - **A fresh installation** starts with the services that need no account or destination — link
   lists and folder crawlers, the account-less hosters (XFileSharing, MediaFire, KrakenFiles),
   metadata and post-processing — so it works before anybody opens the assistant.
-- **Your services** in the setup assistant installs the ones you tick. A service is every plugin
-  that belongs to it: MEGA is its downloads, its sign-in, its folders and its login check.
-- **Settings → Plugins → Available services** lists every bundled service that is not installed,
-  by category and with a search; **Install** adds it with one click. A plugin you removed shows up
-  here again rather than coming back on its own.
+- **Your services** in the setup assistant installs the ones you tick and removes an installed one
+  you untick; a service you removed is not installed again at a later start. A service is every
+  plugin that belongs to it: MEGA is its downloads, its sign-in, its folders and its login check.
+- **Settings → Plugins → Add → Available services** lists every bundled service that is not
+  installed, by category and with a search; **Install** adds it with one click. A plugin you removed
+  shows up here again rather than coming back on its own.
 - **An update never installs something new.** It brings newer versions of what is installed; a
   plugin that is new in the release is listed as available.
-- An installation that already had plugins when this arrived keeps exactly those.
-- To install every bundled plugin, as releases before 1.6 did, start the service with
-  `--install-all-bundled-plugins` (Docker: `RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS=true`).
+- To install every bundled plugin, start the service with `--install-all-bundled-plugins`
+  (Docker: `RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS=true`).
 
-A newly installed hoster, multihoster or sign-in plugin runs at once, and its provider appears in
-the accounts list at once. Other kinds of plugins, and updates of plugins that already run, take
-over from the next start of the service; the message after installing says which.
+When a newly installed plugin starts to run is described in
+[Installing and trust](installing-and-trust#review-before-installing).
 
-> **A new plugin version does not always mean new behaviour.** When the plugin interface library
-> the bundled plugins link changes, every plugin built with it gets a new patch version with no
-> change of its own, because an installation only takes a package newer than the one it has. An
-> existing installation updates them on its next start; nothing needs to be done.
-
-**No two bundled plugins can share an id** — a test fails if they do, because the loader keeps only
-the highest version per id and the other one would be skipped silently.
+> **A new plugin version does not always mean new behaviour.** When the shared library the bundled
+> plugins are built with changes, every one of them gets a new patch version with no change of its
+> own. It is installed at the next start; nothing needs to be done.
 
 ## Resolvers (27)
 
 Hoster, cloud-storage and multihoster resolvers. Each exists only as a plugin — nothing is
-compiled into the application as a fallback. The ones you chose are installed and kept up to date
-at startup before the service answers; everything else comes from a repository.
+compiled into the application as a fallback.
 
 | Plugin | Type | Does |
 | --- | --- | --- |
@@ -104,10 +98,9 @@ Sign an account in through the provider itself, instead of pasting an API key.
 | `torbox-auth` | Checks a pasted TorBox API key |
 | `mega-auth` | Signs a MEGA account in with its e-mail address and password; the application computes the values MEGA's sign-in needs, so the password never enters the plugin |
 
-All of them report a refusal under the code that fits it — consent refused, the code expired, an
-unreadable answer — and **repeat nothing the provider wrote**: an error value that is not
-code-shaped is dropped whole rather than filtered, because filtering keeps the digits of a leaked
-credential.
+All of them report a refusal with a stated reason — consent refused, the code expired, an
+unreadable answer — and **repeat nothing the provider wrote**, so a leaked credential in an error
+answer never reaches the interface or the log.
 
 ## OAuth providers (7)
 
@@ -157,9 +150,9 @@ become a file*. The bytes never leave the application, and the key never reaches
 ## Examples, not bundled
 
 Three example plugins — `example-oauth`, `example-stream-transform` and `example-transfer` — are
-in the repository's `plugins/` folder, where the contract tests use them, but do not ship: they do
-nothing useful for anybody. No transfer backend is bundled. The starting point for a plugin of
-your own is the scaffold of its type; see [Developing a plugin](developing-a-plugin).
+in the repository's `plugins/` folder but do not ship. No transfer backend is bundled. The starting
+point for a plugin of your own is the scaffold of its type; see
+[Developing a plugin](developing-a-plugin).
 
 ## Intake parsers (2)
 
@@ -167,8 +160,8 @@ Turn a file format the built-in scanner does not understand into LinkGrabber can
 
 | Plugin | Reads |
 | --- | --- |
-| `metalink-intake` | RFC 5854 `.meta4` and the older Metalink 3.0 `.metalink`, proposing each listed file with its name and size under its best-ranked HTTP mirror, since the LinkGrabber lists things to download rather than ways to download them. Every mirror, with priority, location and the whole-file and piece hashes, travels beside the link and becomes the download's sources — see [Metalink](download-queue#metalink-one-download-several-sources) |
-| `crawljob-intake` | JDownloader `.crawljob` files, turning `packageName` into a grouping hint. It reads **only** `text`, `packageName` and `filename`, because such a file is written for another application and may also say where to download to and what to run afterwards |
+| `metalink-intake` | RFC 5854 `.meta4` and Metalink 3.0 `.metalink`: each listed file with its name and size under its best-ranked HTTP mirror; every mirror and hash becomes one of the download's sources — see [Metalink](download-queue#metalink-one-download-several-sources) |
+| `crawljob-intake` | JDownloader `.crawljob` files, turning `packageName` into a grouping hint. It reads **only** `text`, `packageName` and `filename` — never a download folder or a command to run afterwards |
 
 ## Metadata enrichers (2)
 
@@ -202,8 +195,6 @@ globally or per category.
 | `md5-postprocess` | Verifies `.md5` sidecar files |
 | `rename-postprocess` | **Tidy file names** — replaces spaces with dots and collapses runs of separators. Leaves extensions and hidden files' leading dots alone, renames a file inside the folder it is in and never the folder, and reports *skipped* when a package is already tidy |
 
-The two checksum steps are one format each, so they can be updated and switched off separately.
-
 ## Upload destination (1)
 
 | Plugin | Does |
@@ -212,14 +203,6 @@ The two checksum steps are one format each, so they can be updated and switched 
 
 Set the post-processing upload target to `plugin:<plugin-id>/<destination>` to use it. See
 [Post-processing](post-processing).
-
-## Not plugins
-
-Fifteen directories beside these carry no manifest — the shared-code crates `common`, `guest`,
-`xfs-common`, `mega-common`, `dropbox-common`, `google-drive-common`, `onedrive-common`,
-`box-common`, `pcloud-common`, `putio-common`, `premiumize-common`, `seedr-common`,
-`mediafire-common` and `turbobit-common`, and `mega-login-probe`, a measuring tool. None of them
-is an installable package.
 
 ## Related pages
 

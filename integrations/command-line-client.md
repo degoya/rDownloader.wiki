@@ -3,8 +3,7 @@
 The `rdownloader` binary is not only the service. It can also drive a running service — the local
 one, or one on another machine — over the REST API.
 
-There is **no second code path that opens the database directly**: a running service already holds
-that file, and two writers would corrupt it.
+It never opens the database directly, so the service has to be running.
 
 ## Connecting
 
@@ -74,8 +73,7 @@ schedule and keeps a run history.
 
 ## Removals need `--yes`
 
-Every destructive command requires `--yes`. These commands end up in scripts, where a prompt
-either hangs forever or gets answered by accident.
+Every destructive command requires `--yes`; there is no interactive prompt.
 
 ## Output
 
@@ -93,8 +91,7 @@ scripting.
 | `4` | Credential rejected |
 | `5` | Not found |
 
-Distinct codes per failure class, so a script can tell "the server is down" from "the token is
-wrong" without parsing text.
+So a script can tell "the server is down" from "the token is wrong" without parsing text.
 
 ## The other subcommands
 

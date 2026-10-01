@@ -48,10 +48,12 @@
 - [Accounts, sessions and permissions](accounts-sessions-and-permissions)
 - [External tools](external-tools)
 - [Backup and restore](backup-and-restore)
+- [Updates](updates)
 - [Security and privacy](security-and-privacy)
 - [Diagnostics and maintenance](diagnostics-and-maintenance)
 - [Troubleshooting](troubleshooting)
 - [Defaults and limits](defaults-and-limits)
+- [Support matrix](support-matrix)
 
 **Plugins**
 

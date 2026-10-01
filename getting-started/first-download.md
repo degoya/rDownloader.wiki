@@ -1,9 +1,8 @@
 # Your first download
 
-This page walks one link all the way through: from pasting it, to the finished file on disk. It
-assumes you have completed the [setup wizard](first-run) and have at least one storage root.
-
-There are two ways in, and they behave differently on purpose.
+This page walks one link from pasting it to the finished file on disk. It assumes you have
+completed the [setup assistant](first-run) and have at least one storage root. There are two ways
+in.
 
 ## The short way — a direct link
 
@@ -88,8 +87,8 @@ after the last file arrives and is shown as its own progress on the package. See
   checkpoints, progress, the retry budget and the package's post-processing steps are discarded
   and the transfer begins from zero. A finished file is kept unless the confirmation explicitly
   asks for it to be deleted.
-- **Nothing starts at all.** Check the readiness card under **Settings → System**: a full storage
-  root, a switched-off service or a missing external tool is named there. See
+- **Nothing starts at all.** Check the readiness card under **Settings → System → Status**: a full
+  storage root, a switched-off service or a missing external tool is named there. See
   [Troubleshooting](troubleshooting).
 
 ## Getting links in without pasting

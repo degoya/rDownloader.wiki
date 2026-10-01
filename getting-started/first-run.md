@@ -9,7 +9,7 @@ You can reopen the assistant at any time; it is offered again from the **System*
 
 ## Step 1 — Password
 
-![Setup assistant, step 1 of 5: setting the administrator password, with the steps Password, Client, Storage, API & MCP and Accounts across the top](images/screenshots/01-setup-wizard-password.png)
+![Setup assistant, step 1 of 6: setting the administrator password, with the steps Password, Client, Storage, API & MCP, Your services and Accounts across the top](images/screenshots/01-setup-wizard-password.png)
 
 > *Set the local administrator password. The service stays bound to loopback by default.*
 
@@ -21,13 +21,13 @@ identities for scripts and assistants are handled by
 [API tokens](accounts-sessions-and-permissions), not by extra logins.
 
 On a machine you alone use, the login can be switched off later with **Disable admin login** under
-**Settings → General**. Switched off, it applies to **this computer only**: a request from this machine's loopback address
-that no proxy forwarded gets in without the password, and every other request — another computer
-in your network, a reverse proxy, a Docker port mapping — still has to sign in. In a container the
-login is therefore always required.
+**Settings → General**. This applies to **this computer only**: a request from this machine's
+loopback address that no proxy forwarded gets in without the password; every other request —
+another computer in your network, a reverse proxy, a Docker port mapping — still has to sign in.
+In a container the login is therefore always required.
 
 Change the password later under **Settings → General**. A second factor and passkeys are added
-under **Settings → Security**; see
+under **Settings → Security → Sign-in**; see
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
 ## Step 2 — Client
@@ -51,11 +51,11 @@ The browser extension takes the same token in its options page.
 
 **Pair the browser extension here if an account will need it.** Hoster accounts that take over
 your browser's sign-in — DDownload, for example — can only receive that session through the
-extension. The step lists the three steps (install the extension in the browser you are signed in
-to the hoster with, press **Pair** and copy the token, enter this server's address and the token
-in the extension options, **Test connection**, **Save**) and shows live whether an extension has
-reported in: *Browser extension connected*, or *No browser extension has reported in yet*,
-checked every few seconds. Without the extension, a username and password or an API key remain.
+extension. The step lists what to do (install the extension in the browser you are signed in to
+the hoster with, press **Pair** and copy the token, enter this server's address and the token in
+the extension options, **Test connection**, **Save**) and shows live whether an extension has
+reported in: *Browser extension connected*, or *No browser extension has reported in yet*.
+Without the extension, a username and password or an API key remain.
 
 You can always add links by hand instead, and you can pair a client later under
 **Settings → Desktop client**.
@@ -97,8 +97,8 @@ claude mcp add --transport http rdownloader http://127.0.0.1:8710/mcp \
   --header "Authorization: Bearer <TOKEN>"
 ```
 
-The token is shown once and stored only as a SHA-256 digest — if you lose it, revoke it and issue
-a new one. Skip this step unless you actually want an assistant driving the queue.
+The token is shown once — if you lose it, revoke it and issue a new one. Skip this step unless you
+actually want an assistant driving the queue.
 
 See [MCP server](mcp-server).
 
@@ -107,28 +107,39 @@ See [MCP server](mcp-server).
 > *Pick the services you use. Only their plugins are installed — everything else stays available
 > in Settings → Plugins, one click away.*
 
-rDownloader ships its hosters, multihosters, cloud drives, notification destinations and
-post-processing steps as plugins, and installs only the ones you use. This step lists them by
-service, filtered by category — **Hosters**, **Multihosters & debrid**, **Torrents & remote
+Hosters, multihosters, cloud drives, notification destinations and post-processing steps are
+plugins, and only the ones you use are installed. This step lists them by service, filtered by
+category — **Hosters**, **Multihosters & debrid**, **Torrents & remote
 jobs**, **Cloud drives & storage**, **Link lists & folders**, **Metadata**, **Notifications**,
 **Post-processing** — and searchable by name. A service is everything that belongs to it: ticking
 MEGA installs its downloads, its sign-in and its folders at once.
 
-- Services that need **no account** are ticked by default; a fresh installation already has them.
+- Services that need **no account** are already installed on a fresh installation, so links work
+  straight away. The step says so in an **Already installed** note above the list, and they stand
+  ticked.
 - A service marked **Needs an account or destination** does nothing until you add its account in
   the next step or its destination in the settings.
-- A service that is **installed** stays ticked here; removing one is done under
-  **Settings → Plugins**, which asks first.
+- **An installed service can be unticked.** Below the list the step counts what **Continue** will
+  remove, next to what it will install. You can also leave everything ticked and switch a service
+  off or remove it later under **Settings → Plugins → Installed**; when you run the wizard again
+  from the settings, the note carries **Open Settings → Plugins**, which closes the wizard and
+  opens that page.
 
-**Continue** installs what you ticked, with a progress bar, and opens the accounts step once every
-service has landed — so that step offers exactly what you chose. Hosters, multihosters and their
-sign-ins run at once, so an account you add there can be tested straight away. If something you
-chose runs only after a restart, the accounts step says so; its accounts can still be added right
-away. **Skip** installs nothing.
+**Continue** first removes what you unticked, then installs what you ticked. Removing asks once,
+*Remove services?*, naming each service: it goes with all of its plugins and stops running at the
+next start. **Cancel** there keeps you on the step with nothing changed. A service that an
+unfinished download still uses stays installed, and the step names it; the others are removed. A
+removed service is not installed again at a later start.
 
-Everything you did not choose stays under **Settings → Plugins → Available services**, where one
-click installs it later; a release that adds a new plugin lists it there too, instead of
-installing it unasked. See [Bundled plugins](bundled-plugins).
+Installing shows a progress bar. Then the accounts step opens and offers exactly what you chose;
+an account you add there can be tested straight away. If something you chose runs only
+after a restart, the accounts step says so; its accounts can still be added right away. **Skip**
+installs and removes nothing.
+
+Everything you did not choose, and everything you removed, stays under
+**Settings → Plugins → Add → Available services**, where one click installs it later; a release
+that adds a new plugin lists it there too, instead of installing it unasked. See
+[Bundled plugins](bundled-plugins).
 
 ## Step 6 — Accounts
 
@@ -156,9 +167,9 @@ again from the **System** settings page.
 
 ## What to check next
 
-The **System** settings page carries a readiness card that names what is still missing or
-misconfigured — an unmounted storage root, a missing external tool, an unpaired client. It is
-worth reading once before you queue anything large.
+The **Status** tab of the **System** settings page carries a readiness card that names what is still
+missing or misconfigured — an unmounted storage root, a missing external tool, an unpaired client.
+Read it once before you queue anything large.
 
 Reasonable next steps:
 

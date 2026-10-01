@@ -38,9 +38,8 @@ format has to be fetched to be read.
 Its `[extension]` section has `claims` empty, because the format is recognised from the text in
 `claims`, not from where it came from.
 
-Ask for exactly what you use. The install preview shows every grant to the person deciding
-whether to install the plugin, and a component importing an interface its manifest does not
-grant cannot be instantiated at all. Every capability is listed under
+Ask for exactly what you use: the install preview shows every grant, and a component importing
+an interface its manifest does not grant cannot be instantiated. Every capability is listed under
 [Capabilities](plugin-reference#capabilities).
 
 ## Step by step
@@ -56,15 +55,14 @@ rdownloader plugin new --type intake-mirrors --out ../mymirrors
 cd ../mymirrors
 ```
 
-`rdownloader plugin new` is part of the application. Without an installation, the packaging tool
-`rd-pack` — `cargo build --profile release-test -p rd-pack` in the checkout — takes the same
-arguments: `target/release-test/rd-pack plugin new --type intake-mirrors --out ../mymirrors`.
+Without an installation of rDownloader, the packaging tool `rd-pack` —
+`cargo build --profile release-test -p rd-pack` in the checkout — takes the same arguments:
+`target/release-test/rd-pack plugin new --type intake-mirrors --out ../mymirrors`.
 
 The directory name becomes the crate name and the plugin's slug (`--name` sets another). The
-scaffold gets a plugin id of its own, its own copy of the contract in `wit/rdownloader.wit` — so
-nothing about the build needs the checkout any more — and its own Ed25519 key pair:
-`plugin-signing.key`, whose public half is already in `manifest.toml`. Keep that file out of
-version control.
+scaffold gets its own plugin id, its own copy of the contract in `wit/rdownloader.wit` and its own
+Ed25519 key pair: `plugin-signing.key`, whose public half is already in `manifest.toml`. Keep that
+file out of version control.
 
 ### 2. Make it yours
 
@@ -76,7 +74,7 @@ version control.
 - `locales/en.json`: the English text of every failure code you report.
 
 Change `description` and `author` under `[metadata]`, and read the comment at the top of
-`src/lib.rs`: it states what the host promises this type, which is what shapes the code.
+`src/lib.rs`: it states what the host promises this type.
 
 ### 3. Test it
 
@@ -84,9 +82,8 @@ Change `description` and `author` under `[metadata]`, and read the comment at th
 cargo test
 ```
 
-Everything that can run without a WebAssembly toolchain lives outside the component — `src/guest.rs`,
-the translation into the contract's types, exists only on `wasm32` — so the unit tests run on your
-own machine straight away. Give every answer of your provider you read a test of its own.
+The unit tests need no WebAssembly toolchain: only `src/guest.rs` is `wasm32`-specific. Give every
+answer of your provider you read a test of its own.
 
 ### 4. Build the component
 
@@ -95,9 +92,8 @@ cargo component build --release --target wasm32-unknown-unknown
 ```
 
 This needs `cargo-component` 0.21.1 and the `wasm32-unknown-unknown` target. The plugin is built
-**without WASI**: a component that imports anything outside `rdownloader:plugin` — including a
-`wasi:` interface a dependency pulled in — is refused when it is packaged and again when it is
-installed. See [Building without WASI](developing-a-plugin#building-without-wasi).
+**without WASI**: a component importing anything outside `rdownloader:plugin` is refused — see
+[Building without WASI](developing-a-plugin#building-without-wasi).
 
 ### 5. Package and sign it
 
@@ -108,11 +104,11 @@ rdownloader plugin package --manifest manifest.toml \
 rdownloader plugin conformance mymirrors.rdplug --json
 ```
 
-The package is signed with your key, and `conformance` answers whether this application would run
-it — it has to be clean before you publish. For a key that outlives the scaffold,
-`rdownloader plugin keygen --role plugin --output ./keys` writes a pair: the Base64 in the `.pub`
-file goes into `public_key`, and `key_id` gets a name of your own. `--key` may be left out when
-`RDOWNLOADER_PLUGIN_SIGNING_KEY` holds the private key's PEM text, which is how CI signs. Details:
+`conformance` answers whether this application would run the package; it has to be clean before
+you publish. For a key that outlives the scaffold, `rdownloader plugin keygen --role plugin
+--output ./keys` writes a pair: the Base64 in the `.pub` file goes into `public_key`, and `key_id`
+gets a name of your own. In CI, `RDOWNLOADER_PLUGIN_SIGNING_KEY` holding the private key's PEM
+text replaces `--key`. Details:
 [Packaging, signing and distribution](packaging-signing-and-distribution).
 
 ### 6. Install and trust it
@@ -120,11 +116,11 @@ file goes into `public_key`, and `key_id` gets a name of your own. `--key` may b
 For a first try without signing, package with `--development` instead of `--key` and start
 `rdownloader serve --plugin-development-mode`, the only mode that accepts an unsigned package.
 
-A signed package is installed under **Settings → Plugins** as an upload, or with
+Install a signed package under **Settings → Plugins → Add** as an upload, or with
 `rdownloader plugin install mymirrors.rdplug --root data/plugins`. **Review before installing** shows
-every permission it asks for and the key it is signed with; the first package signed with a key
-this installation has not seen asks to trust that key — compare its fingerprint. The plugin becomes
-active after the next restart; see [Installing and trust](installing-and-trust).
+every permission and the signing key; a key this installation has not seen asks to be trusted —
+compare its fingerprint. The message after installing says whether the plugin runs at once or
+after the next restart; see [Installing and trust](installing-and-trust).
 
 Paste a mirror list into the LinkGrabber and queue a file: the transfer shows how many sources it
 fetches from.
@@ -132,12 +128,11 @@ fetches from.
 ### 7. Publish it
 
 Publish the `.rdplug` together with your key's fingerprint, or — so that people get your new
-versions under **Updates** — in a plugin repository of your own: a signed index beside your
-packages, built with `rdownloader plugin index build` and a key of the `repository` role, which
-people add with its address and your repository public key. A repository only delivers: every
-package in it still needs your plugin key, approved by the person installing it. How to build and
-sign the index is in [A repository index](packaging-signing-and-distribution#a-repository-index);
-keeping it running is [Running a plugin repository](running-a-plugin-repository).
+versions under **Updates** — in a plugin repository of your own: a signed index built with
+`rdownloader plugin index build` and a `repository`-role key. A repository only delivers: every
+package in it still needs your plugin key, approved by the person installing it. See
+[A repository index](packaging-signing-and-distribution#a-repository-index) and
+[Running a plugin repository](running-a-plugin-repository).
 
 The SDK's reusable CI workflow,
 [`sdk/ci/plugin.yml`](https://github.com/degoya/rDownloader/blob/main/sdk/ci/plugin.yml), builds,

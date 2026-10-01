@@ -36,23 +36,21 @@ is `+Unpack`.
 8. **User script**
 9. **Upload** — to an rclone remote, a plugin destination or an object storage bucket
 
-Every step is persisted with its own history, and an interrupted pipeline resumes after a restart
-rather than starting over. Each step records a stable reason rather than a sentence, so what went
-wrong is shown in the language of the interface; the tool's own words travel beside it as detail.
+Every step keeps its own history, and an interrupted pipeline resumes after a restart rather than
+starting over. What went wrong is shown in the language of the interface, with the tool's own
+output beside it as detail.
 
 ## Verification
 
 ### PAR2
 
-For Usenet packages. A main index that cannot be parsed sends verification on to the next member
-of the same set — every `.vol` volume carries the same file descriptions — before the package is
-treated as unrepairable. (SABnzbd calls this `promote_par2`.)
+For Usenet packages. If the main index cannot be parsed, verification uses one of the `.vol`
+volumes of the same set instead before the package is treated as unrepairable (SABnzbd's
+`promote_par2`). PAR2 files are detected by **content**, not only by extension.
 
-PAR2 files are detected by **content**, not only by extension.
-
-**A PAR2 set repairs only inside its own package.** The file names in a set come from whoever
-posted it. A set that names an absolute path or a `../` outside the package folder is treated as
-unreadable: it repairs nothing and writes nothing — the rule ZIP members and SFV entries follow too.
+**A PAR2 set repairs only inside its own package.** A set that names an absolute path or a `../`
+outside the package folder is treated as unreadable and writes nothing — as are such ZIP members
+and SFV entries.
 
 ### SFV
 
@@ -74,12 +72,12 @@ than as damage.
 ### What a failed verification blocks
 
 **"Post-process only verified packages"** (SABnzbd's `safe_postproc`) is **on by default** and
-overridable per category. It is the single place where a failed PAR2, SFV or RAR check decides
-whether unpacking, cleanup and plugin steps run at all. Switched off, they run anyway.
+overridable per category. With it on, a failed PAR2, SFV or RAR check stops unpacking, cleanup and
+plugin steps; switched off, they run anyway.
 
 **"Post-process anyway"** is a per-package action that runs the pipeline once despite a failed
-verification, without changing the setting. It is the answer to a damaged recovery set sitting
-beside perfectly intact archives, a combination that would otherwise lock a package away.
+verification, without changing the setting — for example for a damaged recovery set beside intact
+archives.
 
 The failed step stays on the record either way, and a user script still receives status `3`.
 
@@ -102,56 +100,40 @@ Attempted in this order:
 3. The configurable **password list** (`data/passwords.txt` by default).
 4. `{{password}}` in the NZB file name.
 
-The Newznab flag stays a flag: stored as a password it would make every unpack start with a wrong
-one. The `{{secret}}` marker never reaches the package name, so the password does not stand in
-plain text in the LinkGrabber and the queue. A package password survives its own leading or
-trailing whitespace: the trimmed form is tried as a second candidate, and the password list is the
-one place that trims.
+The `{{secret}}` marker is removed from the package name, so the password does not show in the
+LinkGrabber and the queue. A package password with leading or trailing whitespace is tried as
+typed and then trimmed; entries in the password list are always trimmed.
 
 ### When unpacking fails
 
-**A failure says what failed.** The verdict follows the unpacker's exit code, not a search for the
-word "password" in its output, so a checksum error, a truncated volume and a rejected command line
-are not all reported as "wrong password". Where the exit code genuinely cannot decide,
-the message says **"wrong password or damaged data"** rather than picking one, and damaged data
-stops the pointless retry through the rest of the password list.
+**A failure says what failed.** A checksum error, a truncated volume and a rejected command line
+are not reported as "wrong password". Where the unpacker's exit code cannot decide, the message
+says **"wrong password or damaged data"**, and damaged data stops the retry through the rest of
+the password list. A destination that refuses the file has its own reason; no password changes it.
 
-A destination that refuses the file has its own reason too, which is not a password problem and no
-further password will change it.
+If an archive opens by hand but not in the service:
 
-Two smaller things worth knowing if an archive opens by hand but not in the service:
-
-- The service sets its own character encoding explicitly before either unpacker starts. A
-  service started without one runs under a locale in which the same password bytes become
-  different characters — which is exactly the shape of "it works when I unpack it myself".
-- The configured `unrar` executable is checked against the tool actually selected before anything
-  runs, because unrar's own syntax sent to 7-Zip makes `-p-` mean *the password is a hyphen* and
-  produces a wrong-password verdict for a correct password.
-- **On Windows, 7-Zip cannot receive a password containing a `"`.** Such a password is not tried:
-  that attempt fails with *The password contains a quotation mark (")* and the next candidate
-  is tried. Every other character reaches 7-Zip exactly as written, never as extra switches.
+- **On Windows, 7-Zip cannot receive a password containing a `"`.** That candidate fails with
+  *The password contains a quotation mark (")* and the next one is tried. `unrar` takes such a
+  password as typed.
+- The configured `unrar` executable must really be `unrar`: 7-Zip reads unrar's password switch
+  differently and would report a correct password as wrong. The service checks this before it
+  runs.
 
 **Every run of `unrar` or `7z` is written to the log** with the tool, its arguments and its exit
 code, so a failure can be read back exactly as it was called. The password appears as `-p***`,
 never in clear.
 
-**An `unrar` older than 6.12 or a 7-Zip older than 25.00 is not started.** Both let a link inside
-the archive write outside the destination before rDownloader can look at the result, so the set
-fails with `extract.tool_outdated`, naming the tool, its version and the minimum. Nothing lifts
-this floor; replace the tool — see [External tools](external-tools#the-archive-tools-security-floor).
+**An `unrar` older than 6.12 or a 7-Zip older than 25.00 is not started**, because both let a link
+inside the archive write outside the destination. The set fails with `extract.tool_outdated`,
+naming the tool, its version and the minimum. Nothing lifts this floor; replace the tool — see
+[External tools](external-tools#the-archive-tools-security-floor).
 
-**RAR archives unpack under Windows into a folder whose path contains a space.** The destination
-travels as `unrar`'s `-op` switch. A password containing `"` also reaches `unrar` under Windows
-exactly as typed.
+**Every unpacked file must have exactly one name.** An archive that unpacks a hard link to a file
+outside the extraction folder fails before anything is moved into the package folder (Linux and
+macOS; Windows does not report the number of names a file has).
 
-**Every unpacked file must have exactly one name.** A hard link inside the extraction folder to a
-file outside it would look like a file of the package while naming, say, a key in the home
-directory; such an unpack fails before anything is moved into the package folder. This check runs
-on Linux and macOS; Windows does not report the number of names a file has.
-
-Long release names do not push a Windows path past its limit before extraction has contributed
-anything, and an archive bomb is stopped **while** it unpacks rather than after the disk is
-already full.
+An archive bomb is stopped **while** it unpacks, not after the disk is full.
 
 ### Safety limits
 
@@ -199,16 +181,15 @@ every plugin step sees the files inside these folders — see [Upload](#upload).
 ## Deleting the PAR2 recovery set
 
 Optional, **off by default**, switchable globally and per category. It runs **after unpacking**,
-not after the repair — deliberately: PAR2 verification comes first, so discarding the data at
-repair time would leave a package whose extraction then failed with nothing to repair from.
-
-A "set" is the main index plus its volume siblings, matched on the shared stem, so a second
-release in the same folder keeps its own.
+so a failed extraction still has its recovery data. Only the set sharing the archive's stem is
+deleted; a second release in the same folder keeps its own.
 
 ## Cleanup
 
 A configurable list of file extensions to remove, plus optional removal of small **sample** files
-(threshold 300 MiB by default). Both are inheritable per category.
+(threshold 300 MiB by default). A folder the cleanup leaves empty, such as a `Sample` folder, is
+removed with it; a folder that still holds anything, and the package folder itself, stay. Both
+settings are inheritable per category.
 
 ## User scripts
 
@@ -220,9 +201,9 @@ They are executed **without a shell**:
 - **Unix** — executable files, `.sh`, `.py`
 - **Windows** — `.bat`, `.cmd`, `.ps1`, `.py`, `.exe`
 
-A `.bat` or `.cmd` script is started as itself, so every argument is escaped for `cmd.exe`; an
-argument that cannot be escaped safely — a package name, say — is not handed over altered — the step fails with
-`script.batch_arguments_refused` and the script does not start.
+For a `.bat` or `.cmd` script every argument is escaped for `cmd.exe`; if an argument — a package
+name, say — cannot be escaped safely, the step fails with `script.batch_arguments_refused` and the
+script does not start.
 
 ### Arguments (SABnzbd-compatible, positional)
 
@@ -292,16 +273,14 @@ the package to an S3-compatible bucket, an Azure container or a Google Cloud Sto
 parts that continue after a restart. *Use an object storage profile* next to the upload target
 fills it in. See [Object storage](object-storage).
 
-**Every route uploads the whole package, folders included.** rclone copies the package folder; a
-storage plugin and object storage are given every file in it, folders walked, under its path
-relative to the package, so `Film/film.mkv` arrives as `<prefix>/<package>/Film/film.mkv` and the
-WebDAV destination creates the folders it needs. Symbolic links are not followed. Under **Move**,
-each file is deleted only once the destination has confirmed it, and a folder only once that has
-emptied it; the package folder itself stays.
+**Every route uploads the whole package, folders included**, under its path relative to the
+package: `Film/film.mkv` arrives as `<prefix>/<package>/Film/film.mkv`. Symbolic links are not
+followed. Under **Move**, each file is deleted only once the destination has confirmed it, and a
+folder once it is empty; the package folder itself stays.
 
 Every route keeps the [upload limit](bandwidth-and-power#uploads). Storage plugins and object
-storage follow a bandwidth profile switch while they upload; rclone is given the rate in force when
-it starts as `--bwlimit` and keeps it for that run.
+storage follow a bandwidth profile switch while they upload; rclone keeps the rate in force when it
+starts for the whole run.
 
 A failed upload fails the package.
 
@@ -319,8 +298,8 @@ archive](#a-folder-per-archive), and a file it renames keeps its folder: the tid
 
 - The **post-processing queue** is visible in the Downloads view, with live progress per package.
 - **Manual extraction** of completed packages and archives is available at any time.
-- **Downloads can be paused while post-processing runs** — on by default
-  (`pause_during_postprocess`), so a repair is not competing with the queue for disk throughput.
+- **Pause downloads during post-processing** — on by default, so a repair does not compete with
+  the queue for disk throughput.
 - [Quiet hours](bandwidth-and-power) postpone repair, unpacking and uploads without touching
   downloads.
 

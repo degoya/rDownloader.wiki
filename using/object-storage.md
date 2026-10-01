@@ -1,7 +1,7 @@
 # Object storage
 
-rDownloader downloads from three kinds of object storage and uploads finished packages to them.
-No external client is involved.
+rDownloader downloads from three kinds of object storage and uploads finished packages to them,
+without an external client.
 
 - **Amazon S3 and S3-compatible services** — MinIO, Ceph, Garage, Wasabi, Backblaze B2,
   Cloudflare R2 and others.
@@ -33,7 +33,7 @@ be switched off without deleting it.
 
 Bucket and container names follow each service's own rules and are checked when you save. TLS
 certificates are always validated, against the system's roots plus the custom CA under
-**Settings → Network**; the global proxy applies as it does for HTTP.
+**Settings → Network → Proxies & TLS**; the global proxy applies as it does for HTTP.
 
 ### Credentials
 
@@ -88,15 +88,13 @@ refused with a message that says which.
 Names the service would refuse — an IP address or a port in particular — and keys with empty, `.`
 or `..` segments are refused before anything is requested.
 
-**Resume is guarded by the object's version.** The first attempt records the object's `ETag` and,
-where the service has one, its version — on Google Cloud Storage the object's generation; a resume
-asks for the missing range only if the object is still the same. An object that was replaced in
-between refuses the resume — *The object changed on the server; the partial download was kept* —
+**Resume is guarded by the object's version.** A resume asks for the missing range only if the
+object is still the same. An object that was replaced in between refuses the resume — *The object changed on the server; the partial download was kept* —
 instead of appending new bytes to old ones. A change to the object's metadata alone does not count.
 
 **Throttling is waited out.** When the service throttles the requests or a quota is used up, the
 download fails as *The object storage throttles the requests or the quota is exhausted; it is tried
-again later* and is retried later.
+again later*.
 
 ## Uploading finished packages
 

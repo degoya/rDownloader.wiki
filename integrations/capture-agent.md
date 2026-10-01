@@ -21,10 +21,9 @@ client** (or during the [setup wizard](first-run)). It is shown exactly once.
 rdownloader-capture configure --token-stdin
 ```
 
-`--token-stdin` reads the token from standard input and is **the documented way**: an argument is
-readable by every local user through `ps` or the task manager, and a shell writes it to its
-history besides. `--token <TOKEN>` still works and is what the pairing card's copyable command
-uses, but prefer the former where you can.
+`--token-stdin` reads the token from standard input and is **the recommended way**: an argument is
+readable by every local user through `ps` or the task manager and lands in the shell history.
+`--token <TOKEN>` works too and is what the pairing card's copyable command uses.
 
 For a remote service, name it too:
 
@@ -32,15 +31,13 @@ For a remote service, name it too:
 rdownloader-capture configure --service https://nas.example --token-stdin
 ```
 
-**A non-loopback address must be `https`.** The capture token is a long-lived bearer credential
-that rides on every poll and for the whole life of the event stream, so pairing over plain HTTP to
-another machine is refused unless you pass `--allow-insecure-service` and accept that. A pairing
-made before this rule existed keeps working, and the agent names the address in a warning on every
-start until it is paired again over `https`.
+**A non-loopback address must be `https`.** The capture token is a long-lived credential sent with
+every request, so pairing over plain HTTP to another machine is refused unless you pass
+`--allow-insecure-service`. An existing plain-HTTP pairing to another machine is named in a warning
+on every start until it is paired again over `https`.
 
 The token is stored in the operating-system keyring, with a user-private `0600` file fallback on
-Unix, and a successful pairing leaves no older copy of the token behind. The service address goes
-into `capture.json` in the per-user configuration directory, written atomically.
+Unix. The service address goes into `capture.json` in the per-user configuration directory.
 
 **A capture token is not an API token.** It may push links into the LinkGrabber and read one
 narrow event stream — nothing else. It cannot read download paths, change settings, or reach the
@@ -67,9 +64,8 @@ service; pass `capture` to start only the agent.
 
 ### With Homebrew
 
-Installed through [Homebrew](installation#homebrew-and-scoop), the agent's
-login start is a formula of its own — Homebrew gives each formula one service, and the
-`rdownloader` formula's is the service:
+Installed through [Homebrew](installation#homebrew-scoop-and-winget), the agent's
+login start is a formula of its own:
 
 ```bash
 brew install degoya/rdownloader/rdownloader-capture
@@ -81,8 +77,8 @@ It runs the `rdownloader-capture` of the `rdownloader` formula, so `brew upgrade
 current. On macOS it is a LaunchAgent in your login session, so the tray icon appears; the tray's
 **Quit** stays quit until the next login or `brew services restart rdownloader-capture`, while a
 failure restarts it. The log is `$(brew --prefix)/var/log/rdownloader-capture.log`. Use this
-instead of `rdownloader-capture autostart install`, which would register the path of the
-installed version and start a second agent that finds port 9666 taken.
+instead of `rdownloader-capture autostart install`, which would start a second agent that finds
+port 9666 taken.
 
 ## What it captures
 
@@ -93,25 +89,19 @@ The agent serves a JDownloader-compatible Click'n'Load endpoint on **`127.0.0.1:
 would with JDownloader running.
 
 If port 9666 is already taken — a second capture agent from autostart, or JDownloader itself —
-the agent reports it and exits with code `11`. There is nothing to fix beyond deciding which
-program should have the port. A bind that only half succeeded, one address out of two, is reported
-rather than counted as success.
+the agent reports it and exits with code `11`; decide which program should have the port. A bind
+to only one of the two addresses is reported, not counted as success.
 
 **Loopback is not a boundary against a browser**: every page open in your browser can reach
 `127.0.0.1:9666`. So the port decides per route who may call it.
 
-- The JDownloader-compatible `/flash*` routes keep the permissive cross-origin headers, as a named
-  exception — a hoster's page calls them from its own origin, and those pages are the whole point
-  of the mechanism.
-- rDownloader's own NZB route carries no cross-origin headers at all and refuses any request that
-  arrives with an `Origin` or a `Referer`. Its only caller is the agent's own `open` subcommand,
-  which sends neither.
-- A refusal answers with a **stable code** — not with prose, and not with the detail, which stays
-  in the log. The answer never says why a payload failed to decrypt, because that would
-  be an oracle against the key.
-- Each route carries its own size limit, enforced **before** the body is decoded rather than after.
-- There is no Flash cross-domain policy file, and preflights are registered per route instead of
-  being answered for every path that does not exist.
+- The JDownloader-compatible `/flash*` routes allow cross-origin calls, because a hoster's page
+  calls them from its own origin.
+- rDownloader's own NZB route allows no cross-origin calls and refuses any request that carries an
+  `Origin` or a `Referer`; its only caller is the agent's own `open` subcommand.
+- A refusal answers with a **stable code**; the detail stays in the log. The answer never says why
+  a payload failed to decrypt.
+- Each route has its own size limit, enforced before the body is decoded.
 
 ### The clipboard
 
@@ -132,9 +122,8 @@ Double-clicking an `.nzb` file then imports it. The command also adds an **"Impo
 rDownloader"** entry to the right-click menu, regardless of which application is the default
 handler:
 
-- **Windows 11** — a classic verb, so it appears under **Show more options** (<kbd>Shift</kbd> +
-  <kbd>F10</kbd>) rather than at the top level. Top-level placement needs a signed
-  `IExplorerCommand` handler, which is out of scope.
+- **Windows 11** — it appears under **Show more options** (<kbd>Shift</kbd> + <kbd>F10</kbd>),
+  not at the top level.
 - **Linux** — the `.nzb` MIME handler is installed through the freedesktop tools and appears in
   file managers' **Open With** list.
 - **macOS** — there is no Finder context-menu item. Use **Open With** and pick
@@ -160,28 +149,22 @@ Two forms are accepted:
 | `rdownloader://add?url=<link>` | Adds one link. Repeatable; magnets allowed. `urls=` takes a newline-separated list. |
 | `rdownloader://open?path=<absolute path>` | Imports a local `.nzb` |
 
-Everything else is refused, and that refusal is the design. A scheme handler is reachable from any
-web page, so the parser is an **allowlist**:
+A scheme handler is reachable from any web page, so everything else is refused:
 
 - no `file:`, `javascript:` or `data:` links,
 - no relative paths, no `..` and no network share,
-- **no `.torrent`** — the import path uploads the content as an NZB, so such an address parsed
-  cleanly and then broke. It is refused up front until there is a torrent import with its own
-  acceptance,
+- **no `.torrent`** with `open` — only `.nzb` files are imported this way,
 - at most 50 links and 8,192 characters.
 
 What it accepts goes into the same LinkGrabber review the clipboard and the file association use.
-No new way into the service is opened.
 
-**macOS is not supported.** A URL scheme there is claimed through `CFBundleURLTypes` in an
-application bundle, which a bare executable cannot do. `scheme install` says so rather than
-appearing to succeed.
+**macOS is not supported** — a bare executable cannot claim a URL scheme there; `scheme install`
+says so.
 
 ## What it does not do
 
-**It does not answer widget captchas.** Turnstile refuses an embedded browser window, so the agent
-opens none for reCAPTCHA, hCaptcha or Turnstile. Answering one by hand goes through the
-[browser extension](browser-extension), in the browser you already use.
+**It does not answer widget captchas** (reCAPTCHA, hCaptcha, Turnstile); answering one by hand goes
+through the [browser extension](browser-extension#widget-captchas).
 
 ## Tray icon and notifications
 
@@ -193,28 +176,19 @@ agent keeps running headless.
 
 `--no-tray` (or `RDOWNLOADER_NO_TRAY=1`) forces headless mode.
 
-**Linux is always headless**: no StatusNotifier/GTK stack is linked in, deliberately. The systemd
-user unit from `autostart install` provides the status instead.
+**Linux is always headless**; the systemd user unit from `autostart install` provides the status
+instead.
 
 ### Desktop notifications
 
 The agent raises a native desktop notification when links arrive in the LinkGrabber, one per
-import — so a handoff is visible without a browser tab open.
+import — so a handoff is visible without a browser tab open. The event stream it reads carries
+only intake events and a bare captcha count, so the token cannot see download paths or credential
+changes. After a reconnect, imports that arrived meanwhile are still announced.
 
-It reads a **capture-scoped event stream** carrying the intake event and, stripped to a bare count,
-the captcha signal — and nothing else, so the token cannot see download paths or credential
-changes.
-
-**That stream resumes.** The agent names the last event it saw when it reconnects, and is handed
-what it missed through the same filter the live stream uses, so an import that arrived while the
-agent was disconnected is still announced. When the outage was long enough that the service no
-longer has those events buffered, the agent is told so rather than left to assume it saw
-everything.
-
-Linux uses the freedesktop D-Bus interface, which needs no GTK and leaves the headless decision
-intact. On Windows the sender is registered by `association install`, without which the toast
-would arrive attributed to PowerShell. A desktop with no notification daemon is a log warning and
-nothing more.
+Linux uses the freedesktop D-Bus interface. On Windows, run `association install` so the
+notification is attributed to rDownloader rather than PowerShell. A desktop with no notification
+daemon is a log warning and nothing more.
 
 `--no-notifications` (or `RDOWNLOADER_NO_NOTIFICATIONS=1`) turns it off.
 

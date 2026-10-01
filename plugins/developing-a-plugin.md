@@ -71,8 +71,8 @@ offending interface. The CI workflow template runs the same check.
 Each grant in `[capabilities]` is **one WIT interface**.
 
 - A component importing an interface its manifest does not grant is refused at packaging time and
-  again at install time, and **cannot be instantiated at all** — so asking for less than you use
-  fails loudly at build time rather than quietly at a user's download.
+  again at install time, so asking for less than you use fails at build time, not at a user's
+  download.
 - **Ask for exactly what you use.** The plugin manager shows your grants to the person deciding
   whether to install you.
 - The file system, other processes, and the network beyond your declared domains are **not
@@ -105,9 +105,7 @@ cd myprovider && cargo test
 
 Every scaffold carries a `README.md` naming its files and the rules worth knowing first. The
 templates themselves are in
-[`sdk/templates`](https://github.com/degoya/rDownloader/tree/main/sdk/templates), and every one of
-them is built, tested, packaged and checked for conformance against the current contract with
-every change.
+[`sdk/templates`](https://github.com/degoya/rDownloader/tree/main/sdk/templates).
 
 ## Conformance
 

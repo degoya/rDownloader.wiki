@@ -7,10 +7,9 @@ It sits on two settings pages:
 
 - **Settings → Bandwidth** — profiles, scoped limits, traffic budgets and the weekly schedule.
 - **Settings → Unattended operation** — quiet hours, what happens once the queue is empty, and
-  pausing on battery or a metered connection. Unlike the bandwidth page, it has the save bar those
-  fields always needed.
+  pausing on battery or a metered connection.
 
-The reconnect script is neither: it lives under **Settings → Network**.
+The reconnect script is neither: it lives under **Settings → Network → Reconnect**.
 
 ## Bandwidth profiles
 
@@ -31,9 +30,8 @@ profile with only a budget does not read as *Unlimited*.
 
 On top of the global rate, limits can be set **per protocol, host, provider account and category**.
 
-A transfer passes through every bucket that applies to it, so **the strictest applicable limit
-wins by construction** — not by a comparison somebody has to keep correct. The status names which
-limit it was.
+A transfer is subject to every limit that applies to it, so **the strictest applicable limit
+wins**. The status names which limit it was.
 
 The speed limit you set by hand in the Downloads toolbar is a limit of its own: it survives every
 profile switch, and whichever of the two is stricter takes effect.
@@ -58,8 +56,6 @@ switch reaches its next run.
 
 ### What a limit cannot reach
 
-Stated rather than silently ignored:
-
 | Transport | Enforcement |
 | --- | --- |
 | HTTP, Usenet | Paced in-band |
@@ -76,18 +72,15 @@ Windows are **local times in a configurable IANA time zone** and may wrap past m
 **Duplicate** on a window adds a copy right below it, stored with the schedule; **Duplicate** on a
 profile makes a copy and opens it in the form.
 
-Overlaps resolve by an explicit priority, then by the later start. Everything is evaluated from a
-UTC instant into local time, so a daylight-saving change neither skips a switch nor invents a
-second one.
+Overlaps resolve by an explicit priority, then by the later start. A daylight-saving change
+neither skips a switch nor invents a second one.
 
-The time zone is picked from a searchable list fed by the browser's own zone data, not typed as
-free text where a typo would produce a schedule that silently never fires. The default is
-`Europe/Berlin`.
+The time zone is picked from a searchable list; the default is `Europe/Berlin`.
 
 ## Traffic budgets
 
-**Daily** and **monthly** budgets, counted per local calendar period — so a restart resumes the
-same period rather than starting a new one.
+**Daily** and **monthly** budgets, counted per local calendar period; a restart continues the
+same period.
 
 An exhausted budget **holds back new starts only**. Transfers already running finish.
 
@@ -126,22 +119,18 @@ A completion script reuses the [post-processing sandbox](post-processing) unchan
 ## Battery, metered connections and staying awake
 
 **Settings → Unattended operation.** Battery and metered operation **can hold the queue**, with a
-visible reason. What a platform cannot report is declared unavailable in the power capability
-matrix rather than guessed.
+visible reason. What a platform cannot report is shown as unavailable rather than guessed.
 
 **The machine can be kept awake while it is actually working.** Standby is held off while a
-download, a repair or an unpack is running — deliberately **not** while the queue is merely
-waiting, since a queue held back by a bandwidth schedule or an IP block is no reason to keep a
-machine running for hours. The display is a separate switch.
-
-The hold runs through a helper process on every platform, so the machine is released even if the
+download, a repair or an unpack is running — **not** while the queue is merely waiting on a
+schedule or an IP block. The display is a separate switch. The machine is released even if the
 service is killed outright.
 
 ## Reconnect
 
 For hosters that limit anonymous downloads per IP address. What a new address takes is specific to
 your router, so this runs **a script you write**, in the same sandbox post-processing scripts run
-in. Configure it under **Settings → Network**.
+in. Configure it under **Settings → Network → Reconnect**.
 
 Behaviour:
 
@@ -152,8 +141,8 @@ Behaviour:
 - It runs only inside the times you allow.
 - Afterwards the address limits are forgotten and the waiting downloads are queued again.
 
-**Off by default.** The address checks that confirm the change are the one part of this feature
-that talks to somebody outside your machine, and which addresses are asked is configurable.
+**Off by default.** The checks that confirm the new address are the one part of this feature that
+contacts an outside service; which addresses are asked is configurable.
 
 ## Related pages
 

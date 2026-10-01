@@ -1,8 +1,8 @@
 # Reverse proxy
 
 rDownloader binds to loopback by default and provides **no TLS of its own**. Remote access means
-putting a proxy in front — and that proxy has to be told about, or four things go wrong in ways
-that never look like a configuration problem.
+putting a proxy in front and telling rDownloader about it; otherwise four things go wrong in ways
+that do not look like a configuration problem.
 
 ## What goes wrong when it is not configured
 
@@ -15,12 +15,11 @@ that never look like a configuration problem.
 
 ## The settings
 
-All under **Settings → Security**; in the settings document they are `external_url`,
+All under **Settings → Security → Reverse proxy**; in the settings document they are `external_url`,
 `trusted_proxies`, `cookie_security` and `allowed_hosts`.
 
 **`external_url`** — what the outside world calls this installation, scheme and path included:
-`https://rd.example.com`, or `https://home.example.com/downloads`. One setting rather than three,
-so the origin and the mount point cannot disagree with each other.
+`https://rd.example.com`, or `https://home.example.com/downloads`.
 
 **`trusted_proxies`** — the address ranges whose `X-Forwarded-For` is believed, as CIDR or bare
 addresses: `127.0.0.1`, `10.0.0.0/8`, `fd00::/8`. Anything not in this list has its forwarded
@@ -48,9 +47,8 @@ under **Allowed host names** (`allowed_hosts`), one bare name per line — `nas.
 yourself, such as a NAS hostname under a router's own domain. Open the interface by its IP
 address to add one.
 
-This is the defence against **DNS rebinding**: a web page on a stranger's domain points its own
-name at `127.0.0.1` and would then be treated by your browser as part of rDownloader. The name it
-sends is its own, and that name is not on the list.
+This is the defence against **DNS rebinding**, where a stranger's web page points its own domain at
+`127.0.0.1` to reach rDownloader through your browser: that domain is not on the list.
 
 **Switching the administrator login off applies to this machine only.** Without a login, a
 request is let in only when it comes from a loopback address and no proxy forwarded it. Behind a
@@ -60,8 +58,7 @@ required.
 `rdownloader doctor` prints the resolved contract and warns about the half-configured
 combinations. The settings are read at start and applied again whenever they are saved.
 
-The whole application works under a sub-path — API, event stream and MCP endpoint included — with
-the asset and manifest references rewritten as they are served.
+The whole application works under a sub-path — API, event stream and MCP endpoint included.
 
 ## nginx
 
@@ -141,21 +138,13 @@ request — the address requests actually arrive from is in the proxy's access l
 
 ## Passkeys need the external URL
 
-A passkey is bound to the origin it was created at, and that binding **is** its phishing
-resistance: the browser will not offer a credential registered for
-`https://downloads.example.com` to a page served from anywhere else.
+A passkey is bound to the origin it was created at — that is its phishing resistance. rDownloader
+takes that origin from `external_url` whenever it is set, never from a header the caller chooses.
+Two consequences:
 
-rDownloader therefore takes the relying party from `external_url` whenever it is set, and from the
-request only when it is not and the browser's `Origin` is loopback. A `Host` or `Origin` header
-the caller chooses would otherwise let the caller choose what the credential protects.
-
-Two consequences worth knowing before somebody debugs them:
-
-- **Without `external_url`, passkeys work only at `http://localhost:<port>`.** That is not a
-  loophole — a browser will not send that origin from another site's page, and a name that merely
-  ends in something similar (`localhost.example.com`) does not match. Reaching the service at
-  `http://127.0.0.1:8710` does **not** work: a relying party id must be a domain, and browsers
-  reject an address. rDownloader refuses with that explanation rather than passing it on.
+- **Without `external_url`, passkeys work only at `http://localhost:<port>`.** Reaching the service
+  at `http://127.0.0.1:8710` does **not** work: browsers bind a passkey to a domain, never to an
+  address. rDownloader refuses with that explanation.
 - **Changing `external_url` invalidates existing passkeys.** They were registered against the old
   origin and the browser will not offer them at the new one. The password still signs in; enrol
   the passkeys again afterwards. Moving from a bare host name to a subdomain, or from `http` to
@@ -166,14 +155,12 @@ Nothing else about passkeys depends on the proxy. They work under a base path, a
 
 ## What is deliberately not supported
 
-**Authentication at the proxy as a replacement for rDownloader's own.** A proxy that injects an
-identity header would have to be trusted absolutely, and any request reaching the service directly
-— a container on the same network, a misconfigured firewall — would then be unauthenticated. The
-administrator password stays the credential.
+**Authentication at the proxy as a replacement for rDownloader's own.** Any request reaching the
+service directly — a container on the same network, a misconfigured firewall — would then be
+unauthenticated. The administrator password stays the credential.
 
-**Path rewriting in the proxy.** Stripping the prefix at the proxy and having the application
-believe it is at the root works until something generates an absolute URL, and then it breaks in a
-way that is hard to trace. Pass the prefix through and set `external_url` instead.
+**Path rewriting in the proxy.** Stripping the prefix at the proxy breaks as soon as something
+generates an absolute URL. Pass the prefix through and set `external_url` instead.
 
 ## Related pages
 

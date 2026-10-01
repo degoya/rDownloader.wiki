@@ -45,17 +45,14 @@ configurable **pre-roll** and **post-roll** for broadcasts that start early or o
 **Duplicate** on a schedule makes a copy and opens it in the form. Deleting a schedule — like deleting a
 channel — asks first; recordings already made are kept.
 
-### Time zones done properly
+### Time zones
 
-Windows are stored against an **IANA time zone name**, not a UTC offset, so a weekly slot keeps
-its local time across daylight saving. The two awkward hours are decided explicitly rather than
-left to chance:
+A window keeps its local time across daylight saving:
 
 - The repeated hour when clocks go back yields **one** occurrence.
 - The skipped hour when clocks go forward yields **none** — not a shifted one.
 
-Each occurrence is planned once, enforced by a unique key, so restarts and repeated planning
-passes cannot produce a second recording of one broadcast.
+Restarts never produce a second recording of one broadcast.
 
 A window that closed without the channel going live — including while the service was stopped —
 is recorded as a **missed recording**, which is visible, rather than as nothing at all.
@@ -63,20 +60,18 @@ is recorded as a **missed recording**, which is visible, rather than as nothing 
 ### Replay
 
 Where the provider exposes a replay window, recording can start from the beginning of the stream
-rather than from the moment you noticed it. What is stored afterwards is whether replay was
-**actually used**, not merely requested.
+rather than from the moment you noticed it. The recording records whether replay was **actually
+used**.
 
 ## How a recording survives a bad connection
 
 A recording is a **sequence of segments**, not one long file:
 
-- A dropped connection ends one segment; the recording continues in the next. Bytes already
-  written are never discarded, so a two-hour recording does not cost two hours when the network
-  hiccups at minute 118.
-- The segment history is persisted after every segment, so a crash leaves an accurate record of
-  where the gaps are.
-- Reconnects are **bounded** — a stream that has genuinely ended looks exactly like one that
-  dropped, so rDownloader stops trying rather than spinning forever.
+- A dropped connection ends one segment; the recording continues in the next. Nothing already
+  written is discarded.
+- After a crash the recording still knows where its gaps are.
+- Reconnects are **bounded**: a stream that has ended looks exactly like one that dropped, so
+  rDownloader eventually stops trying.
 
 ### Splitting
 
@@ -86,17 +81,16 @@ as a **gap**. Segment names are zero-padded so they sort in recording order.
 
 ### Joining
 
-Completed recordings can be joined into **MKV** or **MP4** as a persistent post-processing step,
-using a stream copy rather than a re-encode. It resumes after a restart, and the segments are
-removed only once the container exists and is non-empty.
+Completed recordings can be joined into **MKV** or **MP4** as a post-processing step, by stream
+copy rather than a re-encode. It resumes after a restart, and the segments are removed only once
+the joined file exists and is non-empty.
 
 ## Sidecars
 
 Metadata and thumbnail sidecars are named after the recording.
 
-A sidecar that was requested but is unavailable records **why**. Subtitles and live chat are
-reported as unsupported: streamlink passes the muxed stream through, and chat needs a
-per-provider client.
+A sidecar that was requested but is unavailable records **why**. Subtitles and live chat are not
+supported.
 
 ## Settings
 
@@ -116,21 +110,10 @@ The file references categories by name and carries no credentials.
 
 ## Which version of the tool you have matters
 
-The tools are checked, not merely found. **Settings → Tools** shows what each one reported and
-one of four verdicts — *Supported*, *Too old*, *Known bad* or *Version unknown* — together with
-the version it needs and, where a tool is behind, **which capabilities that blocks**. Only the
-named capabilities are blocked; everything else keeps downloading. The rules travel in the same
-signed manifest the managed versions do, and a rule can be overridden per tool if you disagree,
-which is written to the log.
-
-rDownloader can also **manage the versions itself**: it downloads, verifies and activates yt-dlp,
-gallery-dl, Streamlink, ffmpeg and ffprobe, every version coming from a signed manifest and
-confirmed by its checksum before it is activated. This is **off unless you switch it on** —
-downloading executables is not something to start unasked — and an explicitly configured path
-still wins. A running job keeps the version it started with, so activating another one takes
-effect for the next job, and a version in use is never removed. Rolling back is one button.
-
-See [External tools](external-tools).
+**Settings → Tools** shows the version `streamlink` reported and a verdict — *Supported*, *Too
+old*, *Known bad* or *Version unknown*. A tool that is behind blocks only the capabilities it is
+named for. rDownloader can also download and activate verified versions itself; this is **off
+unless you switch it on**. See [External tools](external-tools).
 
 ## Switching recordings off
 

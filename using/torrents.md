@@ -7,11 +7,10 @@ queue.
 Settings live on their own page, **Settings → BitTorrent**; per-torrent controls are in the
 torrent's detail view, which has tabs for **files**, **trackers**, **peers** and **seeding**.
 
-> **Sharing data with other peers is off by default**, at the engine. A new installation uploads
-> nothing — not even while a torrent is still downloading. Downloading without ever uploading is
-> unfair to the swarm and gets clients banned from some private trackers, which is why the switch
-> says so rather than being flipped for you. Category and per-torrent overrides cannot re-enable
-> sharing that is globally off.
+> **Sharing data with other peers is off by default.** A new installation uploads nothing — not
+> even while a torrent is still downloading. Downloading without ever uploading is unfair to the
+> swarm and gets clients banned from some private trackers, so decide for yourself whether to turn
+> it on. Category and per-torrent overrides cannot re-enable sharing that is globally off.
 
 ![Settings → BitTorrent: the switches for sharing and seeding, both off, the network interface and kill switch, peer transports, listen port and upload limit](images/screenshots/38-settings-torrent.png)
 
@@ -34,9 +33,8 @@ Each torrent gets its own package directory.
 ## Choosing files
 
 The file tree offers folder **tri-state selection**: individual files and whole folders can be
-excluded, and the selected total size updates as you choose. The selection is stored on the link,
-carried into the queue and applied to the engine, so deselected files are neither requested nor
-preallocated.
+excluded, and the selected total size updates as you choose. Deselected files are neither
+downloaded nor preallocated.
 
 You can still change the selection on a **running** torrent; it takes effect immediately.
 
@@ -44,10 +42,9 @@ You can still change the selection on a **running** torrent; it takes effect imm
 
 Each file has a priority tier: **high**, **normal**, **low** or **skip**. On top of that,
 comma-separated **exclusion patterns** apply — `*.nfo`, `extras/*`, `**/sample.mkv`. Saving them
-answers with the resolved tree, marking each dropped file with *Excluded by the pattern …*, so you
-see what a pattern did the moment you set it. Clearing the field is the undo.
+marks each dropped file with *Excluded by the pattern …*; clearing the field is the undo.
 
-When selection, patterns and priority disagree, the rules are deterministic:
+When selection, patterns and priority disagree:
 
 - An explicit per-file decision beats every pattern.
 - Patterns only touch files you never decided yourself.
@@ -65,12 +62,9 @@ than being presented as current.
 
 ## Peers and statistics
 
-Live per torrent, pushed over the event stream: share ratio, uploaded bytes, transfer rates,
-connected peers and piece progress. Pulled while the detail view is open: a paginated peer list
-and bucketed piece availability.
-
-Values from a torrent that has left the session are marked as **not live** instead of being shown
-as current measurements.
+Live per torrent: share ratio, uploaded bytes, transfer rates, connected peers and piece progress;
+in the detail view also the peer list and piece availability. Values from a torrent that is no
+longer running are marked as **not live**.
 
 ## Seeding
 
@@ -86,8 +80,7 @@ Defaults: seeding **disabled**; target ratio **1.0** once seeding is enabled; up
 Seeding also follows the general [upload limit](bandwidth-and-power#uploads): the stricter of that
 limit and the torrent upload limit applies.
 
-Seed time is persisted, so it keeps counting across service restarts instead of resetting, and
-ongoing seeding resumes after a restart.
+Seed time keeps counting across restarts, and ongoing seeding resumes after one.
 
 ## Network and privacy
 
@@ -110,23 +103,17 @@ through it, and the setting says so.
 
 A failed UPnP mapping never blocks outgoing downloads.
 
-Changes to port, interface, proxy, blocklist and transport rebuild the engine session on save
-rather than waiting for a restart. A failed rebuild keeps the previous session running.
+Changes to port, interface, proxy, blocklist and transport take effect on save, without a restart.
+If applying them fails, the previous settings keep running.
 
 ## Removing a torrent
 
-Removing a torrent download also takes the torrent out of the engine's session, so it is not
-restored at the next start. This holds for **every** way a download leaves the queue:
-the single delete, the list's bulk removal, deleting one or several packages, clearing the list,
-auto-removal of finished packages, the SABnzbd- and qBittorrent-compatible APIs and the MCP
-server. It also works after a restart, when the engine has not run the torrent since — the
-torrent is found by the info hash stored with the download.
+Removing a torrent download — however it leaves the queue, including through the compatible APIs
+and the MCP server — also stops the engine from running it; it does not come back at the next
+start.
 
-At start, before the engine loads its saved session, every torrent in it that no queue entry
-claims is dropped, **without** its folder and files being created first.
-
-Removing never deletes what a download already wrote — a torrent writes straight into its package
-folder, so its files stay, as they do for every other kind of download.
+Removing never deletes what a download already wrote: its files stay in the package folder, as
+for every other kind of download.
 
 ## Housekeeping
 
@@ -134,11 +121,8 @@ Stored `.torrent` metadata can be deleted automatically after completion.
 
 ## What the embedded engine cannot do
 
-`GET /api/v1/torrents/capabilities` reports what the engine actually supports, so the interface
-disables what it cannot do and the API rejects it with a stable error code — instead of accepting
-an option and quietly ignoring it.
-
-Known limitations, all reported through that endpoint:
+The interface disables what the engine cannot do, and the API rejects it with a stable error code
+(`GET /api/v1/torrents/capabilities` lists what is supported). Known limitations:
 
 - **File priorities are emulated** by opening one tier at a time rather than being native, so
   files within a tier still download concurrently.
@@ -148,15 +132,9 @@ Known limitations, all reported through that endpoint:
 
 ## Handing a magnet to a provider account instead
 
-A magnet or a `.torrent` does not have to be fetched by the engine on this machine. Where a
-provider account takes torrents — Real-Debrid, TorBox, Premiumize.me, Put.io, Offcloud (magnets
-only) and Seedr — it can be handed to it and the finished files collected afterwards. That work
-has its own view, **Remote jobs** in the sidebar: it is not a download but a job running at
-somebody else's service, with its own stage and its own progress. Real-Debrid asks which files
-you want; the others fetch everything and you pick in the LinkGrabber. What the provider finished with arrives in the LinkGrabber as
-one batch and is checked, reviewed and routed like any pasted list.
-
-See [Remote jobs](remote-jobs).
+A magnet or a `.torrent` can also be handed to a provider account — Real-Debrid, TorBox,
+Premiumize.me, Put.io, Offcloud (magnets only) and Seedr — which fetches it there; the finished
+files arrive in the LinkGrabber. See [Remote jobs](remote-jobs).
 
 ## Switching BitTorrent off
 

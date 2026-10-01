@@ -5,11 +5,10 @@ binaries. It does **not** carry the desktop capture agent — on a NAS, use the
 [browser extension](browser-extension) or run the agent on your desktop against
 the remote service.
 
-Images are published for `linux/amd64` and `linux/arm64` to the GitHub Container Registry
-(`ghcr.io`), built by the project's GitHub release workflow for every version tag and tagged with
-the version (`v1.2.3`); `latest` follows the newest release. Each holds the same `rdownloader`
-binary as that release's Linux archive for its architecture, on `debian:trixie-slim`. They are
-signed with cosign and carry an SBOM and build provenance.
+Images for `linux/amd64` and `linux/arm64` are published to the GitHub Container Registry
+(`ghcr.io`) for every release, tagged with the version (`v1.2.3`); `latest` follows the newest
+release. Each holds the same `rdownloader` binary as that release's Linux archive, on
+`debian:trixie-slim`, signed with cosign and with an SBOM and build provenance.
 
 **The image is the way to run rDownloader on an older Linux.** The native Linux archives need
 glibc 2.39 or newer; Debian 12 and Raspberry Pi OS bookworm have 2.36, and the binaries do not
@@ -25,10 +24,9 @@ docker compose -f docker/compose.yml up -d
 Then open <http://127.0.0.1:8710> and work through the
 [setup wizard](first-run).
 
-> **The first start takes about a minute.** The service installs the bundled plugin packages and
-> loads the resolver components and intake parsers before it begins listening — which is why the
-> health check has a 90-second start period. `docker logs -f rdownloader` shows progress; the line
-> to wait for is `rDownloader listening`.
+> **The first start takes about a minute** while the bundled plugins are installed and loaded; the
+> health check allows 90 seconds. `docker logs -f rdownloader` shows progress; the line to wait for
+> is `rDownloader listening`.
 
 ## Running the published image
 
@@ -63,18 +61,18 @@ The compose example publishes on the host loopback only, runs as an unprivileged
 
 **This is the one mistake that costs data.**
 
-`/downloads` is not hard-wired — it is only the fallback the scheduler uses when a download has no
-category. [Storage roots](storage-categories-and-rules) are free absolute paths, and you
-are meant to have several: `/media/movies`, `/media/series`, `/media/music`.
+`/downloads` is only the fallback for a download with no category.
+[Storage roots](storage-categories-and-rules) are free absolute paths, and you will
+usually have several: `/media/movies`, `/media/series`, `/media/music`.
 
-If you configure a storage root at a path that is **not mounted**, the directory is created inside
-the container's writable layer. Downloads run normally, everything looks healthy, and all of it is
-deleted the moment the container is removed or recreated — which includes every image update.
+A storage root at a path that is **not mounted** lives inside the container's writable layer.
+Downloads run normally, and all of it is deleted when the container is removed or recreated —
+which includes every image update.
 
-rDownloader detects this and says so: such a root gets a **NOT PERSISTENT** badge in
-**Settings → Storage & rules**, an explanation above the form, and a note on the readiness card in
-**Settings → System**. It is a warning, not a refusal, so a deliberate throwaway setup still works.
-But if you see that badge, fix the mount before you download anything you want to keep.
+Such a root gets a **NOT PERSISTENT** badge in **Settings → Storage & rules → Storage roots**, an
+explanation above the form, and a note on the readiness card in **Settings → System → Status**. It
+is a warning, not a refusal; if you see the badge, fix the mount before you download anything you
+want to keep.
 
 So: for every storage root you intend to configure, add a volume **first**.
 
@@ -101,11 +99,9 @@ id -u   # -> PUID
 id -g   # -> PGID
 ```
 
-The entrypoint starts as root, adopts those ids, and drops privileges with `gosu` before the
-service runs.
-
-`/downloads` is deliberately **not** chowned recursively — on a NAS share that would run for
-minutes on every start.
+The container adopts those ids before the service runs. `/downloads` is **not** re-owned
+recursively (on a NAS share that would take minutes on every start), so its ownership is yours to
+set.
 
 ## Time zone
 
@@ -139,11 +135,9 @@ A newer binary can be dropped into `/config/vendor`, which is searched before `P
 The full licence texts are in the image: `/usr/share/doc/<package>/copyright` for the Debian
 packages, the `*.dist-info` folders under `/opt/venv/lib/` for the pip ones.
 
-**RAR and RAR5 archives unpack; RAR is extract only.** Debian builds 7-Zip without the RAR codec,
-so the image adds Debian's `7zip-rar` from the `non-free` component — enabled for that one package
-— which plugs the codec into `7z`. Its unRAR licence allows extracting RAR archives and forbids
-creating them; nothing in the image can create one. `unrar` itself is not included: `7z` covers
-RAR5, and Debian's `unrar-free` cannot read it.
+**RAR and RAR5 archives unpack; RAR is extract only.** The image adds Debian's non-free `7zip-rar`
+codec to `7z`; its unRAR licence allows extracting RAR archives and forbids creating them.
+`unrar` itself is not included: `7z` covers RAR5, and Debian's `unrar-free` cannot read it.
 
 See [External tools](external-tools).
 
@@ -183,12 +177,12 @@ rDownloader about it — the trusted range in Docker is the container network, n
 address, `localhost`, the host of the external URL and names that exist only on the local network
 always work — `http://nas:8710`, `http://syno-xyz.local:8710`, or `http://rdownloader:8710` from
 another container. A name under a real or router domain — `http://nas.lan:8710`,
-`http://downloads.example.org` — is refused until you add it under **Settings → Security →
-Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names).
+`http://downloads.example.org` — is refused until you add it under **Settings → Security → Reverse
+proxy → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names).
 
-**A switched-off login does not apply in a container.** It trusts only this machine's loopback
-address, and behind Docker's port mapping every request arrives from the bridge network — so the
-password stays required.
+**A switched-off login does not apply in a container.** It trusts only loopback, and behind
+Docker's port mapping every request arrives from the bridge network, so the password stays
+required.
 
 ## Troubleshooting
 

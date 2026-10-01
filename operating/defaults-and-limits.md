@@ -18,9 +18,8 @@ one can be bookmarked or linked to.
 | **Network & security** | Network · Security |
 | **Administration** | Backup & restore · System |
 
-A page name is used throughout this handbook as **Settings → \<page\>**. Older links of the form
-`/settings?tab=usenet` still resolve, and a segment that names no page opens the overview rather
-than guessing.
+A page name is used throughout this handbook as **Settings → \<page\>**. An address that names no
+page opens the overview.
 
 ## Queue and transfers
 

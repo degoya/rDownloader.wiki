@@ -18,12 +18,12 @@ Hashed with **Argon2id**, minimum **10 characters**, set during the
 
 ### Changing the password
 
-![Settings → Security: changing the administrator password, with two-factor sign-in and passkeys below](images/screenshots/47-settings-security.png)
+![Settings → Security on its Sign-in tab, beside Sessions and Reverse proxy: changing the administrator password, with two-factor sign-in and passkeys below](images/screenshots/47-settings-security.png)
 
-**Settings → Security → Administrator password.** Enter the **Current password**, the **New
-password** (at least ten characters) and **Repeat the new password**, then **Change password**.
-Do it whenever the password may have ended up somewhere it should not be — a note, a chat, a
-screenshot.
+**Settings → Security → Sign-in → Administrator password.** Enter the **Current password**, the
+**New password** (at least ten characters) and **Repeat the new password**, then **Change
+password**. Do it whenever the password may have ended up somewhere it should not be — a note, a
+chat, a screenshot.
 
 - **You need the current password.** There is no recovery without it, and setup still cannot be
   run a second time. Enrol a passkey if you want a second way in, and keep recovery codes if you
@@ -43,26 +43,24 @@ screenshot.
 The change is recorded in the audit log as *Password changed* — who, from where, and how many
 sessions it ended — whether it succeeded or not. Neither password appears in it.
 
-Administrator login can be **disabled** for an explicitly trusted local network, with the switch
-on **Settings → General**. Do that only when the service is genuinely unreachable from elsewhere.
+**Disable admin login** under **Settings → General** lets in without a password only a request
+from this computer's loopback address that no proxy forwarded. Every other machine — on the LAN,
+through a port mapping, a container or a reverse proxy — still signs in.
 
 ### The second factor (TOTP)
 
-Optional, off until switched on, under **Settings → Security**. RFC 6238, any authenticator app.
+Optional, off until switched on, under **Settings → Security → Sign-in**. RFC 6238, any
+authenticator app.
 
-The design is shaped by one fact: **this is a service you host yourself, with one account and
-nobody to prove your identity to if you are locked out.** So:
+There is nobody to prove your identity to if you are locked out, so:
 
-- **Enrolment happens in two steps.** Scanning a code does not gate sign-in until a code from it
-  has been accepted once — otherwise scanning badly locks you out by the very act of trying to be
-  safer.
-- **Ten single-use recovery codes** are issued at that same moment, while you are already looking
-  at a screen you are meant to write things down from. They can be re-issued at any time.
-- **The QR code is drawn in the browser** from the `otpauth://` address rather than fetched as a
-  picture, so the shared secret is not sent a second time. The key stays visible for an
-  authenticator without a camera.
-- **The second factor is switched off with the password, not with a code.** A lost device must not
-  be permanent on a service with no support desk.
+- **Enrolment happens in two steps.** The code does not gate sign-in until one code from it has
+  been accepted once, so a bad scan cannot lock you out.
+- **Ten single-use recovery codes** are issued at that same moment. They can be re-issued at any
+  time.
+- **The key is shown as text beside the QR code**, for an authenticator without a camera.
+- **The second factor is switched off with the password, not with a code**, so a lost device is
+  not permanent.
 - **The prompt appears only after the password was accepted**, so a wrong password discloses
   nothing about the account.
 
@@ -86,24 +84,20 @@ They are **independent** of the second factor in both directions:
 So no single loss is unrecoverable.
 
 **A passkey is bound to the external URL configured for the installation**, never to a header the
-caller supplies — that binding is what makes it unphishable. `localhost` is accepted so a fresh
-install works unconfigured; an IP address or a domain with no external URL set is refused with the
-reason and a pointer to the setting, rather than being bound to whatever was claimed. See
-[Reverse proxy](reverse-proxy).
-
-The signature counter is written back after each sign-in, which is what lets a cloned hardware key
-be noticed. A challenge is answerable exactly once.
+caller supplies — that is what makes it unphishable. `localhost` works unconfigured; an IP
+address or a domain with no external URL set is refused with the reason and a pointer to the
+setting. See [Reverse proxy](reverse-proxy).
 
 ## Sessions
 
 - Sessions **survive a restart**.
-- They are stored as a **SHA-256 digest of the bearer**, never the bearer itself — so a copied
-  database or a backup hands over nothing usable.
+- Only a **SHA-256 digest** of a session is stored, so a copied database or a backup hands over
+  nothing usable.
 - The cookie is `HttpOnly` and `SameSite=Strict`, and is kept for the maximum lifetime below.
 
 ### How long a sign-in lasts
 
-**Settings → Security → How long a sign-in lasts** sets two limits, and a sign-in ends at
+**Settings → Security → Sessions → How long a sign-in lasts** sets two limits, and a sign-in ends at
 whichever it reaches first:
 
 | Setting | Default | Range |
@@ -111,37 +105,32 @@ whichever it reaches first:
 | **Without activity** — hours without a request | 12 hours | 1 to 720 (30 days) |
 | **Maximum lifetime** — hours from signing in, even in the middle of work | 30 days | 1 to 2160 (90 days) |
 
-The idle limit keeps a busy evening signed in while a forgotten browser lapses; the maximum puts a
-floor under how long a stolen session is worth anything. Both are checked on every request, so a
-**shorter** value ends the sign-ins already past it at once, while a longer one applies from the
-next sign-in. Values outside the ranges are refused. Changing either needs the administration
-area and is recorded in the audit log.
+A **shorter** value ends the sign-ins already past it at once; a longer one applies from the next
+sign-in. Changing either needs the administration area and is recorded in the audit log.
 
 **When a sign-in has expired, the whole interface says so.** The first request refused for want of
 a session returns you to the sign-in screen with *Sign-in expired — Your session has run out or was
 ended. Sign in again to carry on.*, rather than each view failing on its own.
 
-**Settings → Security** lists every open sign-in with its device, address, when it was last used
-and when it lapses, with the browser you are sitting at marked as such. Any of them can be ended.
+**Settings → Security → Sessions** lists every open sign-in with its device, address, when it was
+last used and when it lapses, with the browser you are sitting at marked as such. Any of them can be
+ended.
 
-**"Sign out everywhere else"** ends the rest while deliberately keeping yours — an action that
-also signs you out is one nobody can use to check whether it worked.
+**"Sign out everywhere else"** ends the rest and keeps yours.
 
 Signing out is in the sidebar footer, beside the connection indicator.
 
 ## Login rate limiting
 
-**The lockout is per address, not per account.** This installation has one account, so counting
-failures and locking it would let anyone who can reach the login form lock *you* out of *your*
-service by failing on purpose.
+**The lockout is per address, not per account**, so nobody can lock *you* out by failing on
+purpose.
 
-A second, much gentler counter slows every attempt down while an attack is running — capped at
-**two seconds** and incapable of refusing anyone. Getting the password right clears both.
+A second, gentler counter slows every attempt down while an attack is running — capped at **two
+seconds**, and it never refuses anyone. Getting the password right clears both.
 
 **A forwarded address is believed only from a proxy that has been named.** With nothing
-configured, the address rDownloader can actually see is the one it uses, and no header can change
-that — otherwise the limit would be bypassed by varying a string the client chooses. See
-[Reverse proxy](reverse-proxy).
+configured, the address rDownloader actually sees is the one it uses, whatever the headers say.
+See [Reverse proxy](reverse-proxy).
 
 ## Everything here leaves a record
 
@@ -149,9 +138,8 @@ Sign-ins, refused sign-ins, sign-outs, password changes, a token being used for 
 and every token created, revoked or rescoped are written to the **audit log** — *Audit log* in the sidebar — with
 the actor, the address and the outcome.
 
-A refused sign-in records **the stage that refused**, never the value that was wrong: "password",
-"password and code", "locked out". A log of failed sign-ins that quoted the attempts would be a
-dictionary of near-miss passwords. See
+A refused sign-in records **the stage that refused** — "password", "password and code", "locked
+out" — never the value that was wrong. See
 [Diagnostics and maintenance](diagnostics-and-maintenance).
 
 ## Permission areas
@@ -168,14 +156,10 @@ Seven areas, one per kind of delegation:
 | `api:admin` | Plugins, setup, reconnect, power, whole-configuration import and export, clearing the log, the audit log, the statistics and the notification history, script subscriptions, and the administrator-only settings |
 | `api:metrics` | The Prometheus metrics endpoint, and nothing else |
 
-Every one of the API's **320 operations** declares its area, checked against the OpenAPI document
-in both directions — so a route cannot ship without one and a stale entry cannot linger.
-
 ### Two properties that are enforced, not merely intended
 
 1. **Nothing confers `api:secrets` or `api:admin`** — not even administration confers credentials.
-2. **Everything that acts can also look**, because controlling a queue you cannot see is useless,
-   and demanding a second permission for it would only teach people to grant everything.
+2. **Everything that acts can also look**: a token that controls the queue can also read it.
 
 **The administrator-only settings** sit inside the settings document that `api:config` otherwise
 reaches: the administrator login switch, the trusted proxies, the executables the service runs and
@@ -183,20 +167,19 @@ how long a sign-in lasts. Changing one of them needs `api:admin` as well — ove
 alike — and a refused attempt is audited.
 
 **A script subscription needs `api:admin`** to be created, changed, switched on or off, or run,
-although subscriptions are otherwise configuration: it starts a program on this machine. See
+because it starts a program on this machine. See
 [Subscriptions](subscriptions#your-own-script).
 
 ### `api:metrics` is off the ladder
 
-A scrape target is pasted into a Prometheus configuration and lives there for years, so it is its
-own surface. It reaches the metrics endpoint **alone**; it confers nothing else, nothing but
-`api:*` confers it, and `api:read` does not reach that route either.
+A token for a Prometheus scrape target reaches the metrics endpoint **alone**. It confers nothing
+else, nothing but `api:*` confers it, and `api:read` does not reach that route.
 
 ### The read surface is deliberately narrow
 
-A token pasted into a status page must not become a way to enumerate the installation. So the
-LinkGrabber, the script and upload destination lists, run histories and the provider table stay
-**out** of `api:read`.
+So that a token pasted into a status page cannot enumerate the installation, the LinkGrabber, the
+script and upload destination lists, run histories and the provider table stay **out** of
+`api:read`.
 
 ## Issuing a token
 
@@ -204,12 +187,7 @@ LinkGrabber, the script and upload destination lists, run histories and the prov
 each one reaches, and flags the two — stored credentials and administration — that nothing else
 confers.
 
-**The form opens on reading alone**, because a form that opens on "everything" is a form whose
-default everybody keeps.
-
-The numbers in that preview come from the same table that enforces the permissions, so the figure
-shown while granting cannot drift from the behaviour that later refuses. An unknown permission is
-refused rather than quietly dropped.
+**The form opens on reading alone.** An unknown permission is refused rather than quietly dropped.
 
 The plaintext is shown **once**; only a SHA-256 digest is stored. Tokens are revocable and carry a
 label you choose, and the list records **when each one was last used**, so a token nothing has
@@ -226,13 +204,12 @@ authenticate with it. A token request that names no area receives `api:read`.
 A refusal **names the permission that was missing**, as a stable `auth.scope_insufficient` code.
 
 Presenting a browser-capture token on an API route answers *"your credential does not cover this"*
-rather than *"please log in"* — which the holder has already done.
+rather than *"please log in"*.
 
 ## The event stream follows the same rules
 
 A monitoring token receives queue and progress events and **never** account, proxy, credential or
-plugin changes. A new kind of event is a compile error until somebody decides who may see it,
-rather than defaulting to everyone.
+plugin changes.
 
 ## Capture tokens versus API tokens
 
@@ -247,7 +224,7 @@ They are **strictly separated and cannot be used interchangeably**:
 | Can reach `/mcp` | **No** | Yes, with any API area |
 | Can be minted as the other kind | **No** | **No** |
 
-Both are random, revocable, and stored in SQLite only as SHA-256 digests.
+Both are random, revocable, and stored only as SHA-256 digests.
 
 ## Related pages
 

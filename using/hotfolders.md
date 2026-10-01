@@ -3,7 +3,7 @@
 A watched folder (hotfolder) is a directory rDownloader monitors. Drop a file in, and it is taken
 into the LinkGrabber or straight into the queue, then moved out of the way.
 
-Configure them under **Settings → Hotfolders**, which is a page of its own.
+Configure them under **Settings → Hotfolders**.
 
 ## What is accepted
 
@@ -24,14 +24,14 @@ drop: a folder full of `.txt` files is also somewhere people keep notes.
 
 | Field | Notes |
 | --- | --- |
-| **Directory** | The folder to watch. Must be absolute. |
-| **Mode** | *Review in LinkGrabber*, or *Queue directly* |
-| **Recursive** | Whether subdirectories are watched too |
-| **Processed directory** | Where a successfully taken file is moved |
-| **Failed directory** | Where a file that could not be processed is moved |
+| **Watched folder** | The folder to watch. Must be absolute. |
+| **Import mode** | *Review in LinkGrabber*, or *Enqueue directly* |
+| **Subfolders** | Whether subdirectories are watched too |
+| **Folder for processed files** | Where a successfully taken file is moved; relative to the watched folder |
+| **Folder for rejected files** | Where a file that could not be processed is moved, content unchanged; relative to the watched folder |
 
-Separate destinations for processed and failed files mean the watched folder itself stays empty,
-and a failure is visible rather than a file that silently disappeared.
+The watched folder itself thus stays empty, and a failure is visible rather than a file that
+silently disappeared.
 
 **Duplicate** on a watched folder copies its settings into the form. Two watched folders may not
 watch one path, so the copy is held there until you change its directory.
@@ -41,27 +41,23 @@ watch one path, so the copy is held there until you change its directory.
 **Review in LinkGrabber** puts the import in front of you before anything downloads — the normal
 choice.
 
-**Queue directly** skips the review. Use it for a source you already trust, such as a Sonarr or
+**Enqueue directly** skips the review. Use it for a source you already trust, such as a Sonarr or
 Radarr blackhole directory.
 
-> **A `.dlc` always stops in the LinkGrabber for review**, whatever the mode says. Its links still
-> have to be resolved before they can start, and that resolution is exactly what you want to see
-> before it happens.
+> **A `.dlc` always stops in the LinkGrabber for review**, whatever the mode says: its links still
+> have to be resolved, and that is what you want to see before it happens.
 
 ## Behaviour
 
 - Watchers **restart automatically** when the configuration changes — no service restart needed.
 - **How often every folder is reconciled is one setting**, above the list: 5 to 3600 seconds, 30
   by default, one value for all folders, and each row states the interval in force. A saved value
-  reaches every running watcher at once — a watcher re-arms in place rather than restarting, so
-  what it already knows about half-written files and the imports it has already made survives the
-  change.
+  reaches every running watcher at once, without restarting it.
 - Paths are validated, and escaping the allowed directories through symlinks is refused.
 - **A file that could not be read leaves a visible trace.** An NZB that will not parse is recorded
   as a failed import, and the LinkGrabber shows a row naming the file with the reason under it;
   deleting that row is what makes room for the file to be imported again. Torrents and link
-  containers are moved to the failed directory and logged. Without that, a folder somebody set up
-  and walked away from could swallow a file with nothing saying so.
+  containers are moved to the folder for rejected files and logged.
 - **One bad file does not stop the folder.** A file that vanished between the stability check
   and the read, a full processed directory, or a single unreadable subdirectory does not end the
   watcher.

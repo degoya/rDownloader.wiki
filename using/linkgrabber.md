@@ -8,7 +8,7 @@ Open it from the sidebar or with <kbd>2</kbd>.
 
 ## What arrives here
 
-![The LinkGrabber with two packages: online links with sizes and hosts, video links with metadata chips and a variant choice, category and priority per package, and the Enqueue and Add paused actions](images/screenshots/08-linkgrabber.png)
+![The LinkGrabber with the indexer search above the packages: three hits for 2160p with size, age, category and a download button each, one ticked for Add selected; below, the hoster filter and a package of five online links with sizes, hosts, category, priority and the Enqueue and Add paused actions](images/screenshots/08-linkgrabber.png)
 
 | Route | Notes |
 | --- | --- |
@@ -42,17 +42,21 @@ by the **domain blocklist**, and links whose **service is switched off**
 
 Known short and alias domains are normalised on the way in — `youtu.be`, `ddl.to` and others.
 
-**The part of an address after a `#` is dropped at intake**, on every route — pasted text, a
-container, an NZB import, a watched folder, a subscription poll, a handed-over torrent. Nothing
-distinguishes a share password written there from an anchor name, so no LinkGrabber row, event or
-log line carries one. The single exception is a provider that *declares* its file key lives in the
-fragment, MEGA being the one that does: for those the fragment goes into the encrypted vault
-before the address is shortened, and is put back one call before the plugin is asked. It still
-appears in no row, no event, no log and no diagnostic. Deleting whichever row owns it removes the
-secret with it.
+**The part of an address after a `#` is dropped at intake**, on every route, because it may hold
+a share password: no row, event or log line carries it. The exception is a provider whose file key
+lives there, such as MEGA: the fragment is kept in the encrypted vault, still shown nowhere, and
+deleted with its row.
 
 A link whose address will not parse is refused by its **position in the batch** — `link 3` — never
-by quoting what you pasted, which would put a password in the message.
+by quoting what you pasted, which could put a password in the message.
+
+## Searching an indexer
+
+With at least one Newznab indexer enabled under **Settings → Usenet**, a search sits at the top of
+the LinkGrabber; <kbd>f</kbd> puts the keyboard in it. One press of **Search** is one request per
+indexer, the hits come as a sortable table, and **Add selected** brings the chosen releases into
+this list as NZB imports, like a dropped file. The details are in
+[Usenet and NZB](usenet#searching-indexers-from-the-linkgrabber).
 
 ## Packaging
 
@@ -87,57 +91,44 @@ or *added*. The package header counts them: `{count} online`, `{count} checking`
 `{count} offline`, `{count} not checkable`.
 
 **A failed check is not the same as an offline file.** A check that never reached a conclusion —
-a hoster account whose sign-in is broken fails the whole batch — says something about the check,
-not about the file. Such links are counted and labelled **not checkable**, and the package can
-still be enqueued.
+for example because a hoster account's sign-in is broken — says nothing about the file. Such links
+are labelled **not checkable**, each with its own reason, and the package can still be enqueued.
+One reason worth knowing: a hoster whose *check* needs an account this installation does not have
+says exactly that — the *download* may still work without one.
 
-There are eleven distinct reasons a check can come back without an answer, each with its own
-translated message, rather than one sentence covering all of them. The one worth knowing: a
-hoster whose *check* needs an account this installation does not have says exactly that — the
-*download* may still work without one.
-
-**Cached: when a provider says it holds the file.** A provider can report that a file sits in its
-own cache, ready to be served at once. A neutral chip beside the link reads **cached**, and its
-tooltip names the provider that answered and the moment it did: *TorBox reported on … that it
-holds this file in its cache.* That is when it was measured, **not a promise** — a cache changes
-without notice.
-
-Two ways lead to the chip:
+**Cached: when a provider says it holds the file.** A neutral chip beside the link reads
+**cached**; its tooltip names the provider and when it answered: *TorBox reported on … that it
+holds this file in its cache.* That is a measurement, **not a promise** — a cache changes without
+notice. Two ways lead to the chip:
 
 - **The account that checks a hoster link says so.** Premiumize does this when it is the account
   that checks the link: a hoster link on Premiumize's hoster list, for which you have **no account
   of that hoster's own** and **no multihoster account that sorts alphabetically before
   Premiumize** and covers it.
 - **A provider you run [remote jobs](remote-jobs) on is asked before the online check** — one
-  account per provider — about the links it can take: a **magnet**, a stored **`.torrent`** (by
-  its info hash), an indexer's **NZB link**, or a **hoster link** another plugin resolves. TorBox
-  answers for torrents, Usenet and web downloads; Premiumize answers for magnets.
+  account per provider — about a **magnet**, a stored **`.torrent`**, an indexer's **NZB link**,
+  or a **hoster link** another plugin resolves. TorBox answers for torrents, Usenet and web
+  downloads; Premiumize answers for magnets.
 
-A cache answer only ever raises a link. It never turns one offline, never changes who resolves it
-and never queues anything. A hoster link you have no account for stays *not checked* and still
-shows the chip, so you can see that a provider has it. A link to Premiumize's own download servers
-is never checked through Premiumize and shows no chip.
+A cache answer never turns a link offline, never changes who resolves it and never queues
+anything. A hoster link you have no account for stays *not checked* and still shows the chip. A
+link to Premiumize's own download servers shows no chip.
 
 *Already in the list* means the address is in the LinkGrabber or in the download list, finished
-or not. A download you have deleted does not count, so a container imported, queued, deleted and
-imported again arrives as new links. A duplicate can deliberately be added again after a
+or not; a deleted download does not count. A duplicate can deliberately be added again after a
 confirmation.
 
 *Not resolvable* is the one state that **cannot** be queued: the address answered with a page
-rather than with a file. It is told apart from *offline* and from *not checkable* on purpose, and
-the reason stands in the badge's title.
+rather than with a file. The reason stands in the badge's title.
 
 ### Nothing that is a web page becomes a file
 
-A crawler — a plugin or a site rule, both described below — may answer with any address, so every
-address one returns is judged before a row exists for it. An address a resolver, a transfer
-backend or a known provider claims goes through untouched and is deliberately not probed. An
-address nobody claims is probed, and kept only if the response really is file content. One that
-answers with a page is dropped and counted, and the intake says so: `12 of 40 found links were not
-files and were dropped`, instead of the LinkGrabber looking like an empty page.
-
-An address whose probe gets **no** answer at all — a timeout, a refused connection — is kept
-unconfirmed, because a failed check must not cost a link more than a proven-dead one.
+Every address a crawler — a plugin or a site rule, both described below — returns is judged before
+a row exists for it. An address a resolver, a transfer backend or a known provider claims goes
+through unprobed. Any other address is probed and kept only if the response is file content; one
+that answers with a page is dropped, and the intake says so: `12 of 40 found links were not files
+and were dropped`. An address whose probe gets **no** answer at all — a timeout, a refused
+connection — is kept unconfirmed.
 
 ### When no resolver is installed for a host
 
@@ -153,12 +144,11 @@ a page.
 
 A release page usually offers the same file at several hosters. Links in one package that point at
 the same file are put into a **mirror group**, so five hosters arrive as one row with four mirrors
-behind it rather than as five candidates of which four get deleted by hand.
+behind it.
 
 **A mirror is not a duplicate.** A duplicate is the same address a second time and is set aside; a
-mirror is a *different* address for the same bytes and is kept, because it is what remains when
-the chosen one goes offline. The only place the two meet is the rule that two links with the same
-address are never mirrors of each other.
+mirror is a *different* address for the same bytes and is kept as a fallback for when the chosen
+one goes offline.
 
 ### How a group is formed
 
@@ -170,9 +160,8 @@ Three sources, in the order they are trusted:
 | File name **and** size agree, once the online check has run | `5 mirrors` | Corroborated |
 | Only the file name is shared | `5 possible mirrors` | A proposal |
 
-A proposal changes the **noun**, not just the colour: it reads *possible mirrors*, in warning
-colour with a dashed edge, and its title says that nothing has confirmed the links are the same
-file. The evidence is spelled out in the title in every case.
+A proposal reads *possible mirrors*, in warning colour with a dashed edge. The badge's title
+spells out the evidence in every case.
 
 Groups are recomputed at intake, after the online check, and when links are moved between
 packages. They survive a restart.
@@ -187,12 +176,10 @@ Three controls decide which:
   preference is stored on the server, so it still decides the package that arrives tomorrow.
 - **Use this mirror** pins a member by hand. It then reads *Chosen by you*, and neither a later
   preference nor a regroup takes it back. **Undo my mirror choice** releases it.
-- **Ungroup these links** takes a *proposal* apart when you can see the two links are different
-  cuts of the same release. It asks once, and the decision is remembered — including against the
-  online check later handing those two links a matching size, and against a third link arriving
-  with the same name. A group a site rule declared, or one two sizes corroborated, is **not**
-  offered this: contradicting those is a finding about the source, and clicking it away would fix
-  one package and leave the rule to repeat itself on the next page.
+- **Ungroup these links** takes a *proposal* apart when you can see the links are different cuts
+  of the same release. It asks once, and the decision is remembered, even when the online check
+  later finds matching sizes. A group a site rule declared, or one matching sizes corroborated,
+  cannot be ungrouped: a wrong one there is a fault of the source to report.
 
 A group whose mirrors are all offline says so — `No mirror available` — and stays queueable, since
 the hosters may simply be wrong.
@@ -216,31 +203,28 @@ What happens when the running mirror fails is the queue's business — see
 
 ![Settings → Site rules: the form for writing a rule, and the rules grouped by kind](images/screenshots/36-settings-siterules.png)
 
-A release page is not a hoster: it is a page carrying somebody else's links. rDownloader
-recognises such pages with **site rules** — data, not code — and a rule turns the page into one
-package named after the release, holding the hoster links and none of the page's own. **The
-release title the rule read is kept** — the regrouping after the online check does not replace
-it with a name derived from the file names or the host.
+A release page is a page carrying somebody else's links. rDownloader recognises such pages with
+**site rules** — data, not code — and a rule turns the page into one package named after the
+release, holding the hoster links and none of the page's own. The release title the rule read is
+kept after the online check.
 
-**No rule arrives with the program.** A fresh installation recognises no release page by rule
-until you give it some. The project's rules are one signed file, `rdownloader-site-rules.json`,
-that every release carries beside its packages. It recognises eight services: the release boards
-`scnlog.me`, `downmagaz.net` and Scene-RLS, GetComics, AvaxHome, CGPersia, the ControlC pastebin,
-and the ViperGirls board. Library Genesis and SatDL have no rule: a rule that claims an address
-and delivers nothing would keep the generic crawlers from trying.
+**No rule arrives with the program.** The project's rules are one signed file,
+`rdownloader-site-rules.json`, that every release carries beside its packages. It recognises eight
+services: the release boards `scnlog.me`, `downmagaz.net` and Scene-RLS, GetComics, AvaxHome,
+CGPersia, the ControlC pastebin, and the ViperGirls board. Library Genesis and SatDL have no rule,
+so the generic crawlers handle them.
 
 ### Importing the project's rules
 
-**Settings → Site rules → Import rules** takes that file. It is verified against the site-rules
-key this version trusts, from the bytes exactly as they arrived; a file altered after signing,
-damaged, signed by another key, withdrawn or expired is **refused whole**, with the reason, and
-no rule from it is stored. A file that verifies has its rules stored **as your own, switched
-off** — from then on each one is an ordinary rule you can edit, duplicate, switch and remove.
-Switching a rule on is a separate, deliberate step per rule or per group.
+**Settings → Site rules → Import rules** takes that file. A file altered after signing, damaged,
+signed by another key, withdrawn or expired is **refused whole**, with the reason. A file that
+verifies has its rules stored **as your own, switched off** — each one then an ordinary rule you
+can edit, duplicate, switch and remove. Switching rules on is a separate step, per rule or per
+group.
 
 Importing the same file again leaves the rules you already have alone: a rule whose identifier is
-taken is refused on its own and counted, so an edit is never written over. The import dialog
-also takes a rule export (below); an exported rule is unsigned and likewise arrives switched off.
+taken is skipped and counted, so an edit is never overwritten. The import dialog also takes a rule
+export (below); an exported rule is unsigned and likewise arrives switched off.
 
 ### The rule list
 
@@ -250,15 +234,13 @@ names the hosts the rule claims and what its last self-test found: *Working*, *C
 *Blocked*, *Dead* or *Not checked*, with the reason in the badge's title. A rule keeps *Not
 checked* until you test it.
 
-- **New rule** opens an **editor whose fields are fields** — the seven step kinds each draw what
-  that kind needs, the steps can be reordered because their order is what they mean, and there is
-  no JSON box anywhere. The group is picked from the groups this installation already has, or
-  typed as a new one, so a typo does not open a second group by accident. Before saving, run it
-  against a real address: the trial shows the links it found, the package name it read, how many
-  requests it took, and which of the links would be dropped as pages rather than files.
-- **Duplicate** on a row makes a copy under a free identifier (`<id>-copy`, `<id>-copy-2`, …) with
-  a copy name, stores it switched off and opens it in the editor. The original stays untouched —
-  the way to try a change to a working rule without losing it.
+- **New rule** opens a form editor: each of the seven step kinds shows the fields it needs, and
+  steps can be reordered. The group is picked from the existing groups or typed as a new one.
+  Before saving, run it against a real address: the trial shows the links it found, the package
+  name it read, how many requests it took, and which links would be dropped as pages.
+- **Duplicate** on a row makes a switched-off copy under a free identifier (`<id>-copy`,
+  `<id>-copy-2`, …) and opens it in the editor — the way to try a change to a working rule
+  without losing it.
 - **Export rules** writes the rules to a file; **Import rules** reads such a file back, on this
   installation or another.
 
@@ -271,15 +253,20 @@ else, submits a form, decodes a value and, where the page asks for one, has a ca
 Base64, hexadecimal, rot13, percent-encoding and concatenated JavaScript string literals are
 decoded.
 
-**There is no JavaScript interpreter and there will not be one**, and no browser either. A page
-that hands out its links by running a program, or that answers a non-browser with a challenge
-instead of a document, is refused with a stated reason rather than half-read. That is why several
-well-known release and paste sites carry no rule: they were measured, and what they answer is a
-program or a bot gate, not a page.
+A rule can also walk an API that lists ids and answers each one separately — a link container
+such as hide.cx, whose page loads its links that way. When a fetch step's address names a list of
+ids, the step asks once per id and keeps every answer in order, so a two-part release yields both
+parts. Only one list per address: a rule naming two is refused rather than guessing how to pair
+them.
+
+**There is no JavaScript interpreter and no browser.** A page that hands out its links by running
+a program, or that answers a non-browser with a challenge, is refused with a stated reason. That
+is why several well-known release and paste sites carry no rule.
 
 Every run is bounded — depth, number of requests, number of links, total time and response size —
-and a run that returns to an address it has already fetched ends there rather than spending its
-budget. No rule may be pointed at an address on your own network.
+and a run that returns to an address it already fetched ends there. A request per id counts like
+any other, so a very long list ends at the request limit instead of running on. No rule may be pointed at an
+address on your own network.
 
 ### Rules say when they have aged
 
@@ -288,13 +275,11 @@ answer into *Working*, *Changed* (reachable, but nothing came back — the site'
 *Blocked* (something answered and refused) or *Dead* (nothing answered, or the page is gone). The
 result is stored per rule and shown in the list.
 
-A rule found **dead** is skipped from the next start on — skipped, not deleted: it keeps its
-place, stays switched on, and comes back the next time the service is found alive. The check is
-always something you trigger: a download manager does not go knocking on board pages by itself.
+A rule found **dead** is skipped from the next start on, not deleted: it stays switched on and
+comes back the next time the service is found alive. The check runs only when you trigger it.
 
-A rule also carries the domains its service used to have. An address on one of those is rewritten
-to the living host rather than refused, so an old bookmark still works and the redirect costs no
-request.
+A rule also carries its service's former domains; an address on one of those is rewritten to the
+current host, so an old bookmark still works.
 
 ## Reviewing before you queue
 
@@ -350,15 +335,13 @@ fallbacks, even a mirror the state filter or a hidden hoster keeps out of sight,
 download has something to fall back to when its chosen mirror fails. A link that is hidden on its
 own, outside any shown group, stays behind.
 
-Links whose state is queueable — which includes *not checkable* — go through. The list of
-queueable states is derived once on the service side and mirrored once in the interface, so the
-two cannot disagree.
+Links whose state is queueable — which includes *not checkable* — go through.
 
 ## Captured browser downloads
 
 A link that came from an intercepted browser download keeps its request metadata: effective URL,
-method, referrer, user agent, content disposition and the permitted headers. **Show captured
-request** displays it per link before you queue anything.
+method, referrer, user agent, content disposition and the permitted headers. Expanding the link's
+row displays it before you queue anything.
 
 **A download that would send credentials has to be approved first.** That means a form `POST`, a
 request with a body, or a signed address. The approval dialog states:
@@ -416,36 +399,26 @@ See [Usenet and NZB](usenet) and [BitTorrent](torrents).
 
 ## Indexer hits awaiting review
 
-Hits from [subscriptions](subscriptions) held for review live in a **drawer**, not in the page. One
-line under the link list names the open decisions and opens the hits over the dimmed page; nothing
-opens by itself, and the line appears only when there is an indexer subscription and something to
-decide. Inside, hits are grouped per subscription with its own name and count, and each group can
-be queued or dismissed at once behind a confirmation naming the search and the number.
-
-Dismissing deletes nothing — it only stops the hit being suggested again. There is deliberately no
-action that spans every subscription at once. **Check all** asks every indexer subscription to
-check now.
+Hits from [subscriptions](subscriptions) held for review live in a **drawer**: one line under the
+link list names the open decisions and opens it. Inside, hits are grouped per subscription and can
+be queued or dismissed per group; see [Subscriptions](subscriptions#two-modes).
 
 ## Recognising what a file really is
 
-When a server's content type is unhelpful, the first bytes decide: an NZB is XML with an `<nzb>`
-root, a torrent is bencode. The decision is logged either way.
+When a server's content type is unhelpful, the first bytes decide whether a file is an NZB or a
+torrent.
 
-**A link that turns out to be a `.torrent` is named after the torrent.** The check
-reads the file and names the link — and with it the package and its folder — after the torrent's
-own name, rather than after the download token the address ended in. Its file tree is stored for
-review just as for an uploaded `.torrent`. Only when the file cannot be read during the check does
-the link keep the name it would otherwise get, a `Content-Disposition` name or the host name.
+**A link that turns out to be a `.torrent` is named after the torrent** — the link, its package
+and its folder — rather than after the download token the address ended in, and its file tree can
+be reviewed like an uploaded `.torrent`. If the file cannot be read during the check, the link
+keeps a `Content-Disposition` name or the host name.
 
-**Such a torrent is fetched once.** The check keeps the file it read, and queueing the link stores
-that copy the way an uploaded `.torrent` is stored, so the download starts from it instead of
-asking the address a second time — which matters at an indexer that counts or limits grabs. The
-copy is kept for a day and until its link leaves the LinkGrabber; a restart does not discard it.
-Without a copy the address stays the source and the download fetches it as usual, with a log
-line saying so.
+**Such a torrent is fetched once**, which matters at an indexer that counts or limits grabs: the
+copy the check read is what the download starts from. It is kept for a day and until its link
+leaves the LinkGrabber, across restarts; without it the download fetches the address again.
 
-An indexer hit keeps the title its feed gave it, rather than being named after the `…/api` address
-every hit is fetched from, falling back to `Content-Disposition` and `X-DNZB-Name`.
+An indexer hit keeps the title its feed gave it, falling back to `Content-Disposition` and
+`X-DNZB-Name`.
 
 ## The domain blocklist
 

@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **193 tools**.
+It exposes **201 tools**.
 
 ## Setting it up
 
@@ -51,9 +51,8 @@ default_tools_approval_mode = "prompt"
 
 A refused token is logged. The line names what arrived — no header, a non-bearer header, an empty
 bearer (an environment variable that did not resolve), several `Authorization` headers, an unknown
-digest, or a token holding no API scope — together with the **first eight characters of the
-token's SHA-256 digest**, which is what the token store holds, so the line can be matched against
-the token list.
+token, or a token holding no API scope — together with the **first eight characters of the
+token's SHA-256 digest**, to match against the token list.
 
 The token itself is never written to the log. Raise the level with `RUST_LOG=rd_api=warn` if the
 default filter has been narrowed.
@@ -99,14 +98,20 @@ link's formats, a torrent's files, a directory listing) · `set_candidate_plan` 
 `regroup_collector` · `reorder_collector` · `list_nzb_imports` · `get_nzb_import` ·
 `update_nzb_import` · `enqueue_nzb_import` · `delete_nzb_import`
 
+### Indexer search (3)
+
+`list_indexers` · `search_indexers` · `grab_indexer_results` — search the Newznab indexers defined
+under Settings → Usenet, one request per indexer and page, and put chosen hits into the
+LinkGrabber as NZB imports waiting for review. The API key is used, never shown: a hit's
+`download` carries a placeholder where it stands. Defining, editing and testing an indexer stays in
+the web interface, because it takes a key in.
+
 ### Container files (3)
 
 `import_container` · `import_torrent` · `import_nzb` — hand a `.dlc`/`.rsdf`/`.ccf`, a `.torrent`
-or an `.nzb` to the LinkGrabber, the file as base64 in `content`. Each answers and refuses exactly
-as the upload in the interface does, and costs `api:intake`. A file of up to **48 MiB** fits; a
-larger one is refused with `container.too_large` rather than truncated. An NZB lands in review
-like an uploaded one, and the NZB review tools above queue it from there without waiting for
-a person.
+or an `.nzb` to the LinkGrabber, the file as base64 in `content`. Each behaves like the upload in
+the interface and costs `api:intake`. A file of up to **48 MiB** fits; a larger one is refused with
+`container.too_large`. An NZB lands in review, and the NZB review tools above queue it from there.
 
 ### Torrents (8)
 
@@ -131,8 +136,7 @@ tool** — see below. See [Remote jobs](remote-jobs).
 `clear_audit_records` · `clear_transfer_stats` · `clear_notification_deliveries` (the finished
 deliveries of the notification history) · `discard_pending_notification_deliveries` (the
 notifications still queued or retrying, which are then never sent). Each costs `api:admin`, and each clear is refused
-unless the call carries `confirmed: true` — the argument is the statement the dialog makes in the
-interface. See
+unless the call carries `confirmed: true`, the equivalent of the interface's confirmation dialog. See
 [Clearing logs, audit records and statistics](diagnostics-and-maintenance#clearing-logs-audit-records-and-statistics).
 
 ### Site rules (7)
@@ -148,7 +152,7 @@ interface.
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
 
-### Settings, plugins and automations (17)
+### Settings, plugins and automations (19)
 
 `get_settings` · `update_settings` · `list_configuration` · `list_automations` ·
 `toggle_automation` · `create_automation` · `update_automation` · `delete_automation` ·
@@ -157,7 +161,8 @@ interface.
 `uninstall_plugin_version` · `list_plugin_executions` (a plugin's run history) ·
 `get_plugin_messages` (the installed plugins' message catalogue) · `list_plugin_updates` (the
 updates and offers of the plugin repositories; adding a repository and installing stay in the
-interface)
+interface) · `list_bundled_services` · `install_bundled_services` (the services the release ships,
+as the setup assistant offers them; a first install of a hoster or sign-in plugin runs at once)
 
 ### Power, reconnect and diagnostics (6)
 
@@ -181,6 +186,28 @@ and `test_category_regex` (tries a pattern against sample names).
 ### Storage and watched folders (7)
 
 Create, update and delete for **storage roots** and **hotfolders**, plus `list_hotfolders`.
+
+### Name collisions (6)
+
+`list_collision_policies` · `set_category_collision_policy` · `get_package_collision_policy` ·
+`set_package_collision_policy` (rename, skip, overwrite, compare or ask; without a policy the
+level inherits again) · `list_collision_prompts` (downloads waiting for a decision) ·
+`decide_collision` (rename, skip or overwrite; an overwrite is audited)
+
+### Duplicates and storage reuse (7)
+
+`get_download_duplicates` (the same source queued, and the same content on disk) ·
+`lookup_duplicates` (addresses checked before they are queued) · `dedupe_download` (replaces a
+finished file by a hard link to an identical one) · `get_storage_reuse` · `get_link_support` ·
+`list_storage_operations` (verified moves and dedupe links) · `check_content_index`
+
+### Full backups (11)
+
+`get_backup_status` · `update_backup_schedule` · `run_backup` · `list_backup_runs` ·
+`create_backup_destination` · `update_backup_destination` · `delete_backup_destination` ·
+`preview_backup_retention` (nothing is deleted) · `list_backup_archives` · `verify_backup_archive` ·
+`list_backup_verifications`. The passphrase is set up in the interface only; no tool reads or sets
+it, and restoring is not a tool. See [Backup and restore](backup-and-restore).
 
 ### Notifications (10)
 
@@ -211,30 +238,30 @@ carries the indexer's key, so every address in these answers comes back masked.
 
 ## What is deliberately not a tool
 
-Every capability of the interface is listed with a decision: **72 capabilities, 54 covered, 18
-left out**, each with its reason. **Twelve stay out for one reason**, a line the project holds: a tool
-that hands out a secret, takes one in, gives a consent, or changes something outside this machine
-irreversibly is not offered. That rules out signing in and API tokens, signing in at a provider,
-testing a stored credential, remote logins and trusted host keys, solving captchas, consenting to
-replay a paid link, importing or exporting a whole area, plugin installation and trust, and
-deleting a remote job at the provider — which is why `forget_remote_job` is a tool and discarding
-the job is not. The same line keeps out three parts of capabilities that are otherwise tools:
+Every capability of the interface is listed with a decision; most are tools. **One line keeps
+the rest out**: a tool that hands out a secret, takes one in, gives a consent, or changes
+something outside this machine irreversibly is not offered. That rules out signing in and API
+tokens, signing in at a provider, testing a stored credential, remote logins and trusted host
+keys, object storage profiles, solving captchas, consenting to replay a paid link, the full
+backup's passphrase and restoring a full backup, importing or exporting a whole area, plugin
+installation and trust, and deleting a remote job at the provider — which is why
+`forget_remote_job` is a tool and discarding the job is not. The same line keeps out three
+parts of capabilities that are otherwise tools:
 
 - **Approving a diagnostic bundle.** Writing it takes the person's approval that they saw what
   goes in, so `preview_diagnostic_bundle` is a tool and writing and fetching the bundle are not.
 - **Probing an indexer's capabilities.** The probe is the indexer's key test, or takes a new key
   in; the rest of a subscription's review is a tool.
+- **Defining and testing indexers.** An indexer takes its API key in, and its test is the key
+  test; searching the defined ones and taking hits is a tool.
 - **Reconnecting on demand.** It changes the public address, outside this machine and for good;
   `get_reconnect_status` is a tool.
 
-The rest follow from that line, repeat a tool that exists — one download's own pause route, the
-per-second rate series behind a chart — or are not something a person does at all, such as the
-desktop agent's own contract or the public health probe, whose answer is already in the MCP
-handshake.
-
-The table is enforced by the test suite, so a new REST route cannot arrive without a decision.
-It lives in the repository as
-[`crates/rd-api/src/mcp/coverage.rs`](https://github.com/degoya/rDownloader/blob/main/crates/rd-api/src/mcp/coverage.rs).
+The rest repeat a tool that exists — one download's own pause route, the per-second rate series
+behind a chart — or are not something a person does at all, such as the desktop agent's own
+contract or the public health probe. Bandwidth profiles and the weekly schedule stay in the
+interface's calendar grid; the limit in force is a setting `update_settings` writes. Choosing a
+stored browser profile for queued work stays out with signing in at a provider.
 
 ## How the tools behave
 
@@ -245,32 +272,29 @@ the rest alone. A `clear` list names the fields to reset to their inherited defa
 `uninstall_plugin_version` — and say in their description what they destroy. There is no generic
 `delete`.
 
-**Supported providers stay read-only**, because there is no write path behind them to mirror.
+**Supported providers stay read-only.**
 
 MCP tools use the same application logic, validation and error codes as REST.
 
 ## No tool takes or returns a credential
 
 A password, API key or cookie jar is entered in the **web interface**. A tool call carrying one is
-refused with `request.credential_rejected`.
+refused with `request.credential_rejected`. The workflow is: create the row over MCP, fill in its
+secret in the interface.
 
-The workflow is: create the row over MCP, fill in its secret in the interface.
-
-**Addresses in a tool's answer are masked.** Every answer — result, tool error and refusal —
-passes one mask on its way out: in every address, the values of credential parameters such as an
-indexer's `apikey`, a tracker's `passkey` or a `token` are replaced, the names kept. So a
-LinkGrabber row that came from an indexer hit does not hand the indexer's key to the model
-through `list_collector` or `list_candidates`. Ids and everything else come out unchanged. One
-form is not masked yet: the classic Newznab link that carries the key as `r=` inside the path.
+**Addresses in a tool's answer are masked.** In every answer — result, tool error and refusal —
+the values of credential parameters in an address, such as an indexer's `apikey`, a tracker's
+`passkey` or a `token`, are replaced and the names kept. So a LinkGrabber row that came from an
+indexer hit does not hand the indexer's key to the model. One form is not masked: the classic
+Newznab link that carries the key as `r=` inside the path.
 
 This is what makes it safe to give an assistant the configuration without giving it your hoster
 passwords.
 
 ## Permissions
 
-**Every tool costs the permission its REST route costs**, read from the same table — so a tool is
-never cheaper than the endpoint underneath it, and the check happens at one point rather than in
-a hundred and sixty-four places.
+**Every tool costs the permission its REST route costs**, so a tool is never cheaper than the
+endpoint underneath it.
 
 | Tool | Costs |
 | --- | --- |
@@ -280,19 +304,17 @@ a hundred and sixty-four places.
 | `delete_account` | `api:secrets` |
 | `uninstall_plugin_version` | `api:admin` |
 
-`list_configuration` costs what the section it is asked for costs: `categories` is `api:config`,
-`accounts` is `api:secrets`, `plugins` is `api:admin` — reading the categories and reading the
-accounts are not the same request.
+`list_configuration` costs what the section asked for costs: `categories` is `api:config`,
+`accounts` is `api:secrets`, `plugins` is `api:admin`.
 
 `update_settings` costs `api:config`, like the settings route — but **the fields only the
-administrator may change need `api:admin` on top**, exactly as over REST: the administrator login
-switch, the trusted proxies, the executables the service runs, and how long a sign-in lasts. A
-token without `api:admin` that tries one is refused and the refusal is audited; every settings
-change made over MCP stands in the audit log like one made in the interface.
+administrator may change need `api:admin` on top**, as over REST: the administrator login switch,
+the trusted proxies, the executables the service runs, and how long a sign-in lasts. A token
+without `api:admin` that tries one is refused and the refusal is audited; every settings change
+made over MCP stands in the audit log like one made in the interface.
 
-A refused call carries the same stable `auth.scope_insufficient` code the REST layer returns.
-
-**So an assistant can be given the queue without also being given every stored credential.**
+A refused call carries the stable `auth.scope_insufficient` code, as over REST. **So an assistant
+can be given the queue without also being given every stored credential.**
 
 ### A read-only assistant
 
@@ -301,8 +323,9 @@ and the token receives `api:read`. It may read the download list and summary, pa
 queue, storage capacity, the media tool status, and `/api/v1/events` reduced to queue and progress
 events.
 
-Everything else — intake, queue control, configuration, credentials and `/mcp` itself — answers
-`403 auth.scope_insufficient`.
+Such a token opens `/mcp` and may call the tools that cost `api:read`, such as `list_downloads`.
+Everything else — intake, queue control, configuration and credentials — answers
+`403 auth.scope_insufficient`, through a tool as over REST.
 
 Scopes are chosen when the token is issued and can be changed later in the token list; a token
 that lacks an area is refused for that tool until you add it.

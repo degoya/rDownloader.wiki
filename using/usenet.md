@@ -23,15 +23,57 @@ You need at least one NNTP server before anything can download. Configure server
 
 Servers are ordered by priority — move a row up or down — and each one can be enabled or disabled
 without deleting it. **Duplicate** copies a server under a free name and opens the copy in the
-form; the password is not copied and has to be entered again. The chain is a fallback order: a block missing on the first server is asked
-of the next.
+form; the password is not copied and has to be entered again. The chain is a fallback order: an
+article missing on the first server is asked of the next.
 
 **Test** checks the whole path: proxy, TCP, TLS and login. Do that before queueing anything. A
-certificate authority you configured under **Settings → Network** applies to NNTP as well as to
-web and FTP downloads, including to this test.
+certificate authority you configured under **Settings → Network → Proxies & TLS** applies to NNTP as
+well as to web and FTP downloads, including to this test.
 
-Authenticated connections are kept reusable in a prioritised pool rather than reopened per
-segment, and the pool respects each server's connection limit.
+## Indexers
+
+An indexer is where NZBs are found. Define each one once under **Settings → Usenet → Indexers**:
+
+| Field | Notes |
+| --- | --- |
+| Name | How the search and the subscription form call it |
+| API address | The Newznab API base, e.g. `https://api.omgwtfnzbs.org/api`. An NZBHydra or Prowlarr on your own network works too |
+| API key | Stored in the encrypted vault and never shown again. Leave it empty when editing to keep it |
+| Default categories | What a search asks for when it names no category. **Load categories from the indexer** fills the choice |
+| Enabled | Only enabled indexers are searched |
+
+**Test** asks the indexer for its capabilities (`t=caps`) with the stored key and says how many
+categories it offers — the cheapest request that proves address and key.
+
+### Searching indexers from the LinkGrabber
+
+The [LinkGrabber](linkgrabber) shows a search at the top; <kbd>f</kbd> puts the keyboard in it.
+Until at least one indexer is enabled under **Settings › Usenet › Indexers**, the field is
+disabled and a hint below it links there — an indexer subscription alone is not searched, the
+indexer has to be defined once (above); <kbd>f</kbd> then lands on that link. With an indexer
+enabled, choose one indexer or all of them, then:
+
+- **Search term** — sent as `q`, as you wrote it: `!word` excludes a word. Leave it empty for the
+  newest releases, otherwise use at least three characters; a shorter term is refused before
+  anything is sent, because the indexer would refuse it too.
+- **Categories** — category ids such as `5040`; empty uses each indexer's default categories.
+- **Max. age** in days, **Hide passworded** (`pw=2`) and **hits per page** (50 to 500).
+
+**Search** sends one request per indexer — never more, and nothing is searched while you type.
+Indexers count requests against a daily limit, and some keep an answer for ten minutes, so the
+next page is the arrows' next request rather than anything automatic. The hits come in a table
+you sort by title, size, age or category; a lock marks a release the indexer calls passworded. An indexer that refuses — a wrong key, a rejected search, a reached limit — is named
+above the table with its reason, while the others' hits still show.
+
+Press the download button at the end of a row for that one release, or tick the releases you
+want and press **Add selected**: rDownloader fetches each NZB with the indexer's key and imports
+it exactly like an uploaded file, so it appears in the list below for review. The row's button
+shows how it went — busy while the NZB is fetched, a check mark once it is in the list, a warning
+sign when it could not be fetched (press it again to retry). The key never reaches the browser — a hit's address carries a placeholder where the key
+stands, and it is put back only for the indexer's own server.
+
+An [indexer subscription](subscriptions#newznab-and-torznab-indexers) can take a defined indexer
+over, together with a search term of its own.
 
 ## Importing an NZB
 
@@ -63,125 +105,78 @@ Every imported NZB is recorded with its status, size and date. Deleting an entry
 makes the same NZB importable again — that is the switch that turns duplicate detection off for
 one file.
 
-**An NZB that will not parse is recorded too**, as a failed import carrying the reason, and shown
-in the LinkGrabber as a row naming the file. It cannot be queued, and deleting the row is what
-makes room for the file to be imported again. The same bytes arriving a second time update the
-reason rather than adding a second row, and an import that has already become a package is never
-retracted.
+**An NZB that will not parse is recorded too**, as a failed import with its reason, and shown in
+the LinkGrabber as a row naming the file. It cannot be queued; delete the row to import the file
+again.
 
-**An archive password written into the NZB is kept.** Newznab's own flag only says that a release
-is protected; where the real value arrives inside the downloaded NZB it is carried onto the import
-and the package for extraction, whatever route the NZB came in by. An explicit package password or
-a `{{password}}` marker in the file name still wins.
+**An archive password written into the NZB is used** for extraction, whatever route the NZB came
+in by. An explicit package password or a `{{password}}` marker in the file name still wins.
 
 The history is retained by default and configurable under **Settings → General**.
 
 ## How the download works
 
 - **Every connection the enabled servers allow is used per file by default.** The setting is
-  *NNTP connections per file* under **Settings → General**, and its default is `0`, which
-  means exactly that; a number caps one file at that many connections per server. The page tells
-  you whether the value binds and what the largest enabled server allows.
-
-  > **If you saved settings before this changed, the field still reads `8`.** Set it to `0` once
-  > to use every connection your servers allow.
-
+  *NNTP connections per file* under **Settings → General**; its default `0` means exactly that,
+  and a number caps one file at that many connections per server. The page tells you whether the
+  value binds and what the largest enabled server allows.
 - **Several Usenet files download at once, so every connection stays busy across file
-  boundaries.** The setting is *Usenet files at once* under **Settings → General**, `0` —
-  automatic — by default: another file starts while the running ones hold fewer unanswered
-  article requests than two request windows (the primary servers' connections × two requests per
-  connection), at least two files and at most eight. Large files run two at a time, releases of
-  small ones more. A fixed value from 1 to 8 is possible too. However many run, **all Usenet
-  files together take one slot of *Parallel files***, because they share one connection pool.
-- Every connection carries two article requests at a time. An article is written at the offset
-  its own yEnc range names, so one slow article delays nothing but itself.
+  boundaries.** The setting is *Usenet files at once* under **Settings → General**. The default
+  `0` is automatic — between two and eight files, fewer when they are large; a fixed value from 1
+  to 8 is possible too. However many run, **all Usenet files together take one slot of *Parallel
+  files***, because they share the server connections.
 - Segments are yEnc-decoded and **CRC-checked**, both per segment and for the complete file.
-- Duplicate or zero-based segment numbers are handled rather than tripped over.
 - File names are reconstructed from the yEnc header and the Subject line, which is what makes
   obfuscated posts usable.
-- The destination file is persistent and its path is written down **before** the rename, so a
-  crash cannot leave a finished file somewhere nobody looks. Completion is atomic.
 
 ### Resume
 
-Confirmed yEnc part ranges are CRC-checked again after a restart and only the genuinely missing
-segments are fetched again. Every checkpointed range is judged **on its own** rather than by
-walking from the front to the first gap, so a `.part` file may legitimately have a hole in the
-middle; the gaps no article covered are filled when the file is finished. An article on disk
-without its checkpoint is discarded and fetched again, never counted as confirmed. Checkpoints are
-written in batches of up to sixteen articles while articles queue up, so a fast line does not
-wait on the database; a crash costs at most the articles of the unconfirmed batch, which are
-fetched again. An existing final file is validated against all segment CRCs before it is
-accepted.
+After a restart the segments already on disk are CRC-checked again and only the missing ones are
+fetched. A crash costs at most the last few articles. An existing final file is validated against
+all segment CRCs before it is accepted.
 
 ### A server that cannot answer costs nothing
 
 Only a refusal that means *this server does not have the article* leaves a hole for PAR2 to close.
-Anything else — a server that says it is temporarily offline, a body that does not decode, a
-connection that breaks mid-article — is the server's problem, and the article is asked for again
-on a fresh connection, three times, with a short and growing pause. Across several servers, one
-that *could not* answer outweighs every one that said no. If no server delivers, the file goes
-back into the queue as a retryable failure with its partial file and checkpoints intact.
-
-That is the difference between a file that is genuinely incomplete and one that merely met a bad
-afternoon: without it, thousands of such refusals can produce files the queue calls complete and
-that are full of zeros.
+Anything else — a server that is temporarily offline, a body that does not decode, a connection
+that breaks mid-article — is retried on a fresh connection, three times, with a growing pause. If
+no server delivers, the file goes back into the queue as a retryable failure with its partial data
+intact, rather than being called complete while full of zeros.
 
 ## PAR2 and post-processing
 
-PAR2 files are detected by **name and by content**, so a renamed recovery set still works and a
-file whose header says `PAR2` is treated as repair data whatever it is called. Renaming a file
-yourself re-decides the marking.
+PAR2 files are detected by **name and by content**, so a renamed or obfuscated recovery set still
+works. Renaming a file yourself re-decides the marking.
 
-This matters most with obfuscated posts, where the subject line is not a file name. The name is
-taken from the last quoted group in the subject that looks like one, and once a file is on disk
-its row is settled with the real name — otherwise a package holding seven PAR2 files can report
-that the NZB contains no repair data at all.
-
-Fully obfuscated posts often give every article of a file its own random yEnc name. When the
-articles disagree, the NZB subject decides the name, as in SABnzbd, and the log says so **once
-per file** — how many segments disagreed and the name the file actually receives — instead of one
-warning line per article.
+When the articles of a fully obfuscated file disagree on its yEnc name, the NZB subject decides
+the name, as in SABnzbd, and the log says so once per file.
 
 ### A file with missing segments waits for its PAR2
 
 A payload file that finishes with segments missing does not fail at once. It waits in *Verifying*,
-saying how many segments are missing, for as long as any member of the package is still queued,
-resolving, downloading, verifying, repairing or waiting on a retry. The verdict is taken on the
-settled package: repair data present sends it to repair, none fails it. A restart in the middle
-keeps the assembled file rather than fetching it again.
-
-Removing the files it waits for settles the package like any other change, so the verdict is
-taken then. A waiting file can itself be cancelled, and removed or deleted with its package, like
-any other row.
+saying how many segments are missing, until the rest of the package has settled. Then repair data
+present sends it to repair; none fails it. A restart in the middle keeps the assembled file. A
+waiting file can be cancelled, removed or deleted like any other row.
 
 ### Recovery volumes are fetched only when they are needed
 
-An NZB's `vol` recovery volumes are **postponed** at enqueue rather than downloaded whether or not
-anything is damaged. If the PAR2 stage then reports missing blocks, only as many volumes as are
-needed are released — smallest first — the package goes back to downloading, and the pipeline runs
-again once they land. The main index is never postponed, and a set without one postpones nothing.
+An NZB's `vol` recovery volumes are **postponed** — shown as **Postponed** in the queue — rather
+than downloaded whether or not anything is damaged. If PAR2 verification reports missing blocks,
+only as many volumes as are needed are released, smallest first, and the pipeline runs again once
+they land. The main index is never postponed. Where the postponed volumes cannot cover the gap,
+the step reports the blocks needed against the blocks available.
 
-In the queue such a volume reads **Postponed** until it is released.
+**Download all PAR2 volumes** under **Settings → Post-processing** fetches every volume instead.
+It is off by default, as it is in SABnzbd.
 
-While volumes are on their way the step says it is waiting, not that it is broken, and where the
-postponed volumes together cannot cover the gap the shortfall is reported with the number of
-blocks needed against the number available.
+A recovery volume whose segments are all gone is not counted as an error and raises no
+notification; a missing **payload** file still fails the package and notifies.
 
-**Download all PAR2 volumes** under **Settings → Post-processing** restores the old behaviour of
-fetching every volume. It is off by default, as it is in SABnzbd.
+Verification and repair are followed by unpacking if the package's post-processing level asks for
+it.
 
-A recovery volume whose segments are all gone is reported as its own case, taken out of the error
-count and the size total, and raises no notification — whether it was needed is not known at the
-moment it fails. A missing **payload** file still fails the package, still counts and still
-notifies.
-
-Verification and repair run as their own post-processing step with dedicated crash-recovery
-checkpoints, followed by unpacking if the package's post-processing level asks for it. Source
-archives are preserved.
-
-The full pipeline — levels, SFV verification, the RAR integrity test, cleanup, user scripts and
-what was and was not taken over from SABnzbd — is on [Post-processing](post-processing).
+The full pipeline — levels, SFV verification, the RAR integrity test, cleanup and user scripts — is
+on [Post-processing](post-processing).
 
 ## Controls and statistics
 
@@ -201,5 +196,5 @@ returns those entries to the queue.
 - [The download queue](download-queue)
 - [Post-processing](post-processing) — PAR2 repair and unpacking
 - [Watched folders](hotfolders) — dropping `.nzb` files into a directory
-- [Subscriptions](subscriptions) — Newznab indexers
+- [Subscriptions](subscriptions) — Newznab indexers polled on a schedule
 - [Desktop capture agent](capture-agent) — `.nzb` file association

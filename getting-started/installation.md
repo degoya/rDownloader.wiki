@@ -1,9 +1,24 @@
 # Installation
 
-rDownloader ships as a portable archive for Windows, Linux and macOS, through
-[Homebrew and Scoop](#homebrew-and-scoop), and as a container image for `amd64` and `arm64`. Nothing needs a system-wide installation: the web interface is compiled
-into the server binary, TLS and SQLite are bundled, and the optional helper tools live in one
-folder beside the executable.
+rDownloader ships as a portable archive for Windows, Linux and macOS, as a
+[Windows installer](#windows-installer-msi), as [deb and rpm packages](#linux-packages-deb-and-rpm)
+with an [apt and dnf repository](#apt-and-dnf-repository), through
+[Homebrew, Scoop and winget](#homebrew-scoop-and-winget), and as a container image for `amd64` and
+`arm64`. None of them needs administrator rights to run it: the web interface is part of the
+server binary, and the service runs as your own user. Which systems, browsers and tool versions it
+needs, and how far each is tested: [Support matrix](support-matrix).
+
+| You want | Take |
+| --- | --- |
+| Windows, with Start menu entries and updates from inside rDownloader | The [Windows installer](#windows-installer-msi) |
+| Windows, from the command line | [winget or Scoop](#homebrew-scoop-and-winget) |
+| Debian, Ubuntu, Fedora or openSUSE | The [apt or dnf repository](#apt-and-dnf-repository) |
+| macOS | [Homebrew](#homebrew-scoop-and-winget) |
+| A folder you can move, copy or delete, on any system | The portable archive: [Windows](#windows), [Linux](#linux), [macOS](#macos) |
+| A NAS or a server | The [container image](#docker) |
+
+Where each kind keeps your database and downloads is under
+[Installed or portable: where the data lives](#installed-or-portable-where-the-data-lives).
 
 Two programs come out of a release archive:
 
@@ -12,25 +27,174 @@ Two programs come out of a release archive:
 | `rdownloader` | The service: download engine, REST API, web interface, scheduler | Always |
 | `rdownloader-capture` | The desktop capture agent: Click'n'Load, clipboard, `.nzb` files | Optional, desktop only |
 
-The Windows and Linux archives also carry a **`VERSION.txt`** at their root, so you can tell which
-build you have without starting it: the version, the commit it was built from (marked `-dirty`
-when the tree had uncommitted changes), the build time in UTC and the platform.
+Every archive and installer also carries a **`VERSION.txt`** beside the programs, so you can tell
+which build you have without starting it: the version, the commit, the build time in UTC and the
+platform.
 
 Beside the packages, every release carries **`rdownloader-site-rules.json`**, the project's signed
 [site rules](linkgrabber#site-rules--release-pages-recognised-by-rule). No rule is built
 into the program: import the file under **Settings → Site rules → Import rules** if you want release
 pages recognised. It also carries **`rdownloader-plugin-index.json`**, the signed index of the
 release's plugins that the built-in official [plugin
-repository](installing-and-trust#plugin-repositories) reads — nothing to download by
-hand.
+repository](installing-and-trust#plugin-repositories) reads by itself.
 
 The container image contains the service only. On a NAS or a server, pair the
 [browser extension](browser-extension) or run the capture agent on your desktop
 against the remote service instead.
 
-## Homebrew and Scoop
+## Windows installer (MSI)
 
-From 1.6.0 a package manager installs and upgrades rDownloader with one command.
+`rdownloader-windows-x86_64.msi` on the release page installs rDownloader for **your user only**:
+no administrator rights and no UAC prompt. The program goes to
+`%LOCALAPPDATA%\Programs\rDownloader`, and your Start menu gets a folder *rDownloader* with three
+entries:
+
+| Entry | What it does |
+| --- | --- |
+| **rDownloader** | Starts the service and the capture agent |
+| **rDownloader Capture** | Starts only the capture agent, for a service on a NAS or another PC |
+| **Stop rDownloader** | Stops both — see [Stopping the service](#stopping-the-service) |
+
+The last page of the installer offers **Start the rDownloader service at every login**. Then open
+<http://127.0.0.1:8710/> for the [setup wizard](first-run). The capture agent's own start at login
+comes after pairing it, as with the archive ([Running it at login](#running-it-at-login)). The
+installer's dialogs are in English.
+
+> **Windows SmartScreen may warn about the download.** The installer and the programs are not
+> code-signed yet, so Windows can show *Windows protected your PC* for a file it has not seen
+> often. Check the file against `SHA256SUMS` on the release page, then choose **More info → Run
+> anyway**.
+
+**Unattended**, from a terminal:
+
+```powershell
+msiexec /i rdownloader-windows-x86_64.msi /qn             # install
+msiexec /i rdownloader-windows-x86_64.msi /qn AUTOSTART=1 # and start the service at every login
+msiexec /x rdownloader-windows-x86_64.msi /qn             # uninstall; your data stays
+```
+
+The exit codes are msiexec's own: `0` done, `1602` cancelled, `1603` failed, `1638` another version
+is installed, `3010` done but Windows wants a restart.
+
+**Upgrading** means running the newer installer — or letting rDownloader do it, with
+[Install and restart](updates). The installer stops the running service and capture
+agent first, replaces the program and keeps the login start. It refuses an older version than the
+one installed; uninstall first to go back — your data stays.
+
+**Uninstalling** (*Settings → Apps* or `msiexec /x`) stops both programs and removes the program,
+the Start menu folder and the login entries. It never touches your data in
+`%LOCALAPPDATA%\rDownloader`.
+
+## Linux packages (deb and rpm)
+
+Every release carries a `.deb` and an `.rpm` for x86-64 and for 64-bit ARM
+(`rdownloader-linux-x86_64.deb`, `rdownloader-linux-aarch64.rpm` and so on). The easiest way to
+install them, and to get every later release, is the [apt or dnf repository](#apt-and-dnf-repository)
+below; a downloaded file installs the same way:
+
+```bash
+sudo apt install ./rdownloader-linux-x86_64.deb    # Debian, Ubuntu
+sudo dnf install ./rdownloader-linux-x86_64.rpm    # Fedora
+```
+
+Like the archives, the packages **need glibc 2.39 or newer** (Ubuntu 24.04, Debian 13, current
+Fedora); they recommend `ffmpeg`, `yt-dlp` and `7zip`. The program goes to `/usr/lib/rdownloader`,
+the commands `rdownloader` and `rdownloader-capture` to `/usr/bin`, and two **systemd user units**
+come with it. The package starts nothing by itself — the service runs as your user, started by you:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now rdownloader      # now and at every login
+```
+
+Then open <http://127.0.0.1:8710/> for the [setup wizard](first-run). Your data lives in
+`~/.local/share/rdownloader`. To keep the service running while you are not logged in — on a
+server, say — let your user manager outlive your session with `sudo loginctl enable-linger $USER`.
+
+The capture agent needs a graphical session and a pairing first:
+
+```bash
+rdownloader-capture configure --token-stdin    # the capture token from Settings → Desktop client
+systemctl --user enable --now rdownloader-capture
+```
+
+After an upgrade the running service keeps the old program until
+`systemctl --user restart rdownloader`. Removing the package (`apt remove`, `apt purge`,
+`dnf remove`) leaves `~/.local/share/rdownloader` as it is.
+
+## apt and dnf repository
+
+A signed repository at <https://degoya.github.io/rdownloader-packages> carries the deb and rpm
+packages of every release, for x86-64 and arm64. Set it up once, and the system's own updates
+bring every new release.
+
+**Debian and Ubuntu:**
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://degoya.github.io/rdownloader-packages/rdownloader.asc | sudo tee /etc/apt/keyrings/rdownloader.asc > /dev/null
+curl -fsSL https://degoya.github.io/rdownloader-packages/rdownloader.sources | sudo tee /etc/apt/sources.list.d/rdownloader.sources > /dev/null
+sudo apt update
+sudo apt install rdownloader
+```
+
+**Fedora** (dnf) **and openSUSE** (zypper):
+
+```bash
+sudo curl -fsSL -o /etc/yum.repos.d/rdownloader.repo https://degoya.github.io/rdownloader-packages/rdownloader.repo
+sudo dnf install rdownloader
+# openSUSE: sudo zypper addrepo https://degoya.github.io/rdownloader-packages/rdownloader.repo && sudo zypper install rdownloader
+```
+
+Then start the service as [above](#linux-packages-deb-and-rpm). `apt upgrade` and `dnf upgrade`
+install each new release. The repository's indexes and the rpm packages are signed with the key
+`47562DABFCFC3F17C78567CE395FA7C2B11721D1`; compare it with the fingerprint dnf shows on the first
+install, or with `gpg --show-keys /etc/apt/keyrings/rdownloader.asc`. The two newest versions of each
+package stay in the repository, so you can go back one: `apt install rdownloader=<version>` or
+`dnf downgrade rdownloader`. The repository carries releases only; a beta is installed from its
+file on the release page.
+
+## Installed or portable: where the data lives
+
+rDownloader keeps its database, its secret store and the installed plugins in a folder `data/`, and
+the default download folder `downloads/` beside it. **Where** those two sit depends on how you
+installed it:
+
+| Installed through | Your data |
+| --- | --- |
+| Windows installer | `%LOCALAPPDATA%\rDownloader` — `data\`, `downloads\` and `logs\` |
+| deb or rpm package, apt or dnf | `~/.local/share/rdownloader` — `data/` and `downloads/` |
+| Portable archive | The archive's folder, beside the programs — `data/`, `downloads/`, `logs/`, `run/` |
+| winget | The package folder, `%LOCALAPPDATA%\Microsoft\WinGet\Packages\degoya.rDownloader_…` |
+| Scoop | Scoop's persist folder for rdownloader |
+| Homebrew | `$(brew --prefix)/var/rdownloader` |
+| Container image | The `/config` mount |
+
+**An installed build is marked as installed.** The Windows installer and the deb and rpm packages
+put a small marker file beside the program, and a program that finds it moves into your user's data
+folder before it opens anything. That is why none of them ever keeps data in its program folder,
+and why an upgrade or an uninstall never removes it: the installer does not know that folder. A
+portable archive has no marker, so its programs work in the folder you start them from — the
+launchers start them in their own folder, which is why everything lands beside them. You can move,
+copy or delete that folder as a whole.
+
+Two things follow from the marker:
+
+- **`rdownloader serve`, `doctor` and `stop` find the data by themselves**; the other commands work
+  in the folder your shell is in. On an installed build, give the `plugin` commands the data
+  folder, for example `--database ~/.local/share/rdownloader/data/rdownloader.sqlite3` and
+  `--root ~/.local/share/rdownloader/data/plugins`.
+- **Moving from the portable archive to an installer**: stop the portable copy (and run
+  `autostart remove` for both programs if you registered them), move its `data/` and `downloads/`
+  folders into the data folder in the table, install, start. Going the other way is the same move
+  back. From Homebrew, Scoop or winget it is the same copy from their folder.
+
+A storage root you set up yourself stays where you put it in every case; only the default download
+folder moves with the data.
+
+## Homebrew, Scoop and winget
+
+A package manager installs and upgrades rDownloader with one command.
 
 **Homebrew** (macOS on Apple Silicon and Intel, Linux on x86-64 and arm64):
 
@@ -87,6 +251,29 @@ The login entries — and `rdownloader-capture scheme install` and `association 
 Scoop's `current` folder, not the version folder, so they survive `scoop update rdownloader` and
 `scoop cleanup` without being installed again.
 
+**winget** (Windows x86-64):
+
+```powershell
+winget install degoya.rDownloader
+start-rdownloader        # in a new terminal, which sees the changed PATH
+```
+
+winget installs the portable archive for your user into
+`%LOCALAPPDATA%\Microsoft\WinGet\Packages\degoya.rDownloader_…\` and puts that folder on your
+`PATH`, so both programs and the four launchers (`start-rdownloader`, `stop-rdownloader`,
+`start-capture`, `stop-capture`) work from any terminal. The launchers run the service in that
+folder, so **your data lives there too**: `data\`, `downloads\`, `logs\` and `run\` beside
+`rdownloader.exe`. Typed into a shell, `rdownloader serve` uses the current folder instead, as it
+does from the archive.
+
+`winget upgrade degoya.rDownloader` replaces only the program's own files and keeps the data; stop
+the service and the capture agent first, since Windows does not replace a running program.
+`winget uninstall degoya.rDownloader` leaves the folder with your data in place — unless you add
+`--purge`, or your winget settings purge portable packages on uninstall. Every stable release is
+submitted to the winget community repository and appears there once its review has passed.
+
+Homebrew, Scoop and winget carry stable releases only.
+
 ## Windows
 
 1. Extract the release archive anywhere you have write access — no installer, no registry
@@ -100,8 +287,7 @@ Scoop's `current` folder, not the version folder, so they survive `scoop update 
 capture agent, and `stop-capture.bat` stops it. Pair it once — the service's web interface shows the
 command under Settings → Desktop client. Until then the start reports that it is not paired yet.
 
-The EXE files link the MSVC runtime statically, so no Visual C++ redistributable is required, and
-they carry a long-path manifest.
+No Visual C++ redistributable is required.
 
 Two messages during startup are **not** failures and need no action: the capture agent has not
 been paired yet, and something already listens on Click'n'Load port `9666` — usually a second
@@ -128,9 +314,10 @@ There are two Linux archives: `rdownloader-linux-x86_64.tar.gz` for x86-64 and
 Both are built on Ubuntu 24.04 and **need glibc 2.39 or newer**: Ubuntu 24.04 and later, Debian 13,
 current Fedora and Arch. On Debian 12 or Raspberry Pi OS bookworm (glibc 2.36) they do not start
 (`GLIBC_2.39 not found`) — use the [container image](#docker) there, which carries its own glibc.
+The minimums of the other platforms are on the [support matrix](support-matrix#server).
 
-The capture agent on Linux is always headless — no tray icon is linked in deliberately. Its status
-comes from the systemd user unit that `autostart install` writes.
+The capture agent on Linux has no tray icon; its status comes from the systemd user unit that
+`autostart install` writes.
 
 ## macOS
 
@@ -163,7 +350,7 @@ further setup.
 > [storage root](storage-categories-and-rules) has to be mounted as a volume too.
 > Anything written outside a mount lives in the container's writable layer and is lost when the
 > container is recreated. rDownloader flags such a root in the routing view and in the readiness
-> card rather than letting you find out the hard way.
+> card.
 
 The full deployment guide is [Docker and NAS](docker-and-nas); a Synology NAS has a
 walkthrough of its own, [Synology NAS](synology).
@@ -186,19 +373,24 @@ printf %s '<TOKEN>' | rdownloader-capture configure --service https://nas.exampl
 rdownloader-capture autostart install
 ```
 
-`--token-stdin` is the documented way to hand the token over. `--token <TOKEN>` still works, but
-an argument is readable by every local user through `ps` or the task manager, and the shell keeps
-it in its history.
+Hand the token over with `--token-stdin`. `--token <TOKEN>` works too, but an argument is
+readable by every local user through `ps` or the task manager, and the shell keeps it in its
+history.
 
 **A service address that is neither loopback nor `https` is refused at pairing time**, because the
-capture token rides on every poll and for the whole life of the event stream.
-`--allow-insecure-service` accepts one for a network you vouch for. Pairings made before that rule
-keep working — it is enforced when pairing, not when connecting — and the agent writes a warning
-naming the address on every start until you pair again over `https`.
+capture token travels with every request. `--allow-insecure-service` accepts one for a network you
+vouch for. The rule is checked when pairing, not when connecting: an existing plain-`http` pairing
+keeps working, and the agent writes a warning naming the address on every start until you pair
+again over `https`.
 
 `autostart remove` on either binary disables future login starts without stopping the process
 that is currently running. Linux uses systemd user units, macOS uses LaunchAgents, and Windows
 uses a windowless per-user launcher.
+
+The installers have their own way: the Windows installer's **Start the rDownloader service at
+every login** (or `AUTOSTART=1`) runs `rdownloader autostart install` for you, and the deb and rpm
+packages bring systemd user units that `systemctl --user enable` switches on
+([above](#linux-packages-deb-and-rpm)). Homebrew leaves the login start to `brew services`.
 
 ## Starting the service by hand
 
@@ -222,14 +414,56 @@ Every flag has an environment variable:
 `--listen` and `RDOWNLOADER_LISTEN` always win over the `ui_port` setting, so a bad port entered
 in the interface can never lock you out.
 
+## Stopping the service
+
+A clean stop lets rDownloader save the queue and every transfer's progress before it ends, so
+everything continues where it stood at the next start.
+
+```bash
+rdownloader stop                 # waits up to 60 seconds for the service to end
+rdownloader stop --wait 120      # waits longer; --wait 0 returns once the service accepted
+```
+
+`rdownloader stop` stops the service **on this machine** that keeps its data in the folder it looks
+in: for an installed build [your data folder](#installed-or-portable-where-the-data-lives), found
+by itself; otherwise `data/` below the current folder — run it in the portable archive's folder —
+or the database you name with `--database` or `RDOWNLOADER_DATABASE`. It uses a key the
+running service writes into its data folder at every start, so nothing else is needed — no
+password, no token. Its exit codes, for a script:
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Stopped, or nothing was running there |
+| `3` | The service could not be reached — usually a process that was killed and left its key behind |
+| `4` | The service refused the key |
+| `1` | The service did not end within `--wait` |
+
+The other ways to stop it:
+
+- **Windows:** `stop-rdownloader.bat` (the Start menu's **Stop rDownloader** with the installer,
+  `stop-rdownloader` with Scoop and winget) runs `rdownloader stop` first and ends the
+  process only if the service does not answer or is still running afterwards. The service also stops on **Ctrl+C**, when
+  its console window is closed and when Windows shuts down — but Windows ends the process a few
+  seconds after the last two whatever it is doing, so the stop launcher is the way that waits for
+  the queue to be saved.
+- **Linux and macOS:** the launchers, `systemctl --user stop rdownloader` and
+  `brew services stop rdownloader` send the service the usual termination signal, which stops it
+  just as cleanly.
+- **Docker:** `docker stop`, for the same reason.
+
 ## Upgrading
 
-Stop the service, replace the binaries with the new release, and start it again — or let
-`brew upgrade` or `scoop update` do it ([above](#homebrew-and-scoop)). The database
-migrates itself on the first start, and a bundled plugin **strictly newer** than the installed one
-is installed automatically; the older version stays and can be removed from the plugin list once
-nothing is bound to it. There is no in-app updater for the application itself; plugins update
-from their [repositories](installing-and-trust#updates).
+rDownloader checks for new releases by itself and says so in the sidebar; the portable archive and
+the Windows installer then **install the update themselves** on one click, with a backup before it
+and the previous version back automatically if the new one does not start. With a package manager
+it shows you the command instead. Both are described on [Updates](updates).
+
+By hand it is always the same: stop the service, replace the program with the new release — run the
+newer installer, or `apt upgrade`, `dnf upgrade`, `brew upgrade`, `scoop update`, `winget upgrade`
+([above](#homebrew-scoop-and-winget)) — and start it again. The database migrates itself on the
+first start, and a bundled plugin **strictly newer** than the installed one is installed
+automatically; the older version stays and can be removed from the plugin list once nothing is
+bound to it. Plugins update from their [repositories](installing-and-trust#updates).
 
 > **When a release raises the plugin contract**, plugins built against the previous contract no
 > longer load. The bundled ones are replaced by the upgrade, and queued downloads re-resolve by
@@ -241,16 +475,17 @@ before replacing anything. See [Backup and restore](backup-and-restore).
 
 ## Building from source
 
-Building needs Rust 1.98, Node 24 and npm 11, and the web frontend must be built before the first
-`cargo build` because it is embedded into the binary. The whole procedure, for every platform, is
-on [Building from source](building-from-source).
+The toolchain and the procedure for every platform are on
+[Building from source](building-from-source).
 
 ## Related pages
 
 - [First run](first-run) — the setup wizard
+- [Updates](updates) — the update notice and installing an update
 - [Docker and NAS](docker-and-nas)
 - [Synology NAS](synology)
 - [External tools](external-tools) — yt-dlp, ffmpeg and friends
+- [Support matrix](support-matrix) — what runs where, and how it is tested
 - [Desktop capture agent](capture-agent)
 
 **Reference in the repository:**

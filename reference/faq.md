@@ -7,9 +7,10 @@ Yes — GNU GPL v3.0 or later. The source is at
 <https://github.com/degoya/rDownloader>.
 
 **Where can it run?**
-Windows x86-64, Linux x86-64 and ARM64 (glibc 2.39 or newer), macOS Intel and Apple Silicon as
-native builds, and as a Docker image for `linux/amd64` and `linux/arm64`. Desktops, NAS devices,
-a Raspberry Pi with a 64-bit OS and servers alike.
+Windows x86-64, Linux x86-64 and ARM64, macOS Intel and Apple Silicon as native builds, and as a
+Docker image for `linux/amd64` and `linux/arm64` — desktops, NAS devices, a Raspberry Pi with a
+64-bit OS and servers alike. The minimum versions, and which combinations are tested, are on the
+[support matrix](support-matrix).
 
 **Does it include a web interface?**
 Yes, embedded in the server binary — nothing separate to deploy. It is a responsive single-page
@@ -23,9 +24,8 @@ No. It binds to loopback by default and is designed to be used locally. Remote a
 putting a TLS reverse proxy in front — see [Reverse proxy](reverse-proxy).
 
 **Can several people use it with separate accounts and roles?**
-No, and deliberately not. There is one administrator account. Delegation to scripts, dashboards
-and assistants is done with scoped [API tokens](accounts-sessions-and-permissions)
-instead of a user model.
+No. There is one administrator account; scripts, dashboards and assistants get scoped
+[API tokens](accounts-sessions-and-permissions) instead.
 
 ## Downloading
 
@@ -35,14 +35,15 @@ Direct HTTP/HTTPS, one-click hosters and multihosters, Usenet/NZB, BitTorrent, m
 SFTP and WebDAV.
 
 **Do I need a premium hoster account?**
-Mostly not. Twelve of the bundled hoster resolvers, the XFileSharing sites among them, can
-download through the anonymous flow — countdown and captcha included. An account lifts the speed
-and concurrency limits. Multihosters need one by design, and so do the three cloud-storage
-resolvers (Dropbox, Google Drive, OneDrive), which sign in through the provider's own OAuth.
+Mostly not. Fourteen of the bundled hoster resolvers, the XFileSharing sites among them, and
+MEGA can download through the anonymous flow — countdown and captcha included. An account lifts
+the speed and concurrency limits. Multihosters need one by design, and so do the cloud drives and
+cloud-storage services (Google Drive, OneDrive, Dropbox, Box, pCloud, Put.io, Seedr). See
+[Hosters and accounts](hosters-and-accounts#the-bundled-providers).
 
 **Why does only one free download run at a time per hoster?**
-Free flows share the anonymous HTTP client and its cookie jar, and hosters allow one free download
-per IP anyway. A second attempt would break the first one's session and earn both an IP block.
+Hosters allow one free download per IP; a second attempt would break the first one's session and
+earn both an IP block. See [Hosters and accounts](hosters-and-accounts#downloading-without-an-account).
 
 **Are media and gallery tools included?**
 The Docker image ships them. The native builds do not: install `yt-dlp`, `ffmpeg`, `ffprobe`,
@@ -58,9 +59,9 @@ Yes. [Subscriptions](subscriptions) poll channels, playlists, gallery profiles, 
 and podcast feeds, and Newznab/Torznab indexers, feeding hits into the LinkGrabber.
 
 **Why is nothing uploading on my torrents?**
-Data sharing with other peers is off by default, at the engine — a new installation uploads
-nothing. Switch it on deliberately under **Settings → BitTorrent**. Note that downloading without
-ever uploading gets clients banned from some private trackers.
+Sharing with other peers is off by default — a new installation uploads nothing. Switch it on
+under **Settings → BitTorrent**. Downloading without ever uploading gets clients banned from some
+private trackers.
 
 ## Integrating
 
@@ -70,16 +71,10 @@ Yes. rDownloader answers as SABnzbd for Usenet and as qBittorrent for torrents. 
 step people miss, creating the tool's category on this side.
 
 **What can an AI assistant control?**
-Through the built-in MCP server, 193 tools — everything the interface can do: the queue, its
-order and renaming, packages and unpacking, the LinkGrabber link by link, the NZB review,
-container files, torrents, remote jobs, the statistics, the log and the audit log, site rules
-including writing one, post-processing, the managed external tools, storage capacity, the settings
-document, and create/update/delete for categories, rules, storage roots, watched folders,
-accounts, proxies, NNTP servers, notification targets and rules, subscriptions, stream channels,
-automations and plugins, plus the subscription review list and polling, recording
-schedules, the power and reconnect status, plugin and automation run history, the metrics and
-the diagnostic bundle's preview. What is left out, and why, is listed on the
-[MCP server](mcp-server#what-is-deliberately-not-a-tool) page.
+Through the built-in MCP server, 201 tools — everything the interface can do, from the queue,
+the LinkGrabber and remote jobs to categories, rules, accounts, subscriptions, automations,
+plugins, the settings, the log and the diagnostic bundle's preview. What is left out, and why, is
+listed on the [MCP server](mcp-server#what-is-deliberately-not-a-tool) page.
 
 **Will an assistant see my passwords?**
 No. **No MCP tool takes or returns a credential** — a call carrying one is refused with
@@ -95,7 +90,7 @@ administration implicitly.
 **Which plugin types are available?**
 Twelve: resolvers, folder crawlers, OAuth providers, auth providers, notification destinations,
 post-processing steps, intake parsers, metadata enrichers, stream transforms, remote jobs,
-transfer backends and upload destinations. Fifty-two signed components ship with the release. See
+transfer backends and upload destinations. Sixty-nine signed components ship with the release. See
 [Plugin overview](overview).
 
 **Is there an API?**
@@ -111,13 +106,12 @@ alongside it, and an optional authenticator code (TOTP) is independent of both.
 
 **Can it run behind a reverse proxy, or under a sub-path?**
 Yes, including the API, the event stream and the MCP endpoint. Tell it about the proxy under
-**Settings → Security**. See [Reverse proxy](reverse-proxy).
+**Settings → Security → Reverse proxy**. See [Reverse proxy](reverse-proxy).
 
-**Can I change the administrator password?**
-Yes, under **Settings → Security → Administrator password**, with the current one. The change
-ends every other session; API tokens keep working. There is no recovery without the current
-password. See
-[Accounts, sessions and permissions](accounts-sessions-and-permissions#changing-the-password).
+**Can I change the administrator password?** Yes, under **Settings → Security → Sign-in →
+Administrator password**, with the current one. The change ends every other session; API tokens keep
+working. There is no recovery without the current password. See [Accounts, sessions and
+permissions](accounts-sessions-and-permissions#changing-the-password).
 
 **Why do my passkeys not work at `http://127.0.0.1:8710`?**
 A relying party id must be a domain, and browsers reject an address. Use
@@ -133,16 +127,15 @@ a private `0600` fallback on Unix. Settings rows hold only references. See
 [Security and privacy](security-and-privacy).
 
 **Can I lock myself out with the login rate limiter?**
-No — that is why it is per address rather than per account. This installation has one account, so
-counting failures against it would let anyone who can reach the login form lock you out on
-purpose.
+No. It counts failures per address, not per account, so nobody who reaches the login form can
+lock you out on purpose.
 
 ## Operating
 
 **How do I upgrade?**
-Stop the service, replace the binaries, start it again. Migrations run on the first start. Back up
-`data/` first — there is no in-app updater for the application; plugins update from their
-repositories.
+rDownloader tells you in the sidebar when a new version is out. The portable archive and the
+Windows installer install it themselves with **Install and restart**; with a package manager or the
+container image the dialog shows the command. See [Updates](updates).
 
 **What do I back up?**
 The data directory (`/config` in Docker): the database, the encrypted secret store, the installed
@@ -169,27 +162,28 @@ rDownloader badges such a root **NOT PERSISTENT** in the routing view. See
 **Why do my schedules fire at the wrong time in Docker?**
 `TZ` defaults to UTC. Set it to your own zone.
 
-**Is there an in-app updater or a plugin repository?**
-For plugins, yes: Settings → Plugins checks the official plugin repository — and any repository you
-add — for updates and offers them after a review of publisher, key and permissions; per plugin
-they can also install automatically. See [Installing and trust](installing-and-trust).
-The application itself is upgraded by replacing the binaries or the container image.
+**Is there an in-app updater or a plugin repository?** For plugins, yes: Settings → Plugins checks
+the official plugin repository — and any repository you add — for updates and offers them on its
+**Updates** tab after a review of publisher, key and permissions; per plugin they can also install
+automatically. See [Installing and trust](installing-and-trust). The application checks
+for new versions too, and the portable archive and the Windows installer install them on one click;
+see [Updates](updates).
 
 **Can I scrape it with Prometheus?**
-Yes. `/api/v1/metrics` carries the queue, transfer and error figures, and it has a permission area
-of its own — `api:metrics` — that reaches nothing else. A scrape token lives in a configuration
-file for years, so it is deliberately not a token that can also read anything.
+Yes. `/api/v1/metrics` carries the queue, transfer and error figures behind a permission area of
+its own, `api:metrics`, that reaches nothing else — so a scrape token in a configuration file
+cannot read anything more.
 
 **A settings page is not where I remember it.**
 The settings are grouped into six rubrics — General, Downloads, Sources & protocols,
 Integrations, Network & security, Administration — and each page has an address of its own.
-The overview at **Settings** lists every page; older `?tab=` links still resolve. The grouping is
-in [Defaults and limits](defaults-and-limits).
+The overview at **Settings** lists every page. The grouping is in
+[Defaults and limits](defaults-and-limits).
 
 **Something is not working and I do not know where to start.**
-[Troubleshooting](troubleshooting) is organised by symptom.
-`rdownloader doctor` and the readiness card on **Settings → System** name most misconfigurations
-directly, and the log viewer has the detail.
+[Troubleshooting](troubleshooting) is organised by symptom. `rdownloader doctor` and
+the readiness card on **Settings → System → Status** name most misconfigurations directly, and the
+log viewer has the detail.
 
 ## Related pages
 

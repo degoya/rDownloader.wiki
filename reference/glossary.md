@@ -7,9 +7,8 @@ shared password list. Set in the LinkGrabber, the import dialog, or announced wi
 See [Post-processing](post-processing).
 
 **Audit log** — the append-only record of who did what, from where, and how it ended: sign-ins,
-tokens, settings changes, plugins installed or withdrawn, deletions and restores. No route edits
-or deletes a record; only retention removes them, oldest first and whole. *Audit log* in the
-sidebar.
+tokens, settings changes, plugins installed or withdrawn, deletions and restores. Records cannot
+be edited or deleted; only retention removes them, oldest first. *Audit log* in the sidebar.
 
 **Automation** — a rule of the form "when this happens, if this holds, do that", configured in the
 application. See [Automation](automation).
@@ -39,13 +38,12 @@ package. `rdownloader plugin conformance <package> --json`.
 **Container** (link container) — a `.dlc`, `.ccf`, `.rsdf` or `.txt` file holding a list of links.
 Not to be confused with a Docker container or a media container.
 
-**Correlation id** — the value that ties log records to one piece of work. A **trace id** is put
-on every request and every queued job and travels through the API, the scheduler, the resolver and
-post-processing, so pasting one into the log viewer's filter reads that work end to end.
+**Correlation id** — the value (a **trace id**) that ties log records to one request or queued
+job; pasting it into the log viewer's filter shows that work end to end.
 
 **Debrid / multihoster** — a service that resolves other hosters' links using its own
-subscription. Premiumize.me, AllDebrid, Debrid-Link and LinkSnappy are bundled. They need an
-account by design.
+subscription. Premiumize.me, AllDebrid, Debrid-Link, LinkSnappy, Real-Debrid and Offcloud are
+bundled, and the debrid service TorBox. They need an account by design.
 
 **Diagnostic bundle** — an archive for a support request, written on this machine and never
 uploaded: versions, redacted configuration, the system checks, `doctor` output and the most recent
@@ -83,10 +81,9 @@ wait as its fallback rather than fetching the same bytes twice. If the one that 
 dies, another takes over.
 
 **Mirror group** — the links of one package that were recognised as the same file, shown as one
-row with a choice rather than as several rows. Recognised from three things, in the order they are
-trusted: what the page itself declared, a name and a size that agree, and a name alone — the last
-only as a *possible* mirror. A group can be taken apart when the recognition was wrong, and those
-links are not grouped again. A mirror is **not** a duplicate: two links with the same address are
+row with a choice. Recognised from what the page declared, a name and a size that agree, or a
+name alone — the last only as a *possible* mirror. A wrongly recognised group can be taken apart
+and is not grouped again. A mirror is **not** a duplicate: two links with the same address are
 never mirrors of each other.
 
 **Multipart archive** — a set like `file.part1.rar`, `.part2.rar` or `.7z.001`. Grouped into one
@@ -99,9 +96,9 @@ LinkGrabber, up to 64 MiB.
 post-processing level. Every package gets its own directory:
 `<storage root>/<category path>/<package name>/`.
 
-**Package withdrawal** — refusing one exact plugin build by its digest, while the author's signing
-key and every other package signed with it stay trusted. It takes effect at the next start. The
-heavier tool beside it is revoking the key, which takes down everything that author ever signed.
+**Package withdrawal** — refusing one exact plugin build, while the author's signing key and every
+other package signed with it stay trusted; takes effect at the next start. Revoking the key instead
+takes down everything that author ever signed.
 
 **PAR2** — Usenet's parity format. Verifies a post arrived intact and repairs it if not. Detected
 by content, not extension.
@@ -115,8 +112,7 @@ ladder: it reaches the metrics endpoint alone. See
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
 **Postponed** — how the queue labels a Usenet recovery volume held back until a PAR2 repair turns
-out to need it. It shares its state with a waiting mirror but is not one: there is no second
-source it could come from instead.
+out to need it.
 
 **Plugin repository** — a signed index of plugin packages that rDownloader checks for updates and
 offers. It only delivers: every package still needs a plugin key you trust. The official one is
@@ -128,8 +124,8 @@ category → global default.
 **`.rdplug`** — a plugin package: manifest, WebAssembly component, optional translations, Ed25519
 signature.
 
-**Readiness card** — the checklist on **Settings → System** stating whether setup is finished:
-login, storage destination, category, wizard completed.
+**Readiness card** — the checklist on **Settings → System → Status** stating whether setup is
+finished: login, storage destination, category, wizard completed.
 
 **Reconnect** — a script you write that asks your router for a new IP address when free downloads
 are stuck behind a per-address limit. Off by default.
@@ -145,9 +141,8 @@ jobs* page. Ending one at the provider and removing it from the list are two sep
 plugin's **Versions** panel returns to it from the next start.
 
 **Rule pack** — the project's signed set of site rules, `rdownloader-site-rules.json`, which every
-release carries beside its packages. It carries its own format version and a freshness check.
-Importing it verifies the signature and stores its rules as your own, switched off; nothing of it
-is built into the program.
+release carries beside its packages. Importing it verifies the signature and stores its rules as
+your own, switched off; no rule is built into the program.
 
 **Runner** — the component that actually carries out one kind of transfer: HTTP, Usenet, torrent,
 media, gallery, stream, remote.
@@ -155,23 +150,21 @@ media, gallery, stream, remote.
 **SFV** — a CRC32 checksum index. Verified before extraction, for every package kind.
 
 **Site rule** — a declarative description of how to read a release page: which hosts it claims,
-which steps to run, and where the links are. Executed by seven step kinds and a fixed set of
-decoders — there is no JavaScript interpreter, and there will not be one. Grouped as boards, paste
-services, adult, e-books and graphics, and managed under **Settings → Site rules**.
+which steps to run, and where the links are — no JavaScript is executed. Grouped as boards,
+paste services, adult, e-books and graphics, and managed under **Settings → Site rules**.
 
 **Staging** — the area extraction runs in before completed contents are moved into the package
-directory. A transfer plugin writes into the download's own staging file and never sees a path.
+directory.
 
 **Storage root** — an allowlisted absolute base directory downloads are written to. Exactly one is
 always the default.
 
-**Stream transform** — a plugin world for a provider that encrypts on the client. The plugin
-answers with an address *and a description of how its bytes become a file*; the application does
-the decrypting, checks the provider's integrity value before promoting the file, and never lets
-the key reach the provider.
+**Stream transform** — a plugin type for a provider that encrypts on the client, such as MEGA:
+the plugin describes how the bytes become a file, and rDownloader decrypts and checks the
+provider's integrity value itself.
 
-**Structured log store** — the database table every log event is also written to, redacted before
-it is stored, read through *Logs* in the sidebar.
+**Structured log store** — the searchable copy of every log event, redacted before it is stored,
+read through *Logs* in the sidebar.
 
 **Subscription** — a source polled on its own schedule: a channel, playlist, gallery profile, feed
 or indexer. Every item is acted on exactly once.
@@ -192,7 +185,7 @@ with it on purpose, beside the active one, until it is activated or discarded.
 `.ccf` and `.rsdf` files. See [Watched folders](hotfolders).
 
 **WIT** — the WebAssembly Interface Type definition that is the plugin contract:
-`rdownloader:plugin@0.9.0`, with twelve plugin worlds.
+`rdownloader:plugin@0.9.0`, with thirteen plugin worlds (the intake type has two).
 
 **yEnc** — Usenet's binary encoding. Decoded and CRC-checked per segment and per complete file.
 

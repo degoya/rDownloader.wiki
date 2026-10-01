@@ -92,9 +92,8 @@ up to twenty times that default (40 000 000 000).
 
 `[provider]` is what makes a provider. Every installed manifest contributes a row to the provider
 registry, so a new slug immediately supports account creation, credential gating, link intake and
-the HTTP sandbox; nothing is compiled into the application, and the registry is rebuilt whenever
-a plugin is installed, removed or switched off. An installation with no plugins therefore offers
-no providers: an account for a provider nothing can resolve would never be usable.
+the HTTP sandbox. The registry is rebuilt whenever a plugin is installed, removed or switched off;
+an installation with no plugins offers no providers.
 
 The rules the application enforces on it:
 
@@ -125,10 +124,9 @@ The rules the application enforces on it:
   [OAuth providers](#oauth-providers).
 - `credentials = "none"` declares a provider that takes no account: it registers for resolving
   and never appears in the accounts settings. Such a row must not describe an account either — no
-  `secret_reference`, no `secret_domains`, no `cookie_scope`, no `username_required` — because
-  each would be a credential nobody can enter. It exists for a resolver that spans several
-  installations of the same hosting script, where an account at one is not an account at
-  another, and only the account-less flow can be shared.
+  `secret_reference`, no `secret_domains`, no `cookie_scope`, no `username_required`. It exists
+  for a resolver that spans several installations of the same hosting script, where an account at
+  one is not an account at another.
 
 A slot may also carry `filled_by = "flow"`: see [Two
 slots](#two-slots-what-the-person-typed-and-what-the-sign-in-obtained).
@@ -213,16 +211,11 @@ and a marker whose reference was not loaded is `plugin.secret_missing`, never a 
 value. The same reference may appear any number of times. At most four distinct references per
 request, above that `plugin.secret_references_exceeded`.
 
-**`{{basic:<reference>}}` exists for a provider whose whole API is HTTP Basic**, and it is the
-only marker that could not have been composed out of the others. `Authorization: Basic
-{{username}}:{{secret:…}}` sends the pair unencoded, and a guest cannot encode them itself
-because a marker substitutes on the way *out* — a guest can send a credential, it can never
-compute with one. So the host does the one thing a guest cannot and no more than that: what
-comes back is base64 of `username:secret`, with no header name and no scheme word, so the plugin
-still writes `Basic ` itself. Both halves have to be present, and a missing one refuses under
-`plugin.secret_missing` or `plugin.username_missing` rather than substituting an empty string:
-`Basic base64(":password")` reaches the provider and comes back 401, which reads as an expired
-sign-in on an account that was never complete.
+**`{{basic:<reference>}}` exists for a provider whose whole API is HTTP Basic.** A guest cannot
+base64-encode `{{username}}:{{secret:…}}` itself, because markers substitute on the way *out*.
+The marker expands to base64 of `username:secret` only — no header name, no scheme word — so the
+plugin still writes `Basic ` itself. Both halves have to be present; a missing one refuses under
+`plugin.secret_missing` or `plugin.username_missing` rather than sending an empty half.
 
 **The one exception is the provider row's own:** a row with `username_required = false` may
 build the pair with an empty name, because for such a provider that is the credential's shape
@@ -245,12 +238,10 @@ transfer itself instead:
   credential kind, `secret_domains` bounds where a *plugin's* request may carry the secret. For
   an OAuth provider it bounds one thing more: the download engine attaches
   `Authorization: Bearer <access token>` to the transfer when the resolved address is one of
-  those exact hosts, over TLS, and never otherwise. A cloud drive's bytes come from an API
-  address that answers with the token and with nothing else, and `store-oauth-token` is
-  deliberately write-only, so no plugin ever holds the token. Keep `secret_domains` as narrow as
-  the hosts that actually serve bytes: it is the list that decides where a person's token is
-  sent by the application, not only by your plugin. A resolver may still answer with a
-  *different* host — a CDN, say — and the token simply will not follow it there.
+  those exact hosts, over TLS, and never otherwise; no plugin ever holds the token. Keep
+  `secret_domains` as narrow as the hosts that actually serve bytes: it decides where the
+  application sends a person's token. A resolver may still answer with a *different* host — a
+  CDN, say — and the token will not follow it there.
 - **`transfer_auth = "basic"` does the same for HTTP Basic.** A provider whose file addresses
   answer the account's own Basic credential and nothing else declares it on its `[provider]`
   row, and the download engine then sends `Authorization: Basic base64(username:secret)` on the
@@ -272,11 +263,10 @@ function is:
 derive: func(secret: secret-handle, steps: list<step>) -> result<list<u8>, failure>;
 ```
 
-It exists for one shape of provider: the ones whose sign-in does not take the password but a
-value derived from it. MEGA's `us` call wants the second half of
-PBKDF2-HMAC-SHA512(password, salt, 100 000), and the first half unwraps the account's master
-key. `{{secret:…}}` cannot help there — it substitutes on the way *out*, so a guest can send a
-credential but not compute with one.
+It exists for providers whose sign-in takes not the password but a value derived from it — MEGA's
+`us` call wants the second half of PBKDF2-HMAC-SHA512(password, salt, 100 000), and the first half
+unwraps the account's master key. `{{secret:…}}` only sends a credential; it cannot compute with
+one.
 
 **You name the credential; the host computes.** A `secret-handle` carries a reference your own
 manifest lists under `capabilities.secrets`, exactly as a `{{secret:<reference>}}` marker would.
@@ -334,9 +324,8 @@ MEGA is the user: the bundled `mega-auth` stores the session identifier and the 
 `mega_session` — they get the node's key back, never the master key.
 
 **It costs fuel, at the price the same computation costs inside the sandbox**: 33 383 per PBKDF2
-round per hash block, 8 166 per AES block, 1 per byte a `take` keeps, and 2 for the call.
-Computing on the host is therefore never a discount — it only moves the credential. The fuel is
-charged before the work; a chain that costs more than the invocation has left is refused
+round per hash block, 8 166 per AES block, 1 per byte a `take` keeps, and 2 for the call. The fuel
+is charged before the work; a chain that costs more than the invocation has left is refused
 (`plugin.key_derivation_budget`). Host time counts against the invocation's timeout exactly as
 guest time does. Declare the budget your sign-in needs in `[limits] fuel`; `mega-auth` declares
 12 000 000 000 for three chains.
@@ -364,8 +353,8 @@ domains = ["api.example.test"]
 filled_by = "flow"
 ```
 
-`filled_by = "flow"` is what stops the sign-in writing its result over the person's credential —
-which would destroy the value every later renewal or sign-in needs. The host keeps a flow-filled
+`filled_by = "flow"` stops the sign-in writing its result over the person's credential, which
+every later renewal or sign-in needs. The host keeps a flow-filled
 slot beside the flow instead, `secret-available` answers about the flow for it (so an account
 that has only registered an application does not read as signed in), and everything else — the
 domain gate, the `{{secret:…}}` marker, the sandbox — is unchanged. It is allowed on
@@ -374,18 +363,15 @@ fills.
 
 ### A link fragment that is key material
 
-`secret_fragment_domains` is empty in almost every manifest, and that is the point. Intake strips
-the fragment off **every** address before a LinkGrabber candidate exists, because nothing
-distinguishes a share password from an anchor name, and a password in a candidate's address
-would be printed in every LinkGrabber row. A provider that encrypts on the client cannot live with
-that: its file key rides in exactly that fragment and never reaches the provider at all.
+`secret_fragment_domains` is empty in almost every manifest. Intake strips the fragment off
+**every** address before a LinkGrabber candidate exists, because a share password in it would be
+printed in every LinkGrabber row. A provider that encrypts on the client keeps its file key in
+exactly that fragment.
 
-Naming the hosts here is how a plugin says so. For an address on one of them, intake puts the
-fragment in the credential vault and keeps only a reference beside the row; at resolve time the
-host reads it back and restores it onto the address one call before it hands it to the plugin,
-the same way it expands a `{{secret:…}}` marker on the way out. The plugin sees the address it
-would have seen if nothing had ever been stripped, and no row, event, log record, diagnostic
-bundle, API answer or interface ever carries the key.
+Naming the hosts here keeps it. For an address on one of them, intake puts the fragment in the
+credential vault and keeps only a reference beside the row; at resolve time the host restores it
+onto the address before handing it to the plugin. The plugin sees the address as pasted, and no
+row, event, log record, diagnostic bundle, API answer or interface ever carries the key.
 
 ```toml
 secret_fragment_domains = ["mega.nz", "mega.co.nz"]
@@ -527,7 +513,7 @@ Patterns from the bundled resolvers worth copying rather than rediscovering:
   scheme cannot be expressed with the markers and the transfer declarations above, an account
   field would be one nothing can use.
 
-A newly installed resolver runs after the next restart; see
+A resolver installed for the first time runs at once; an update runs from the next start; see
 [Superseded versions](#superseded-versions). Start one with `rdownloader plugin new --type
 resolver`; [Writing a resolver plugin](resolver-plugin) walks from the
 scaffold to a published package.
@@ -619,16 +605,13 @@ described under
 Three things confine it: `credentials` is linked into no other world, the account is compared
 with the one the invocation was started for, and the reference is the host's to choose. A
 verification URL must lie on a domain the manifest declares under `net_http`, and it is shown
-rather than opened — a plugin that could send someone to an address of its choosing would be a
-phishing page with a signature on it.
+rather than opened, so a plugin cannot send someone to an address of its choosing.
 
 Whatever the next poll needs — a device code, a PIN check value — goes back in
-`user-prompt.flow-state`. The host stores it verbatim, hands it to `poll`, and never shows it.
-That, plus the flow living in the database rather than in memory, is what lets somebody close the
-browser in the middle of a sign-in, or restart the service, and find the flow still running.
+`user-prompt.flow-state`. The host stores it verbatim, hands it to `poll`, and never shows it, so
+a sign-in survives a closed browser and a service restart.
 
 The waiting is the host's: a plugin answers `pending(n)` and the host asks again in `n` seconds.
-A plugin that slept would spend its own execution budget doing nothing.
 
 Start one with `rdownloader plugin new --type auth`; [Writing a sign-in plugin](auth-plugin) walks
 from the scaffold to a published package.
@@ -656,42 +639,35 @@ oauth_flows = ["redirect", "device"]   # in the order this plugin prefers them
 The field is top-level — written *above* the first `[table]` header, or TOML makes it a key of
 that table — and refused on any other plugin type. Leaving it out means `["redirect"]`. The host
 calls only what is named there, so a provider that offers one way in needs no stub for the other;
-being asked anyway is a refusal with a stable code, never a trap. The first entry is what the
-accounts form offers, so a provider serving both is one plugin, one package and one signature.
+being asked anyway is a refusal with a stable code. The first entry is what the accounts form
+offers.
 
 A device flow's `verification_url` is held to the same rule as an authorization URL: it must be
-on a domain the manifest declares. Both are addresses put in front of a person with an invitation
-to sign in there, and a signed plugin free to name any of them would be an installed phishing
-page. The host a verification address points at has to be in the manifest's `net_http` domains
-even when the plugin never requests anything from it.
+on a domain the manifest's `net_http` declares, even when the plugin never requests anything from
+it.
 
-The redirect comes back to one fixed address, `/api/v1/oauth/callback`, because a redirect URI
-has to be registered with the provider before it is first used and a per-account path could not
-be. What ties an arriving callback to an account is the `state` the plugin generated and the
-provider echoed back; a callback quoting a value no flow claims belongs to nobody.
+The redirect comes back to one fixed address, `/api/v1/oauth/callback`, which is what the person
+registers with the provider. What ties an arriving callback to an account is the `state` the
+plugin generated and the provider echoed back; a callback quoting a value no flow claims belongs
+to nobody.
 
-Everything an exchange produces goes to the vault through `credentials.store-oauth-token` — three
-values rather than one, because a host that cannot tell an access token from refresh material
-and from an expiry cannot renew anything. Both tokens are encrypted; only the expiry is kept in
-the clear, so the sweep can ask whether a flow is due without decrypting a secret to find out. A
-later request reaches the stored value only as the template `{{secret:<reference>}}`, which the
-host expands on the way out. The renewal sweep selects flows carrying **both** refresh material
-and an expiry.
+Everything an exchange produces goes to the vault through `credentials.store-oauth-token` as
+three values: access token, refresh material and expiry. Both tokens are encrypted; only the
+expiry is kept in the clear. A later request reaches the stored value only as the template
+`{{secret:<reference>}}`, which the host expands on the way out. The renewal sweep selects flows
+carrying **both** refresh material and an expiry.
 
 #### The rules the flow turns on
 
 - **"Not yet" is waiting.** `authorization_pending` and `slow_down` come back as `pending(n)`,
-  and only a refusal the provider actually made becomes `failed` — a plugin that read "not yet"
-  as an ending would kill sign-ins while the person was still walking to the other screen.
+  and only a refusal the provider actually made becomes `failed`.
 - **A refusal and an outage are not the same answer.** A provider that refuses ends the flow:
   `token-outcome.failed` records a failure the person is shown, and the renewal stops asking. A
   provider that could not be reached must *not* — return the failure `http-request` gave you and
-  the host keeps the stored token and tries again later. A plugin that confused the two would
-  sign people out every time their connection dropped. A rate limit is the third answer,
+  the host keeps the stored token and tries again later. A rate limit is the third answer,
   `pending(n)`, carrying the provider's own `Retry-After`.
-- **Nothing a provider wrote is repeated verbatim.** An error document that echoed part of a
-  token into its `error_description` would otherwise publish it through a log line and the
-  interface. Keep the RFC 6749 error code — lowercase letters and underscores, at most forty of
+- **Nothing a provider wrote is repeated verbatim**, because an `error_description` may echo part
+  of a token. Keep the RFC 6749 error code — lowercase letters and underscores, at most forty of
   them — and drop anything else whole rather than filtering it, because filtering keeps the
   digits of a leaked token.
 
@@ -704,10 +680,8 @@ comes from `host.random-bytes`, which hands out bytes from the operating system'
 asks for at minimum. The verifier and the `state` are drawn separately, so neither is computable
 from the other.
 
-Nothing else is an acceptable source. A value derived from the clock, the account id and a
-constant is one anybody holding those public inputs can recompute, which makes a stolen
-authorization code redeemable again and the `state` forgeable; that the values never leave the
-application does not help. `host.random-bytes` refuses a request for nothing or for more than
+Nothing else is an acceptable source: a value derived from the clock or the account id can be
+recomputed by anybody holding those inputs. `host.random-bytes` refuses a request for nothing or for more than
 1024 bytes by answering with an empty list, and a guest must fail the flow on a short answer
 rather than fall back to something it computed itself.
 
@@ -716,20 +690,17 @@ rather than fall back to something it computed itself.
 **Never put a client id in your plugin.** Write the marker `{{client_id}}` where the client id
 belongs, and the host substitutes what *this installation* registered — in the outbound request,
 and in the authorization URL your `begin` returns, which is the one place the host expands
-anything into a string it did not send itself. Providers count their quotas per client, so a
-compiled-in one would have every installation sharing a single allowance; a client id in a public
-repository sits in the git history and in every signed `.rdplug`, revocable by nobody; and the
-client *type* — which decides whether the provider's token endpoint wants a `client_secret` — is
-then each installation's own answer rather than your guess.
+anything into a string it did not send itself. Providers count their quotas per client, a client
+id in a public repository cannot be revoked, and whether the token endpoint wants a
+`client_secret` depends on each installation's registration.
 
 The account's username field is where it lives, so declare `username_required = true` on your
 provider row and give `username_label` and `username_hint` in all four catalogues; the hint is
-where the registration steps belong, because it is what somebody is looking at when they need
-them. It is stored in the clear on purpose: a client id identifies the *application* to the
-provider, not the person to the application. Consequently `{{client_id}}` is not a secret marker
-— it does not make a request carry credentials and it does not narrow a redirect — and its gates
-are only that the account's provider is `credentials = "oauth"` and that the address is one your
-manifest allows. An account with no client id refuses under `oauth.client_not_configured` before
+where the registration steps belong. It is stored in the clear: a client id identifies the
+*application*, not the person. `{{client_id}}` is therefore not a secret marker — it does not
+make a request carry credentials and it does not narrow a redirect — and its gates are only that
+the account's provider is `credentials = "oauth"` and that the address is one your manifest
+allows. An account with no client id refuses under `oauth.client_not_configured` before
 anybody is sent anywhere.
 
 **When the provider needs a client secret too**, the person's registration takes the client id as
@@ -786,9 +757,8 @@ review, the same domain blocklist and the same routing rules a pasted link does.
 world imports `host` and `http`, and `cookies` and `captcha` when its manifest grants them.
 
 `claims-url` is asked first and reaches nothing: a plugin that has no business with an address
-never fetches it. This matters more here than for a parser, because the multihoster resolvers
-beside it claim *every* http(s) address — a crawler that did the same would try to list a folder
-behind every link in the queue.
+never fetches it. Claim narrowly — a crawler claiming every http(s) address, as the multihoster
+resolvers do, would try to list a folder behind every link in the queue.
 
 `[extension] claims` names the **provider slug** whose account the crawl runs as. The host looks
 the account up and the plugin never learns which one it is; its requests carry
@@ -799,17 +769,14 @@ Four rules a crawler has to keep, because a folder is a stranger's data structur
 
 - **Bound the walk yourself.** Maximum depth, maximum number of files, maximum number of folders
   — and a set of the folder ids already visited, or a folder that contains itself is walked for
-  ever while every single request it makes looks perfectly reasonable. The fuel and timeout
-  budget underneath is the last resort, not the plan: a crawler that leant on it would report a
-  timeout where it should report "this folder is larger than I will list".
+  ever. The fuel and timeout budget is the last resort: a crawler leaning on it reports a timeout
+  where it should report "this folder is larger than I will list".
 - **An empty answer is a failure.** A folder that is empty, gone or unreachable returns a
-  failure with a stable code from your own catalogue, so the person is told in their own
-  language. Returning an empty list would create a package with nothing in it and nothing to
-  explain why.
+  failure with a stable code from your own catalogue. An empty list would create a package with
+  nothing in it and nothing to explain why.
 - **Names come from strangers.** A file name or a folder name may not carry a path separator out
   of where it belongs; the host strips them again, and so should you.
-- **Never hand back your own input.** The host drops it, and a crawler that returned the address
-  it was given would otherwise be a loop with extra steps.
+- **Never hand back your own input.** The host drops it.
 
 `package-hint` is where a file sat, relative to the crawled address — `Show/Season 1`. Links
 sharing a hint become one package, so the structure a crawler walked survives into the
@@ -829,8 +796,7 @@ folder comes back whole or as a refusal, never as a package quietly missing its 
   count as a second folder. Any page can then be resumed from its entry.
 - **Follow a next-page address only while it still points at the API**, and refuse one anywhere
   else before it is fetched.
-- **An API that does not page needs no page cap.** A limit on something that never happens reads
-  as protection and is not; bound the walk by its other limits.
+- **An API that does not page needs no page cap**; bound the walk by its other limits.
 
 #### An address that could be a file or a folder
 
@@ -850,7 +816,7 @@ A provider with more than one installation or region: the address names one, **o
 refusals that can mean "wrong installation" are retried, **once**, at the other, and the one that
 answered is pinned and written into every address handed on. Where the provider reports a
 refusal as a number, carry the number as a parameter and never its English sentence: a number
-needs no sanitising, because there is nothing in it that could have been a token.
+needs no sanitising.
 
 #### A crawler for a service nobody hosts centrally
 
@@ -894,15 +860,12 @@ from the scaffold to a published package.
 
 A remote job is work that happens at somebody else's provider and outlives the call that started
 it. A magnet handed to a debrid account answers with an identifier, not a file: it runs for
-minutes or hours, it stops half-way and refuses to continue until a person has said which files
-they want, and the account keeps it afterwards whether anybody wanted that or not. None of the
-other worlds can hold that — `resolve` answers with one file, `crawl` with a list in one call,
-`run` carries bytes for exactly as long as one download lasts.
+minutes or hours, may stop half-way until a person has said which files they want, and the
+account keeps it afterwards.
 
-The split is the whole design: **every function a remote-job plugin exports is short and none of
-them waits.** Each returns on the provider's next answer. What has to last — the row, the remote
-identifier, the clock, the person's answer, the restart — belongs to the host, which writes it
-down.
+**Every function a remote-job plugin exports is short and none of them waits.** Each returns on
+the provider's next answer. What has to last — the row, the remote identifier, the clock, the
+person's answer, the restart — belongs to the host.
 
 A remote-job manifest has an `[extension]` section, no `[provider]` and no `[transfer]`, and at
 least one `capabilities.net_http` domain. `[extension] claims` names the **provider slug** whose
@@ -931,18 +894,15 @@ Four rules a remote-job plugin has to keep:
   call happens. A key that changed between two calls, or that needed a request to compute, would
   defeat the guard it exists for. For BitTorrent it is the info hash, and a magnet and the
   matching `.torrent` file must answer with the same one.
-- **`submit` does not retry, and does not pretend to be idempotent.** At the providers this
-  world is designed for it is not: calling it twice creates two jobs and charges for both.
-  Everything protecting that is on the host's side — the key, the unique row, the two-attempt
-  ceiling and `adopt` between the attempts. A retry hidden inside a plugin would be that
-  duplicate, moved somewhere nobody would think to look for it.
+- **`submit` does not retry.** At these providers calling it twice creates two jobs and charges
+  for both. Everything protecting that is on the host's side — the key, the unique row, the
+  two-attempt ceiling and `adopt` between the attempts.
 - **The host owns the clock.** `preparing` may carry a suggested wait in seconds; the host clamps
-  it into its own bounds and decides when the next `poll` happens. A plugin that could set the
-  interval could spend an account's whole request budget on one job. A job in `awaiting-choice`
-  is not polled at all: nothing changes until a person answers.
-- **`discard` is called from one place and never as a side effect.** Removing the local package
-  does not reach it, a failed job does not reach it, no cleanup sweep reaches it. What rDownloader
-  did not put in somebody's account on its own it does not take out on its own.
+  it into its own bounds and decides when the next `poll` happens. A job in `awaiting-choice` is
+  not polled at all: nothing changes until a person answers.
+- **`discard` is called from one place and never as a side effect.** Removing the local package,
+  a failed job or a cleanup sweep never reaches it. What rDownloader did not put in somebody's
+  account on its own it does not take out on its own.
 
 #### The cache question
 
@@ -1018,8 +978,7 @@ empty `crawl` is.
 
 - **Map the provider's states conservatively.** A queued job is `preparing`, not "downloading at
   zero percent"; compressing and uploading after the download are `preparing` too, because the
-  links do not exist yet; and a state the plugin does not recognise waits rather than failing — a
-  provider that adds a word must not cost somebody a job that was going perfectly well.
+  links do not exist yet; and a state the plugin does not recognise waits rather than failing.
 - **Let the content key carry the kind** when a provider runs several kinds of job
   (`torrent:<sha1>`, `usenet:<md5>`, `web:<md5>`), so `poll` and `adopt` know which endpoints to
   use from the key alone and two kinds cannot collide in the account's one key space. Use the
@@ -1032,10 +991,9 @@ empty `crawl` is.
   finished addresses land in. Answering `ok` to `choose` would report a selection nothing acted
   on. Expressing a selection by deleting the unwanted files at the provider is an implicit remote
   deletion, and not allowed.
-- **Hand back stable addresses, not signed ones.** A signed storage address expires, and a job
-  that waited an hour for its turn in the queue would fail with a refusal nobody can act on. The
-  finished address names the file; the resolver sibling adds the credential and mints the
-  short-lived ticket on every attempt.
+- **Hand back stable addresses, not signed ones.** A signed storage address expires while the job
+  waits in the queue. The finished address names the file; the resolver sibling adds the
+  credential and mints the short-lived ticket on every attempt.
 - **A container can become a magnet** when the provider only takes an address: read it locally
   and re-express it as a magnet with the same info hash, name and trackers. The content key is
   unchanged, which keeps a magnet and the matching file one job.
@@ -1052,17 +1010,14 @@ The bundled `realdebrid-torrents` is the reference implementation.
 
 ### Stream transforms
 
-A few providers encrypt every file on the client and keep the key out of their own reach: it
-rides in a link fragment, the storage server never sees it, and what a plain `GET` returns is
-ciphertext. `resolver` cannot carry that. `resolved-download` is an address, a name, a size and
-headers, and there is no field key material could travel in; smuggling it into a header would put
-it in every log line and every replayed chunk request.
+A few providers encrypt every file on the client: the key rides in a link fragment and what a
+plain `GET` returns is ciphertext. A `resolver` has no field the key could travel in, and putting
+it in a header would put it in every log line.
 
-So the key travels through this world instead, and **the bytes never leave the host**. A plugin
-answers with the address *and a declarative description of the transform*: a named primitive with
-its parameters. The host owns the byte stream, applies the primitive on its own write path — the
-buffer is already allocated at an offset that is already known, so there is no second pass and no
-second copy on disk — and checks the provider's integrity value before the part file is promoted.
+In this world **the bytes never leave the host**. A plugin answers with the address *and a
+declarative description of the transform*: a named primitive with its parameters. The host
+applies the primitive on its own write path — no second pass, no second copy on disk — and checks
+the provider's integrity value before the part file is promoted.
 
 Four properties are what an author has to write against:
 
@@ -1107,37 +1062,32 @@ host bounds the list at 200 000 entries.
 every call, so nothing that has to survive a restart may be derived from it; what identifies the
 file to the host is the description — nonce, key, integrity value and chunk boundaries.
 
-A stream-transform plugin is a resolver in everything but the world it exports: it claims the
-addresses, talks to the provider's API and answers with the address a download runs on. It may
-therefore carry a `[provider]` section beside its `[extension]` section, and the bundled `mega`
-does. A manifest's message namespace is its provider slug when it has one, so the provider row
-belongs on the plugin whose codes already live in that namespace.
+A stream-transform plugin is a resolver in everything but the world it exports, so it may carry a
+`[provider]` section beside its `[extension]` section, and the bundled `mega` does. A manifest's
+message namespace is its provider slug when it has one, so the provider row belongs on the plugin
+whose codes already live in that namespace.
 
 Start one with `rdownloader plugin new --type stream-transform`; [Writing a stream
 transform](stream-transform-plugin) walks from the scaffold to a published
-package. The bundled `mega` is the first real plugin of this world, with
-`mega-crawler` beside it for folders.
+package. The bundled `mega` is the reference plugin of this world, with `mega-crawler` beside it
+for folders.
 
 ### Metadata enrichers
 
 An enricher adds fields to a link that has just resolved. It **adds**: a field whose name collides
 with something the core resolved — `file_name`, `size`, `provider`, `media` and the rest — is
-dropped and counted, so a plugin cannot rewrite what the online check found by returning a field
-that happens to be called one of those. What it contributes is stored beside the core fields, with
-the plugin that said so and when, and shown that way — on the candidate in the LinkGrabber, and on
-the package and the queue row it becomes.
+dropped and counted. What it contributes is stored beside the core fields, with the plugin that
+said so and when, and shown that way — on the candidate in the LinkGrabber, and on the package and
+the queue row it becomes.
 
 Enrichment is **global opt-in**, off by default, and the switch is checked before the plugins are
-even compiled. An enricher reaches a service outside the machine, and doing that for every media
-link on the strength of somebody having installed a plugin would be a decision nobody made.
-`[extension] claims` narrows it further: a plugin that claims `youtube.com` is not told about
-anything else, which keeps addresses it could not answer for away from that service.
+even compiled. `[extension] claims` narrows it further: a plugin that claims `youtube.com` is not
+told about anything else.
 
-A plugin may also claim nothing. `claims` only helps where the address carries the
-responsibility; for an indexer hit it does not, because the URL points at the indexer and the
-content is in the file name. Such a plugin is asked about every link and has to decide for itself
-— which makes the cheap negative its most important property, not a detail of it. A source that
-is silent, slow or talking nonsense should leave the row exactly as the online check left it.
+A plugin may also claim nothing — for an indexer hit the URL points at the indexer and the
+content is in the file name. Such a plugin is asked about every link and has to decide for itself,
+so its negative answer must be cheap. A source that is silent, slow or talking nonsense should
+leave the row exactly as the online check left it.
 
 An enricher is instantiated without an account, so the host expands no `{{secret:…}}` on this
 path: a service that wants an API key cannot be reached from an enricher.
@@ -1165,9 +1115,7 @@ path: a service that wants an API key cannot be reached from an enricher.
 }
 ```
 
-The attributes ride inside `known` rather than in a record field of their own on purpose: a field
-added to a WIT record breaks every installed component, while an added JSON key costs nothing to a
-reader that does not know it.
+Ignore keys you do not know: new ones may be added without a contract change.
 
 What reaches a plugin is filtered, and the filter is applied on the way out, not only on the way
 into the database:
@@ -1203,11 +1151,10 @@ address, the host expands it after the domain gate and checks afterwards that th
 changed. A marker written without a grant is refused rather than sent empty.
 
 **A destination on a server of its own.** A notifier may add `*` to its `net_http` domains, next
-to the services it names — ntfy declares `["ntfy.sh", "*"]`. The manifest's `*` is never what the
-sandbox receives. Every delivery is narrowed to exactly one list before the plugin runs: a
-destination written as an `http(s)://` address reaches that address's host and nothing else, and
-anything else — a bare topic — reaches the named services, without the `*`. So a token reaches
-the one host its destination names, and a redirect off that host is refused before it is followed.
+to the services it names — ntfy declares `["ntfy.sh", "*"]`. The `*` never reaches the sandbox:
+a destination written as an `http(s)://` address reaches that address's host and nothing else,
+and anything else — a bare topic — reaches the named services. A redirect off that host is
+refused before it is followed.
 `https` is required; `http://` is accepted only for an address inside the person's own network —
 the private IPv4 ranges, loopback, link-local, IPv6 unique-local, `localhost`, `*.lan`, `*.local`
 and a single-label name such as `ntfy` — and anything else is refused as
@@ -1220,18 +1167,17 @@ from the scaffold to a published package.
 
 ### Post-processing steps
 
-A step runs after cleanup and before a user script: by then the package is what it will finally
-be, and the script stays the last word. It is switched on globally or per category — installing
-one changes nothing until somebody enables it — and the list is ordered. A category's empty list
-is not "inherit" but "none here", which is how a category switches a globally enabled step off.
+A step runs after cleanup and before a user script. It is switched on globally or per category —
+installing one changes nothing until somebody enables it — and the list is ordered. A category's
+empty list is not "inherit" but "none here", which is how a category switches a globally enabled
+step off.
 
 A step is given a package handle and the list of files it may read — every file of the package,
-folders walked, as relative paths (`Film/film.mkv`). It cannot name a file outside that list,
-because it cannot name paths at all. It may rename a file from that list — to a bare name in the
-folder it is in, never over an existing one. Stopping is normal: return `stopped`
-with a checkpoint and the host stores it, so a service restart resumes the step instead of running
-it again from the start. `skipped` exists because "nothing to do here" is an ordinary outcome, and
-reporting it as a failure would fail every package in a category the step was switched on for.
+folders walked, as relative paths (`Film/film.mkv`); it cannot name paths at all. It may rename a
+file from that list — to a bare name in the folder it is in, never over an existing one. Stopping
+is normal: return `stopped` with a checkpoint and the host stores it, so a service restart resumes
+the step. Return `skipped` for "nothing to do here"; a failure would fail every package in a
+category the step was switched on for.
 
 Start one with `rdownloader plugin new --type postprocess`; [Writing a post-processing step](postprocess-plugin) walks
 from the scaffold to a published package.
@@ -1242,30 +1188,26 @@ Set the post-processing upload target to `plugin:<plugin-id>/<destination>` and 
 there instead of through rclone. Everything after the first slash is the plugin's own vocabulary —
 for WebDAV, the address of the collection — and the core does not interpret it.
 
-**Commit before delete** is the whole point of the type. `put` uploads a file and returns the
-destination's own identifier for it; `verify` is a *separate* call that asks whether the
-destination really holds it, and only a `true` allows the local copy to be removed under
-`upload_mode = "move"`. A server that answers `201` and stores nothing would otherwise take the
-only copy with it.
+**Commit before delete.** `put` uploads a file and returns the destination's own identifier for
+it; `verify` is a *separate* call that asks whether the destination really holds it, and only a
+`true` allows the local copy to be removed under `upload_mode = "move"`.
 
 A file in a folder of the package is offered under its relative path (`Film/film.mkv`), and the
 destination keeps that path: the WebDAV one creates each folder as a collection before the `PUT`.
 Under `move`, a folder goes once every file in it is confirmed and removed, and only when nothing
 else is left in it.
 
-Two grants are narrower than they look. A storage manifest declares `domains = ["*"]`, because
-where somebody put their server is not knowable in advance; what actually applies is the host of
-the destination *this upload is for*, and nothing else. And a storage plugin — alone among the
-types — may use `PUT`, `MKCOL`, `PROPFIND` and `DELETE`, because uploading is what it does.
+Two grants are narrower than they look. A storage manifest declares `domains = ["*"]`, but what
+applies is the host of the destination *this upload is for*, and nothing else. And a storage
+plugin — alone among the types — may use `PUT`, `MKCOL`, `PROPFIND` and `DELETE`.
 
 Credentials come from the stored remote logins the FTP, SFTP and WebDAV transports already use,
 matched on the destination's host and port. The plugin is given the user name and told whether a
 password exists; the password itself reaches the request as `{{secret}}` and never the guest.
 
-`source.progress(done, total)` moves the upload step's own percentage. The numbers are the
-plugin's own and count the file it is sending; the host adds what the earlier files of the package
-already contributed, so the bar does not fall back to zero at every file boundary, and throttles
-the writes — a plugin may report per chunk.
+`source.progress(done, total)` moves the upload step's own percentage. The numbers count the file
+the plugin is sending; the host adds the earlier files of the package and throttles the writes — a
+plugin may report per chunk.
 
 Start one with `rdownloader plugin new --type storage`; [Writing an upload destination](storage-plugin) walks
 from the scaffold to a published package.
@@ -1291,9 +1233,8 @@ What a contract change means for a component that is already built:
   the host** is additive in the binary sense: a component built before the change does not import
   it and instantiates unchanged. An older host refuses a package of a type it does not know
   outright — the manifest is rejected as an unknown plugin type rather than half-loaded.
-- **A new function on an interface a plugin exports** — as `cache-kinds` and `check-cached` on
-  `interface remote-job` — makes a component of that world built before the change fail to
-  instantiate.
+- **A new function on an interface a plugin exports** makes a component of that world built
+  before the change fail to instantiate.
 - **A new record field or a new variant case** is additive only at the source level: your plugin
   builds unchanged against the new contract, but a component built before the change fails to
   instantiate, because the canonical ABI checks records and variants for their exact shape.
@@ -1302,8 +1243,7 @@ What a contract change means for a component that is already built:
 **The policy: a break is versioned.** Every change a component already built cannot survive —
 removed, renamed or re-typed functions, fields and cases, and the binary-only breaks above — moves
 the contract version by a minor step while it is below 1.0 (`0.9.0` → `0.10.0`), and by a major
-step after that. A release checks this against the previous one before it is tagged
-(`scripts/compat-check.sh`), so a contract that breaks without a new version does not ship.
+step after that. Every release is checked against the previous one for this.
 
 ## Translations
 
@@ -1378,12 +1318,10 @@ cookie session is — do not belong in a label.
 `account-status.premium` is a finding, not a default. Answer `true` only where this call read the
 subscription — an expiry from the provider's API, a plan the account page states — and `false`
 everywhere else, including where the call proved the *credentials* and nothing more: a sign-in that
-succeeded, a cookie session that carries the sign-out link, an API key that answered. Those prove
-the account works; none of them says it is paid for, and a free account sent through the same code
-path would be reported as premium. Where the value is unread, say so in the label — the part
-`plugin.account.premium_unchecked` exists for exactly this — rather than leaving the caller to
-guess, because `false` on its own cannot be told apart from a subscription that has lapsed. The
-interface reports it as *premium status not confirmed* rather than as an absence.
+succeeded, a cookie session that carries the sign-out link, an API key that answered. Where the
+value is unread, add the label part `plugin.account.premium_unchecked`, because `false` on its own
+cannot be told apart from a lapsed subscription. The interface then reports *premium status not
+confirmed*.
 
 ## How strictly a provider's answer may be read
 
@@ -1391,28 +1329,22 @@ A provider's documentation states a shape; production sends that shape plus what
 sent. Both halves of that are a plugin author's problem.
 
 - **Read every field you do not need as optional.** A provider may document a size as a byte
-  count and quote it as a string in its own published example. A `String` or a `u64` without
-  `Option` turns any of that into a total read failure, when a missing name or an unreadable size
-  would have cost nothing — the link is the only field a resolver cannot do without. Accept a
-  number, a float and a quoted string wherever a count arrives, treat `null` as an absent field,
-  and keep a fallback where the provider offers one, deprecated or not.
+  count and quote it as a string in its own published example; a `String` or a `u64` without
+  `Option` turns that into a total read failure. The link is the only field a resolver cannot do
+  without. Accept a number, a float and a quoted string wherever a count arrives, treat `null` as
+  an absent field, and keep a fallback where the provider offers one, deprecated or not.
 - **A read failure is `Permanent`, never `Transient`.** A body whose shape does not fit will not
-  fit on the next attempt either, so a transient classification walks the job to `max_retries` and
-  fails identically every time.
-- **Say which field failed, and only which field.** Discarding the serde error leaves nobody able
-  to name what broke. `serde_path_to_error::deserialize` keeps the path — `content[0].size` —
-  which is what a failure message needs. Do not put the *value* in the message: a response body
-  may hold a signed delivery link or a token, and a `Failure` message is meant to be
-  redaction-safe.
+  fit on the next attempt either.
+- **Say which field failed, and only which field.** `serde_path_to_error::deserialize` keeps the
+  path — `content[0].size` — which is what a failure message needs. Do not put the *value* in the
+  message: a response body may hold a signed delivery link or a token, and a `Failure` message is
+  meant to be redaction-safe.
 - **Match the provider's error codes, not remembered ones.** Where a provider publishes a stable
-  `code` vocabulary, match that vocabulary and keep old strings only as aliases. Codes that no
-  longer exist match nothing, and every real answer falls through the catch-all arm. Where no code
-  is sent at all, the message is the only other thing the envelope carries — read it rather than
-  calling the answer permanent unseen.
+  `code` vocabulary, match that vocabulary and keep old strings only as aliases. Where no code is
+  sent at all, read the message rather than calling the answer permanent unseen.
 - **The body is the answer, not the status line.** Some providers report every refusal with HTTP
-  `200` and an error envelope, so a reader that believed the status would take a refusal for a
-  success. A stable code in the body travels on; the sentence beside it is classified and then
-  dropped, because a provider's sentence is not a string anybody can translate.
+  `200` and an error envelope. A stable code in the body travels on; the sentence beside it is
+  classified and then dropped, because a provider's sentence cannot be translated.
 - **Check that a body is an object before reading a refusal out of it.** Serde builds a struct
   from a JSON *sequence* as readily as from a map, taking the elements in field order — so an
   error envelope read straight out of a bare array of addresses becomes a refusal invented out of
@@ -1442,8 +1374,7 @@ the private key stays out of the repository.
   next start, with a warning; startup never fails because of one bad package.
 
 **Withdrawing one version, without revoking its key.** Revoking a key takes down every plugin its
-author ever signed, which is far more than a single bad release deserves. The trust store can
-withdraw one exact package by its *content digest* — the length-prefixed hash over
+author ever signed; the trust store can instead withdraw one exact package by its *content digest* — the length-prefixed hash over
 `manifest.toml`, the component and the locales, the same payload the signature covers, and not a
 hash of the `.rdplug` file:
 
@@ -1501,9 +1432,8 @@ the finished archive before writing it. `--development` produces an unsigned pac
 `rdownloader plugin conformance <package> [--json]` answers one question: would this application
 run this package? It verifies archive, manifest and signature exactly as installation does, checks
 the ABI version, instantiates the component against the world its type declares, and — for a
-hoster resolver — asks the component whether it claims links belonging to no hoster it declares,
-which is the misconfiguration that turns every direct download into "this hoster needs an
-account". It exits non-zero if anything failed.
+hoster resolver — asks the component whether it claims links belonging to no hoster it declares.
+It exits non-zero if anything failed.
 
 It does not check that a plugin resolves a real link: that needs a hoster, an account and a
 network. A package that passes every check can still be wrong about its provider.
@@ -1524,12 +1454,13 @@ way keeps the version that started it.
   installed or is newer than every installed version. Older versions are left in place, so jobs
   pinned to one keep resolving. A package whose content changed under an unchanged version is
   therefore never taken: **raise `version` with every change you ship.**
-- **A restart is required before a newly installed resolver runs.** Resolvers are built once when
-  the scheduler starts. The provider row and the plugin's translations are served from disk and
-  take effect immediately, so an account can be created right after installing.
+- **A first install of a resolver, `auth` or `oauth` plugin runs at once**, so an account can be
+  created and tested right after installing. Every other type, and every update of a plugin that
+  already runs, takes effect from the next start, so a running download never meets another
+  version half-way.
 
-Settings → Plugins shows one card per plugin, not per directory: the loaded version is the card,
-and the superseded ones sit under it in a collapsed sub-entry.
+Settings → Plugins → Installed shows one card per plugin, not per directory: the loaded version is
+the card, and the superseded ones sit under it in a collapsed sub-entry.
 
 A superseded version can be removed by hand, from the sub-entry or with
 `DELETE /api/v1/plugins/{id}/{version}`. The request is refused with `409` and the code
@@ -1550,7 +1481,7 @@ Nothing removes a superseded version on its own.
 ## Active, staged and previous versions
 
 Per plugin the operator can choose which installed version runs, put a second one under test and
-return to the one before. **Every choice takes effect at the next start**, like an install.
+return to the one before. **Every choice takes effect at the next start**, like an update.
 
 - The **default** version — the one new work runs on — is the chosen active version while it
   loads and is not the staged one, otherwise the newest loaded version that is not staged. A
@@ -1693,7 +1624,7 @@ repository, refreshing, previewing and installing stay in the interface.
 ## Diagnostics
 
 Every plugin invocation is recorded: which plugin, which version, which entry point, how it ended
-and how long it took. Settings → Plugins shows the newest entries per plugin, and
+and how long it took. Settings → Plugins → Installed shows the newest entries per plugin, and
 `GET /api/v1/plugins/{id}/executions` returns the same list.
 
 The outcome separates the things a user acts on differently — `ok`, `failed` (the plugin worked,

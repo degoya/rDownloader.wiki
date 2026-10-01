@@ -137,13 +137,8 @@ name such as `http://ntfy:2586` from a Docker network. Anywhere else the token w
 internet readable, so such a destination is refused — already when the target is saved, with
 *A notification destination outside your own network needs https*.
 
-Title, priority and tags go to ntfy as the `title`, `priority` and `tags` query parameters, which
-ntfy reads the same way as its headers. The title is the message title on a single line, and it
-keeps accented and other non-ASCII characters. Priority is what the target sets: the fixed
-priority when there is one, otherwise the one for the message's severity — by default **4**
-(high) for errors, **3** (default) for warnings and **2** (low) for everything else. The event name,
-`package_completed` for example, becomes the tag. A 429 or a 5xx answer is retried; any other
-refusal fails at once.
+The message title becomes ntfy's title and the event name, `package_completed` for example, its
+tag. A 429 or a 5xx answer is retried; any other refusal fails at once.
 
 ## Webhook
 
@@ -218,12 +213,11 @@ Gotify, Pushover, Home Assistant and more. rDownloader hands it one message at a
 
 1. **Have Apprise installed.** The [Docker image](docker-and-nas) ships it, at a
    pinned version, so there is nothing to do. The Windows and Linux packages leave it to you: it is
-   a Python program, and `pip install apprise` is the usual way. rDownloader looks for a program
-   called `apprise` the way it looks for every other helper: in the vendor folder set under
-   **Settings → Tools**, in `vendor/` next to the executable, in `vendor/` inside the data
-   directory, next to the executable, and then on the service's `PATH`. The setting is read for
-   each delivery, so a changed folder applies without a restart. **Settings → Tools** and
-   `rdownloader doctor` show whether it was found, with its path and version.
+   a Python program, and `pip install apprise` is the usual way. rDownloader looks for `apprise`
+   like every other helper — see
+   [Where a tool is looked up](external-tools#where-a-tool-is-looked-up) — and a
+   changed vendor folder applies without a restart. **Settings → Tools** and `rdownloader doctor`
+   show whether it was found, with its path and version.
 2. **Write the Apprise URL** for your service, following Apprise's own documentation — for
    Telegram, for example, `tgram://<bot token>/<chat id>`. Try it once by hand with the `apprise`
    command if you are unsure.
@@ -234,14 +228,12 @@ Gotify, Pushover, Home Assistant and more. rDownloader hands it one message at a
 4. **Create target**, then [send a test](#testing).
 
 The target URL is handed to `apprise` **in its environment**, as `APPRISE_URLS`, never as a
-command line argument, which would stand in the process list where any user on the machine could
-read it. The title and the text are passed as `--title` and `--body`.
+command line argument, where any user on the machine could read it in the process list.
 
 If Apprise is missing, the reason reads `apprise is not installed or not configured`. When it
-runs but fails, the reason is what Apprise wrote to its error output — with the target URL
-replaced before it is stored, since Apprise quotes a URL it cannot parse, token included. **Every Apprise failure is
-retried** — from the outside a wrong token and an outage look the same — so a wrong URL reaches
-**Failed** only after the sixth attempt.
+runs but fails, the reason is what Apprise wrote to its error output, with the target URL masked.
+**Every Apprise failure is retried** — a wrong token and an outage look the same — so a wrong URL
+reaches **Failed** only after the sixth attempt.
 
 ## Testing
 
@@ -262,15 +254,11 @@ written to the delivery history.
 form), in the title and the body alike. A package called `Holiday {2026}` arrives as
 `Holiday ❴2026}`.
 
-The reason is the token. A plugin destination never holds its token: it writes a placeholder
-such as `{{secret}}` into its request, and the plugin sandbox fills in the stored value on the way
-out (see [Secrets](#secrets)). A package name, a file name or a feed title is chosen by somebody
-else, so every brace in it is replaced before a plugin sees the text, and no such text can name a
-secret. Otherwise a release named `Release {{secret}}` would be sent with the destination's stored
-token in its place: the Telegram bot token in the chat, the ntfy access token in the topic — which
-on ntfy.sh anyone who knows the topic's name can read — or the Discord webhook token in the
-channel. A name carrying another placeholder does not make the delivery fail either. The destination is used exactly as you
-entered it.
+The reason is the token: a plugin destination's token is filled into a placeholder such as
+`{{secret}}` on the way out (see [Secrets](#secrets)). Package names, file names and feed titles
+are chosen by somebody else, so without this a release named `Release {{secret}}` would publish
+your bot, access or webhook token in the chat, topic or channel. The destination itself is used
+exactly as you entered it.
 
 ## Rules
 
@@ -280,32 +268,26 @@ A rule routes events to a target, filtered by:
 - **category**,
 - **minimum severity**.
 
-The idempotency key is derived from the rule and the event and is unique, so **one event produces
-at most one delivery per rule** even if the worker restarts mid-flight.
+**One event produces at most one delivery per rule**, even across a restart.
 
 ### The `budget_exhausted` event
 
 Raised when the active [bandwidth profile](bandwidth-and-power#traffic-budgets) uses up its daily
-or monthly traffic budget. It comes **once per profile and period**: the same profile ending and
-becoming active again on the same day does not raise it a second time, while another profile that
-uses up its own budget does, and so does the next day or month. Which budgets were already
-announced is kept in memory, so after a restart inside a used-up period the first measurement
-announces it once more.
+or monthly traffic budget — **once per profile and period**. Another profile using up its own
+budget raises it again, and so does the next day or month. After a restart inside a used-up period
+it is raised once more.
 
 ## Delivery and retries
 
 - A failed attempt that can succeed later is retried after about **1, 2, 4, 8 and 16 minutes**
-  (each ±10 %, so a backlog does not return in lockstep). After the **sixth** failed attempt the
-  delivery is **Failed** — roughly half an hour after the first.
-- A non-retryable answer from a webhook or a mail server fails at once rather than being retried
-  pointlessly.
-- **A plugin destination's failure is retried only when it can pass.** When the plugin reports a
-  failure as permanent — a rejected Telegram token, a wrong chat id, a deleted Discord webhook — the
-  delivery is **Failed** with that reason on the first attempt. A temporary one — 429, a 5xx
-  answer, no network — is retried as above, and so is a failure the plugin could not classify,
-  such as a plugin that crashed. A target whose plugin is no longer installed fails at once.
-- **Each target is attempted by one task at a time**, so a hanging endpoint delays neither the
-  other targets nor any transfer.
+  (each ±10 %). After the **sixth** failed attempt the delivery is **Failed** — roughly half an
+  hour after the first.
+- A non-retryable answer from a webhook or a mail server fails at once.
+- **A plugin destination's permanent failure** — a rejected Telegram token, a wrong chat id, a
+  deleted Discord webhook — is **Failed** with that reason on the first attempt. A temporary one —
+  429, a 5xx answer, no network — or one the plugin could not classify is retried as above. A
+  target whose plugin is no longer installed fails at once.
+- A hanging endpoint delays neither the other targets nor any transfer.
 - [Quiet hours](bandwidth-and-power) **group** deliveries instead of dropping them.
 
 ## History
@@ -322,18 +304,16 @@ an outage — fix the target and the next attempt uses the new settings. What a 
 **truncated to 500 characters and redacted** before it is stored, so no secret ends up here.
 
 **Clear** beside the list heading empties the history. Its dialog, *Clear the notification
-history?*, first says how many finished deliveries will go; **Clear for good** removes them. A
-delivery still **Queued** or **Retrying** stays — it is a notification not yet sent, not a record
-of one — and so do the targets, the rules, the logs and the statistics. The clear needs the
-administration area and is recorded in the audit log with the number removed.
+history?*, first says how many finished deliveries will go; **Clear for good** removes them.
+Deliveries still **Queued** or **Retrying** stay, and so do the targets, the rules, the logs and the
+statistics.
 
 **Discard pending** appears beside it while deliveries are still **Queued** or **Retrying** — for
-example when a target has been unreachable for a while and the queue holds messages nobody needs
-any more. Its dialog, *Discard the pending notifications?*, says how many there are and that they
-will never be sent; **Discard for good** deletes exactly those, and the delivered and failed
-deliveries stay in the history. A delivery the service is sending at that very moment still goes
-out, but its result is not recorded. Like the clear, the discard needs the administration area
-and is recorded in the audit log with the number removed.
+example after a target was unreachable for a while. Its dialog, *Discard the pending
+notifications?*, says how many will never be sent; **Discard for good** deletes exactly those. A
+delivery being sent at that very moment still goes out, but its result is not recorded.
+
+Both need the administration area and are recorded in the audit log with the number removed.
 
 ## Secrets
 
@@ -341,9 +321,8 @@ Every target secret lives in the encrypted vault as a reference. It is never ret
 never written to a log, and never placed in a backup exported without secrets. See
 [Backup and restore](backup-and-restore).
 
-A plugin never sees its token either: it writes a placeholder into the request, and the plugin
-sandbox substitutes the stored value on the way out, only for the hosts the plugin's manifest
-allows or the one host its destination names. Text that comes from somewhere else never becomes such a placeholder — see
+A plugin never sees its token either: the stored value is filled in on the way out, only for the
+hosts the plugin's manifest allows or the one host its destination names. See also
 [Braces in notification text](#braces-in-notification-text).
 
 ## Related pages
