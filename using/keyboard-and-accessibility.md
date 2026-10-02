@@ -5,7 +5,7 @@ pointer, including the two things list interfaces usually get wrong: reordering 
 
 ## Global shortcuts
 
-![The keyboard shortcuts dialog: the number keys 1 to 0 for the views and Settings, and B, N, P, K, F, ?, / and Ctrl K for actions](images/screenshots/21-shortcuts-help.png)
+![The keyboard shortcuts dialog scrolled to its end: the number keys 5 to 0 for the last views and Settings, and B, N, P, K, F, the LinkGrabber's A, E, W and R, X to close a dialog, ?, / and Ctrl K for actions](images/screenshots/21-shortcuts-help.png)
 
 Press <kbd>?</kbd> anywhere for the list.
 
@@ -26,6 +26,11 @@ Press <kbd>?</kbd> anywhere for the list.
 | <kbd>p</kbd> | Start or pause all downloads |
 | <kbd>k</kbd> | Remove completed packages (on Downloads); <kbd>k</kbd> again confirms |
 | <kbd>f</kbd> | Focus the indexer search (in the LinkGrabber) |
+| <kbd>a</kbd> | Add links (in the LinkGrabber) |
+| <kbd>e</kbd> | Enqueue all (in the LinkGrabber); <kbd>e</kbd> again confirms |
+| <kbd>w</kbd> | Add all paused (in the LinkGrabber); <kbd>w</kbd> again confirms |
+| <kbd>r</kbd> | Delete all links (in the LinkGrabber); <kbd>r</kbd> again confirms |
+| <kbd>x</kbd> | Close the dialog |
 | <kbd>?</kbd> | Show keyboard shortcuts |
 | <kbd>/</kbd> | Open the search |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) | Open the search, also from inside a text field |
@@ -48,8 +53,20 @@ under **Settings › Usenet › Indexers** the field is disabled, and the key la
 to those settings instead; outside the LinkGrabber it does nothing. <kbd>Ctrl</kbd>+<kbd>F</kbd> stays your browser's find, and
 <kbd>Shift</kbd>+<kbd>F</kbd> does nothing. See [Usenet and NZB](usenet#searching-indexers-from-the-linkgrabber).
 
+<kbd>a</kbd>, <kbd>e</kbd>, <kbd>w</kbd> and <kbd>r</kbd> are the LinkGrabber's buttons **Add
+links**, **Enqueue all**, **Add paused** and **Delete all**; each button shows its key, and a key
+does nothing while its button is disabled or outside the LinkGrabber. When one of them asks first
+— **Delete all** always, the two enqueue buttons when duplicates would be taken along — the same
+key a second time answers the question. See [The LinkGrabber](linkgrabber#queueing).
+
+**The key that asks a question answers it; <kbd>x</kbd> closes every dialog.** <kbd>x</kbd> works
+like <kbd>Esc</kbd>: it closes the dialog on top, cancelling a question, and leaves alone a dialog
+that cannot be dismissed, such as a captcha. In a text field it types an x, so a dialog whose
+cursor sits in a field — **Add links**, for instance — closes with <kbd>Esc</kbd> there.
+
 Shortcuts are suppressed while a dialog is open or a text field, textarea or editable element has
-focus — so typing `n` into a package name does not open the import dialog.
+focus — so typing `n` into a package name does not open the import dialog. The one exception in
+a dialog is <kbd>x</kbd>, which closes it.
 
 ## Reordering without a pointer
 

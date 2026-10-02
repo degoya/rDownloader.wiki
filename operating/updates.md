@@ -95,8 +95,13 @@ shows the last update's outcome afterwards.
 Before it starts, the update needs the program folder to be writable and about twice the
 download's size free there; otherwise it says so and changes nothing.
 
-**The capture agent is not restarted.** A running one keeps its old program until its next start —
-restart it after the update, or sign out and in again.
+**The capture agent restarts itself.** From 1.8.1 on, a running capture agent notices when its
+program file was replaced — by this update, the Windows installer, a package manager or a rollback
+— and within half a minute continues as the new version; its tray icon disappears for a moment and
+comes back. Nothing to do. A capture agent **older than 1.8.1** does not: it keeps running its old
+program (on Windows from the `.previous` folder) until you quit it from the tray or sign out and in
+again. Whatever it still holds is moved into a `.trash` folder beside the program and removed by a
+later start; it no longer stops the next update.
 
 ### When the new version does not start
 
@@ -175,6 +180,7 @@ failures leave the installed version as it is; the next check tries again.
 | `update.updater_failed`, `update.updater_did_not_start`, `update.service_did_not_stop` | The update could not take over from the running service | Nothing changed; try again, or update by hand |
 | `update.journal_invalid` | The update's plan was not valid | Nothing changed; try again |
 | `update.unpack_failed`, `update.switch_failed` | The download could not be unpacked, or the files could not be replaced | The previous version was put back; try again, or update by hand |
+| `update.unpack_failed` with "remove …\.previous" and *access denied* | Only when updating **from 1.8.0** on Windows: a capture agent started before an earlier update still runs from `.previous` | End `rdownloader-capture.exe` in Task Manager, then **Install and restart** again; start the capture agent afterwards. From 1.8.1 on this no longer happens |
 | `update.installer_failed` | The Windows installer failed | The previous version stays installed; its log is `update\msiexec-install.log` in the data folder |
 | `update.new_version_exited`, `update.health_timeout`, `update.not_confirmed`, `update.start_failed` | The new version did not start properly | The previous version runs again with the database from before the update. Report it with a [diagnostic bundle](diagnostics-and-maintenance) |
 | `update.msi_rollback_unavailable` | The new version did not start, and the Windows installer's first update had no previous installer to go back to | The new version stays installed; install the previous one from its release page if you need it — [above](#when-the-new-version-does-not-start) |

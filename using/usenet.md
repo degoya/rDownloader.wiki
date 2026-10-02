@@ -62,7 +62,10 @@ enabled, choose one indexer or all of them, then:
 **Search** sends one request per indexer — never more, and nothing is searched while you type.
 Indexers count requests against a daily limit, and some keep an answer for ten minutes, so the
 next page is the arrows' next request rather than anything automatic. The hits come in a table
-you sort by title, size, age or category; a lock marks a release the indexer calls passworded. An indexer that refuses — a wrong key, a rejected search, a reached limit — is named
+you sort by title, size, age or category; a lock marks a release the indexer calls passworded. A
+long release name is cut with an ellipsis — point at it for the whole name — so the download
+button always stays in view; on a phone the table scrolls sideways with that button pinned to the
+right edge. An indexer that refuses — a wrong key, a rejected search, a reached limit — is named
 above the table with its reason, while the others' hits still show.
 
 Press the download button at the end of a row for that one release, or tick the releases you

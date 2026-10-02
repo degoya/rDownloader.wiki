@@ -29,7 +29,7 @@ nothing.
 
 ![The Add links dialog: three example addresses pasted in with surrounding text, a package name and an empty archive password field](images/screenshots/09-linkgrabber-add-links.png)
 
-**Add links** opens a dialog:
+**Add links** (or <kbd>a</kbd>) opens a dialog:
 
 - **Links** — several HTTP(S) links, or text with links in it. Multi-part archives are grouped
   into one package automatically.
@@ -321,9 +321,13 @@ mirror while a shown one exists — it goes along as the shown link's fallback.
 ## Queueing
 
 - **Enqueue** — this package.
-- **Enqueue all** — everything in the list.
-- **Add paused** — adds to the download list without starting anything.
-- **Delete all** — clears the LinkGrabber; nothing that was already queued is touched.
+- **Enqueue all** (<kbd>e</kbd>) — everything in the list.
+- **Add paused** (<kbd>w</kbd>) — adds to the download list without starting anything.
+- **Delete all** (<kbd>r</kbd>) — clears the LinkGrabber; nothing that was already queued is touched.
+
+The keys work anywhere on this page outside a text field. **Delete all** asks first, and so do
+the two enqueue buttons when duplicates would be taken along; the same key again answers yes,
+<kbd>x</kbd> or <kbd>Esc</kbd> cancels.
 
 **What a filter hides stays behind.** While a filter is set or a hoster is hidden, **Enqueue**,
 **Enqueue all** and **Add paused** — on a selection too — take only the links the list shows: with

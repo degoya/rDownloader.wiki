@@ -59,7 +59,7 @@ copy has none.
 
 Press <kbd>?</kbd> anywhere for the list. Shortcuts are suppressed while a dialog is open or a
 text field has focus — all but <kbd>Ctrl</kbd>+<kbd>K</kbd>, which opens the search from
-anywhere.
+anywhere, and <kbd>x</kbd>, which closes the open dialog.
 
 | Key | Action |
 | --- | --- |
@@ -70,6 +70,8 @@ anywhere.
 | <kbd>p</kbd> | Start or pause all downloads |
 | <kbd>k</kbd> | Remove completed packages (on Downloads; the files stay) |
 | <kbd>f</kbd> | Focus the indexer search (in the LinkGrabber) |
+| <kbd>a</kbd> / <kbd>e</kbd> / <kbd>w</kbd> / <kbd>r</kbd> | Add links, enqueue all, add all paused, delete all links (in the LinkGrabber; the same key again confirms a question) |
+| <kbd>x</kbd> | Close the dialog, as <kbd>Esc</kbd> does |
 | <kbd>?</kbd> | Show keyboard shortcuts |
 | <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) | Open the search |
 

@@ -42,7 +42,10 @@ the versions already installed here, the publisher (author and signing key), eve
 asks for — capabilities, **Web addresses**, **Direct connections to** — its release notes and its
 package digest. For an update, **New compared with v…** comes first: the permissions the newest
 installed version does not have yet, each as a red badge, or a line saying it asks for nothing
-new. The key line says where the key stands:
+new. The publisher box shows the author and a line saying where the key stands; click it to see
+the key id and the fingerprint. For a key this installation has not seen yet it is open from the
+start, because that fingerprint is what you confirm. The package digest shows its first and last
+eight characters; click it for the whole of it. The key line says where the key stands:
 
 | Key | What happens |
 | --- | --- |
@@ -153,7 +156,7 @@ restart.
 ## Versions: running, under test, previous
 
 Installing never removes the version it replaces: a download already under way keeps the version
-it started with. Each plugin card has a **Versions** panel:
+it started with. Each plugin card has a **Versions** row:
 
 - **Running** — the version that runs now; **From the next start** — the one the next start
   runs, with **Restart to apply** when the two differ.
@@ -163,6 +166,11 @@ it started with. Each plugin card has a **Versions** panel:
   this version on purpose run it**, until you activate it; **Discard** ends the test.
 - **Release notes** — what the repositories say about each version, as plain text, newest first.
   For the official plugins these are the changelog entries of that version.
+- **Superseded versions (N)** — the installed versions that no longer load, collapsed; each can
+  be withdrawn or removed from there.
+
+The actions on the whole plugin sit at the bottom of its card, at the same place in every card:
+**Delete** on the left, **Withdraw** and **Disable** (or **Enable**) on the right.
 
 Activating and testing refuse a version that would not load. **Every choice takes effect at the
 next start.** New work runs only the active version; the others serve only the downloads that
