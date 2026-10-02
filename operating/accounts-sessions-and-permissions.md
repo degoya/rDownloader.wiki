@@ -25,9 +25,10 @@ Hashed with **Argon2id**, minimum **10 characters**, set during the
 password**. Do it whenever the password may have ended up somewhere it should not be — a note, a
 chat, a screenshot.
 
-- **You need the current password.** There is no recovery without it, and setup still cannot be
-  run a second time. Enrol a passkey if you want a second way in, and keep recovery codes if you
-  switch the authenticator code on.
+- **You need the current password.** The web interface has no way around it, and setup still
+  cannot be run a second time; a forgotten password is reset on the computer rDownloader runs on
+  (see [A forgotten password](#a-forgotten-password)). Enrol a passkey if you want a second way
+  in, and keep recovery codes if you switch the authenticator code on.
 - **A wrong current password is answered exactly like a wrong sign-in**, and counts towards the
   same lockout. The new password's length is checked first, so a refusal never reveals whether
   the old one was right.
@@ -46,6 +47,41 @@ sessions it ended — whether it succeeded or not. Neither password appears in i
 **Disable admin login** under **Settings → General** lets in without a password only a request
 from this computer's loopback address that no proxy forwarded. Every other machine — on the LAN,
 through a port mapping, a container or a reverse proxy — still signs in.
+
+### A forgotten password
+
+On the computer rDownloader runs on, as the user it runs as:
+
+```sh
+rdownloader auth reset-password
+```
+
+It prints a new, random password **once** — copy it, sign in with it, then replace it under
+**Settings → Security → Sign-in → Administrator password**. It does not expire and you are not
+forced to change it, so do. `--prompt` lets you type the new password instead (twice, not shown;
+Linux and macOS only), and `--database` points at a database outside the default place.
+
+- **Docker:** `docker exec -it rdownloader rdownloader auth reset-password`
+- **Windows (installed):** run it from the installation folder, like `rdownloader stop`.
+
+It works with rDownloader running (it asks the service over the local control token, the same way
+`rdownloader stop` does) and with it stopped (it writes the database; the new password counts from
+the next start).
+
+- **Every session ends**, and the lockout you may have run into while guessing is cleared.
+- **Passkeys and API tokens keep working.** Check the token list afterwards if you suspect someone
+  else.
+- **The authenticator code stays switched on.** If you lost the phone as well, add
+  `--disable-totp`: it removes the authenticator app and its recovery codes; passkeys stay.
+- If you switched the password sign-in off for an
+  [identity provider](sign-in-with-an-identity-provider), it stays off — the command tells you, and
+  `rdownloader auth password-login on` turns it back on.
+
+**Nothing over the network can do this** — no session, no API token, no other computer, nothing
+behind a reverse proxy. Whoever can open rDownloader's data folder already holds the installation
+(the password's hash is in the database there), so the data folder is what protects it: keep it
+readable by the service's user only, which rDownloader sets up itself. The audit log records the
+reset as *Password reset on the host*, with whether the service was running — never the password.
 
 ### The second factor (TOTP)
 
@@ -87,6 +123,13 @@ So no single loss is unrecoverable.
 caller supplies — that is what makes it unphishable. `localhost` works unconfigured; an IP
 address or a domain with no external URL set is refused with the reason and a pointer to the
 setting. See [Reverse proxy](reverse-proxy).
+
+### An identity provider (OpenID Connect)
+
+The administrator can also sign in through Authentik, Authelia, Keycloak, Pocket ID or another
+OpenID Connect provider — one linked account there, the password kept as the way back, and
+`rdownloader auth password-login on` on the machine itself once the password form was switched off.
+See [Sign in with an identity provider](sign-in-with-an-identity-provider).
 
 ## Sessions
 
@@ -134,7 +177,8 @@ See [Reverse proxy](reverse-proxy).
 
 ## Everything here leaves a record
 
-Sign-ins, refused sign-ins, sign-outs, password changes, a token being used for the first time,
+Sign-ins, refused sign-ins, sign-outs, password changes, a password reset on the host, a token
+being used for the first time,
 and every token created, revoked or rescoped are written to the **audit log** — *Audit log* in the sidebar — with
 the actor, the address and the outcome.
 

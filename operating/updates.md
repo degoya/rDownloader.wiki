@@ -103,6 +103,16 @@ program (on Windows from the `.previous` folder) until you quit it from the tray
 again. Whatever it still holds is moved into a `.trash` folder beside the program and removed by a
 later start; it no longer stops the next update.
 
+**The card shows the capture agent's version.** From 1.9 on, **Settings → System → Updates** lists
+the version of every capture agent running right now (*Capture agent: 1.9.0*); one from before 1.9
+reports none and is shown as *before 1.9*. When an agent is older than rDownloader, the card says
+**Restart the capture agent** with both versions: give it a minute, since an agent from 1.8.1 on
+restarts itself; if the hint stays, quit the agent from its tray icon or in Task Manager and start
+it again — on Linux `systemctl --user restart rdownloader-capture` does both. That happens with an
+agent older than 1.8.1, or one another user on the computer started. The card has no button for it:
+rDownloader cannot restart a program in someone's desktop session. Without a running agent there
+is no hint.
+
 ### When the new version does not start
 
 If the new version ends right after its start, does not answer within 90 seconds or answers as

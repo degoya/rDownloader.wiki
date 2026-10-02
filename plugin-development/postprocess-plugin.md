@@ -21,6 +21,12 @@ ordered list — installing one changes nothing until somebody enables it.
   it is in, never over an existing one.
 - **Stopping is normal.** Check `should-stop` and return `stopped` with a checkpoint; the host
   stores it and hands it back, so a service restart resumes instead of starting over.
+- **You are told what is gone on purpose.** `removed` names, like `files`, what post-processing
+  removed before your step ran: unpacked archive volumes, PAR2 files, what the cleanup deleted.
+  A checksum list that names one of them is not wrong; no need to guess from an extension.
+- **A pass can say something.** `complete` carries `warnings` next to the checkpoint: codes from
+  your `locales/`, with parameters and an English fallback. The step is shown as completed with
+  the warning on it — the place for "passed, but three listed files were not here".
 
 ## Permissions
 
@@ -37,7 +43,7 @@ an interface its manifest does not grant cannot be instantiated. Every capabilit
 ## Rules worth knowing first
 
 Nothing to do is `skipped`, not `failed` — a failure would fail every package in a category the
-step is switched on for. And the checkpoint holds everything a resumed run needs, not only an
+step is switched on for. Something worth saying about a pass is a warning, not a failure either. And the checkpoint holds everything a resumed run needs, not only an
 offset: the scaffold's keeps the file, the offset and the checksum so far.
 
 ## Step by step
@@ -68,7 +74,7 @@ file out of version control.
   in chunks and stopping half-way without losing what was done.
 - `src/guest.rs` holds `run`.
 - `manifest.toml`: `[limits] timeout_milliseconds` — a step may run for minutes.
-- `locales/en.json`: the English text of every failure code you report.
+- `locales/en.json`: the English text of every failure and warning code you report.
 
 Change `description` and `author` under `[metadata]`, and read the comment at the top of
 `src/lib.rs`: it states what the host promises this type.

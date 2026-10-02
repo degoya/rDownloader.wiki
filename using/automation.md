@@ -63,6 +63,11 @@ letting a rule loose on the queue.
 
 - **Every save writes a new version**, and a run holds the version it started under. Editing a
   rule never changes what an in-flight run is judged by.
+- **The version history** opens from the clock button on an automation's row: every saved
+  version, newest first, with its date, trigger, condition and actions, and a *changed* mark on
+  what it changed against the version before. **Restore** puts an older version's trigger,
+  condition and actions back in force by saving them as a new version — name and on/off switch
+  stay as they are, and the versions in between stay in the history.
 - The same event starts the same automation **at most once**.
 - A run interrupted by a restart is **picked up again**.
 - Failures back off and end as a recorded failure, visible in the run history.

@@ -51,16 +51,31 @@ A Usenet recovery volume held back until a repair needs it reads **Postponed** r
 **Globally**, from the Downloads toolbar:
 
 - **Start all** / **Pause all** — or press <kbd>p</kbd> from anywhere in the application.
+- **Pause for a while** — the menu beside it (also on the transfer rail) pauses the whole queue for
+  **30 minutes**, **1 hour**, **3 hours** or **until** a time of day (today, or tomorrow if that time
+  has passed). Nothing new starts meanwhile, a link you add waits too, and the button reads
+  *Paused until 14:30* with the time left in its tooltip. At the end exactly the downloads the pause
+  stopped carry on by themselves; one you had paused before stays paused. The pause survives a
+  restart, and an end that passed while the service was down resumes at the next start. A click on
+  the button, or <kbd>p</kbd>, resumes now and ends the pause.
 - **Limit** — the global speed limit in MiB/s. Empty means unlimited. It applies live; no
   restart, no re-queue.
 - **Live** — the current combined rate of everything running.
-- Filters: **All**, **Active**, **Waiting**, **Completed**.
+- **Search** — narrows the list to the files whose name, or whose package's name, contains what
+  you type; capitals do not matter. A package that matches keeps all its files. <kbd>f</kbd> puts
+  the keyboard in the field.
+- Filters: **All**, **Active**, **Waiting** (retries included), **Paused**, **Failed** (failed,
+  blocked and cancelled files), **Seeding**, **Completed**. Filter and search stay in the address —
+  `/downloads?filter=failed&q=ubuntu` opens the list just so, and a reload keeps it. When they hide
+  everything, the list says so and offers **Reset filter**.
 - List housekeeping: **Remove completed packages** (also <kbd>k</kbd>),
   **Remove failed packages + files**, **Remove all stopped packages**, and — the only red
   entry — **Clear the entire list**.
 
 **Per package and per file**, from their own rows: start, pause, cancel, remove, rename, extract,
-reset. A file whose hoster plugin has a loaded version under test also offers **Test with {name}
+reset. **Copy link** (a file) and **Copy links** (a package — all its files, also the ones a filter
+hides) put the addresses on the clipboard, one per line. **Open source page** opens the page a
+media download came from in a new tab; it is offered only where that page is known. A file whose hoster plugin has a loaded version under test also offers **Test with {name}
 v{version}**, which starts that one download on the tested version — see [Versions: running, under
 test, previous](installing-and-trust#versions-running-under-test-previous).
 
@@ -81,7 +96,7 @@ without a pointer.
 
 The order survives a restart. Two moves are refused with a reason:
 
-- Reordering while a **filter is active**, because the hidden rows would end up somewhere you did
+- Reordering while a **filter or a search is active**, because the hidden rows would end up somewhere you did
   not choose.
 - Moving a package **out of its priority tier** — set the priority first, then order within it.
 

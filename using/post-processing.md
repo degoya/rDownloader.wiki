@@ -33,8 +33,10 @@ is `+Unpack`.
 5. **Archive deletion**
 6. **PAR2 deletion**
 7. **Cleanup**
-8. **User script**
-9. **Upload** — to an rclone remote, a plugin destination or an object storage bucket
+8. **Malware scan** — with ClamAV, when it is switched on (see [below](#malware-scan))
+9. **Plugin steps**
+10. **User script**
+11. **Upload** — to an rclone remote, a plugin destination or an object storage bucket
 
 Every step keeps its own history, and an interrupted pipeline resumes after a restart rather than
 starting over. What went wrong is shown in the language of the interface, with the tool's own
@@ -169,6 +171,9 @@ without its volume and extension suffix:
   new folder. Deleting them afterwards is still the `+Delete` level's decision.
 - **An archive found inside one** is unpacked, with recursive extraction on, inside the folder its
   outer archive went into — never beside it in the package folder.
+- **Two archives with one name** — `Film.zip` beside `Film.rar`, or names that differ only in
+  case — get a folder each: the first keeps `Film/`, the next takes `Film (1)/`, the same one on
+  every run.
 - **A file in the way** — a file or a symbolic link already carrying the folder's name — moves the
   name on to `Film (1)`, `Film (2)` and so on. A **folder** of that name is used as it is, so a
   second run, after a crash or a manual extraction, merges into the folder the first run chose.
@@ -189,7 +194,8 @@ deleted; a second release in the same folder keeps its own.
 A configurable list of file extensions to remove, plus optional removal of small **sample** files
 (threshold 300 MiB by default). A folder the cleanup leaves empty, such as a `Sample` folder, is
 removed with it; a folder that still holds anything, and the package folder itself, stay. Both
-settings are inheritable per category.
+settings are inheritable per category. The cleanup looks four folder levels deep into what the
+archives held, with a [folder per archive](#a-folder-per-archive) as without one.
 
 ## User scripts
 
@@ -284,6 +290,45 @@ starts for the whole run.
 
 A failed upload fails the package.
 
+## Malware scan
+
+rDownloader can have every finished package checked by [ClamAV](https://www.clamav.net/) before
+it counts as finished and before a plugin step, your script or the upload sees it. Switch on
+**Scan packages for malware (ClamAV)** under **Settings → Post-processing**; a category can switch
+it on or off for itself.
+
+ClamAV itself is not part of rDownloader. It talks to a running `clamd`, the ClamAV daemon:
+
+- **clamd address** — `host:port` over the network, e.g. `clamav:3310` for the container beside
+  rDownloader, or `unix:/run/clamav/clamd.ctl` for the local socket of a `clamd` on the same
+  machine (not on Windows). Empty means `127.0.0.1:3310`. Changing the address takes an
+  administrator: every file of every package goes there.
+- **Test clamd** asks it for its version and shows the engine and the signature database's date.
+  Nothing is scanned.
+- **Largest scanned file** — 25 MiB by default, the same as clamd's own `StreamMaxLength`. A larger
+  file is not scanned, and the scan step says how many were left out. To scan larger files, raise
+  both: `StreamMaxLength` in `clamd.conf` and this setting.
+- **Timeout per exchange** — how long the connection, one block of a file or clamd's verdict may
+  take, 120 seconds by default.
+
+What happens:
+
+- The scan sees every file in the package folder after unpacking and cleanup, including those in a
+  [folder per archive](#a-folder-per-archive); clamd also looks inside archives that are left.
+  Only the files' bytes are sent, only to that address — no names, no paths, nothing to anyone
+  else.
+- **Something found:** the scan step names the signature and the file, the package fails, and the
+  plugin steps, the script and the upload are marked as skipped and do not run. The audit log
+  records **Malware detected**, and the package-failed notification is titled *Malware found*.
+  The files stay where they are — nothing is deleted or moved; you decide what happens to them.
+- **clamd not reachable** (not running, wrong address, no answer in time): the scan step is
+  marked as skipped with the reason, shown as a warning, and the package carries on. A scan that
+  did not run is never shown as clean.
+- After a restart the scan runs again; a package is never released on a verdict that was not
+  recorded.
+
+For Docker, see [Docker and NAS](docker-and-nas#scanning-packages-with-clamav).
+
 ## Plugin steps
 
 Post-processing plugins add steps of their own. Three are bundled: SHA-256 and MD5 sidecar
@@ -293,6 +338,13 @@ verification, and a file-name tidier that replaces spaces with dots. Enable them
 A step sees every file of the package, including those inside a [folder per
 archive](#a-folder-per-archive), and a file it renames keeps its folder: the tidier renames
 `Film/My Film.mkv` to `Film/My.Film.mkv`, never the folder.
+
+The checksum steps read a `.md5` or `.sha256` file's entries from the folder it is in, so one that
+came out of an archive checks the files beside it. A listed file post-processing removed on
+purpose — an unpacked volume, a PAR2 file, something the cleanup deleted — is passed over. Any
+other listed file the package lacks, a release split across two packages for instance, leaves the
+step completed with a warning on it naming what was not checked; a wrong checksum, or not one
+listed file there to check, fails it.
 
 ## Controls
 
@@ -307,7 +359,7 @@ archive](#a-folder-per-archive), and a file it renames keeps its folder: the tid
 
 Per category you can override: post-processing level, script, cleanup list, SFV verification,
 "post-process only verified packages", PAR2 deletion, recursive extraction, a folder per archive
-(**Subfolder per archive**) and upload target.
+(**Subfolder per archive**), the malware scan (**Malware scan (ClamAV)**) and upload target.
 
 ## Related pages
 

@@ -98,6 +98,22 @@ Seed time keeps counting across restarts, and ongoing seeding resumes after one.
 
 Interface binding plus the kill switch is the combination that makes a VPN tunnel safe.
 
+### Network status
+
+The **Network status** card at the top of **Settings → BitTorrent** shows what the engine is doing
+right now:
+
+- the bound interface, and whether it is **present** or **missing**;
+- the kill switch: **off**, **armed** (it would pause within ten seconds), or **engaged** — every
+  torrent is paused until the interface returns;
+- a **failed session rebuild** after a saved change, with its reason — the previous session keeps
+  running;
+- a **peer proxy that cannot be resolved** — without it the session does not start.
+
+The refresh button reads it again. While the kill switch holds the torrents, **Downloads** shows a
+warning naming the interface that went, with a button to this card; it disappears on its own once
+the torrents run again.
+
 **The SOCKS5 proxy covers peer connections only** — tracker and metadata traffic is not routed
 through it, and the setting says so.
 

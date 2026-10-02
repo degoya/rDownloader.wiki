@@ -302,6 +302,11 @@ group offers a choice they pick the matching mirror instead of hiding anything.
 
 **Edit package** opens with the whole name selected, so a pasted name replaces the old one.
 
+A link's menu has **Copy link** — on a mirror group's row **Copy links**, every mirror of it — and
+the package header a **Copy links** button for all of the package's links, also the ones a filter
+hides. Where the link's page is known — the page a captured browser download started from, or the
+page a video or audio link points into — **Open source page** opens it in a new tab.
+
 Metadata a [metadata enricher](overview#metadata-enrichers) added shows as chips under
 a package or link name. **Show metadata** in the toolbar hides them — nothing is deleted, the
 choice is kept per browser, and they are shown by default.
@@ -390,7 +395,7 @@ people keep notes in.
 ## NZB and torrent imports
 
 `.nzb` and `.torrent` files share the LinkGrabber view with collected links. Press <kbd>n</kbd> or
-use **Import NZB/torrent**; drag and drop works anywhere in the application.
+use **Import** (or <kbd>n</kbd>) for an NZB, a torrent or any other file the LinkGrabber reads; drag and drop works anywhere in the application.
 
 - An NZB shows its file list and segment counts, whether a password was detected, and whether it
   is a duplicate. Limit: **64 MiB**. **NZB history** lists everything imported with status, size

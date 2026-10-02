@@ -77,6 +77,20 @@ neither skips a switch nor invents a second one.
 
 The time zone is picked from a searchable list; the default is `Europe/Berlin`.
 
+### Switching a profile by hand
+
+The card at the top of **Settings → Bandwidth** says which profile is active and why — *Chosen by
+the schedule*, or *Switched by hand, until …*. To put another profile in front of the schedule, or
+lift every limit for a while, pick it (or **No limits**) and how long it holds, then **Switch**:
+
+- **Until the schedule's next change** — fixed when you switch, so editing the schedule afterwards
+  does not move it,
+- **For 1 hour** / **For 3 hours**,
+- **Until I switch back**.
+
+**Back to the schedule** ends it early. The switch survives a restart; deleting the profile in force
+hands back to the schedule as well. Its budget counts while it is active, like any profile's.
+
 ## Traffic budgets
 
 **Daily** and **monthly** budgets, counted per local calendar period; a restart continues the

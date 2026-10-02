@@ -8,7 +8,7 @@ Open **Subscriptions** from the sidebar or with <kbd>4</kbd>.
 
 ![Subscriptions: the form for a new subscription on the left, and three subscriptions, two indexer searches and a podcast feed, on the right](images/screenshots/14-subscriptions.png)
 
-## The six kinds
+## The seven kinds
 
 | Kind | Source |
 | --- | --- |
@@ -17,6 +17,7 @@ Open **Subscriptions** from the sidebar or with <kbd>4</kbd>.
 | **Feed or podcast** | RSS, Atom and podcast feeds |
 | **Indexer** | Newznab and Torznab indexers |
 | **Release page** | A series, category or tag page whose release pages a [site rule](linkgrabber) reads |
+| **GitHub/GitLab releases** | The release files of a repository on GitHub or GitLab — see [GitHub and GitLab releases](#github-and-gitlab-releases) |
 | **Own script** | A script of yours in the scripts folder, whose output is a list of links — see [Your own script](#your-own-script) |
 
 The form asks for the **Type** first, because the type decides which fields follow. **Duplicate**
@@ -87,6 +88,9 @@ say) do not arrive at once. Different hosts never wait for each other.
 Feeds are polled **conditionally** with the stored `ETag`/`Last-Modified`, so an unchanged feed
 costs a `304` rather than a full download.
 
+A first check that **fails** — the source is down, or refuses for its rate limit — decides
+nothing: the next check still applies the backlog choice below.
+
 ## Every item exactly once
 
 Every item is acted on once, recognised by the source's own id, else its address, else its title
@@ -96,6 +100,10 @@ brings nothing twice.
 **Switching a subscription on does not import its backlog.** Everything present at activation is
 recorded as *seen*. You can deliberately collect the whole history for review instead, which never
 queues anything regardless of the subscription's mode.
+
+A hit is marked **queued** only once the LinkGrabber has it. If rDownloader stops in
+between, or the LinkGrabber refuses the link, the hit stays in the review list, where you queue it
+by hand — it is neither lost nor queued twice.
 
 ## Filtering
 
@@ -221,6 +229,72 @@ their show-notes page, with season, episode, duration and publication date carri
 A feed with a `DOCTYPE` that declares entities is refused, and a truncated document **fails the
 poll** instead of being reported as a feed that emptied itself.
 
+## GitHub and GitLab releases
+
+A **GitHub/GitLab releases** subscription follows a repository and downloads the files of every
+new release once. Enter the repository's address as you copy it from the browser:
+
+```
+https://github.com/owner/name
+https://gitlab.com/group/subgroup/project
+```
+
+`github.com` and `gitlab.com` are recognised from the address. For a **GitHub Enterprise Server**
+or a **self-hosted GitLab**, choose the service under **Service**; rDownloader then asks the API at
+`<server>/api/v3` (GitHub) or `<server>/api/v4` (GitLab).
+
+### Which files
+
+A release usually carries one file per system. Choose which of them you want:
+
+| Field | What it does |
+| --- | --- |
+| **Platforms** | Linux, Windows, macOS — read from the file name (`linux`, `win64`, `darwin`, …) or a telling extension (`.exe`, `.msi`, `.dmg`, `.deb`, `.rpm`, `.AppImage`). A file that names no platform, and every checksum file, is left out once a platform is chosen. |
+| **Architectures** | `x86_64` (also `amd64`, `x64`), `aarch64` (also `arm64`), `x86` (`i686`, `win32`), `arm` (`armv7`, `armhf`). A file that names **no** architecture — a universal macOS image, an installer — always counts. |
+| **File name patterns** | Comma-separated, `*` and `?` as wildcards, case-insensitive: `*.AppImage`, `tool-*-linux-*`. |
+| **Download pre-releases** | Off by default. On GitLab, which has no such flag, a tag like `v2.0-rc1` or `v2.0-beta` marks one. |
+| **Download source archives** | The `.zip` and `.tar.gz` of the source every release carries; off by default. |
+
+**Drafts are never downloaded** (on GitLab: a release whose date has not come yet). The title
+filters below apply to the file names as well.
+
+A file your choice leaves out is kept in the subscription's history as *skipped* with the reason
+*File does not match the platforms, architectures or name patterns*. A file added to a release that
+is already out is downloaded on its own; a file **replaced** on GitHub has a new id and is
+downloaded again.
+
+### Checksums
+
+When the release states a SHA-256 for a file — GitHub's own digest, a `SHA256SUMS` or
+`checksums.txt` list, or a `<file>.sha256` next to it — the download is checked against it.
+
+### Private repositories and tokens
+
+A public repository needs nothing. For a **private** one, enter a token under **Token**; it is
+stored encrypted in the vault and never shown again, never written to a log and never put in an
+address. The smallest rights are enough:
+
+| Service | Token |
+| --- | --- |
+| GitHub | A **fine-grained** personal access token for that repository with **Contents: read** |
+| GitLab | A personal, group or project access token with the scope **`read_api`** |
+
+A private file is handed to the LinkGrabber at the short-lived address GitHub redirects to, which
+needs no token. A self-hosted GitLab that serves the file itself needs an
+[authentication profile](security-and-privacy#authentication-profiles) of type
+*Bearer* with the same token for its host (**Settings › Network › Authentication**), so the
+download carries it too.
+
+### Rate limits
+
+GitHub answers sixty requests an hour to a caller without a token, counted per address. A check
+costs one request when nothing changed (the list is asked for with its `ETag`), and the shortest
+interval for this kind is **15 minutes**. When the service refuses for its limit, the subscription
+**waits until the time it names** — the history says so once, and it is not counted as a failure.
+A token raises GitHub's limit to 5,000 an hour.
+
+There is no webhook: rDownloader asks, it is never called, so it needs no public address.
+
 ## Newznab and Torznab indexers
 
 Saved-search parameters in the configured address are preserved. Results carry size and category
@@ -319,7 +393,8 @@ The flag itself is only shown as a lock, never used as a password.
 
 Subscriptions, stream schedules and automations can each be written to a file and read back on
 another installation. The file references categories and targets by name and carries **no
-credentials** — so an indexer's API key has to be re-entered on the other side.
+credentials** — so an indexer's API key or a repository's token has to be re-entered on the other
+side.
 
 ## Related pages
 

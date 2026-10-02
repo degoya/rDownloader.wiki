@@ -46,6 +46,7 @@
 - [Synology NAS](synology)
 - [Reverse proxy](reverse-proxy)
 - [Accounts, sessions and permissions](accounts-sessions-and-permissions)
+- [Sign in with an identity provider](sign-in-with-an-identity-provider)
 - [External tools](external-tools)
 - [Backup and restore](backup-and-restore)
 - [Updates](updates)

@@ -108,8 +108,9 @@ or v2 `btmh` magnet is listed only once its metadata arrives.
 - **Progress reporting is a snapshot.** SABnzbd's `timeleft` and `eta` are `0:00:00` and
   `unknown`; qBittorrent's `dlspeed` is zero and its `eta` is `8640000` ("infinite"). Clients
   display these but do not act on them.
-- **The SABnzbd adapter reports `cat` as `*`.** The qBittorrent adapter does report the real
-  category and honours the `category` filter.
+- **Categories are matched by name.** Both adapters report a job under the name of its
+  category (`*` on the SABnzbd side for one without), and the qBittorrent adapter honours the
+  `category` filter — so the category your tool uses has to exist here under exactly that name.
 - **Seed ratio and upload counters are zero** on the qBittorrent side outside the seeding
   override. The native API is where torrent statistics live.
 

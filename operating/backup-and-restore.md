@@ -216,7 +216,8 @@ The settings document and the configuration tables:
 - proxy profiles,
 - provider accounts,
 - Usenet servers,
-- authentication profiles.
+- authentication profiles,
+- Newznab indexers — their API key, like every other credential, only in an export with secrets.
 
 It also records which application version wrote it and when.
 
@@ -256,7 +257,8 @@ Unlike the settings bundle, they **merge by name** rather than replacing, carry 
 credentials** (so no passphrase), and reference categories, notification targets and channels
 **by name**, so the bundle means the same thing on another installation. Consequences:
 
-- **A subscription that needed an API key arrives switched off.** Enter the key, then enable it.
+- **A subscription that needed an API key or a token arrives switched off.** Enter it, then enable
+  the subscription.
 - **A script subscription is neither exported nor imported** in a bundle, because it starts a
   program on the machine. The settings backup carries it.
 - **An automation whose action cannot be resolved is skipped whole**, rather than imported as a

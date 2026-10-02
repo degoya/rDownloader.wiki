@@ -96,7 +96,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | An option is disabled in the interface | The embedded engine does not support it. `GET /api/v1/torrents/capabilities` says what it can do. |
 | Files in one priority tier download together | File priorities are emulated by opening one tier at a time; within a tier they are concurrent. |
 | A web seed is listed but never used | BEP 19 web seeds are parsed and displayed but never fetched. |
-| All torrents paused themselves | The kill switch — the bound network interface disappeared. They resume when it returns. |
+| All torrents paused themselves | The kill switch — the bound network interface disappeared. They resume when it returns. Downloads shows a warning while it holds them; **Settings → BitTorrent → Network status** says which interface is missing. |
 
 ## Remote transfers
 
@@ -112,6 +112,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Symptom | Cause and fix |
 | --- | --- |
 | `403` with `request.host_not_allowed` — "This service does not answer to the name …" | You opened rDownloader by a host name that is not the external URL's host. Open it by its IP address or `localhost`, then add the name under **Settings → Security → Reverse proxy → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names). |
+| Through a Cloudflare Tunnel the browser shows *rDownloader does not answer to this host name* | The tunnel's public name is not allowed yet. Open rDownloader at `http://127.0.0.1:8710` on its own machine (or by its LAN address), set the tunnel's address as the external URL and `127.0.0.1` as trusted proxy. See [Cloudflare Tunnel](reverse-proxy#cloudflare-tunnel). |
 | The login is switched off, but the password is still asked for | **Disable admin login** applies to this computer only. Another machine, a reverse proxy and a Docker port mapping always sign in. |
 | Signing in works, then the login screen returns | The session cookie is `Secure` on a plain-HTTP deployment, so the browser drops it. Set `cookie_security`. See [Reverse proxy](reverse-proxy). |
 | Everyone shares one rate limit; one address for every session | No trusted proxy configured, so the proxy's address is treated as the client's. |
@@ -120,7 +121,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Passkeys stopped working after a move | Changing `external_url` invalidates them. The password still signs in; enrol them again. |
 | I lost my authenticator | Use a recovery code, or switch the second factor off with your password. |
 | I want to change the administrator password | **Settings → Security → Sign-in → Administrator password**, with the current one. Every other session ends; API tokens keep working, so review them. |
-| I forgot the administrator password | There is no recovery without the current password. A passkey still signs you in, but changing the password needs the current one. |
+| I forgot the administrator password | Run `rdownloader auth reset-password` on the computer rDownloader runs on (Docker: `docker exec rdownloader rdownloader auth reset-password`). It prints a new password once and ends every session; replace it afterwards under **Settings → Security**. See [Accounts, sessions and permissions](accounts-sessions-and-permissions#a-forgotten-password). |
 | Pairing the capture agent over the network is refused | A non-loopback address must be `https`, or pairing needs `--allow-insecure-service`. The token rides on every poll, so it must not travel in the clear. |
 | An MCP client's token is always refused | Two `Authorization` header sources — only the first is read. Configure exactly one. |
 | An API call answers `auth.scope_insufficient` | The token lacks that permission area. Add the missing area to the token in the token list (areas can be changed after issue), or issue one with it. |

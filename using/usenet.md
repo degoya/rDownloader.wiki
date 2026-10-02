@@ -40,6 +40,7 @@ An indexer is where NZBs are found. Define each one once under **Settings → Us
 | API address | The Newznab API base, e.g. `https://api.omgwtfnzbs.org/api`. An NZBHydra or Prowlarr on your own network works too |
 | API key | Stored in the encrypted vault and never shown again. Leave it empty when editing to keep it |
 | Default categories | What a search asks for when it names no category. **Load categories from the indexer** fills the choice |
+| Search list style | **Compact** — one line per hit — or **Detailed**, with a small cover and the indexer's metadata (see below). Compact unless you choose otherwise |
 | Enabled | Only enabled indexers are searched |
 
 **Test** asks the indexer for its capabilities (`t=caps`) with the stored key and says how many
@@ -68,6 +69,15 @@ button always stays in view; on a phone the table scrolls sideways with that but
 right edge. An indexer that refuses — a wrong key, a rejected search, a reached limit — is named
 above the table with its reason, while the others' hits still show.
 
+An indexer set to the **Detailed** list style draws its hits with a small cover left of the title
+and, under it, one line of what the indexer sends along — year, genre, IMDb score, language,
+resolution and a short description; point at the line to read all of it. Size, age, category and
+the download button stay where they are. The covers load only while **Show cover images**
+is on ([Collector options](storage-categories-and-rules#collector-options), the same switch the
+[subscription hits](subscriptions) follow); without one, or when it does not load, the row shows
+the rDownloader mark in its place, so the titles still start in one column. Searching all indexers, each hit follows its own indexer's style. Which
+indexers send covers and metadata differs — set the style per indexer where it pays off.
+
 Press the download button at the end of a row for that one release, or tick the releases you
 want and press **Add selected**: rDownloader fetches each NZB with the indexer's key and imports
 it exactly like an uploaded file, so it appears in the list below for review. The row's button
@@ -82,7 +92,7 @@ over, together with a search term of its own.
 
 Any of these work:
 
-- **Import NZB/torrent** in the LinkGrabber, or the <kbd>n</kbd> shortcut.
+- **Import** in the LinkGrabber, or the <kbd>n</kbd> shortcut.
 - Drag the file anywhere into the application.
 - Double-click the `.nzb` file, once the [capture agent](capture-agent) has
   installed the file association.

@@ -46,7 +46,7 @@ different one.
 > repository or from a directory holding a copy of that folder. A release binary on its own does
 > not carry them.
 
-The scaffold brings **its own copy of the WIT contract**, `rdownloader:plugin@0.9.0`, in `wit/`, so nothing about the build
+The scaffold brings **its own copy of the WIT contract**, `rdownloader:plugin@0.10.0`, in `wit/`, so nothing about the build
 needs a checkout of rDownloader, and **its own Ed25519 key pair** in `plugin-signing.key` — which
 belongs in your secret store, not in version control.
 

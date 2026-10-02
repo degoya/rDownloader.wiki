@@ -185,7 +185,7 @@ with it on purpose, beside the active one, until it is activated or discarded.
 `.ccf` and `.rsdf` files. See [Watched folders](hotfolders).
 
 **WIT** — the WebAssembly Interface Type definition that is the plugin contract:
-`rdownloader:plugin@0.9.0`, with thirteen plugin worlds (the intake type has two).
+`rdownloader:plugin@0.10.0`, with thirteen plugin worlds (the intake type has two).
 
 **yEnc** — Usenet's binary encoding. Decoded and CRC-checked per segment and per complete file.
 

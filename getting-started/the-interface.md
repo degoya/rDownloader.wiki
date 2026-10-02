@@ -66,8 +66,8 @@ anywhere, and <kbd>x</kbd>, which closes the open dialog.
 | <kbd>1</kbd> … <kbd>9</kbd> | Go to Downloads, LinkGrabber, Streams, Subscriptions, Remote jobs, Automation, Statistics, Logs, the audit log |
 | <kbd>0</kbd> | Go to Settings |
 | <kbd>b</kbd> | Collapse or expand the sidebar |
-| <kbd>n</kbd> | Import NZB/torrent |
-| <kbd>p</kbd> | Start or pause all downloads |
+| <kbd>n</kbd> | Import files (NZB, torrent, containers, link lists) |
+| <kbd>p</kbd> | Start or pause all downloads; ends a timed pause while one holds |
 | <kbd>k</kbd> | Remove completed packages (on Downloads; the files stay) |
 | <kbd>f</kbd> | Focus the indexer search (in the LinkGrabber) |
 | <kbd>a</kbd> / <kbd>e</kbd> / <kbd>w</kbd> / <kbd>r</kbd> | Add links, enqueue all, add all paused, delete all links (in the LinkGrabber; the same key again confirms a question) |

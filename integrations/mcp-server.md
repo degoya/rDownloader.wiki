@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **201 tools**.
+It exposes **209 tools**.
 
 ## Setting it up
 
@@ -68,6 +68,13 @@ an action needs an id, so an assistant never has to guess one. What stays out is
 `add_downloads` · `list_downloads` · `get_download` · `get_download_sources` (a Metalink
 download's mirrors and their state) · `control_downloads` (pause/resume/cancel/remove) ·
 `get_status_summary` · `list_packages` · `delete_packages`
+
+### Pausing for a while and bandwidth profiles (7)
+
+`pause_queue` (for `minutes` or `until` a time; resumes by itself) · `get_queue_pause` ·
+`resume_queue` · `get_bandwidth_status` (the active profile, and whether the schedule or a switch by
+hand chose it) · `list_bandwidth_profiles` · `switch_bandwidth_profile` (until the schedule's next
+change, a time, or until switched back) · `return_to_bandwidth_schedule`
 
 ### Queue order, renaming and unpacking (10)
 
@@ -146,9 +153,10 @@ unless the call carries `confirmed: true`, the equivalent of the interface's con
 against a live page without storing it). Importing the project's signed rule file is done in the
 interface.
 
-### Post-processing, external tools and storage (8)
+### Post-processing, external tools and storage (9)
 
 `list_postprocess_options` · `list_postprocess_queue` · `update_category_postprocess` ·
+`test_malware_scanner` (asks clamd for its version; nothing is scanned) ·
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
 
@@ -259,8 +267,9 @@ parts of capabilities that are otherwise tools:
 
 The rest repeat a tool that exists — one download's own pause route, the per-second rate series
 behind a chart — or are not something a person does at all, such as the desktop agent's own
-contract or the public health probe. Bandwidth profiles and the weekly schedule stay in the
-interface's calendar grid; the limit in force is a setting `update_settings` writes. Choosing a
+contract or the public health probe. Editing bandwidth profiles and the weekly schedule stays in
+the interface's calendar grid; the limit in force is a setting `update_settings` writes, and
+switching to a profile for a while is a tool. Choosing a
 stored browser profile for queued work stays out with signing in at a provider.
 
 ## How the tools behave

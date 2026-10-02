@@ -18,6 +18,10 @@ Signing in, sessions, tokens and permissions have their own page:
   **Allowed host names**, so a stranger's web page cannot reach the service by pointing its own
   name at `127.0.0.1` (DNS rebinding). See [Reverse proxy](reverse-proxy#allowed-host-names).
 - Remote access is meant to go through a **TLS reverse proxy**. See [Reverse proxy](reverse-proxy).
+- **The data folder is the trust boundary.** Whoever can open it can stop the service and set a new
+  administrator password without the current one (`rdownloader auth reset-password`); nothing that
+  only reaches the service over the network can. Keep it readable by the service's user only. See
+  [A forgotten password](accounts-sessions-and-permissions#a-forgotten-password).
 - **There is no public multi-user or role management**, on purpose. Delegation is done with scoped
   tokens instead.
 
@@ -39,8 +43,18 @@ That includes:
 - remote-transfer logins (FTP, SFTP, WebDAV),
 - notification target secrets,
 - indexer API keys,
+- tokens of GitHub/GitLab release subscriptions,
 - the captcha solver API key,
-- captured request bodies.
+- captured request bodies,
+- archive passwords of packages, NZB imports and subscription hits.
+
+Archive passwords are the one exception to "never returned": the LinkGrabber, the download list
+and the subscription review show and edit them, because they come from a release title or an NZB
+and you need the exact value when an unpack fails. They are kept in the vault, one entry per
+package and removed with the package, so neither the database file nor the copies rDownloader
+takes before a database upgrade or an update contain them. A full backup carries them sealed under the backup's own key, never in plain, and a
+restore — on the same machine or another one — puts them into that machine's vault; a settings
+export never contains them.
 
 ### Where an account's credential may go
 
@@ -218,6 +232,17 @@ TLS through `rustls` with platform certificate validation, plus an optional **cu
 **Settings → Network → Proxies & TLS**.
 
 A CA bundle that parses to nothing is **refused** rather than falling back to the public roots.
+
+### Proxy profiles
+
+**Settings → Network → Proxies & TLS** keeps the HTTP, HTTPS and SOCKS5 routes the global
+fallback, an account, a Usenet server, a download or the torrent peer proxy can use. A profile is
+created, **edited** (an empty password field keeps the stored password), **duplicated** — the copy
+opens unsaved in the form and asks for the password again, because the browser never receives
+it — and **deleted** after a question. A profile still in use is not deleted: by an account, a
+Usenet server or an unfinished download, as the global connection route or as the torrent peer
+proxy. The question already says so when this page has the profile chosen; change that choice and
+save first.
 
 ## The plugin sandbox
 

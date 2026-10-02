@@ -162,8 +162,9 @@ Each delivery is a `POST` with `Content-Type: application/json` and this body:
 ```
 
 The events are `package_completed`, `package_failed`, `storage_blocked`, `budget_exhausted`,
-`captcha_waiting` and `power_pending`. A test sends `"event": "test"` with the title
-`rDownloader test`.
+`captcha_waiting` and `power_pending`, and the [operational events](#operational-events)
+`backup_failed`, `backup_verify_failed`, `update_available`, `plugin_update_available`,
+`plugin_update_failed`, `account_expiring` and `account_invalid`. A test sends `"event": "test"` with the title `rDownloader test`.
 
 Two headers come with it:
 
@@ -277,6 +278,31 @@ or monthly traffic budget — **once per profile and period**. Another profile u
 budget raises it again, and so does the next day or month. After a restart inside a used-up period
 it is raised once more.
 
+### Operational events
+
+Seven events come from what rDownloader does in the background rather than from the queue. They
+belong to **no category**, so a rule restricted to one never receives them.
+
+| Event | Severity | Raised when | Sent once per |
+| --- | --- | --- | --- |
+| `backup_failed` | error | a **scheduled** [full backup](backup-and-restore) fails, or reaches only some of its destinations | backup run |
+| `backup_verify_failed` | error | a **scheduled** verification finds an archive changed, unreadable or gone | verification |
+| `update_available` | info | the [update check](updates) finds a newer rDownloader | version |
+| `plugin_update_available` | info | the plugin repository refresh finds an update that waits for you — set to manual, or asking for new permissions | plugin and version |
+| `plugin_update_failed` | error | a plugin set to update automatically could not fetch or install its update; the installed version keeps running | plugin and version |
+| `account_expiring` | warning | an account check reports the premium ending within **seven days**, or already ended | account and end date |
+| `account_invalid` | error | an account check refuses the account, or renewing its sign-in token fails for good | account and day |
+
+The checks behind them repeat — the update check and the plugin repository refresh run on their
+own intervals — but **each notice reaches a rule once**, even after a restart or after you cleared the
+history. A backup or verification you start by hand does not notify: you see its outcome yourself. An
+update a plugin installs automatically does not notify either — only one that fails.
+
+**Account expiry is only known when an account is checked**: **Test** under
+**Settings → Accounts** reads the premium end the hoster reports. rDownloader does not sign in to
+your hosters on its own to find out, because a hoster's sign-in may ask for a captcha. Accounts
+that sign in with a token (debrid services) report a failed renewal by themselves.
+
 ## Delivery and retries
 
 - A failed attempt that can succeed later is retried after about **1, 2, 4, 8 and 16 minutes**
@@ -332,4 +358,6 @@ hosts the plugin's manifest allows or the one host its destination names. See al
 - [The download queue](download-queue) — the browser-side notifications
 - [Bundled plugins](bundled-plugins) — the three notifier plugins
 - [External tools](external-tools) — where rDownloader looks for a program
+- [Backup and restore](backup-and-restore) — the scheduled backup behind `backup_failed`
+- [Updates](updates) — the update check behind `update_available`
 - [Security and privacy](security-and-privacy)

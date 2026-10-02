@@ -71,7 +71,7 @@ Yes. rDownloader answers as SABnzbd for Usenet and as qBittorrent for torrents. 
 step people miss, creating the tool's category on this side.
 
 **What can an AI assistant control?**
-Through the built-in MCP server, 201 tools — everything the interface can do, from the queue,
+Through the built-in MCP server, 209 tools — everything the interface can do, from the queue,
 the LinkGrabber and remote jobs to categories, rules, accounts, subscriptions, automations,
 plugins, the settings, the log and the diagnostic bundle's preview. What is left out, and why, is
 listed on the [MCP server](mcp-server#what-is-deliberately-not-a-tool) page.
@@ -110,8 +110,9 @@ Yes, including the API, the event stream and the MCP endpoint. Tell it about the
 
 **Can I change the administrator password?** Yes, under **Settings → Security → Sign-in →
 Administrator password**, with the current one. The change ends every other session; API tokens keep
-working. There is no recovery without the current password. See [Accounts, sessions and
-permissions](accounts-sessions-and-permissions#changing-the-password).
+working. A forgotten password is reset on the computer rDownloader runs on, with `rdownloader
+auth reset-password`. See [Accounts, sessions and
+permissions](accounts-sessions-and-permissions#a-forgotten-password).
 
 **Why do my passkeys not work at `http://127.0.0.1:8710`?**
 A relying party id must be a domain, and browsers reject an address. Use

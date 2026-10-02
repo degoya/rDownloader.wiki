@@ -141,6 +141,25 @@ codec to `7z`; its unRAR licence allows extracting RAR archives and forbids crea
 
 See [External tools](external-tools).
 
+## Scanning packages with ClamAV
+
+The [malware scan](post-processing#malware-scan) needs a `clamd`, which the rDownloader
+image does not include. Run the official ClamAV image beside it:
+
+```yaml
+  clamav:
+    image: clamav/clamav:1.5.4
+    restart: unless-stopped
+    volumes:
+      - ./clamav:/var/lib/clamav
+```
+
+Then set the clamd address to `clamav:3310` under **Settings → Post-processing** and press **Test
+clamd**. The first start takes a minute or two before clamd answers; the volume keeps the
+signature database across restarts, and the image keeps it current by itself. clamd refuses files
+larger than its `StreamMaxLength` (25 MiB by default); to scan larger ones, mount a `clamd.conf`
+with a larger value and raise **Largest scanned file** to match.
+
 ## Environment variables
 
 The image sets these defaults:

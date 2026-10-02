@@ -45,7 +45,8 @@ Any other name is refused with `403` and the code `request.host_not_allowed` unt
 under **Allowed host names** (`allowed_hosts`), one bare name per line — `nas.lan`,
 `downloads.example.org`, no `http://`, no port. List the names you type into the browser
 yourself, such as a NAS hostname under a router's own domain. Open the interface by its IP
-address to add one.
+address to add one. A browser that opens a refused name shows a short page instead of the
+interface: the name it was opened by, where to allow it and the address to make the change from.
 
 This is the defence against **DNS rebinding**, where a stranger's web page points its own domain at
 `127.0.0.1` to reach rDownloader through your browser: that domain is not on the list.
@@ -136,6 +137,45 @@ The trusted range is the **container network**, not loopback. For the default br
 request — the address requests actually arrive from is in the proxy's access log or in
 `docker network inspect`.
 
+## Cloudflare Tunnel
+
+`cloudflared` connects out to Cloudflare and hands the requests for a public name on to
+rDownloader; no port is opened to the internet, and Cloudflare provides the HTTPS. Point the
+public hostname at rDownloader on loopback — in the tunnel's configuration file, or as the public
+hostname's service (`HTTP`, `127.0.0.1:8710`) in the Zero Trust dashboard:
+
+```yaml
+ingress:
+  - hostname: rd.example.com
+    service: http://127.0.0.1:8710
+  - service: http_status:404
+```
+
+The first visit through the tunnel shows *rDownloader does not answer to this host name*
+(`request.host_not_allowed`): the name is not allowed yet. Open rDownloader by an address it
+always answers to — `http://127.0.0.1:8710` on the machine itself, or its LAN address — and set
+under **Settings → Security → Reverse proxy**:
+
+- **External URL** `https://rd.example.com`. Its host is always allowed, the session cookie is
+  marked `Secure` and passkeys bind to it. If the tunnel is only a second way in and the external
+  URL names something else, put `rd.example.com` under **Allowed host names** instead.
+- **Trusted proxies** `127.0.0.1`. `cloudflared` connects from this machine; Cloudflare sends the
+  visitor's address as `X-Forwarded-For` (beside its own `CF-Connecting-IP`), which rDownloader
+  believes only from a trusted proxy. Without it every visitor has `cloudflared`'s address in the
+  sign-in limiting and in the session list. With `cloudflared` in a container, trust its
+  container network instead (see [In Docker](#in-docker)).
+
+Signing in stays on through the tunnel, even with the login switched off for this computer. The
+live updates need no extra setting.
+
+**Cloudflare Access as a second lock.** An Access application on `rd.example.com` puts
+Cloudflare's own sign-in (a code by e-mail, your identity provider) in front of the tunnel, so a
+stranger never sees rDownloader's login page. It comes in addition to rDownloader's password,
+never instead of it (see below). Clients that are not a browser — the browser extension's
+pairing, Sonarr, Radarr and the other *arr apps, the command line — cannot answer Access's
+sign-in: give them an Access service token where they can send its headers, or keep them on the
+LAN address.
+
 ## Passkeys need the external URL
 
 A passkey is bound to the origin it was created at — that is its phishing resistance. rDownloader
@@ -155,9 +195,13 @@ Nothing else about passkeys depends on the proxy. They work under a base path, a
 
 ## What is deliberately not supported
 
-**Authentication at the proxy as a replacement for rDownloader's own.** Any request reaching the
-service directly — a container on the same network, a misconfigured firewall — would then be
-unauthenticated. The administrator password stays the credential.
+**Authentication at the proxy as a replacement for rDownloader's own** (forward-auth). Any
+request reaching the service directly — a container on the same network, a misconfigured firewall
+— would then be unauthenticated, and trusted proxies vouch for an address, not for a person. The
+administrator password stays the credential; to sign in with the provider your proxy already
+uses, set it up as an OpenID Connect provider instead — see
+[Sign in with an identity provider](sign-in-with-an-identity-provider), whose redirect URI comes
+from the external URL.
 
 **Path rewriting in the proxy.** Stripping the prefix at the proxy breaks as soon as something
 generates an absolute URL. Pass the prefix through and set `external_url` instead.
@@ -165,6 +209,7 @@ generates an absolute URL. Pass the prefix through and set `external_url` instea
 ## Related pages
 
 - [Accounts, sessions and permissions](accounts-sessions-and-permissions)
+- [Sign in with an identity provider](sign-in-with-an-identity-provider)
 - [Docker and NAS](docker-and-nas)
 - [Security and privacy](security-and-privacy)
 - [Diagnostics and maintenance](diagnostics-and-maintenance) — `rdownloader doctor`
