@@ -8,8 +8,11 @@ used as their download client without a plugin on either side.
 
 ## Setting it up
 
-1. **Create an API token** under **Settings → API & MCP**. It carries the `api:*` scope.
-   A read-only token does **not** work — these adapters add and delete.
+1. **Create an API token** under **Settings → API & MCP** with the areas **`api:intake`,
+   `api:queue` and `api:read`** — what the adapters need, and nothing that reaches settings,
+   stored credentials or administration. An `api:*` token works too. A read-only token does
+   **not** work — these adapters add and delete. Every accepted key shows its last use in the
+   token list and leaves a `token_used` entry in the audit log, like any other token.
 2. **Add a download client** in your automation tool:
    - **SABnzbd** — host and port of rDownloader, no URL base (or `sabnzbd` if the tool insists on
      one), and the token as the **API key**.

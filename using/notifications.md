@@ -132,8 +132,11 @@ The **ntfy** plugin publishes to a topic on **ntfy.sh** or on an ntfy server of 
 else: a redirect from that server to another host is not followed.
 
 **`https` is required** — except inside your own network, where `http://` is accepted: a private
-or link-local address, `localhost`, a name ending in `.lan` or `.local`, or a single-label service
-name such as `http://ntfy:2586` from a Docker network. Anywhere else the token would cross the
+address, `localhost`, a name ending in `.lan` or `.local`, or a single-label service
+name such as `http://ntfy:2586` from a Docker network. A server on this machine works
+(`http://localhost:2586`), but not on one of rDownloader's own ports — its web interface and API,
+or Click'n'Load — and a link-local address never does; both are refused when the target is
+saved. Anywhere else the token would cross the
 internet readable, so such a destination is refused — already when the target is saved, with
 *A notification destination outside your own network needs https*.
 
@@ -230,6 +233,8 @@ Gotify, Pushover, Home Assistant and more. rDownloader hands it one message at a
 
 The target URL is handed to `apprise` **in its environment**, as `APPRISE_URLS`, never as a
 command line argument, where any user on the machine could read it in the process list.
+An `apprise` run that has not finished after 60 seconds is stopped and counts as a failed
+delivery, and a running one is stopped with the service.
 
 If Apprise is missing, the reason reads `apprise is not installed or not configured`. When it
 runs but fails, the reason is what Apprise wrote to its error output, with the target URL masked.

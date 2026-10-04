@@ -59,7 +59,8 @@ LinkGrabber** in the subscription's form to **List** or **Cards**.
 Both views offer the same actions and details; what an indexer did not send is left out. The
 slider pages with its arrows, the arrow keys, a swipe or the page dots, and **holds every open
 hit**, loading more as you near the end. Past ten pages the dots give way to a counter, *Page 3 of
-40*. The list view pages as described under [How much is fetched](#how-much-is-fetched). **Show
+40*. Under an open group, **Queue all** and **Dismiss all** repeat at its end in both views, so a
+long group needs no scrolling back to its header. The list view pages as described under [How much is fetched](#how-much-is-fetched). **Show
 cover images** switched off applies here too.
 
 With **Cards** selected, two more options appear:

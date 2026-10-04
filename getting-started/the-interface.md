@@ -122,11 +122,17 @@ form is dropped with its page, so leaving that page for another settings page as
 that save each entry on its own — accounts, Usenet servers, proxy profiles, watched folders,
 plugins — have no save bar and never ask.
 
+**Nothing is saved over settings that did not load.** While the settings are still loading, or when
+loading failed — the service restarting with the page open, say — the fields bound to them,
+**Save** and **Reset** wait; a failure is shown with **Retry**. Only the tabs that edit or show
+those settings wait: categories, rules, sign-in and the other tabs that keep their own data stay
+usable, and the tab bar stays in reach.
+
 ### General
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **General** | Parallel files, chunks per file, connections per host, NNTP connections per file, Usenet files at once, retries, SHA-256, mirror recognition, auto-removal of finished packages, the UI port and the password protection | [The download queue](download-queue) |
+| **General** | Parallel files, chunks per file, connections per host, NNTP connections per file, Usenet files at once, retries and the automatic retry of failed downloads, SHA-256, mirror recognition, auto-removal of finished packages, the UI port and the password protection | [The download queue](download-queue) |
 | **Interface** | Language, theme, byte display, tab-title status, browser notifications | this page |
 | **Desktop client** | Pairing the capture agent and the browser extension | [Desktop capture agent](capture-agent) |
 

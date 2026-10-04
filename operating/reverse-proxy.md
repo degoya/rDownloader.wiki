@@ -51,6 +51,17 @@ interface: the name it was opened by, where to allow it and the address to make 
 This is the defence against **DNS rebinding**, where a stranger's web page points its own domain at
 `127.0.0.1` to reach rDownloader through your browser: that domain is not on the list.
 
+### Changes from another site's page
+
+A request that **changes** something is refused with `403` and the code
+`request.cross_site_refused` when the browser reports that a page of another site sent it — its
+`Origin` names neither the address the request went to nor the external URL. That stops a
+stranger's page from installing a plugin or importing rules through your browser, which with the
+login switched off would otherwise run as the administrator. Behind a proxy, current browsers
+pass anyway; if an older browser is refused, set the **external URL**, or have the proxy pass the
+public name on (`proxy_set_header Host $host`). On a public port other than 80 or 443, set the
+external URL. Scripts and command-line tools are not affected.
+
 **Switching the administrator login off applies to this machine only.** Without a login, a
 request is let in only when it comes from a loopback address and no proxy forwarded it. Behind a
 reverse proxy — even one on the same machine — and from any other computer the password is still

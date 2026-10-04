@@ -171,6 +171,17 @@ one host an invocation was narrowed to — is never requested, and the call fail
 `plugin.redirect_outside_domains`. A redirect to a CDN therefore needs that CDN's domain in the
 list.
 
+**Names, not addresses.** A domain is a name with at least two labels, and — beside the bare `*` of a
+crawler [for a service nobody hosts centrally](#a-crawler-for-a-service-nobody-hosts-centrally) —
+`*` stands only as a leading `*.` (`*.example.test`); `*.com`, `*foo.com` and `cdn.*.com` are refused when the plugin is
+packaged and installed. An IP address, `localhost` and `*.localhost` are refused too: a plugin's
+reach is the public internet. At request time a name is resolved once and only the checked
+addresses are dialled, for `http` and `net` alike. This machine and the local network are reached
+only through an address the person entered — a storage destination, a crawled address, a
+notification target — and otherwise refused with `plugin.http_local_target`; rDownloader's own
+listeners (its web interface and API, Click'n'Load on port 9666) never, even then
+(`plugin.http_own_service`), and link-local addresses never.
+
 An extension type's requests are measured against its own manifest alone. A resolver is
 additionally held to the provider registry's request domains.
 
@@ -660,7 +671,9 @@ carrying **both** refresh material and an expiry.
 #### The rules the flow turns on
 
 - **"Not yet" is waiting.** `authorization_pending` and `slow_down` come back as `pending(n)`,
-  and only a refusal the provider actually made becomes `failed`.
+  and only a refusal the provider actually made becomes `failed`. Poll at the interval the
+  provider named when the flow started; a `slow_down` adds five seconds to it (RFC 8628). An error
+  page instead of an answer is an outage, not a refusal: keep waiting.
 - **A refusal and an outage are not the same answer.** A provider that refuses ends the flow:
   `token-outcome.failed` records a failure the person is shown, and the renewal stops asking. A
   provider that could not be reached must *not* — return the failure `http-request` gave you and
@@ -1601,7 +1614,8 @@ distribution](packaging-signing-and-distribution#a-repository-index).
 ### Repositories, updates and the install preview
 
 - **The official repository is built in** (`id` `official`): the index attached to the newest
-  release, under the compiled-in repository key. It can be switched off, never removed.
+  release, under the compiled-in repository key. Its packages are the assets of the separate
+  release `plugins-vX.Y.Z` on the same commit. It can be switched off, never removed.
 - **A third-party repository needs its key approved.** `POST /api/v1/plugins/repositories` with
   `url` (plain `https://`, no credentials) and `public_key` (Base64 Ed25519) fetches the index,
   checks that the key signs it, and answers `409 plugin_repository.key_unconfirmed` with `key_id`,

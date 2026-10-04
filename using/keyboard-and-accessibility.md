@@ -81,6 +81,13 @@ Two moves are refused with a stated reason rather than silently doing nothing:
 - reordering while a **filter** is active — the visible list is not the whole package;
 - moving a package **out of its priority tier** — set the priority first.
 
+## Column widths without a pointer
+
+The column edges in the header of the download list and the LinkGrabber are focusable too: tab to
+one and use <kbd>←</kbd> / <kbd>→</kbd> to move it (<kbd>Shift</kbd> for larger steps), and
+<kbd>Enter</kbd> to reset that column. A screen reader announces each edge as a separator with the
+column's name and its current width. See [Column widths](download-queue#column-widths).
+
 See [The download queue](download-queue).
 
 ## Live regions

@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **209 tools**.
+It exposes **213 tools**.
 
 ## Setting it up
 
@@ -65,7 +65,7 @@ an action needs an id, so an assistant never has to guess one. What stays out is
 
 ### Downloads and the queue (8)
 
-`add_downloads` · `list_downloads` · `get_download` · `get_download_sources` (a Metalink
+`add_downloads` (`paused` creates them paused) · `list_downloads` · `get_download` · `get_download_sources` (a Metalink
 download's mirrors and their state) · `control_downloads` (pause/resume/cancel/remove) ·
 `get_status_summary` · `list_packages` · `delete_packages`
 
@@ -126,10 +126,11 @@ the interface and costs `api:intake`. A file of up to **48 MiB** fits; a larger 
 `update_torrent_trackers` · `set_torrent_seeding` · `stop_seeding` · `set_category_seeding` ·
 `get_torrent_engine` · `list_network_interfaces`
 
-### Remote jobs (5)
+### Remote jobs (7)
 
-`list_remote_job_providers` (which providers can take a job) · `list_remote_jobs` · `submit_remote_job` (a magnet, an address, or a `.torrent`/`.nzb` as base64
-in `container`, at most 16 MiB) · `choose_remote_job_entries` · `forget_remote_job` (removes the
+`list_remote_job_providers` (which providers can take a job; `container: nzb` names those that take NZB files) · `list_remote_jobs` · `submit_remote_job` (a magnet, an address, or a `.torrent`/`.nzb` as base64
+in `container`, at most 16 MiB) · `submit_nzb_import_remote_job` (an NZB import of the LinkGrabber) · `submit_package_remote_job` (the NZB behind a
+queued package) · `choose_remote_job_entries` · `forget_remote_job` (removes the
 entry from this installation's list only). **Deleting a job at the provider is deliberately not a
 tool** — see below. See [Remote jobs](remote-jobs).
 
@@ -160,7 +161,7 @@ interface.
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
 
-### Settings, plugins and automations (19)
+### Settings, plugins and automations (21)
 
 `get_settings` · `update_settings` · `list_configuration` · `list_automations` ·
 `toggle_automation` · `create_automation` · `update_automation` · `delete_automation` ·
@@ -169,7 +170,9 @@ interface.
 `uninstall_plugin_version` · `list_plugin_executions` (a plugin's run history) ·
 `get_plugin_messages` (the installed plugins' message catalogue) · `list_plugin_updates` (the
 updates and offers of the plugin repositories; adding a repository and installing stay in the
-interface) · `list_bundled_services` · `install_bundled_services` (the services the release ships,
+interface) · `get_plugin_update_settings` · `set_plugin_update_settings` (whether every installed
+plugin installs its updates automatically; an update with new permissions still waits for a click
+in the interface) · `list_bundled_services` · `install_bundled_services` (the services the release ships,
 as the setup assistant offers them; a first install of a hoster or sign-in plugin runs at once)
 
 ### Power, reconnect and diagnostics (6)
@@ -273,6 +276,11 @@ switching to a profile for a while is a tool. Choosing a
 stored browser profile for queued work stays out with signing in at a provider.
 
 ## How the tools behave
+
+**Lists come in pages.** The list tools for downloads, packages and the LinkGrabber answer
+`{items, total, truncated}` — 50 rows unless `limit` asks for up to 200, from `offset` on —
+`total` being the length of the whole list. `list_nzb_imports` returns the whole list unless
+`limit` (1–1000) or `offset` asks for a page, then in the same shape.
 
 **Update tools merge** onto the stored row rather than replacing it, so changing one field leaves
 the rest alone. A `clear` list names the fields to reset to their inherited default.

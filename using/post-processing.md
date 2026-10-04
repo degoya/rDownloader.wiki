@@ -39,7 +39,8 @@ is `+Unpack`.
 11. **Upload** — to an rclone remote, a plugin destination or an object storage bucket
 
 Every step keeps its own history, and an interrupted pipeline resumes after a restart rather than
-starting over. What went wrong is shown in the language of the interface, with the tool's own
+starting over: a package whose upload or plugin step was cut off by a service stop stays in
+post-processing, and a script or upload that had already finished does not run again. What went wrong is shown in the language of the interface, with the tool's own
 output beside it as detail.
 
 ## Verification
@@ -107,6 +108,11 @@ LinkGrabber and the queue. A package password with leading or trailing whitespac
 typed and then trimmed; entries in the password list are always trimmed.
 
 ### When unpacking fails
+
+**The reason is one click away.** A package whose unpacking or post-processing failed carries an
+*Extraction failed* or *Post-processing failed* badge on its header in the Downloads view; the
+badge is a button that opens the package's post-processing steps, and a failed step shows its
+reason in full.
 
 **A failure says what failed.** A checksum error, a truncated volume and a rejected command line
 are not reported as "wrong password". Where the unpacker's exit code cannot decide, the message
@@ -288,7 +294,9 @@ Every route keeps the [upload limit](bandwidth-and-power#uploads). Storage plugi
 storage follow a bandwidth profile switch while they upload; rclone keeps the rate in force when it
 starts for the whole run.
 
-A failed upload fails the package.
+A failed upload fails the package. The upload's progress names its destination as the current
+item. An rclone upload that moves no byte for 30 minutes is stopped and fails; rclone also stops
+together with the service.
 
 ## Malware scan
 
@@ -339,7 +347,7 @@ A step sees every file of the package, including those inside a [folder per
 archive](#a-folder-per-archive), and a file it renames keeps its folder: the tidier renames
 `Film/My Film.mkv` to `Film/My.Film.mkv`, never the folder.
 
-The checksum steps read a `.md5` or `.sha256` file's entries from the folder it is in, so one that
+The checksum steps verify files of any size. They read a `.md5` or `.sha256` file's entries from the folder it is in, so one that
 came out of an archive checks the files beside it. A listed file post-processing removed on
 purpose — an unpacked volume, a PAR2 file, something the cleanup deleted — is passed over. Any
 other listed file the package lacks, a release split across two packages for instance, leaves the

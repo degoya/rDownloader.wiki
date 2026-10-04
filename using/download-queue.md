@@ -25,16 +25,40 @@ Click the destination on the package header to copy the path to the clipboard.
 
 A package header shows `{finished} of {total} files finished`, the number of active transfers, the
 error count, its own speed and its own estimated time remaining. It has start, pause, extract,
-edit and delete actions, and expands to show the individual files.
+edit and delete actions, and expands to show the individual files. When unpacking or
+post-processing failed, its *Extraction failed* or *Post-processing failed* badge opens the
+package's [post-processing](post-processing) steps with the failed step's reason in full.
 
 Its menu also opens **Collisions and duplicates**: what happens when one of its file names is
 already taken, and which of its files already exist — see
 [Name collisions and duplicates](storage-categories-and-rules#name-collisions-and-duplicates).
 
+A package that came from an NZB can go to a provider from its menu too: under **Hand to
+provider** it lists your accounts whose provider takes NZB files (TorBox, Premiumize.me), in any
+state of the package — handy when it failed because your own Usenet servers no longer have the
+articles. The provider fetches the NZB itself and the finished files come back into the
+LinkGrabber as links, like every [remote job](remote-jobs). The package stays and shows a
+*Handed to …* badge that opens **Remote jobs**; it goes as soon as you forget or discard the job.
+Without such an account the entry is not shown; **Show the hand-over in the Downloads** on the
+**Collector** tab of the settings switches it off.
+
 Where a [metadata enricher](overview#metadata-enrichers) found out more about a
 package — title, series, season, episode, year, rating, genre, runtime — it shows as chips under
 the name. **Show metadata** in the toolbar hides them; nothing is deleted, the choice is kept per
 browser, and they are shown by default.
+
+### Column widths
+
+From a window of 560 px up, a slim header above the list names the columns — name, state,
+progress, size, and category and account. Drag the line at the left edge of the state, progress,
+size or category column to make it wider or narrower; every row follows. With the keyboard, tab
+to that edge and use <kbd>←</kbd> to widen and <kbd>→</kbd> to narrow (8 px a press,
+<kbd>Shift</kbd> for 32 px); <kbd>Enter</kbd> or a double click puts that column back. The
+columns menu at the right end of the header has **Reset all column widths**.
+
+The widths are kept in this browser, separately for the download list and the LinkGrabber. A
+widened column gives way before the name does: however wide you drag it, the name keeps at least
+200 px, and a narrow window shrinks the widened columns back towards their usual width first.
 
 ## States
 
@@ -118,7 +142,7 @@ The order survives a restart. Two moves are refused with a reason:
 
 **Connections per host is a budget shared by every running transfer**, not a per-file figure:
 chunks and parallel files of one hoster all count against it, which keeps hosters from answering
-with throttling or a refusal. `0` lifts it. Bytes per second is a separate budget; see
+with throttling or a refusal. `www.example.com` and `example.com` share one budget. `0` lifts it. Bytes per second is a separate budget; see
 [Bandwidth and power](bandwidth-and-power).
 
 A change takes effect on the next job, without a restart.
@@ -126,11 +150,25 @@ A change takes effect on the next job, without a restart.
 ## Retries
 
 A failed transfer is retried automatically. The default is **8 attempts**, configurable from 0 to
-100 under **Settings → General**. The wait between attempts backs off, and a server's
-`Retry-After` header is honoured rather than overridden.
+100 under **Settings → General**. The wait between attempts backs off, and a server's or a
+hoster's `Retry-After` is honoured rather than overridden, up to one day.
 
-After the budget is spent the row rests in *Failed* with the reason. **Reset** gives it a fresh
-budget.
+**A hoster's limit costs no retries.** Waiting out a daily or rate limit or an IP block spends none
+of the attempts; the row shows *Next attempt at* with the time. A rate limit that names no reset
+waits an hour. After 48 such waits in a row the download fails with *The hoster’s limit was still
+in place after 48 waits*.
+
+**A file that is gone stays gone.** When a hoster answers that the file no longer exists (`404`,
+`410`), the download fails at once instead of spending its attempts; a file withheld for legal
+reasons (`451`) counts as offline and is tried again. A refused sign-in (`401`, `403`) is reported as
+a problem with the account — or as a plain HTTP error where no account was used.
+
+After the budget is spent the row rests in *Failed* with the reason. **Reset**, or starting the
+failed download again, gives it a fresh budget. With **Retry failed downloads automatically** on,
+a failure that may pass by itself — a limit, an IP block, an unreachable server, a file reported
+offline — comes back into the queue by itself after the interval you set; the row shows *Next
+attempt at* for the round that is due. See
+[Your first download](first-download#when-something-goes-wrong).
 
 ## Mirrors
 

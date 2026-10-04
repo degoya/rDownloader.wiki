@@ -254,6 +254,16 @@ distributed plugins.
 names, or the one host a notification destination names; a redirect off those hosts is refused
 and never requested. `Authorization` and cookies are dropped on any change of host besides.
 
+**A plugin keeps away from this machine and your network unless you sent it there.** A name is
+resolved once and only the checked addresses are connected to, for web requests and raw
+connections alike. Your local network and this machine are reached only through an address you
+entered yourself — a storage destination, an address you had crawled, a notification
+destination; any other request there is refused with `plugin.http_local_target`. rDownloader's
+own services — the web interface and API, and Click'n'Load — are never reached, not even through
+an address you entered or a redirect (`plugin.http_own_service`), and a link-local address, a
+cloud's metadata endpoint among them, never is. A plugin's manifest cannot name an IP address or
+`localhost` at all.
+
 Trust is per role — an application release, a plugin, the tool manifest, a repository index, the
 site-rule pack — and a key trusted for one signs nothing under another. **A single bad package can
 be withdrawn by its digest** without revoking the key that signed it, and both kinds of withdrawal

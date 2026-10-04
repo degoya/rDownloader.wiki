@@ -40,6 +40,12 @@ granted by the type.
 `[extension] claims` names the provider slug whose account the jobs run on; the host looks the
 account up and expands the secret for it.
 
+`[extension] containers` names the files the provider takes as a container — any of `torrent`,
+`nzb`, `dlc`, `rsdf` — and is left out for a provider that takes no file. rDownloader reads it
+without running the plugin to decide which accounts the LinkGrabber offers an NZB import to; your
+`identify` still decides when a file actually arrives, so the two should agree. Only a remote-job
+manifest may declare it, and an unknown or repeated format is refused at install.
+
 Ask for exactly what you use: the install preview shows every grant, and a component importing
 an interface its manifest does not grant cannot be instantiated. Every capability is listed under
 [Capabilities](plugin-reference#capabilities).

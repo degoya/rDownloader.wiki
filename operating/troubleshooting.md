@@ -15,6 +15,8 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | The Windows launcher says port 9666 is busy | Not a failure. A second capture agent from autostart, or JDownloader, has the Click'n'Load port. Decide which should keep it. |
 | The launcher window closes before you can read the error | It stays open only for a *real* failure. `RDOWNLOADER_NO_PAUSE=1` suppresses that pause. |
 | The container never becomes healthy | The first start takes about a minute for plugin installation. Wait for `rDownloader listening` in `docker logs`. |
+| The service stops at start: *the stored setting `…` cannot be used* | A value the queue runs with does not read. Stop the service and run the `json_remove` statement the message quotes; the field then reads as its default. See [Diagnostics and maintenance](diagnostics-and-maintenance#when-a-stored-setting-stops-the-start). |
+| The service stops at start: *another rDownloader service already runs on …* | One service per data directory. `rdownloader stop`, or `rdownloader doctor` to see which one runs. |
 | A wrong UI port locked me out | It cannot. `--listen` and `RDOWNLOADER_LISTEN` always override the `ui_port` setting. |
 | A settings page is not where you expected it | The settings are grouped into six rubrics, each page with an address of its own; the overview at **Settings** lists all of them. See [Defaults and limits](defaults-and-limits). |
 

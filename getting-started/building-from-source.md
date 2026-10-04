@@ -138,7 +138,6 @@ cargo xwin build --locked --release --target x86_64-pc-windows-msvc \
   -p rdownloader -p rd-capture
 ```
 
-`rdownloader doctor` names missing cross-build tools, `clang-cl` and `lld-link` among them.
 `scripts/package-windows.sh` puts the executables into the (ignored) folder `artifacts/windows/`;
 from Windows they are reachable via
 `\\wsl.localhost\<Distro>\home\<user>\projects\rDownloader\artifacts\windows`.
@@ -241,8 +240,10 @@ How a pull request reaches the project is in
 A `v*.*.*` tag runs `.github/workflows/release.yml`. It builds both binaries for Linux x86-64 and
 aarch64, Windows x86-64 and macOS x86-64 and aarch64, packs them with the portable launchers,
 `LICENSE` and `README.md` (the macOS archives with the NZB helper app), and publishes a GitHub
-release with an SPDX SBOM, `SHA256SUMS` signed with Sigstore, the signed plugin packages and the
-plugin repository index `rdownloader-plugin-index.json`. The multi-arch container image is built
+release with an SPDX SBOM, `SHA256SUMS` signed with Sigstore and the plugin repository index
+`rdownloader-plugin-index.json`. The signed plugin packages are a second release on the same
+commit, `plugins-vX.Y.Z` (never marked latest), with its own signed `SHA256SUMS`; the index points
+into it. The multi-arch container image is built
 from the two Linux binaries (target `prebuilt`) and pushed to `ghcr.io/degoya/rdownloader` as
 `v<version>` and, for the newest tag only, `latest`, with provenance and SBOM, signed with
 `cosign`.

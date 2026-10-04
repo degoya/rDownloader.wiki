@@ -57,7 +57,8 @@ Radarr blackhole directory.
 - **A file that could not be read leaves a visible trace.** An NZB that will not parse is recorded
   as a failed import, and the LinkGrabber shows a row naming the file with the reason under it;
   deleting that row is what makes room for the file to be imported again. Torrents and link
-  containers are moved to the folder for rejected files and logged.
+  containers are moved to the folder for rejected files and logged. A file dropped again after
+  its earlier import was deleted from the NZB history is imported again, not moved aside.
 - **One bad file does not stop the folder.** A file that vanished between the stability check
   and the read, a full processed directory, or a single unreadable subdirectory does not end the
   watcher.

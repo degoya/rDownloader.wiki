@@ -27,8 +27,8 @@ plugins](bundled-plugins#choosing-what-is-installed).
 **From a repository.** Updates and further plugins come from the [plugin
 repositories](#plugin-repositories) — the official one is built in.
 
-**Manually.** Install a `.rdplug` package through the web interface (an upload under **Add**) or
-from the command line:
+**Manually.** Install a `.rdplug` package through the web interface — under **Add**, pick the file
+or drop it onto the upload field — or from the command line:
 
 ```bash
 rdownloader plugin install myhoster.rdplug --root data/plugins
@@ -152,6 +152,13 @@ Each plugin's **Versions** panel has **Install updates automatically**. Switched
 repository check installs an update on its own — only under a plugin key that is already trusted,
 and never one marked **New permissions**. Either way, the update becomes active at the next
 restart.
+
+To do this for every plugin at once, switch on **Install updates of all plugins automatically** at
+the top of the **Updates** tab. It covers every installed plugin and every plugin you install
+later. While it is on, each plugin's own switch shows on and cannot be changed; switch the one for
+all plugins off and every plugin goes back to the choice you made for it. The same rules hold: an
+update marked **New permissions** waits for your review, a plugin you rolled back or are testing
+keeps the version it runs, and an update becomes active only after a restart.
 
 ## Versions: running, under test, previous
 

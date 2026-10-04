@@ -119,8 +119,9 @@ makes the same NZB importable again — that is the switch that turns duplicate 
 one file.
 
 **An NZB that will not parse is recorded too**, as a failed import with its reason, and shown in
-the LinkGrabber as a row naming the file. It cannot be queued; delete the row to import the file
-again.
+the LinkGrabber as a row naming the file. Its *failed* badge opens the import with its error, its
+files and its steps — and says so when the service reported no reason at all. It cannot be
+queued; delete the row to import the file again.
 
 **An archive password written into the NZB is used** for extraction, whatever route the NZB came
 in by. An explicit package password or a `{{password}}` marker in the file name still wins.

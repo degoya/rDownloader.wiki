@@ -300,6 +300,11 @@ Filters narrow the list by hoster and by state. **Prefer a quality** and **Prefe
 sit beside them: they apply to the whole list, stay set for the next package, and where a mirror
 group offers a choice they pick the matching mirror instead of hiding anything.
 
+The columns above the list — state, progress, size, and hoster or variant — can be made wider or
+narrower by dragging their left edge or with the arrow keys, and the header's columns menu resets
+them; the widths are kept per browser, apart from the download list's. See
+[Column widths](download-queue#column-widths).
+
 **Edit package** opens with the whole name selected, so a pasted name replaces the old one.
 
 A link's menu has **Copy link** — on a mirror group's row **Copy links**, every mirror of it — and
@@ -400,6 +405,17 @@ use **Import** (or <kbd>n</kbd>) for an NZB, a torrent or any other file the Lin
 - An NZB shows its file list and segment counts, whether a password was detected, and whether it
   is a duplicate. Limit: **64 MiB**. **NZB history** lists everything imported with status, size
   and date; deleting an entry lets the same NZB be imported again.
+- **An NZB can go to a provider instead of the queue.** Where one of your accounts belongs to a
+  provider that takes NZB files — TorBox, Premiumize.me — an NZB row has a **Hand to provider**
+  menu listing those accounts, and so does the bar for selected NZB imports. The provider fetches
+  the NZB from Usenet itself; the finished files come back here as links, like every
+  [remote job](remote-jobs). The NZB stays in the list with a *Handed to …* badge that opens
+  **Remote jobs**; **Enqueue** still works and then downloads it here as well. An account whose
+  provider takes no NZB is not offered; a failed import cannot be handed over. The badge goes as
+  soon as you forget or discard the job under **Remote jobs**. Don't want the offer at all? Switch
+  off **Show the hand-over in the LinkGrabber** on the **Collector** tab of the settings; the menu
+  and the selection-bar entry disappear, and a badge already shown stays. A package already in the
+  queue can be handed over from the [download queue](download-queue#packages-and-files).
 - A torrent shows its complete file tree, name and total size, and lets you select which files to
   take before queueing. Limit: **16 MiB**. Magnets resolve their metadata on demand, without
   starting a transfer, and are then reviewed like an uploaded file.

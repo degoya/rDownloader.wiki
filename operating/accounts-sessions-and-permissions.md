@@ -240,8 +240,15 @@ touched for months is visible as such.
 Clients that want the header ready to paste — a desktop assistant asking for an environment
 variable, for instance — are offered the complete `Bearer <TOKEN>` form.
 
-`api:*` is the spelling of every area at once; the SABnzbd and qBittorrent compatibility APIs
-authenticate with it. A token request that names no area receives `api:read`.
+`api:*` is the spelling of every area at once. The SABnzbd and qBittorrent compatibility APIs
+need `api:intake`, `api:queue` and `api:read` — give the download client a token with exactly
+those three; `api:*` works there too. A token request that names no area receives `api:read`.
+
+**Changes come only from rDownloader's own pages.** A request that changes something is refused
+with `request.cross_site_refused` when the browser reports it came from a page of another site —
+also with the administrator login switched off, where it would otherwise run as the
+administrator. Scripts and command-line clients are not affected; behind a reverse proxy see
+[Reverse proxy](reverse-proxy).
 
 ### Refusals
 

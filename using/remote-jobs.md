@@ -34,6 +34,8 @@ Provider specifics:
 - **Put.io and Seedr** take a `.torrent` as the magnet it is equivalent to — same info hash, name
   and trackers — because their API takes one address. A torrent with no trackers and no peers
   reachable over DHT cannot start that way.
+- **A `.torrent` reaches the provider up to 8 MiB.** Premiumize.me takes a file of up to 4 MiB; a
+  larger one is not offered to a Premiumize.me account at all.
 - **Seedr's API is a premium feature** by Seedr's own terms. A plan without it is refused with its
   own message.
 - **Premiumize.me** counts a transfer that is *seeding* as finished; it goes on seeding at
@@ -83,6 +85,15 @@ with their own names and folders. A job added without a file name uses the relea
 container states plus a tag from its content.
 
 While it loads, the form says *Reading which of your accounts can take a job…*.
+
+**An NZB already in the LinkGrabber goes over from there**, without picking the file again: its
+**Hand to provider** menu — and the same in the bar that appears when NZB imports are selected —
+lists your accounts whose provider takes NZB files, today TorBox and Premiumize.me. rDownloader
+writes the NZB back out from what it imported (files, articles, password and name), so it reaches
+the provider as the same release. The import **stays in the LinkGrabber** with a *Handed to
+TorBox* badge that leads here, so it is not queued twice by accident; queueing it is still
+possible and then downloads it on this machine as well. Removing the job from this list removes
+the badge. See [The LinkGrabber](linkgrabber#nzb-and-torrent-imports).
 
 An ordinary web link — for the providers that take one — is handed over through the
 [REST API](rest-api) or the [MCP server](mcp-server); the form

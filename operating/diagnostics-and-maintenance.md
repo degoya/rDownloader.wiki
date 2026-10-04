@@ -52,9 +52,42 @@ Checks:
   something to do — the upgrade path.
 - **The reverse-proxy contract** — the resolved external URL, trusted proxies and cookie setting,
   with warnings about half-configured combinations that work at first and misbehave later.
-- **Cross-build tooling**, when relevant, naming what is missing.
+- **The service** — whether an rDownloader service runs on this data directory (`service: running`
+  with its process and address, `service: running (starting, or not answering yet)`, or
+  `service: not running`).
+- **The stored settings** — a value a start would refuse is named as `settings: a start refuses
+  them: …`, with the statement that repairs it (see [below](#when-a-stored-setting-stops-the-start)).
 
 The tool and reverse-proxy sections are the same checks the diagnostic bundle carries.
+
+`doctor` is safe to run while the service runs: it does not touch the queue. Interrupted downloads
+and post-processing steps are recovered by the service itself when it starts.
+
+Only one service runs per data directory: a second `rdownloader serve` on the same database stops
+at once with "another rDownloader service already runs on …". Stop the first with
+`rdownloader stop`. The guard is the lock file `serve.lock` in the data directory; `doctor` holds it
+while it works when no service runs, so none starts beside it. On a network share that cannot
+lock files at all (some CIFS and NFS mounts) the service starts anyway with the warning *the file
+system cannot lock; a second service on this data directory is not refused* — then making sure
+only one runs is up to you.
+
+### When a stored setting stops the start
+
+A start reads the stored settings field by field. Only the values the queue runs with — the
+parallel files, chunks and connections, the NNTP limits, the speed limits, the retries and the
+automatic retry, the global proxy profile, the custom CA, pausing during post-processing and the
+service switches — refuse the start when they do not read, and the message names the field and
+how to reset it, for example:
+
+```
+the stored setting `max_retries` (…) cannot be used: …. To repair it, stop the service and remove
+the value so it reads as its default, for example with the sqlite3 shell on the database file:
+UPDATE settings SET value_json = json_remove(value_json, '$.max_retries') WHERE key = '…'
+```
+
+Any other field that does not read — after a hand edit, say — takes its default, and the log
+names it with a warning; open the settings and save the value again. `rdownloader doctor` reports
+the same without starting anything.
 
 In Docker:
 

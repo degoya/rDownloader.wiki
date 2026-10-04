@@ -79,6 +79,16 @@ after the last file arrives and is shown as its own progress on the package. See
 - **A transfer failed.** It is retried automatically — eight times by default, honouring the
   server's `Retry-After`. After that the row sits in *Failed* with the reason. Where the package
   holds mirrors of that file, the next one takes over by itself rather than the download stopping.
+- **A hoster's limit was reached.** A daily or rate limit and an IP block are waited out — an hour
+  when the hoster names no reset, a quarter of an hour for an IP block — and the wait costs none of
+  the retries; the row shows *Next attempt at* with the time. Only after 48 waits in a row does it
+  give up.
+- **You want failed downloads to come back by themselves.** Switch on **Settings → General →
+  Retry failed downloads automatically**. A download that failed on a limit, an IP block, an
+  unreachable server or a file reported offline goes back into the queue after the interval you
+  set (1–24 hours, 6 by default), for a number of rounds (3 by default, `0` for no limit), each
+  with a fresh retry budget. A deleted link, a refused account, a wrong checksum or a rejected
+  captcha never comes back on its own. The row shows when the next round is due.
 - **A captcha is waiting.** An image or click captcha is answered in this interface. A widget —
   reCAPTCHA, hCaptcha, Turnstile — is answered in your own browser through the
   [browser extension](browser-extension), or by a solver service. See

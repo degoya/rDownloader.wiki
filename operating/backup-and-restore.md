@@ -245,6 +245,12 @@ was imported, and settings that can change at runtime take effect immediately.
 A bundle that claims no default storage root, or several, is **repaired** on import — exactly one
 root is always the default.
 
+**What the bundle names again keeps what hangs off it.** An account or a stream channel the bundle
+names is updated in place, so its sign-ins, remote jobs and recording schedules with their runs
+stay; a subscription it names keeps its archive, its runs and what it has already seen, so its
+feed is not taken for new. Only what the bundle no longer names is removed, with whatever belongs
+to it — stored tokens in the vault included.
+
 ## Per-area bundles
 
 Subscriptions, stream channels with their schedules, and automations each export to their own

@@ -12,12 +12,12 @@ and what takes it out.
 | **Downloading** | Bytes are moving | It finishes, fails, is paused, or is cancelled |
 | **Paused** | You stopped it | You start it again |
 | **Mirror** | Another link in this package is downloading the same file; this one is its fallback | The active link finishes (this one is done too) or gives up for good (this one takes over) |
-| **Retrying** | It failed and is waiting out the backoff before the next attempt | The wait elapses, or the retry budget runs out |
+| **Retrying** | It failed, or met a hoster's limit, and is waiting before the next attempt; the row shows *Next attempt at* | The wait elapses, or the retry budget (48 waits in a row for a limit) runs out |
 | **Verifying** | A checksum or SFV index is being checked, or a Usenet file with missing segments waits for its set's PAR2 verdict | Verification passes or fails; a file waiting for its PAR2 verdict can also be cancelled or removed |
 | **Repairing** | PAR2 repair is running | Repair succeeds or the recovery set is unusable |
 | **Extracting** | An archive is being unpacked | Extraction finishes or fails |
 | **Blocked** | Something outside this transfer is stopping it | The reason goes away — see below |
-| **Failed** | It gave up | You reset or retry it |
+| **Failed** | It gave up | You reset or retry it, or — with *Retry failed downloads automatically* on and a failure that may pass — the next round puts it back into the queue at the time the row shows |
 | **Cancelled** | You cancelled it | You reset it |
 | **Completed** | Done | Nothing; it can be removed or reset |
 | **Seeding** | A finished torrent is sharing data | The seeding policy's ratio or time is reached, or you stop it |

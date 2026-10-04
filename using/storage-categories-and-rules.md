@@ -37,7 +37,8 @@ of its own — in the container, `/downloads` or `/media/movies`, never a folder
 Each root has a **minimum free space** threshold, with a global default.
 
 - A root below its threshold is blocked **on its own**: its downloads stay queued and its intake is
-  refused with `storage.capacity_blocked`, while every other destination keeps running.
+  refused with `storage.capacity_blocked` — queueing a reviewed NZB included, from the interface,
+  the API, MCP or the SABnzbd adapter — while every other destination keeps running.
 - The block survives a restart, so with automatic resume off nothing resumes silently.
 - Release it by hand from the interface, or with
   `POST /api/v1/storage/capacity/{target}/resume`, which requeues exactly the downloads it held
@@ -69,7 +70,9 @@ flagged. `tmpfs` and `ramfs` count anywhere.
 ![The Categories tab: the form for a new category and the categories grouped by storage root, each with folder, colour and post-processing defaults](images/screenshots/27-settings-routing-categories.png)
 
 A category has a **name**, a **colour** and a **relative destination structure** inside a storage
-root. Packages get their own subdirectory within it.
+root. The colour comes from the picker or is typed as an exact `#rrggbb`. A category whose storage
+root is gone, or whose folder would lead out of it, refuses new work with
+`category.destination_unresolved` until it is fixed. Packages get their own subdirectory within it.
 
 With categories on more than one storage root, the list is **grouped by root** in sections that
 fold open and shut.

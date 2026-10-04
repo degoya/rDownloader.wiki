@@ -124,6 +124,20 @@ the plugin's own catalogue — the same rule the application follows.
 An error value a provider wrote that is not code-shaped is **dropped whole** rather than filtered:
 filtering keeps the digits of a leaked credential.
 
+**Read an HTTP status nothing else explains the way the bundled plugins do**, so a person sees the
+same outcome whichever plugin served the link:
+
+| Status | Category | Why |
+| --- | --- | --- |
+| `401`, `403` | `account-invalid` — or a plain HTTP error (`permanent`) when the request carried no account | A bot wall must not send anybody to fix credentials they never gave |
+| `404`, `410` | `permanent` | The file is gone for good; it is not retried. A link check still reports it `offline` |
+| `451` | `offline` | Withheld for legal reasons, often regionally; it is retried |
+| `429` | `rate-limited`, with the provider's `Retry-After` | |
+| `5xx` | `transient`, with the provider's `Retry-After` where one was sent | |
+
+Take `Retry-After` in seconds, at most one day — the host holds every wait to a day anyway — and
+read `Retry-After: 0` as your own default wait, not as "retry at once".
+
 ## Testing against a running service
 
 ```bash

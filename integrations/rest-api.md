@@ -91,9 +91,22 @@ A few worth knowing by name:
 | `GET /api/v1/system/data-reset` | How many records the log, the audit log, the statistics and the notification history hold |
 | `POST /api/v1/diagnostics/logs/clear`, `/api/v1/audit/records/clear`, `/api/v1/stats/transfers/clear`, `/api/v1/notifications/deliveries/clear` | Empty one store; refused without `"confirmed": true` |
 | `POST /api/v1/capture/file` | The browser extension hands over a file it received, or its address with that host's cookies (capture scope) — see [Browser extension](browser-extension) |
-| `GET /api/v1/remote-jobs/providers` | Which providers have a remote-job plugin installed |
+| `GET /api/v1/remote-jobs/providers` | Which providers have a remote-job plugin installed; `?container=nzb` names only those that take NZB files |
 | `POST`, `GET`, `DELETE /api/v1/accounts/{id}/browser-session` | Ask the browser extension for the account's hoster session, read the request's state, withdraw it |
 | `POST /api/v1/accounts/{id}/remote-jobs` | Hand a job to an account: exactly one of `magnet`, `address` or `container` (base64, at most 16 MiB) |
+| `POST /api/v1/nzb/imports/{id}/remote-job`, `POST /api/v1/packages/{id}/remote-job` | Hand the NZB of a LinkGrabber import or of a queued package to an account whose provider takes NZB files; only the account is sent |
+| `GET`, `PUT /api/v1/plugins/updates/settings` | Whether every installed plugin installs its updates by itself |
+| `POST /api/v1/downloads` | Add a direct link; `"paused": true` creates it paused instead of queued |
+
+## Long lists in pages
+
+The lists that grow with use — `GET /api/v1/downloads`, `/api/v1/packages`,
+`/api/v1/collector/packages`, `/api/v1/collector/batches`, `/api/v1/collector/candidates` and
+`/api/v1/nzb/imports` — take an optional `limit` (1–1000) and `offset`. Without either the whole
+list comes back as before. With one, the answer is that window of the list in its own order, and
+the `X-Total-Count` header names the length of the whole list; an offset past the end is an empty
+page. A `limit` out of range or a value that is no number is refused with `request.page_limit`
+rather than shortened, so a short page always means the end of the list.
 
 ## Handing in a file as JSON
 
