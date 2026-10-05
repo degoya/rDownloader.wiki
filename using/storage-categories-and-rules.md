@@ -14,7 +14,7 @@ their own.
 
 ## Storage roots
 
-![Settings → Storage & rules, Storage roots tab: the form for a new root and three roots, Downloads (the default), Archive and Media library](images/screenshots/26-settings-routing-roots.png)
+![Settings → Storage & rules, Storage roots tab: the form for a new root, its minimum free space in GiB left empty for the global default, and three roots, Downloads (the default), Archive and Media library, which keeps 5.0 GiB free](images/screenshots/26-settings-routing-roots.png)
 
 A storage root is an allowlisted base directory. You can have several — one on a fast disk, one on
 a big one, one on a network share.

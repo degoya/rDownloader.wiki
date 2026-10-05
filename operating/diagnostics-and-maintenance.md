@@ -123,11 +123,12 @@ the **audit log** is who asked it to.
 
 ### The log viewer
 
-![The Logs view: filters for level, component, code, correlation id and text above the service's recent records](images/screenshots/19-logs.png)
+![The Logs view: a filter card for minimum level, component, code, correlation id and a search in messages, with Apply and Clear filters, above the service's recent records, each row opening its fields behind the chevron](images/screenshots/19-logs.png)
 
 *Logs* in the sidebar. Every event the service lets through its log filter is also written to the
-database and shown here. The filter bar sits above the list: minimum level, component prefix,
-exact code, exact correlation id, and a case-insensitive search in messages. Each row shows time,
+database and shown here. The filter card sits above the list: minimum level, component prefix,
+exact code, exact correlation id, and a case-insensitive search in messages; **Apply** sets them,
+**Clear filters** empties them. Each row shows time,
 level, component, code, correlation id and message; a record with further fields opens them behind
 the chevron. The list says when it is a full page and offers the page behind it, and it states the
 retention in force.
@@ -145,7 +146,7 @@ records and statistics](#clearing-logs-audit-records-and-statistics).
 
 ### The audit log
 
-![The Audit log: filters for action, outcome, actor and target above records of sign-ins, created tokens and settings changes](images/screenshots/20-audit-log.png)
+![The Audit log: a filter card for action, outcome, actor, target type, target id and trace id, with Apply, Clear filters and Export, above records of sign-ins, a settings change and a created token, each row opening behind the chevron](images/screenshots/20-audit-log.png)
 
 *Audit log* in the sidebar: who did what, from where, and how it ended — sign-ins and refusals,
 tokens created, revoked and rescoped, settings changed and reset, plugins installed and removed,

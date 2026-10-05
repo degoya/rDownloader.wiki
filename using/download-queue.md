@@ -10,7 +10,7 @@ rather than starting over.
 
 ## Packages and files
 
-![A package opened in the download queue with metadata chips under its name, one file row expanded to its source address, media variant, target folder and size](images/screenshots/06-downloads-package-expanded.png)
+![A package opened in the download queue below the direct-job card: its two files, one of them expanded to its source address, target folder, size, rate, remaining time and authentication](images/screenshots/06-downloads-package-expanded.png)
 
 Everything is grouped into **packages**. A package is the unit that carries a category, a
 priority, an archive password and a post-processing level; the files inside it inherit them.
@@ -126,8 +126,8 @@ The order survives a restart. Two moves are refused with a reason:
 
 ## How many things run at once
 
-![Settings → General, one field per row: chunks per file, connections per host, NNTP connections per file, Usenet files at once, speed limit, upload limit, retries per file and the web interface port](images/screenshots/23-settings-general.png)
-*The values shown are those of a demo installation, not the defaults in the table below.*
+![Settings → General, one field per row: parallel files, chunks per file, connections per host, NNTP connections per file and Usenet files at once as number fields with minus and plus, then the speed limit in MiB/s and the upload limit](images/screenshots/23-settings-general.png)
+*The speed limit shown is a demo installation's; the defaults are in the table below.*
 
 | Setting | Default | Where |
 | --- | --- | --- |

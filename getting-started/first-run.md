@@ -32,7 +32,7 @@ under **Settings → Security → Sign-in**; see
 
 ## Step 2 — Client
 
-![Setup assistant, step 2: the browser extension status, the three pairing steps, and pairing the native capture agent with no agent paired yet](images/screenshots/02-setup-wizard-pairing.png)
+![Setup assistant, step 2 of 6, Client: the steps Password, Client, Storage, API & MCP, Your services and Accounts across the top, a notice that no browser extension has reported in yet, the three pairing steps, and the form for pairing a native capture agent beside the still empty list of paired connections](images/screenshots/02-setup-wizard-pairing.png)
 
 > *Pair the desktop capture agent or the browser extension so links reach rDownloader
 > automatically.*
@@ -65,7 +65,7 @@ See [Desktop capture agent](capture-agent) and
 
 ## Step 3 — Storage
 
-![Setup assistant, step 3: the form for a new storage root beside the still empty list of storage roots](images/screenshots/03-setup-wizard-storage.png)
+![Setup assistant, step 3 of 6, Storage: in one card the form for a new storage root — name, absolute path, minimum free space with Global default as its placeholder, default root — beside the still empty list of storage roots](images/screenshots/03-setup-wizard-storage.png)
 
 > *Downloads need a target directory. Add at least one storage root to continue.*
 

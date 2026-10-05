@@ -203,7 +203,7 @@ What happens when the running mirror fails is the queue's business — see
 
 ## Site rules — release pages recognised by rule
 
-![Settings → Site rules: the form for writing a rule, and the rules grouped by kind](images/screenshots/36-settings-siterules.png)
+![Settings → Site rules: the form for writing a rule beside the rules, grouped by kind into Boards, E-books and Graphics, each group in a card with its own switch](images/screenshots/36-settings-siterules.png)
 
 A release page is a page carrying somebody else's links. rDownloader recognises such pages with
 **site rules** — data, not code — and a rule turns the page into one package named after the

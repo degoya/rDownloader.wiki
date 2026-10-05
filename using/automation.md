@@ -3,7 +3,7 @@
 An automation is a rule of the form **"when this happens, if this holds, do that"**, edited in a
 visual editor under **Automation** (sidebar, or <kbd>6</kbd>).
 
-![Automation: three automations with their trigger, version and last run, two switched on and one off](images/screenshots/17-automation.png)
+![Automation: the Create automation card with New automation beside the list card of three automations, each with its trigger, version and last run, two switched on and one off](images/screenshots/17-automation.png)
 
 ## Triggers
 

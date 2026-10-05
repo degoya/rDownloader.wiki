@@ -12,7 +12,7 @@ torrent's detail view, which has tabs for **files**, **trackers**, **peers** and
 > swarm and gets clients banned from some private trackers, so decide for yourself whether to turn
 > it on. Category and per-torrent overrides cannot re-enable sharing that is globally off.
 
-![Settings → BitTorrent: the switches for sharing and seeding, both off, the network interface and kill switch, peer transports, listen port and upload limit](images/screenshots/38-settings-torrent.png)
+![Settings → BitTorrent: the network status card with the bound interface, kill switch and peer proxy, then sharing with other peers switched off, the empty upload limit in MiB/s and seeding switched off](images/screenshots/38-settings-torrent.png)
 
 ## Adding a torrent
 

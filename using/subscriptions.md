@@ -25,7 +25,7 @@ on a subscription makes a copy and opens it in the form to be changed.
 
 ## Two modes
 
-![A subscription opened to its items: releases waiting for review, each with IMDb rating, genre, language and size and the Queue and Dismiss actions](images/screenshots/15-subscriptions-hits.png)
+![A subscription opened to its items: releases waiting for review, each in a card of its own with cover, IMDb rating, genre, language and size and the Queue and Dismiss actions, under the filter Waiting for review and Clear completed history](images/screenshots/15-subscriptions-hits.png)
 
 Per subscription, with its own destination category and priority:
 

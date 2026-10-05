@@ -9,7 +9,7 @@ You need at least one NNTP server before anything can download. Configure server
 
 ## Setting up servers
 
-![Settings → Usenet: the form for a new NNTP server and a server chain of two demo servers in fallback order](images/screenshots/37-settings-usenet.png)
+![Settings → Usenet: the form for a new NNTP server, its provider connections a number field with minus and plus, beside a server chain of two demo servers in fallback order](images/screenshots/37-settings-usenet.png)
 
 **Settings → Usenet** holds a server chain. Per server:
 
