@@ -8,16 +8,16 @@ you change a line of it** — so the first failure you see is about your code, n
 | Tool | Version |
 | --- | --- |
 | Rust | 1.99, Edition 2024 |
-| `cargo-component` | 0.21.1 — the version the bundled plugins are built with |
 | Target | `wasm32-unknown-unknown` (`rustup target add`) |
-| `wasm-tools` | For the import check |
+| `wasm-tools` | 1.261.0 — the version the bundled plugins are made with; it makes the component and checks its imports |
 
 ## Scaffolding
 
 ```bash
 rdownloader plugin new --type resolver --out ./myhoster
 cd myhoster
-cargo component build --release --target wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown
+wasm-tools component new target/wasm32-unknown-unknown/release/myhoster.wasm -o target/myhoster.wasm
 ```
 
 `--type` takes every world of the contract, thirteen in all, and each has a page of its own under
@@ -55,11 +55,14 @@ key out; keep those lines when you edit the file.
 ## Building without WASI
 
 ```bash
-cargo component build --release --target wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown
+wasm-tools component new target/wasm32-unknown-unknown/release/myhoster.wasm -o target/myhoster.wasm
 ```
 
-`cargo-component` additionally needs the `wasm32-wasip1` target for its own componentisation; the
-finished plugin nevertheless imports **only** the WIT host contract.
+`cargo build` makes a WebAssembly core module; `wit_bindgen::generate!` in `src/guest.rs` has
+embedded the world it implements, so `wasm-tools component new` needs neither a world nor a WASI
+adapter to turn it into the component, and the finished plugin imports **only** the WIT host
+contract.
 
 **A component that imports anything outside `rdownloader:plugin` is refused** — when it is
 packaged, and again when it is installed. That includes a `wasi:` interface pulled in by a

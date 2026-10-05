@@ -290,6 +290,10 @@ A script that needs anything else — `PYTHONPATH`, a virtual environment, an AP
 notification — sets it itself: read it from a file in the scripts directory, or start the real
 program through a small wrapper script that exports what it needs.
 
+Under the systemd user unit of the deb and rpm packages a script also inherits the unit's
+restrictions: it cannot gain privileges, so `sudo` and setuid programs do not work in it (see
+[Security and privacy](security-and-privacy#file-system)).
+
 ### Timeout, output and exit status
 
 - The timeout is configurable; the default is **3,600 seconds**. A script that exceeds it is

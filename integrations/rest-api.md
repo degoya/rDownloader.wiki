@@ -29,8 +29,10 @@ SHA-256 digest.
 Authorization: Bearer <TOKEN>
 ```
 
-Tokens are managed over `/api/v1/api-tokens` — create, list, revoke. A **capture token** does not
-work here and cannot be turned into an API token.
+Tokens are managed over `/api/v1/api-tokens` — create, list, revoke. Creating one takes an
+optional `expires_in_days` (1 to 3650; left out, the token never expires); an expired token is
+refused like a revoked one and is listed with its `expires_at` until it is revoked. A **capture
+token** does not work here and cannot be turned into an API token.
 
 A browser session (cookie) also authenticates, which is what the web interface uses.
 

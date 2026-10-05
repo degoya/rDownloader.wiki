@@ -22,7 +22,7 @@ secret store before you publish anything.
 ```bash
 rdownloader plugin package \
   --manifest manifest.toml \
-  --component target/wasm32-unknown-unknown/release/myhoster.wasm \
+  --component target/myhoster.wasm \
   --locales locales \
   --key plugin-signing.key \
   --output myhoster.rdplug
@@ -148,7 +148,7 @@ Pages — is [Running a plugin repository](running-a-plugin-repository).
 ## A checklist before publishing
 
 1. `cargo test` passes in the scaffold's own tests.
-2. `cargo component build --release --target wasm32-unknown-unknown` succeeds.
+2. `cargo build --release --target wasm32-unknown-unknown` and `wasm-tools component new` succeed.
 3. The import check passes — nothing outside `rdownloader:plugin`.
 4. `locales/en.json` exists.
 5. The manifest asks for **exactly** the capabilities you use, with the narrowest domain

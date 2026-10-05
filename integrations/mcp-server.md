@@ -13,7 +13,9 @@ It exposes **223 tools**.
 
 Create an API token under **Settings → API & MCP**, or during the
 [setup wizard](first-run). It is shown once and stored only as a SHA-256
-digest.
+digest. **Expires** sets how long it lasts — *Never*, the default, or 7, 30, 90 or 365 days; an
+expired token is refused like a revoked one and stays in the list marked *Expired* until you
+revoke it ([API tokens](accounts-sessions-and-permissions#issuing-a-token)).
 
 ```bash
 claude mcp add --transport http rdownloader http://127.0.0.1:8710/mcp \

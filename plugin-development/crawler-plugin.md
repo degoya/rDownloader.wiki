@@ -94,10 +94,13 @@ answer of your provider you read a test of its own.
 ### 4. Build the component
 
 ```bash
-cargo component build --release --target wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown
+wasm-tools component new target/wasm32-unknown-unknown/release/myfolders.wasm -o target/myfolders.wasm
 ```
 
-This needs `cargo-component` 0.21.1 and the `wasm32-unknown-unknown` target. The plugin is built
+This needs the `wasm32-unknown-unknown` target and `wasm-tools` 1.261.0, the version the bundled
+plugins are made with: `cargo build` makes a core module that carries the world `src/guest.rs`
+generates, and `wasm-tools component new` turns it into the component. The plugin is built
 **without WASI**: a component importing anything outside `rdownloader:plugin` is refused — see
 [Building without WASI](developing-a-plugin#building-without-wasi).
 
@@ -105,7 +108,7 @@ This needs `cargo-component` 0.21.1 and the `wasm32-unknown-unknown` target. The
 
 ```bash
 rdownloader plugin package --manifest manifest.toml \
-  --component target/wasm32-unknown-unknown/release/myfolders.wasm \
+  --component target/myfolders.wasm \
   --locales locales --key plugin-signing.key --output myfolders.rdplug
 rdownloader plugin conformance myfolders.rdplug --json
 ```

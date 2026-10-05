@@ -11,7 +11,10 @@ Signing in, sessions, tokens and permissions have their own page:
 - Binds **exclusively to `127.0.0.1`** unless told otherwise.
 - The administrator login set up on first run can be switched off for use **on this computer
   only**. Only a request from this machine's loopback address that no proxy forwarded gets in
-  without the password; every other machine still signs in.
+  without the password; every other machine still signs in. **Settings → Security** warns while
+  the login is off and a trusted proxy or an external URL is set, because a proxy on this machine
+  that does not set `X-Forwarded-For` lets everybody behind it in (see
+  [Reverse proxy](reverse-proxy)).
 - **Only names it knows.** Every request's host name is checked: IP addresses, `localhost` and the
   external URL's host always work, and so do names that exist only on the local network — a
   single label, `.local`, `.home.arpa` and `.internal`; other names only once they are listed under
@@ -33,7 +36,8 @@ Signing in, sessions, tokens and permissions have their own page:
 
 Provider, proxy and NNTP credentials are **not stored as plaintext in SQLite**. They live in a
 local vault encrypted with **XChaCha20-Poly1305**; the master key comes from the operating-system
-keyring, with a private `0600` fallback file on Unix.
+keyring, with a private `0600` fallback file on Unix. Each entry is sealed together with its
+reference, so an entry file moved or copied to another reference does not decrypt.
 
 A settings row holds only a **reference** into the vault. What is in the vault is never returned by
 the API, never written to a log or an event, and never placed in a backup exported without
@@ -337,6 +341,12 @@ does not reach them. See [Post-processing](post-processing#what-a-script-inherit
 `yt-dlp`, `gallery-dl` and `streamlink` start in an empty working directory of their own, so a
 `yt-dlp.conf` lying where the service was started is not read, and the remux of a recording lets
 `ffmpeg` open local files only.
+
+The deb and rpm packages' systemd user units restrict the service and the capture agent further:
+no new privileges (`NoNewPrivileges`), so a user script cannot gain any through `sudo` or a setuid
+program; no setuid or setgid files created; no realtime scheduling; native system calls only; and
+network access only through Unix, IPv4, IPv6 and netlink sockets. Everything they start inherits
+these limits.
 
 ## Crash safety
 

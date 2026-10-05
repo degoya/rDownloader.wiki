@@ -71,6 +71,12 @@ request is let in only when it comes from a loopback address and no proxy forwar
 reverse proxy — even one on the same machine — and from any other computer the password is still
 required.
 
+**A proxy or tunnel on the same machine must set `X-Forwarded-For`.** One that forwards requests
+without it connects from loopback on everybody's behalf, and with the login switched off everybody
+behind it is the administrator. **Settings → Security** therefore warns while the login is off and
+a trusted proxy or an external URL is set; switch the login back on under **General**, or make
+sure the proxy sets the header.
+
 `rdownloader doctor` prints the resolved contract and warns about the half-configured
 combinations. The settings are read at start and applied again whenever they are saved.
 

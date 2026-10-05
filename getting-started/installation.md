@@ -100,7 +100,10 @@ sudo dnf install ./rdownloader-linux-x86_64.rpm    # Fedora
 Like the archives, the packages **need glibc 2.39 or newer** (Ubuntu 24.04, Debian 13, current
 Fedora); they recommend `ffmpeg`, `yt-dlp` and `7zip`. The program goes to `/usr/lib/rdownloader`,
 the commands `rdownloader` and `rdownloader-capture` to `/usr/bin`, and two **systemd user units**
-come with it. The package starts nothing by itself — the service runs as your user, started by you:
+come with it, hardened so that neither the service nor anything it starts — a post-processing
+script included — can gain privileges, `sudo` among them (see
+[Security and privacy](security-and-privacy#file-system)). The package starts nothing
+by itself — the service runs as your user, started by you:
 
 ```bash
 systemctl --user daemon-reload

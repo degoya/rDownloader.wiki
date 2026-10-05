@@ -35,12 +35,30 @@ of a subscription, for example — then one field per row. Success and error mes
 above the form, and one action row closes it: the primary action first, and while you edit an
 entry, a cross to leave the edit without saving. <kbd>Enter</kbd> submits everywhere.
 
+**Number fields take numbers the way your language writes them** — German and French type a
+decimal comma — and a count takes no fraction. A value above a field's maximum becomes the
+maximum. Plus and minus buttons appear only on small counts such as parallel downloads. An
+optional number left empty — a limit, a port, a value inherited from elsewhere — means what its
+description says, usually no limit or the inherited value; an obligatory one left empty holds the
+save: the settings say *A number field is empty. Enter a value to save.*, and a form does not
+submit.
+
+**Files are chosen or dropped in a file field** — a plugin package, an NZB or torrent, a backup,
+a settings export or a site-rules file. The field goes by the file's extension alone, so it takes
+an `.nzb` even from a browser that cannot name its type. A token, header, command or redirect address
+to copy sits in a read-only field with its copy button, which says *Copied*.
+
 Lists whose entries are often near-copies of each other offer **Duplicate**: automation and
 notification rules, notification targets, bandwidth profiles and schedule windows, stream
 schedules, Usenet servers, categories, category rules, watched folders, subscriptions and site
 rules. The copy takes every setting under a free name and opens in the form to be adjusted.
 **Secrets are never copied** — a password, key or token has to be entered again, and until then the
 copy has none.
+
+**Names are unique** among notification targets, categories, NNTP servers and bandwidth profiles,
+and storage roots and watched folders also by their folder: creating or renaming one onto a name
+another already has is refused with a message saying so — *A category with this name already
+exists* — and nothing is saved.
 
 ## The nine views
 

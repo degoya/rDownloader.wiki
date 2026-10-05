@@ -176,18 +176,20 @@ Running the image is described in [Docker and NAS](docker-and-nas).
 
 ## Plugin components
 
-The plugins are built with `cargo-component` as WebAssembly components **without WASI**
-(`cargo-component` still needs the `wasm32-wasip1` target installed).
+The plugins are WebAssembly components **without WASI**: `cargo build` links each plugin's core
+module and [`wasm-tools`](https://github.com/bytecodealliance/wasm-tools) `component new` turns it
+into the component. `scripts/build-plugins.sh` does both, with exactly the wasm-tools version CI
+uses:
 
 ```bash
-cargo install cargo-component --version 0.21.1 --locked
-cargo component build --release --target wasm32-unknown-unknown -p rd-plugin-ddownload
+cargo install wasm-tools --version 1.261.0 --locked
+scripts/build-plugins.sh --components-only ddownload
 ```
 
-The results are under `target/wasm32-unknown-unknown/release/*.wasm`. A plugin must import nothing
-outside `rdownloader:plugin`, above all no `wasi:` interface; `scripts/check-plugin-imports.sh`
-enforces that with [`wasm-tools`](https://github.com/bytecodealliance/wasm-tools)
-(`cargo install wasm-tools --locked`), and falls back to a byte scan without it.
+The results are under `target/wasm32-unknown-unknown/release/rd_plugin_<name>.wasm`. A plugin must
+import nothing outside `rdownloader:plugin`, above all no `wasi:` interface;
+`scripts/check-plugin-imports.sh` enforces that with `wasm-tools`, and the build runs it on every
+component.
 
 `scripts/build-plugins.sh --components-only` builds every bundled component that is missing or
 stale, unsigned, which is what the tests need; `--development` packages them unsigned into

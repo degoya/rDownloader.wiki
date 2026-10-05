@@ -247,7 +247,8 @@ ever runs once an administrator saved the target with it; a delivery to a target
 administrator saved fails with that reason instead of starting the program.
 
 If Apprise is missing, the reason reads `apprise is not installed or not configured`. When it
-runs but fails, the reason is what Apprise wrote to its error output, with the target URL masked.
+runs but fails, the reason is what Apprise printed — on its error output and on its normal output,
+where it reports most errors — with the target URL masked.
 **Every Apprise failure is retried** — a wrong token and an outage look the same — so a wrong URL
 reaches **Failed** only after the sixth attempt.
 

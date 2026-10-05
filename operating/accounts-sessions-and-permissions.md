@@ -241,6 +241,11 @@ The plaintext is shown **once**; only a SHA-256 digest is stored. Tokens are rev
 label you choose, and the list records **when each one was last used**, so a token nothing has
 touched for months is visible as such.
 
+**A token can expire.** *Expires* offers *Never* — the default — or 7, 30, 90 or 365 days; the
+same choice appears when you pair a capture agent or the browser extension. An expired token is
+refused exactly like a revoked one, stays in the list marked *Expired* until you revoke it, and
+is replaced by issuing a new one.
+
 Clients that want the header ready to paste — a desktop assistant asking for an environment
 variable, for instance — are offered the complete `Bearer <TOKEN>` form.
 
