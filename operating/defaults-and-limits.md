@@ -136,6 +136,8 @@ page opens the overview.
 | Audit days kept | 365 | 30 – 3,650 |
 | Hourly transfer figures kept | 30 days | 1 day up to the retention |
 | Daily transfer figures kept | 365 days | 7 – 3,650 |
+| Download history entries kept | 10,000 | 100 – 100,000 |
+| Download history days kept | 365 | 1 – 3,650 |
 | OpenTelemetry trace export | Disabled | — |
 | OpenTelemetry timeout | 5 seconds | 1 – 60 |
 

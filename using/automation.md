@@ -7,7 +7,7 @@ visual editor under **Automation** (sidebar, or <kbd>6</kbd>).
 
 ## Triggers
 
-Twelve, covering the whole lifecycle:
+Thirteen, covering the whole lifecycle:
 
 | Trigger | Fires when |
 | --- | --- |
@@ -23,6 +23,7 @@ Twelve, covering the whole lifecycle:
 | Upload finished | |
 | Storage threshold | A storage root crossed its free-space threshold |
 | Subscription item | A subscription accepted an item |
+| Usenet download beyond repair | A Usenet download was stopped because more PAR2 blocks are missing than its volumes can repair ([Usenet](usenet#a-download-that-cannot-be-repaired-stops-early)) |
 
 ## Conditions
 

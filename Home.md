@@ -62,6 +62,7 @@ and the [plugin pages](overview).
 
 **Getting started** — [Installation](installation) ·
 [Building from source](building-from-source) ·
+[Translating rDownloader](translating) ·
 [First run](first-run) · [Your first download](first-download) ·
 [The interface](the-interface)
 
@@ -75,6 +76,7 @@ and the [plugin pages](overview).
 [Watched folders](hotfolders) · [Post-processing](post-processing) ·
 [Bandwidth and power](bandwidth-and-power) · [Notifications](notifications) ·
 [Automation](automation) · [Statistics](statistics) ·
+[Download history](download-history) ·
 [Keyboard and accessibility](keyboard-and-accessibility)
 
 **Integrations** — [Browser extension](browser-extension) ·

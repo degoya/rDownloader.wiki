@@ -30,14 +30,46 @@ article missing on the first server is asked of the next.
 certificate authority you configured under **Settings → Network → Proxies & TLS** applies to NNTP as
 well as to web and FTP downloads, including to this test.
 
+### Traffic and quota per server
+
+Every server row shows what that server delivered **today** (since midnight UTC), over the **last 30
+days** and in **total** — the same figures the [Statistics](statistics#traffic-per-usenet-server)
+page lists for all servers.
+
+A **block account** or a plan with a volume gets a **quota**: **Set quota** on its row takes
+
+| Field | Notes |
+| --- | --- |
+| Volume | In GiB. What the server may deliver before the action applies |
+| When used up | **Use only as backup** — asked only for articles the other servers do not have, which is how a block account is meant to be used. **Pause the server** — not asked at all |
+| Reset on (optional) | On this day the used figure starts again at zero, once — set the next day after it |
+
+The bar under the row fills as the volume is used. **Reset usage** starts the figure at zero now,
+for example after you bought a new block; **Remove quota** drops it. The figure counts from the
+moment the quota is set, and it is the server's own: clearing the statistics does not touch it.
+
+When the volume is used up, a [`usenet_quota_reached`](notifications#operational-events)
+notification goes out once, and the action applies **from the next file** on — a file already
+being fetched finishes over the servers it started with. The quota is checked every ten seconds,
+so a server can go a little past its volume. Raising the volume, resetting the usage or the reset
+day gives the server back at once. If every enabled server is paused, Usenet downloads wait —
+they show *Every enabled Usenet server is paused because its quota is used up* and try again every
+15 minutes — instead of failing.
+
+What is counted is what the server sent: the article bodies as they come over the wire, a few per
+cent more than the files they make, and an article fetched twice because it arrived damaged counts
+twice. That is what a provider meters too. rDownloader cannot ask your provider how much is left
+on the account; the figure is its own count since you set the quota.
+
 ## Indexers
 
-An indexer is where NZBs are found. Define each one once under **Settings → Usenet → Indexers**:
+An indexer is where NZBs are found — or torrents, from a Torznab indexer such as Jackett or
+Prowlarr. Define each one once under **Settings → Usenet → Indexers**:
 
 | Field | Notes |
 | --- | --- |
 | Name | How the search and the subscription form call it |
-| API address | The Newznab API base, e.g. `https://api.omgwtfnzbs.org/api`. An NZBHydra or Prowlarr on your own network works too |
+| API address | The Newznab or Torznab API base, e.g. `https://api.omgwtfnzbs.org/api`, or a Jackett indexer's Torznab feed (`http://jackett:9117/api/v2.0/indexers/all/results/torznab/`). An NZBHydra, Jackett or Prowlarr on your own network works too |
 | API key | Stored in the encrypted vault and never shown again. Leave it empty when editing to keep it |
 | Default categories | What a search asks for when it names no category. **Load categories from the indexer** fills the choice |
 | Search list style | **Compact** — one line per hit — or **Detailed**, with a small cover and the indexer's metadata (see below). Compact unless you choose otherwise |
@@ -58,7 +90,16 @@ enabled, choose one indexer or all of them, then:
   newest releases, otherwise use at least three characters; a shorter term is refused before
   anything is sent, because the indexer would refuse it too.
 - **Categories** — category ids such as `5040`; empty uses each indexer's default categories.
+- **Search type** — **Free search**, **TV series** or **Film** (see below).
 - **Max. age** in days, **Hide passworded** (`pw=2`) and **hits per page** (50 to 500).
+
+A **TV series** search (`t=tvsearch`) takes the season, the episode and the series' TVDB, TVmaze or
+IMDb id; a **Film** search (`t=movie`) takes the film's IMDb (`tt0133093` or just the digits) or
+TMDb id. You type the ids in — rDownloader looks nothing up — and with them the search is as exact
+as Sonarr's or Radarr's. Only what the chosen indexers can do is offered: the first time you open
+the search type, rDownloader asks them for their capabilities, then switches off a type none of
+them answers and shows only the ids one of them takes. A typed search goes only to the indexers
+that answer it; when none does, nothing is sent and the panel says so.
 
 **Search** sends one request per indexer — never more, and nothing is searched while you type.
 Indexers count requests against a daily limit, and some keep an answer for ten minutes, so the
@@ -84,6 +125,12 @@ it exactly like an uploaded file, so it appears in the list below for review. Th
 shows how it went — busy while the NZB is fetched, a check mark once it is in the list, a warning
 sign when it could not be fetched (press it again to retry). The key never reaches the browser — a hit's address carries a placeholder where the key
 stands, and it is put back only for the indexer's own server.
+
+A hit from a Torznab indexer is marked **Torrent** and shows its seeders (arrow up) and leechers
+(arrow down). Adding it puts the torrent into the LinkGrabber as a package, the way an uploaded
+`.torrent` or a pasted magnet arrives: rDownloader fetches the `.torrent` from the indexer with its
+key, or takes the hit's magnet — also when the download only leads to a magnet, as Prowlarr's does
+for trackers that have nothing else. The BitTorrent service has to be switched on.
 
 An [indexer subscription](subscriptions#newznab-and-torznab-indexers) can take a defined indexer
 over, together with a search term of its own.
@@ -185,6 +232,26 @@ It is off by default, as it is in SABnzbd.
 
 A recovery volume whose segments are all gone is not counted as an error and raises no
 notification; a missing **payload** file still fails the package and notifies.
+
+### A download that cannot be repaired stops early
+
+When more is missing than the recovery volumes can repair, rDownloader stops the download instead
+of fetching the rest of it, like SABnzbd's `fail_hopeless_jobs`. On a block account that is volume
+you do not pay for. After every file that finished with holes, it counts the PAR2 blocks the
+missing articles have cost at least against the blocks every `vol` volume of the set can supply
+at most — downloaded, still queued or postponed alike. When the missing blocks are more, the
+waiting files fail, the running ones stop, and the package ends **failed** with the reason
+*Beyond repair: 9 PAR2 blocks are missing and at most 1 are available to repair them*. What was
+downloaded stays on disk; retrying a file puts the package back into the queue.
+
+Only an article **every** server refused counts — one your primary lacks and a backup server
+delivers is not missing. And where the set does not say enough to be sure — obfuscated file names
+still to come, recovery data without a block count in its name, or no `vol` volume at all — the
+download carries on and the PAR2 step decides at the end.
+
+It is on by default; **Abort hopeless Usenet downloads** under **Settings → Post-processing**
+switches it off. A [notification rule](notifications) or an [automation](automation) can react to
+it with the event `usenet_job_hopeless`.
 
 Verification and repair are followed by unpacking if the package's post-processing level asks for
 it.

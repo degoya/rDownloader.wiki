@@ -82,6 +82,33 @@ limit and the torrent upload limit applies.
 
 Seed time keeps counting across restarts, and ongoing seeding resumes after one.
 
+## Checking a torrent again
+
+**Recheck** in a torrent's menu hashes its data against the torrent's pieces again — for example
+after you replaced files by hand. A seeding torrent is checked at once and keeps seeding; a
+running one stops briefly, is checked and runs on; any other is checked the next time it starts.
+While the check runs the panel shows **Checking data… n %**; afterwards it says whether all data
+was intact or how much of it was, and pieces that no longer match are downloaded again. No ratio
+or time limit ends a seed while its data is incomplete — **Stop seeding** still does.
+
+## Changing where a torrent lives
+
+**Change location…** moves a seeding or paused torrent's files, together with its package folder,
+to another place, and the torrent carries on from there without being added again. Pick a storage
+root and, optionally, a folder inside it; the package keeps a folder of its own name there, just as
+when it was queued into a category.
+
+- Another disk is fine: the files are copied, each copy is compared with its original, and only
+  then do the originals go. Before it starts, rDownloader checks that the copy fits and leaves the
+  storage root's free-space threshold.
+- While the files move, the torrent does not seed and its panel says where they are going. After
+  the move it checks its data once at the new place and seeds on.
+- If anything fails, everything stays at the old place and the panel says why.
+- If rDownloader stops in the middle of a move, the next start finishes it or takes it back —
+  never half and half.
+- A package that holds other downloads as well cannot follow the torrent, and a folder that is
+  already there is refused.
+
 ## Network and privacy
 
 | Control | What it does |
@@ -145,6 +172,9 @@ The interface disables what the engine cannot do, and the API rejects it with a 
 - **Not available:** sequential download, first/last-piece prioritisation, protocol encryption
   (MSE/PE), separate proxies per traffic class, NAT-PMP and PCP.
 - **BEP 19 web seeds** are parsed and displayed but never fetched.
+- **No speed limit per torrent:** the engine takes a torrent's rates only when it adds the torrent
+  and cannot change them later, so a package holding a torrent takes no
+  [limit of its own](bandwidth-and-power#a-limit-for-one-package); the session-wide limits apply.
 
 ## Handing a magnet to a provider account instead
 

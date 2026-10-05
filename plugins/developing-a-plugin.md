@@ -7,7 +7,7 @@ you change a line of it** — so the first failure you see is about your code, n
 
 | Tool | Version |
 | --- | --- |
-| Rust | 1.98, Edition 2024 |
+| Rust | 1.99, Edition 2024 |
 | `cargo-component` | 0.21.1 — the version the bundled plugins are built with |
 | Target | `wasm32-unknown-unknown` (`rustup target add`) |
 | `wasm-tools` | For the import check |

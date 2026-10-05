@@ -165,9 +165,9 @@ Each delivery is a `POST` with `Content-Type: application/json` and this body:
 ```
 
 The events are `package_completed`, `package_failed`, `storage_blocked`, `budget_exhausted`,
-`captcha_waiting` and `power_pending`, and the [operational events](#operational-events)
+`captcha_waiting`, `power_pending` and `usenet_job_hopeless`, and the [operational events](#operational-events)
 `backup_failed`, `backup_verify_failed`, `update_available`, `plugin_update_available`,
-`plugin_update_failed`, `account_expiring` and `account_invalid`. A test sends `"event": "test"` with the title `rDownloader test`.
+`plugin_update_failed`, `account_expiring`, `account_invalid` and `usenet_quota_reached`. A test sends `"event": "test"` with the title `rDownloader test`.
 
 Two headers come with it:
 
@@ -283,9 +283,16 @@ or monthly traffic budget — **once per profile and period**. Another profile u
 budget raises it again, and so does the next day or month. After a restart inside a used-up period
 it is raised once more.
 
+### The `usenet_job_hopeless` event
+
+Raised, with severity **error**, when a Usenet download is stopped because more PAR2 blocks are
+missing than its recovery volumes can repair ([Usenet](usenet#a-download-that-cannot-be-repaired-stops-early)).
+It belongs to the package's category, and its text names the missing and the available blocks.
+The package also ends failed, so a rule that asks for `package_failed` hears about it too.
+
 ### Operational events
 
-Seven events come from what rDownloader does in the background rather than from the queue. They
+Eight events come from what rDownloader does in the background rather than from the queue. They
 belong to **no category**, so a rule restricted to one never receives them.
 
 | Event | Severity | Raised when | Sent once per |
@@ -297,6 +304,7 @@ belong to **no category**, so a rule restricted to one never receives them.
 | `plugin_update_failed` | error | a plugin set to update automatically could not fetch or install its update; the installed version keeps running | plugin and version |
 | `account_expiring` | warning | an account check reports the premium ending within **seven days**, or already ended | account and end date |
 | `account_invalid` | error | an account check refuses the account, or renewing its sign-in token fails for good | account and day |
+| `usenet_quota_reached` | warning | a Usenet server used up its [quota](usenet#traffic-and-quota-per-server); it then serves as a backup only or pauses, as set | crossing of the limit |
 
 The checks behind them repeat — the update check and the plugin repository refresh run on their
 own intervals — but **each notice reaches a rule once**, even after a restart or after you cleared the

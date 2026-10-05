@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **213 tools**.
+It exposes **223 tools**.
 
 ## Setting it up
 
@@ -69,12 +69,14 @@ an action needs an id, so an assistant never has to guess one. What stays out is
 download's mirrors and their state) · `control_downloads` (pause/resume/cancel/remove) ·
 `get_status_summary` · `list_packages` · `delete_packages`
 
-### Pausing for a while and bandwidth profiles (7)
+### Pausing for a while and bandwidth profiles (9)
 
 `pause_queue` (for `minutes` or `until` a time; resumes by itself) · `get_queue_pause` ·
 `resume_queue` · `get_bandwidth_status` (the active profile, and whether the schedule or a switch by
 hand chose it) · `list_bandwidth_profiles` · `switch_bandwidth_profile` (until the schedule's next
-change, a time, or until switched back) · `return_to_bandwidth_schedule`
+change, a time, or until switched back) · `return_to_bandwidth_schedule` ·
+`get_package_speed_limit` · `set_package_speed_limit` (one package's own download limit; refused
+for a package holding a torrent)
 
 ### Queue order, renaming and unpacking (10)
 
@@ -107,9 +109,11 @@ link's formats, a torrent's files, a directory listing) · `set_candidate_plan` 
 
 ### Indexer search (3)
 
-`list_indexers` · `search_indexers` · `grab_indexer_results` — search the Newznab indexers defined
-under Settings → Usenet, one request per indexer and page, and put chosen hits into the
-LinkGrabber as NZB imports waiting for review. The API key is used, never shown: a hit's
+`list_indexers` · `search_indexers` · `grab_indexer_results` — search the Newznab and Torznab
+indexers defined under Settings → Usenet, one request per indexer and page, by term or with
+`search_type` `tv` (season, episode, TVDB, TVmaze or IMDb id) or `movie` (IMDb or TMDb id), and put
+chosen hits into the LinkGrabber — an NZB as an NZB import, a torrent (with its `magnet`) as a
+package — waiting for review. The API key is used, never shown: a hit's
 `download` carries a placeholder where it stands. Defining, editing and testing an indexer stays in
 the web interface, because it takes a key in.
 
@@ -120,10 +124,11 @@ or an `.nzb` to the LinkGrabber, the file as base64 in `content`. Each behaves l
 the interface and costs `api:intake`. A file of up to **48 MiB** fits; a larger one is refused with
 `container.too_large`. An NZB lands in review, and the NZB review tools above queue it from there.
 
-### Torrents (8)
+### Torrents (10)
 
 `get_torrent_details` (the panel's read-outs, one `view` each) · `set_torrent_file_plan` ·
 `update_torrent_trackers` · `set_torrent_seeding` · `stop_seeding` · `set_category_seeding` ·
+`recheck_torrent` · `move_torrent` (its files to a folder below a storage root) ·
 `get_torrent_engine` · `list_network_interfaces`
 
 ### Remote jobs (7)
@@ -134,9 +139,18 @@ queued package) · `choose_remote_job_entries` · `forget_remote_job` (removes t
 entry from this installation's list only). **Deleting a job at the provider is deliberately not a
 tool** — see below. See [Remote jobs](remote-jobs).
 
-### Statistics, logs and the audit log (3)
+### Statistics, logs and the audit log (4)
 
-`get_transfer_stats` · `list_log_records` · `list_audit_records`, with the filters the views offer.
+`get_transfer_stats` · `get_usenet_server_traffic` (what each Usenet server delivered today, over
+7, 30 and 365 days and in total, with its quota) · `list_log_records` · `list_audit_records`, with
+the filters the views offer.
+
+### Download history (3)
+
+`list_download_history` (search by name or address, filter by outcome, kind and time range, page
+with `limit` and `offset`; `total` counts every match) · `readd_history_entry` (the entry's sources
+back into the LinkGrabber) · `clear_download_history` (`api:admin`, refused without
+`confirmed: true`). See [Download history](download-history).
 
 ### Clearing stored records (6)
 
@@ -154,14 +168,16 @@ unless the call carries `confirmed: true`, the equivalent of the interface's con
 against a live page without storing it). Importing the project's signed rule file is done in the
 interface.
 
-### Post-processing, external tools and storage (9)
+### Post-processing, external tools and storage (10)
 
-`list_postprocess_options` · `list_postprocess_queue` · `update_category_postprocess` ·
+`list_postprocess_options` · `list_postprocess_queue` · `update_category_postprocess` (also the
+sort templates, `sorting`) · `preview_category_sorting` (what the templates make of example names;
+nothing is saved or moved) ·
 `test_malware_scanner` (asks clamd for its version; nothing is scanned) ·
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
 
-### Settings, plugins and automations (21)
+### Settings, plugins and automations (22)
 
 `get_settings` · `update_settings` · `list_configuration` · `list_automations` ·
 `toggle_automation` · `create_automation` · `update_automation` · `delete_automation` ·
@@ -173,21 +189,24 @@ updates and offers of the plugin repositories; adding a repository and installin
 interface) · `get_plugin_update_settings` · `set_plugin_update_settings` (whether every installed
 plugin installs its updates automatically; an update with new permissions still waits for a click
 in the interface) · `list_bundled_services` · `install_bundled_services` (the services the release ships,
-as the setup assistant offers them; a first install of a hoster or sign-in plugin runs at once)
+as the setup assistant offers them; a first install of a hoster or sign-in plugin runs at once) ·
+`remove_bundled_services` (every installed version of a service's plugins; one a download is still
+bound to stays)
 
-### Power, reconnect and diagnostics (6)
+### Power, reconnect, updates and diagnostics (8)
 
 `get_power_status` · `cancel_power_action` (stops a running countdown; no tool starts one) ·
 `get_reconnect_status` · `get_metrics` (the Prometheus text, costs `api:metrics`) ·
 `preview_diagnostic_bundle` (what the bundle would contain; writing it is not a tool, see below) ·
 `get_about` (the running build, the project's addresses and the licenses, as the About page shows
-them)
+them) · `get_update_status` (the running version, the channel and the newer version on offer) ·
+`check_for_updates` (checks now; installs nothing)
 
-### Credentials (11)
+### Credentials (12)
 
 Create, update and delete for **accounts**, **proxy profiles** and **Usenet servers**, plus
-`list_usenet_servers` and `list_account_hosters` (the hosters an account covers, costs
-`api:secrets`). Metadata only — see below.
+`list_usenet_servers`, `set_usenet_server_quota` (a server's traffic quota and what happens when it
+is used up) and `list_account_hosters` (the hosters an account covers, costs `api:secrets`). Metadata only — see below.
 
 ### Routing (8)
 
@@ -205,12 +224,14 @@ Create, update and delete for **storage roots** and **hotfolders**, plus `list_h
 level inherits again) · `list_collision_prompts` (downloads waiting for a decision) ·
 `decide_collision` (rename, skip or overwrite; an overwrite is audited)
 
-### Duplicates and storage reuse (7)
+### Duplicates and storage reuse (9)
 
 `get_download_duplicates` (the same source queued, and the same content on disk) ·
 `lookup_duplicates` (addresses checked before they are queued) · `dedupe_download` (replaces a
 finished file by a hard link to an identical one) · `get_storage_reuse` · `get_link_support` ·
-`list_storage_operations` (verified moves and dedupe links) · `check_content_index`
+`list_storage_operations` (verified moves and dedupe links) · `check_content_index` ·
+`clear_storage_operations` · `clear_content_index` (both `confirmed: true` only; no file is moved
+or deleted)
 
 ### Full backups (11)
 

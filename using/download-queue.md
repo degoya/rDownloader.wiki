@@ -358,5 +358,6 @@ separate feature; see [Notifications](notifications).
 - [Storage, categories and rules](storage-categories-and-rules) — where files land
 - [Post-processing](post-processing) — what happens after the last byte
 - [Statistics](statistics) — the figures that survive a restart
+- [Download history](download-history) — what finished or failed, after it left the list
 - [Bandwidth and power](bandwidth-and-power) — limits beyond the global one
 - [Defaults and limits](defaults-and-limits)

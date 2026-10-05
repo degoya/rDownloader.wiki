@@ -81,6 +81,7 @@ A few worth knowing by name:
 | `GET /api/v1/system/about` | The running build — version, commit, build time, plugin contract, platform — and the licenses, behind the sign-in (`api:read`) |
 | `GET /api/v1/torrents/capabilities` | What the embedded torrent engine can actually do |
 | `GET /api/v1/bandwidth/capabilities` | Which transports a limit can be enforced on |
+| `GET`, `PUT /api/v1/packages/{id}/speed-limit` | A package's own download limit (`download_bytes_per_second`, `null` for none); refused with `torrent.capability_unsupported` for a package holding a torrent |
 | `POST /api/v1/storage/capacity/{target}/resume` | Release a storage root blocked on free space |
 | `POST /api/v1/packages/{id}/extract/force` | Post-process anyway, despite a failed verification |
 | `POST /api/v1/power/cancel` | Cancel a standby or shutdown countdown |
@@ -90,6 +91,9 @@ A few worth knowing by name:
 | `POST /api/v1/auth/password` | Change the administrator password; needs the current one and ends every other session |
 | `GET /api/v1/system/data-reset` | How many records the log, the audit log, the statistics and the notification history hold |
 | `POST /api/v1/diagnostics/logs/clear`, `/api/v1/audit/records/clear`, `/api/v1/stats/transfers/clear`, `/api/v1/notifications/deliveries/clear` | Empty one store; refused without `"confirmed": true` |
+| `GET /api/v1/history` | The download history, newest first; `q`, `outcome`, `kind`, `from`, `to` filter it, `limit`/`offset` page it with `X-Total-Count` |
+| `POST /api/v1/history/{id}/readd` | Put an entry's sources back into the LinkGrabber |
+| `POST /api/v1/history/clear` | Empty the download history; refused without `"confirmed": true` |
 | `POST /api/v1/capture/file` | The browser extension hands over a file it received, or its address with that host's cookies (capture scope) — see [Browser extension](browser-extension) |
 | `GET /api/v1/remote-jobs/providers` | Which providers have a remote-job plugin installed; `?container=nzb` names only those that take NZB files |
 | `POST`, `GET`, `DELETE /api/v1/accounts/{id}/browser-session` | Ask the browser extension for the account's hoster session, read the request's state, withdraw it |

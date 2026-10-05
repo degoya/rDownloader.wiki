@@ -12,6 +12,7 @@ Press <kbd>?</kbd> anywhere for the list.
 | Key | Action |
 | --- | --- |
 | <kbd>1</kbd> | Go to Downloads |
+| <kbd>h</kbd> | Go to the download history |
 | <kbd>2</kbd> | Go to LinkGrabber |
 | <kbd>3</kbd> | Go to Streams |
 | <kbd>4</kbd> | Go to Subscriptions |

@@ -197,7 +197,7 @@ Seven areas, one per kind of delegation:
 | `api:queue` | Controlling queued and running work |
 | `api:config` | Configuration that carries no credential |
 | `api:secrets` | Stored credentials and the resources built on them |
-| `api:admin` | Plugins, setup, reconnect, power, whole-configuration import and export, clearing the log, the audit log, the statistics and the notification history, script subscriptions, and the administrator-only settings |
+| `api:admin` | Plugins, setup, reconnect, power, whole-configuration import and export, clearing the log, the audit log, the statistics, the notification history and the download history, script subscriptions, and the administrator-only settings |
 | `api:metrics` | The Prometheus metrics endpoint, and nothing else |
 
 ### Two properties that are enforced, not merely intended
@@ -271,6 +271,7 @@ They are **strictly separated and cannot be used interchangeably**:
 | Issued under | Settings → Desktop client | Settings → API & MCP |
 | Can push links into the LinkGrabber | Yes | With `api:intake` |
 | Can read the capture event stream | Yes | — |
+| Can pause and resume the whole queue | Only if paired with **May pause the queue** (`capture:queue`) | With `api:queue` |
 | Can reach `/api/v1` | No | Yes, within its areas |
 | Can reach `/mcp` | **No** | Yes, with any API area |
 | Can be minted as the other kind | **No** | **No** |

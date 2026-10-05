@@ -31,7 +31,7 @@ WebAssembly components built separately (see *Plugin components* below).
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| Rust | 1.98 (stable), Edition 2024 | `rust-toolchain.toml` installs Rustfmt, Clippy, `llvm-tools` and the targets `wasm32-unknown-unknown`, `wasm32-wasip1`, `wasm32-wasip2` and `x86_64-pc-windows-msvc` automatically on the first `cargo` invocation. |
+| Rust | 1.99 (stable), Edition 2024 | `rust-toolchain.toml` installs Rustfmt, Clippy, `llvm-tools` and the targets `wasm32-unknown-unknown`, `wasm32-wasip1`, `wasm32-wasip2` and `x86_64-pc-windows-msvc` automatically on the first `cargo` invocation. |
 | Node / pnpm | 24 / 12 | Only needed for the web frontend; the web tests need Node 24.15 or later. `web/package.json` pins the pnpm version (`packageManager`), and `corepack enable` provides exactly that one. |
 | C toolchain | platform-specific | See the platform sections below. |
 
@@ -149,7 +149,7 @@ from Windows they are reachable via
 
 | Target | Binary | Used by |
 | --- | --- | --- |
-| `runtime` (default) | compiled in the image: the frontend in `node:24-bookworm-slim`, the binary in `rust:1.98-bookworm` | `scripts/docker.sh build`, a plain `docker build` |
+| `runtime` (default) | compiled in the image: the frontend in `node:24-bookworm-slim`, the binary in `rust:1.99.0-bookworm` | `scripts/docker.sh build`, a plain `docker build` |
 | `prebuilt` | copied from `dist/docker/linux-<arch>/rdownloader` in the build context | CI and the release workflow |
 
 Beside `rdownloader` the runtime carries the external tools the service calls — ffmpeg, yt-dlp,
@@ -220,7 +220,9 @@ What they need:
 
 - `cargo sqlx prepare --check`: the SQLx CLI,
   `cargo install sqlx-cli --version 0.9.0 --locked --no-default-features --features sqlite-unbundled`.
-- `cargo nextest`: the Nextest CLI. The supply-chain check is `cargo deny check` against `deny.toml`.
+- `cargo nextest`: the Nextest CLI,
+  `cargo install cargo-nextest --version 0.9.146 --locked`. The supply-chain check is
+  `cargo deny check` against `deny.toml`.
 - `scripts/build-extension.sh`: `zip` and `unzip`, because the two archives are the extension's
   release artefact.
 - `cargo nextest run --workspace` needs the bundled plugin components to exist, since `cargo test`

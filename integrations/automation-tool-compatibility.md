@@ -44,8 +44,8 @@ Failures answer **`HTTP 200` with `{"status": false, "error": …}`**, as SABnzb
 | `queue&name=delete` | Supported | Single id or `value=all`; cancels and cleans up part files |
 | `queue&name=pause`, `name=resume` | Supported | Applies to every download of the package |
 | `pause`, `resume` | Supported | Everything not finished |
-| `history` | Supported | Completed and failed packages, with `storage` |
-| `history&name=delete` | Supported | Comma-separated ids or `all` |
+| `history` | Supported | Completed and failed packages, with `storage` — also those that already left the queue, from the [download history](download-history) |
+| `history&name=delete` | Supported | Comma-separated ids or `all`; the item leaves the tool's history, the native download history keeps it |
 | `addfile` | Supported | Multipart NZB; queued immediately, not held for review |
 | `addurl` | **Refused** | See *Deliberate departures* |
 | `addlocalfile` | **Refused** | Answered like `addurl`; the message points at `mode=addfile` |

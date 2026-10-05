@@ -91,7 +91,11 @@ A category can also carry defaults that override the global ones:
 - recursive unpacking,
 - **Subfolder per archive** — *Inherit*, *On* or *Off*: unpack each archive into a folder of its
   own,
+- **Unpack while downloading** — *Inherit*, *On* or *Off*: unpack a Usenet package's multi-part
+  RAR archive while it downloads (see [Post-processing](post-processing#unpacking-while-downloading)),
 - rclone upload target,
+- **Sort series and films** — templates that file finished episodes and films below the
+  category's folder (see [Post-processing](post-processing#sorting-series-and-films)),
 - **On a name collision** — see [Name collisions and duplicates](#name-collisions-and-duplicates).
 
 See [Post-processing](post-processing) for what each of those does.

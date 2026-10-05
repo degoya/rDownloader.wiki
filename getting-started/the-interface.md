@@ -1,6 +1,6 @@
 # The interface
 
-rDownloader's web interface is a single application with nine main views and a settings area. It
+rDownloader's web interface is a single application with ten main views and a settings area. It
 is responsive, works in English, German, French and Spanish, and follows the system theme unless
 you tell it otherwise.
 
@@ -8,9 +8,9 @@ This page is the map: what each screen is, and which wiki page explains it.
 
 ## Layout
 
-![The Downloads view: the sidebar with the nine views and Settings on the left, the package list with progress, sizes and categories in the middle, and the status bar with the total rate, running transfers and speed limit at the bottom](images/screenshots/05-downloads.png)
+![The Downloads view: the sidebar with the views and Settings on the left, the package list with progress, sizes and categories in the middle, and the status bar with the total rate, running transfers and speed limit at the bottom](images/screenshots/05-downloads.png)
 
-- **Sidebar** — the nine views and the expandable **Settings** group. Three of the entries carry a
+- **Sidebar** — the ten views and the expandable **Settings** group. Three of the entries carry a
   live badge: **Downloads** shows active packages against the total, **LinkGrabber** the number of
   packages waiting for review, **Streams** the number of channels. It can be collapsed to a 64 px
   rail with the switch in its header or with <kbd>b</kbd>; on the rail the rDownloader mark
@@ -19,7 +19,8 @@ This page is the map: what each screen is, and which wiki page explains it.
 - **Transfer rail** — a compact strip showing what is currently moving, visible from every view,
   so you do not have to switch back to Downloads to see progress.
 - **Footer** — a gear named **Language and theme** holding those two preferences, and
-  **Sign out**.
+  **Sign out**. A language still being translated is marked *(in progress)* and shows English
+  wherever it has no text yet; [Translating rDownloader](translating) explains how to add one.
 - **Browser tab title** — while transfers are running the tab reads
   `1.5 MiB/s · 3 active · rDownloader`, and falls back to the application name at rest. Switch it
   off under **Settings → Interface** if a changing title distracts you.
@@ -41,11 +42,12 @@ rules. The copy takes every setting under a free name and opens in the form to b
 **Secrets are never copied** — a password, key or token has to be entered again, and until then the
 copy has none.
 
-## The nine views
+## The ten views
 
 | View | Shortcut | What it is for | Page |
 | --- | --- | --- | --- |
 | **Downloads** | <kbd>1</kbd> | The queue: packages, files, states, progress, speed limit, post-processing | [The download queue](download-queue) |
+| **History** | <kbd>h</kbd> | Every package that completed or failed, searchable after it left the queue, and added again with one click | [Download history](download-history) |
 | **LinkGrabber** | <kbd>2</kbd> | Intake and review before anything downloads | [The LinkGrabber](linkgrabber) |
 | **Streams** | <kbd>3</kbd> | Livestream channels and recording schedules | [Livestream recording](livestreams) |
 | **Subscriptions** | <kbd>4</kbd> | Channels, playlists, galleries, feeds, indexers and release pages, polled on a schedule | [Subscriptions](subscriptions) |

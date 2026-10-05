@@ -44,6 +44,13 @@ narrow event stream — nothing else. It cannot read download paths, change sett
 MCP endpoint, and it cannot be minted as an API token. See
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
+**May pause the queue.** Tick this box on the pairing card to let the agent pause and resume the
+whole queue from its tray (see below). It is off unless you tick it, it is offered for the desktop
+agent only, and it adds exactly that: pausing everything, for a while or until resumed, and
+resuming it — no single download, no reordering, no reading the queue. To give an agent that is
+already paired the right, pair it again with the box ticked; the list of paired connections shows
+`capture:queue` beside the ones that have it.
+
 ## Running it
 
 ```bash
@@ -171,6 +178,17 @@ through the [browser extension](browser-extension#widget-captchas).
 On **Windows and macOS**, `run` shows a tray or menu-bar icon with the paired service, a status
 item, **Open rDownloader** and **Quit**. The icon carries a badge while work is going on, and
 "Open" is enabled only when there is something to open. On macOS the agent stays out of the Dock.
+
+An agent paired with **May pause the queue** also offers:
+
+- **Pause all**, **Pause for 30 minutes** and **Pause for 1 hour** while anything waits or moves —
+  the timed ones are the same timed pause the web interface sets, which also keeps new links
+  waiting until it ends;
+- **Resume all** while a timed pause holds or everything left is paused: it ends the timed pause,
+  or starts the paused downloads again. Failed downloads stay as they are.
+
+While a timed pause holds, the status line starts with *paused until 18:30*. An agent paired
+without the right shows none of these entries.
 An icon that cannot be created — in a remote session, for instance — is logged as a warning and the
 agent keeps running headless.
 

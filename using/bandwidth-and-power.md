@@ -36,6 +36,23 @@ wins**. The status names which limit it was.
 The speed limit you set by hand in the Downloads toolbar is a limit of its own: it survives every
 profile switch, and whichever of the two is stricter takes effect.
 
+### A limit for one package
+
+A single package can have a download limit of its own: in **Downloads**, open **Edit package** on
+the package and enter a **Speed limit for this package** in MiB/s; leave it empty to remove it.
+Use it to let a large package load slowly in the background while the rest of the queue runs at
+full speed.
+
+The package limit is the narrowest limit there is. The global limit, the one set by hand and the
+active profile's limits still apply, and the strictest wins; the other packages are not touched.
+A change reaches the package's running transfers at once, and the limit survives a restart and
+every profile switch. The REST API offers it as `GET|PUT /api/v1/packages/{id}/speed-limit`, the
+MCP server as `get_package_speed_limit` and `set_package_speed_limit`.
+
+A torrent cannot be limited on its own: the torrent engine takes a torrent's rates only when it
+adds the torrent, and cannot change them later. The field is therefore disabled for a package
+that holds a torrent, and the torrent capabilities report `per_torrent_limits: false`.
+
 ### Uploads
 
 Uploads have a limit of their own; they never count against a download limit. Two values set it:

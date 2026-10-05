@@ -52,10 +52,12 @@ by quoting what you pasted, which could put a password in the message.
 
 ## Searching an indexer
 
-With at least one Newznab indexer enabled under **Settings → Usenet**, a search sits at the top of
-the LinkGrabber; <kbd>f</kbd> puts the keyboard in it. One press of **Search** is one request per
-indexer, the hits come as a sortable table, and **Add selected** brings the chosen releases into
-this list as NZB imports, like a dropped file. The details are in
+With at least one Newznab or Torznab indexer enabled under **Settings → Usenet**, a search sits at
+the top of the LinkGrabber; <kbd>f</kbd> puts the keyboard in it. One press of **Search** is one
+request per indexer — by term, or as a TV series or film search with its ids — the hits come as a
+sortable table, and **Add selected** brings the chosen releases into this list: an NZB as an NZB
+import, like a dropped file, a torrent as a package with its seeders and leechers shown in the
+row. The details are in
 [Usenet and NZB](usenet#searching-indexers-from-the-linkgrabber).
 
 ## Packaging

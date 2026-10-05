@@ -26,7 +26,8 @@ is `+Unpack`.
 ## The pipeline, in order
 
 1. **PAR2 repair** — see [Usenet and NZB](usenet); recovery volumes are fetched only when a repair
-   needs them, unless **Download all PAR2 volumes** is on
+   needs them, unless **Download all PAR2 volumes** is on, and a download that cannot be repaired
+   is stopped before it gets here, unless **Abort hopeless Usenet downloads** is off
 2. **SFV verification**
 3. **RAR integrity test**
 4. **Extraction**
@@ -37,6 +38,8 @@ is `+Unpack`.
 9. **Plugin steps**
 10. **User script**
 11. **Upload** — to an rclone remote, a plugin destination or an object storage bucket
+12. **Sorting** — series and films are moved and renamed by the category's templates (see
+    [below](#sorting-series-and-films))
 
 Every step keeps its own history, and an interrupted pipeline resumes after a restart rather than
 starting over: a package whose upload or plugin step was cut off by a service stop stays in
@@ -188,6 +191,31 @@ without its volume and extension suffix:
 
 A user script still receives the package folder as its final directory. Every upload route and
 every plugin step sees the files inside these folders — see [Upload](#upload).
+
+### Unpacking while downloading
+
+A large Usenet release is normally unpacked in a second long pass after its last byte. With
+**Unpack while downloading** on, under **Settings → Post-processing & delivery**, a multi-part RAR
+archive (`Film.part1.rar`, `Film.part2.rar` … or `Film.rar`, `Film.r00` …) is unpacked part by
+part while the rest is still downloading, so the package is done shortly after the download.
+
+- **Off by default.** A category overrides it with **Unpack while downloading** — *Inherit*, *On*
+  or *Off*. It applies to Usenet packages only and needs **unrar**; with 7-Zip as the RAR tool the
+  archive is unpacked after the download.
+- **It starts** once the first part is complete and stops before every further part until that
+  part has arrived complete. It needs room for the unpacked files beside the running download; if
+  the disk is too full it does not start.
+- **Nothing lands in the package folder early.** What is unpacked waits in a hidden staging
+  folder. Once the download is complete, the package is verified as always — PAR2, SFV, the RAR
+  test — and only if nothing had to be **repaired** are the files moved into place. The unpack
+  step then reads *Unpacked while downloading*.
+- **When something goes wrong, the usual way takes over.** A part with missing articles, a part
+  that needs repair, a pause, a restart or a crash drops the attempt and its staging folder; the
+  archive is unpacked after the download from the (repaired) parts, exactly as without the
+  option. A password is only tried if the package has its own; otherwise the usual password list
+  is tried after the download.
+- A folder per archive, deleting the archives at `+Delete` and recursive extraction work as
+  without the option.
 
 ## Deleting the PAR2 recovery set
 
@@ -354,6 +382,55 @@ other listed file the package lacks, a release split across two packages for ins
 step completed with a warning on it naming what was not checked; a wrong checksum, or not one
 listed file there to check, fails it.
 
+## Sorting series and films
+
+Without Sonarr or Radarr, a category can file finished episodes and films itself — like SABnzbd's
+*Sorting* and NZBGet's *VideoSort*. Open the category under **Settings → Storage & rules → Categories**, switch on
+**Sort series and films** and write a template for each kind you want sorted:
+
+| Kind | Recognised from | Example template |
+| --- | --- | --- |
+| Series | `S01E02`, `1x02`; several episodes as `S01E01E02`, `S01E01-E02`, `S01E01-02` | `{show}/Season {season:00}/{show} - S{season:00}E{episode:00} - {title}` |
+| Dated episodes | `2024.03.15`, `2024-03-15` | `{show}/{year}/{show} - {date} - {title}` |
+| Films | a title followed by its year, `Film.2010…` or `Film (2010)` | `{movie} ({year})/{movie} ({year})` |
+
+A field sits in braces, and a colon formats it: `{season:00}` pads to two digits, `:lower`,
+`:upper` and `:dots` (spaces as dots) change the text. `/` separates folders; the last part is
+the file name without its extension, which the file keeps. The fields:
+
+- **Series:** `show`, `season`, `episode`, `title` (the episode title), `year` (a year the show
+  name ends with), `resolution`, `source`
+- **Dated episodes:** `show`, `date` (`2024-03-15`), `year`, `month`, `day`, `title`,
+  `resolution`, `source`
+- **Films:** `movie`, `year`, `resolution`, `source`
+
+A multi-episode file names its first and last episode — `S01E16-E17`. A field without a value is
+left out together with the brackets around it, so `{show} ({year})` reads `Show` when the name
+carried no year.
+
+The **preview** below the templates shows, for example names you can change, what each name is
+recognised as and where it would land — before you save.
+
+What the sort does:
+
+- It runs **last**, after the script and the upload, and only for a package that finished without
+  errors. A failed package keeps its files where a retry finds them.
+- Files land **below the category's folder** and never outside it: `..`, absolute paths and drive
+  letters are refused in a template and in a name, every part goes through the same name rules
+  as a download, and a folder that is a link to somewhere else is not followed.
+- **Subtitles and the NFO** follow their video (`Show.S01E01.en.srt` →
+  `<new name>.en.srt`). In a package with a single video they all follow it, and a video with an
+  unreadable name (`a8f3c2.mkv`) is recognised from the package name.
+- **Anything not recognised stays where it is**, and so does a kind without a template. Samples
+  are never sorted.
+- A name already taken follows the category's **collision policy**: *rename* puts the file beside
+  it as `name (1)`, *skip* and *ask* leave it in the package, *compare* drops an identical copy,
+  *overwrite* replaces the old file and records it in the audit log.
+- **Torrents are not sorted**: their files keep seeding from where they are.
+
+Only what the name says is used — no online database is asked. Absolute numbering (anime), season
+packs without episode numbers and films without a year are not recognised.
+
 ## Controls
 
 - The **post-processing queue** is visible in the Downloads view, with live progress per package.
@@ -367,7 +444,10 @@ listed file there to check, fails it.
 
 Per category you can override: post-processing level, script, cleanup list, SFV verification,
 "post-process only verified packages", PAR2 deletion, recursive extraction, a folder per archive
-(**Subfolder per archive**), the malware scan (**Malware scan (ClamAV)**) and upload target.
+(**Subfolder per archive**), [unpacking while downloading](#unpacking-while-downloading)
+(**Unpack while downloading**), the malware scan (**Malware scan (ClamAV)**) and upload target. The
+sort templates (**Sort series and films**) belong to the category alone; there is no global
+template.
 
 ## Related pages
 

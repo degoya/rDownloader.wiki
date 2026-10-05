@@ -4,6 +4,7 @@
 
 - [Installation](installation)
 - [Building from source](building-from-source)
+- [Translating rDownloader](translating)
 - [First run](first-run)
 - [Your first download](first-download)
 - [The interface](the-interface)
@@ -11,6 +12,7 @@
 **Using rDownloader**
 
 - [The download queue](download-queue)
+- [Download history](download-history)
 - [The LinkGrabber](linkgrabber)
 - [Hosters and accounts](hosters-and-accounts)
 - [Usenet and NZB](usenet)

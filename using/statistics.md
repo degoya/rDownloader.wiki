@@ -56,6 +56,20 @@ metrics below.
 > no address, no host and no account label — nothing anybody typed — which is also what makes
 > them safe to expose to a monitoring system.
 
+## Traffic per Usenet server
+
+When Usenet servers are set up, a table lists each of them with what it delivered **today**
+(since midnight UTC), over the last **7**, **30** and **365** days, and in **total**, and its quota:
+used and limit, and **used up** with the action that then applies. It follows no range — every
+column is its own.
+
+The figures are counted as the articles arrive and written every ten seconds, so a running
+download shows up in them within seconds; a crash loses at most those ten seconds. They count
+what the server sent, yEnc-encoded: one to three per cent more than the files, plus a little per
+article, and an article fetched again counts again. Together, the servers of one download come to
+its size plus that overhead. Setting a quota is described under
+[Usenet](usenet#traffic-and-quota-per-server).
+
 ## Where the figures come from
 
 Every completion, retry and final failure is counted together with the download's change of
@@ -76,7 +90,7 @@ totals are never touched by either setting.**
 ## Starting from zero
 
 **Settings → System → Retention → Transfer statistics → Clear** empties the statistics, the all-time
-totals among them. The dialog names how many rows will go and confirms that the service log, the
+totals and the traffic per Usenet server among them; a server's quota figure stays. The dialog names how many rows will go and confirms that the service log, the
 audit log, downloads, packages and settings stay. It cannot be undone. The metrics counters below
 start from zero afterwards. See [Diagnostics and
 maintenance](diagnostics-and-maintenance#clearing-logs-audit-records-and-statistics).
