@@ -153,6 +153,11 @@ Signed JSON over HTTP, for your own receiver or an automation tool.
    request carries no signature header.
 4. **Create target**, then [send a test](#testing).
 
+The address keeps to the rule for an address you entered yourself: a receiver on your own network
+or on this machine is fine, a link-local address and rDownloader's own ports are refused, and the
+name is resolved through the same guard. A webhook follows no redirect, and of a failed answer only
+the first 8 KiB are read. A refused address is not retried.
+
 Each delivery is a `POST` with `Content-Type: application/json` and this body:
 
 ```json
@@ -235,6 +240,11 @@ The target URL is handed to `apprise` **in its environment**, as `APPRISE_URLS`,
 command line argument, where any user on the machine could read it in the process list.
 An `apprise` run that has not finished after 60 seconds is stopped and counts as a failed
 delivery, and a running one is stopped with the service.
+
+A target can name its own `apprise` program instead (`config.executable`, over the API and MCP
+only). Setting or changing that path needs the administration area (`api:admin`), and a path only
+ever runs once an administrator saved the target with it; a delivery to a target whose path no
+administrator saved fails with that reason instead of starting the program.
 
 If Apprise is missing, the reason reads `apprise is not installed or not configured`. When it
 runs but fails, the reason is what Apprise wrote to its error output, with the target URL masked.

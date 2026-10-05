@@ -10,7 +10,7 @@ This page is the map: what each screen is, and which wiki page explains it.
 
 ![The Downloads view: the sidebar with the views and Settings on the left, the package list with progress, sizes and categories in the middle, and the status bar with the total rate, running transfers and speed limit at the bottom](images/screenshots/05-downloads.png)
 
-- **Sidebar** — the ten views and the expandable **Settings** group. Three of the entries carry a
+- **Sidebar** — the nine views and the expandable **Settings** group. Three of the entries carry a
   live badge: **Downloads** shows active packages against the total, **LinkGrabber** the number of
   packages waiting for review, **Streams** the number of channels. It can be collapsed to a 64 px
   rail with the switch in its header or with <kbd>b</kbd>; on the rail the rDownloader mark
@@ -42,18 +42,17 @@ rules. The copy takes every setting under a free name and opens in the form to b
 **Secrets are never copied** — a password, key or token has to be entered again, and until then the
 copy has none.
 
-## The ten views
+## The nine views
 
 | View | Shortcut | What it is for | Page |
 | --- | --- | --- | --- |
 | **Downloads** | <kbd>1</kbd> | The queue: packages, files, states, progress, speed limit, post-processing | [The download queue](download-queue) |
-| **History** | <kbd>h</kbd> | Every package that completed or failed, searchable after it left the queue, and added again with one click | [Download history](download-history) |
 | **LinkGrabber** | <kbd>2</kbd> | Intake and review before anything downloads | [The LinkGrabber](linkgrabber) |
 | **Streams** | <kbd>3</kbd> | Livestream channels and recording schedules | [Livestream recording](livestreams) |
 | **Subscriptions** | <kbd>4</kbd> | Channels, playlists, galleries, feeds, indexers and release pages, polled on a schedule | [Subscriptions](subscriptions) |
 | **Remote jobs** | <kbd>5</kbd> | Work that runs at a provider — a magnet, `.torrent` or `.nzb` handed to a provider account — watched and answered here | [Remote jobs](remote-jobs) |
 | **Automation** | <kbd>6</kbd> | Event-triggered rules: when X happens, do Y | [Automation](automation) |
-| **Statistics** | <kbd>7</kbd> | Six figures, bytes per hour or day, and the range by kind and by provider; the figures survive a restart | [Statistics](statistics) |
+| **Statistics & history** | <kbd>7</kbd>, <kbd>h</kbd> for the history tab | Two tabs. *Statistics*: six figures, bytes per hour or day, and the range by kind and by provider; the figures survive a restart. *History*: every package that completed or failed, searchable after it left the queue, and added again with one click | [Statistics](statistics), [Download history](download-history) |
 | **Logs** | <kbd>8</kbd> | The service's own records, filtered by level, component, code, correlation id and text — and the place a diagnostic bundle is built | [Diagnostics and maintenance](diagnostics-and-maintenance) |
 | **Audit log** | <kbd>9</kbd> | Who signed in, which token did what, what was deleted. Append-only | [Accounts, sessions and permissions](accounts-sessions-and-permissions) |
 
@@ -65,7 +64,8 @@ anywhere, and <kbd>x</kbd>, which closes the open dialog.
 
 | Key | Action |
 | --- | --- |
-| <kbd>1</kbd> … <kbd>9</kbd> | Go to Downloads, LinkGrabber, Streams, Subscriptions, Remote jobs, Automation, Statistics, Logs, the audit log |
+| <kbd>1</kbd> … <kbd>9</kbd> | Go to Downloads, LinkGrabber, Streams, Subscriptions, Remote jobs, Automation, Statistics & history, Logs, the audit log |
+| <kbd>h</kbd> | Go to the download history, the second tab under <kbd>7</kbd> |
 | <kbd>0</kbd> | Go to Settings |
 | <kbd>b</kbd> | Collapse or expand the sidebar |
 | <kbd>n</kbd> | Import files (NZB, torrent, containers, link lists) |

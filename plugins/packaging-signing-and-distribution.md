@@ -13,8 +13,9 @@ rdownloader plugin keygen --output ./keys --role plugin
 you want `plugin`: a key trusted for one role signs nothing under another.
 
 Keep the private key in your secret store, **not** in version control. The scaffold from
-`rdownloader plugin new` writes one into `plugin-signing.key` to get you started — move it out
-before you commit anything.
+`rdownloader plugin new` writes one into `plugin-signing.key` to get you started, and a
+`.gitignore` that keeps it, `target/` and `*.rdplug` out of a commit — move the key into your
+secret store before you publish anything.
 
 ## Packaging
 
@@ -81,6 +82,12 @@ release.
 The SDK ships a **reusable CI workflow template** that builds the component, runs the import check,
 packages, signs from `RDOWNLOADER_PLUGIN_SIGNING_KEY` and runs conformance. Point your repository
 at it rather than reassembling the steps.
+
+It reads the repository and nothing more, its actions are pinned to commits, and the rDownloader
+release it downloads (`RDOWNLOADER_VERSION`, the release the SDK came with) is checked against
+that release's `SHA256SUMS` before it runs. Only a push to the default branch or a tag signs; a
+pull request builds an unsigned development package and checks it in development mode, so code
+nobody has merged yet never runs beside the signing key.
 
 ## Distribution
 

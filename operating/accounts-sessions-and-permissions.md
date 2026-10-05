@@ -171,6 +171,10 @@ purpose.
 A second, gentler counter slows every attempt down while an attack is running — capped at **two
 seconds**, and it never refuses anyone. Getting the password right clears both.
 
+An IPv6 client counts by its **/64**, so a fresh address from the same network is still the same
+client. An attempt counts as failed until its verdict is in, so attempts sent in parallel cannot
+slip past a lockout.
+
 **A forwarded address is believed only from a proxy that has been named.** With nothing
 configured, the address rDownloader actually sees is the one it uses, whatever the headers say.
 See [Reverse proxy](reverse-proxy).
@@ -197,7 +201,7 @@ Seven areas, one per kind of delegation:
 | `api:queue` | Controlling queued and running work |
 | `api:config` | Configuration that carries no credential |
 | `api:secrets` | Stored credentials and the resources built on them |
-| `api:admin` | Plugins, setup, reconnect, power, whole-configuration import and export, clearing the log, the audit log, the statistics, the notification history and the download history, script subscriptions, and the administrator-only settings |
+| `api:admin` | Plugins, setup, reconnect, power, whole-configuration import and export, clearing the log, the audit log, the statistics, the notification history and the download history, script subscriptions, a notification target's own Apprise program, and the administrator-only settings |
 | `api:metrics` | The Prometheus metrics endpoint, and nothing else |
 
 ### Two properties that are enforced, not merely intended

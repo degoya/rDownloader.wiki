@@ -1,12 +1,16 @@
 # Download history
 
-The **History** view remembers what was downloaded: every package that completed or failed for
+The **History** tab remembers what was downloaded: every package that completed or failed for
 good, with its name, kind, category, destination, size, the addresses its files came from, how
 it ended and when. An entry stays after the package left the download list — removed by hand,
 cleaned up by *Remove finished packages automatically*, or deleted by an automation tool — so
 "what was that file I fetched last month, and from where?" still has an answer.
 
-Open it from the sidebar, right below Downloads, or with <kbd>h</kbd>.
+It is the second tab of **Statistics & history**: open that page from the sidebar or with
+<kbd>7</kbd> and choose **History**, or press <kbd>h</kbd> to land on the tab directly. The tab is
+part of the address (`/stats?tab=history`), so a bookmark, a reload and the browser's back button
+keep it; an old bookmark to `/history` still arrives here. **Refresh** beside the introduction
+reloads the list.
 
 ## What gets an entry
 
@@ -67,7 +71,7 @@ in the audit log.
 The [SABnzbd-compatible API](automation-tool-compatibility) reports the history
 too: packages still in the list and those that already left it. When Sonarr, Radarr or a similar
 tool deletes an item from its history, the item disappears from the tool's view, while the
-History view keeps it.
+History tab keeps it.
 
 Over the [REST API](rest-api) the history is `GET /api/v1/history` (with `q`,
 `outcome`, `kind`, `from`, `to`, `limit` and `offset`); over [MCP](mcp-server) the

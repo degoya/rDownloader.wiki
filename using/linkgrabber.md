@@ -302,9 +302,11 @@ Filters narrow the list by hoster and by state. **Prefer a quality** and **Prefe
 sit beside them: they apply to the whole list, stay set for the next package, and where a mirror
 group offers a choice they pick the matching mirror instead of hiding anything.
 
-The columns above the list — state, progress, size, and hoster or variant — can be made wider or
-narrower by dragging their left edge or with the arrow keys, and the header's columns menu resets
-them; the widths are kept per browser, apart from the download list's. See
+The header above the list names what a link row shows: **Name**, **Link state**, **Size** and
+**Hoster · Variant**. The column a download would use for its progress stays empty for a link, so
+it has no label there. Link state, size, and hoster or variant can be made wider or narrower by
+dragging their left edge or with the arrow keys, and the header's columns menu resets them; the
+widths are kept per browser, apart from the download list's. See
 [Column widths](download-queue#column-widths).
 
 **Edit package** opens with the whole name selected, so a pasted name replaces the old one.

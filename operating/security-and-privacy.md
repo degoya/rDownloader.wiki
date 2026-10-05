@@ -18,6 +18,10 @@ Signing in, sessions, tokens and permissions have their own page:
   **Allowed host names**, so a stranger's web page cannot reach the service by pointing its own
   name at `127.0.0.1` (DNS rebinding). See [Reverse proxy](reverse-proxy#allowed-host-names).
 - Remote access is meant to go through a **TLS reverse proxy**. See [Reverse proxy](reverse-proxy).
+- **No other page can frame or reinterpret it.** Every answer carries
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and `X-Frame-Options: DENY`
+  with `frame-ancestors 'none'`, and the web interface runs under a content security policy that
+  allows scripts from its own origin only.
 - **The data folder is the trust boundary.** Whoever can open it can stop the service and set a new
   administrator password without the current one (`rdownloader auth reset-password`); nothing that
   only reaches the service over the network can. Keep it readable by the service's user only. See
@@ -312,7 +316,8 @@ See [Plugin overview](overview) and
 Downloads are confined to configured **storage roots** with validated paths. A storage root may
 not be, contain or lie inside the data folder, the scripts folder, the vendor or tool folders or
 the plugin folder, so a download can never become a script or a helper program rDownloader runs.
-Watched folders refuse to escape their allowed directories through symlinks.
+Watched folders refuse to escape their allowed directories through symlinks, and a watched folder
+on this machine may not reach those protected folders either.
 
 What a download brings along stays inside its package: a ZIP member, an SFV entry or a **PAR2
 set** naming an absolute path or a `../` is refused — the PAR2 set is treated as unreadable and
@@ -329,6 +334,9 @@ User scripts and the programs post-processing starts — archive tools, ffmpeg, 
 inherit the service's environment: they get `PATH`, `HOME`, the temporary folder, time zone and
 locale, and the values rDownloader sets for the run. A credential the service was started with
 does not reach them. See [Post-processing](post-processing#what-a-script-inherits).
+`yt-dlp`, `gallery-dl` and `streamlink` start in an empty working directory of their own, so a
+`yt-dlp.conf` lying where the service was started is not read, and the remux of a recording lets
+`ffmpeg` open local files only.
 
 ## Crash safety
 

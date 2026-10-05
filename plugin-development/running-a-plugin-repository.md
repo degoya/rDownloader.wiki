@@ -132,7 +132,8 @@ Copy it into `.github/workflows/` of the repository that publishes your packages
 
 It runs when a release is published, when `packages/`, `notes/` or `revocations.json` change on
 `main`, once a month, and by hand. Each run downloads the rDownloader release named in
-`RDOWNLOADER_VERSION`, builds and signs the index with relative addresses, and deploys the
+`RDOWNLOADER_VERSION` and checks it against that release's `SHA256SUMS`, builds and signs the
+index with relative addresses, and deploys the
 packages and the index to Pages. The index address is then
 `https://<owner>.github.io/<repository>/rdownloader-plugin-index.json`. The key reaches the
 build step only through the secret; it never appears in the log.

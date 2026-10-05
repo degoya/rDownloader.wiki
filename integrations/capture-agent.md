@@ -44,7 +44,7 @@ narrow event stream — nothing else. It cannot read download paths, change sett
 MCP endpoint, and it cannot be minted as an API token. See
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
-**May pause the queue.** Tick this box on the pairing card to let the agent pause and resume the
+**May pause the queue.** Tick this box on the pairing card to let the agent pause and start the
 whole queue from its tray (see below). It is off unless you tick it, it is offered for the desktop
 agent only, and it adds exactly that: pausing everything, for a while or until resumed, and
 resuming it — no single download, no reordering, no reading the queue. To give an agent that is
@@ -179,16 +179,21 @@ On **Windows and macOS**, `run` shows a tray or menu-bar icon with the paired se
 item, **Open rDownloader** and **Quit**. The icon carries a badge while work is going on, and
 "Open" is enabled only when there is something to open. On macOS the agent stays out of the Dock.
 
-An agent paired with **May pause the queue** also offers:
+Below them the menu lists the queue controls, named like the **Start all** / **Pause all** control
+in the web interface. Each is enabled while it would do something:
 
-- **Pause all**, **Pause for 30 minutes** and **Pause for 1 hour** while anything waits or moves —
-  the timed ones are the same timed pause the web interface sets, which also keeps new links
-  waiting until it ends;
-- **Resume all** while a timed pause holds or everything left is paused: it ends the timed pause,
-  or starts the paused downloads again. Failed downloads stay as they are.
+- **Start all** while a timed pause holds or downloads are paused: it ends the timed pause, or
+  starts the paused downloads again. Failed downloads stay as they are — restart those in the web
+  interface.
+- **Pause all** while anything downloads or waits.
+- **Pause for 30 minutes** and **Pause for 1 hour** while no timed pause holds — the same timed
+  pause the web interface sets, which also keeps new links waiting until it ends.
 
-While a timed pause holds, the status line starts with *paused until 18:30*. An agent paired
-without the right shows none of these entries.
+While a timed pause holds, the status line starts with *paused until 18:30*.
+
+The controls work only for an agent paired with **May pause the queue** ticked. An agent paired
+without it shows them greyed out with *Pair again to control the queue*: pair it again with the
+box ticked to use them.
 An icon that cannot be created — in a remote session, for instance — is logged as a warning and the
 agent keeps running headless.
 

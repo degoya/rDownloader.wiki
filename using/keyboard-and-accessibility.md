@@ -5,20 +5,20 @@ pointer, including the two things list interfaces usually get wrong: reordering 
 
 ## Global shortcuts
 
-![The keyboard shortcuts dialog scrolled to its end: the number keys 5 to 0 for the last views and Settings, and B, N, P, K, F, the LinkGrabber's A, E, W and R, X to close a dialog, ?, / and Ctrl K for actions](images/screenshots/21-shortcuts-help.png)
+![The keyboard shortcuts dialog scrolled to its end: the number keys 7 to 0 for the last views and Settings, H for the history, and B, N, P, K, F, the LinkGrabber's A, E, W and R, X to close a dialog, ?, / and Ctrl K for actions](images/screenshots/21-shortcuts-help.png)
 
 Press <kbd>?</kbd> anywhere for the list.
 
 | Key | Action |
 | --- | --- |
 | <kbd>1</kbd> | Go to Downloads |
-| <kbd>h</kbd> | Go to the download history |
 | <kbd>2</kbd> | Go to LinkGrabber |
 | <kbd>3</kbd> | Go to Streams |
 | <kbd>4</kbd> | Go to Subscriptions |
 | <kbd>5</kbd> | Go to Remote jobs |
 | <kbd>6</kbd> | Go to Automation |
-| <kbd>7</kbd> | Go to Statistics |
+| <kbd>7</kbd> | Go to Statistics & history |
+| <kbd>h</kbd> | Go to the download history, the second tab of Statistics & history |
 | <kbd>8</kbd> | Go to Logs |
 | <kbd>9</kbd> | Go to the audit log |
 | <kbd>0</kbd> | Go to Settings |
@@ -37,7 +37,8 @@ Press <kbd>?</kbd> anywhere for the list.
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) | Open the search, also from inside a text field |
 
 The navigation keys follow the sidebar from top to bottom: <kbd>1</kbd> through <kbd>9</kbd>, then
-<kbd>0</kbd> for Settings, the last entry.
+<kbd>0</kbd> for Settings, the last entry. <kbd>h</kbd> opens the history tab of the page under
+<kbd>7</kbd> directly.
 
 <kbd>b</kbd> does what the switch in the sidebar header does; on the collapsed rail that switch
 shows the rDownloader mark and is named *Expand sidebar*. Your keyboard focus stays on it.

@@ -103,7 +103,9 @@ Attempted in this order:
    marker in the title, or from an indexer that writes a real password where Newznab specifies a
    `0`/`1`/`2` flag.
 2. The **package password**, set in the LinkGrabber or the import dialog.
-3. The configurable **password list** (`data/passwords.txt` by default).
+3. The configurable **password list** (`data/passwords.txt` by default). It is read only as a
+   regular file of at most 4 MiB, and choosing another file needs the administration area
+   (`api:admin`).
 4. `{{password}}` in the NZB file name.
 
 The `{{secret}}` marker is removed from the package name, so the password does not show in the

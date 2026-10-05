@@ -286,8 +286,8 @@ Entries that are waiting, verifying, repairing, unpacking or seeding stay out of
 The statistics row carries active, queued, completed and failed counts, transferred and remaining
 data, the queue's remaining time, and free space per storage destination.
 
-Those are the figures of the moment. The **Statistics** view in the sidebar holds the ones that
-survive a restart — see [Statistics](statistics).
+Those are the figures of the moment. The **Statistics** tab of *Statistics & history* holds the ones
+that survive a restart — see [Statistics](statistics).
 
 ## Housekeeping
 

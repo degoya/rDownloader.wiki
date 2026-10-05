@@ -59,14 +59,16 @@ LinkGrabber** in the subscription's form to **List** or **Cards**.
 Both views offer the same actions and details; what an indexer did not send is left out. The
 slider pages with its arrows, the arrow keys, a swipe or the page dots, and **holds every open
 hit**, loading more as you near the end. Past ten pages the dots give way to a counter, *Page 3 of
-40*. Under an open group, **Queue all** and **Dismiss all** repeat at its end in both views, so a
-long group needs no scrolling back to its header. The list view pages as described under [How much is fetched](#how-much-is-fetched). **Show
+40*. It **stops at the last hit** rather than starting over: the forward arrow is greyed out on
+the last page, the back arrow on the first. Under an open group, **Queue all** and **Dismiss all**
+repeat at its end in both views, with or without pages, so a long group needs no scrolling back to
+its header. The list view pages as described under [How much is fetched](#how-much-is-fetched). **Show
 cover images** switched off applies here too.
 
 With **Cards** selected, two more options appear:
 
-- **Autoplay** — off by default. The slider turns a page every six seconds, wrapping to the first,
-  with a pause button. It holds while the pointer or keyboard focus is in the slider, while the
+- **Autoplay** — off by default. The slider turns a page every six seconds and stops on the last
+  one, with a pause button. It holds while the pointer or keyboard focus is in the slider, while the
   details panel is open and while the tab is hidden, and never runs when your system asks for
   reduced motion.
 - **Card aspect ratio** — the shape of each card's picture: **1:1**, **2:3**, **3:2**, **16:9**,

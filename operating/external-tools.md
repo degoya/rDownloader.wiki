@@ -141,8 +141,9 @@ shows the one in use.
 **macOS has no managed versions.** Every tool there resolves through the vendor folders or `PATH`.
 
 FFmpeg comes from **BtbN's builds** — a third party, because the FFmpeg project publishes no
-binaries itself; FFmpeg's own download page points to them. They are pinned by hash to an
-immutable dated release.
+binaries itself; FFmpeg's own download page points to them. They are pinned by hash to the
+last build of a month, which BtbN keeps for two years (its daily builds disappear after 14
+days), and a weekly check makes sure every download the manifest names still answers.
 
 ### What is not managed, and why
 

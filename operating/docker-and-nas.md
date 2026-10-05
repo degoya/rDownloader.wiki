@@ -99,6 +99,10 @@ id -u   # -> PUID
 id -g   # -> PGID
 ```
 
+Both have to be numeric ids greater than 0; anything else stops the container before an id is
+changed, with the reason in `docker logs`. `PUID=0` or `PGID=0` would run the service as root, so
+it starts only together with `RDOWNLOADER_ALLOW_ROOT=1`, when that is what you mean.
+
 The container adopts those ids before the service runs. `/downloads` is **not** re-owned
 recursively (on a NAS share that would take minutes on every start), so its ownership is yours to
 set.
@@ -172,7 +176,7 @@ The image sets these defaults:
 | `RDOWNLOADER_BUNDLED_PLUGINS` | `/usr/local/lib/rdownloader/plugins` |
 | `RDOWNLOADER_LISTEN` | `0.0.0.0:8710` |
 
-Plus `PUID`, `PGID`, `TZ` and `RUST_LOG`.
+Plus `PUID`, `PGID`, `TZ`, `RUST_LOG` and `RDOWNLOADER_ALLOW_ROOT`.
 
 ## Synology and other NAS devices
 

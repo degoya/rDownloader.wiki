@@ -41,6 +41,8 @@ password stored encrypted. The password appears in no link, API answer or log li
 **Test** action, is stored encrypted and is **never returned by any API**.
 
 SFTP authenticates with a password, a private key (with an optional passphrase), or an SSH agent.
+An SFTP login always names its user; one without a user name is refused (`sftp.no_username`)
+rather than tried as `root`.
 
 ### Credentials pasted into a link
 

@@ -135,6 +135,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Symptom | Cause and fix |
 | --- | --- |
 | Permission errors on every write | `PUID`/`PGID` do not match the folder owner on the host. |
+| The container exits with `PUID=… is not a numeric id` or `would run the service as root` | Set `PUID`/`PGID` to the numbers `id -u`/`id -g` print. Root runs only with `RDOWNLOADER_ALLOW_ROOT=1`. See [Docker and NAS](docker-and-nas#puid-pgid-and-file-ownership). |
 | A storage root is badged **NOT PERSISTENT** | The path is not mounted. Add a volume before downloading anything you want to keep. |
 | Sonarr, Radarr or the browser get `403` by a name with a dot | A name without a dot (`rdownloader`, `nas`) and names under `.local`, `.home.arpa` and `.internal` are always accepted; a name such as `nas.lan` or `rdownloader.example.org` is not. Add it under **Settings → Security → Reverse proxy → Allowed host names**. |
 | The login is switched off, yet every request asks for it | Behind a port mapping no request comes from the container's own loopback address, so the login always applies in Docker. |

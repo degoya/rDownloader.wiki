@@ -2,7 +2,9 @@
 
 rDownloader binds to loopback by default and provides **no TLS of its own**. Remote access means
 putting a proxy in front and telling rDownloader about it; otherwise four things go wrong in ways
-that do not look like a configuration problem.
+that do not look like a configuration problem. Bound beyond loopback, the service belongs behind a
+proxy for one more reason: it sets no limit on how long a client may take to send its request
+headers, and the proxy does.
 
 ## What goes wrong when it is not configured
 
@@ -24,6 +26,8 @@ All under **Settings → Security → Reverse proxy**; in the settings document 
 **`trusted_proxies`** — the address ranges whose `X-Forwarded-For` is believed, as CIDR or bare
 addresses: `127.0.0.1`, `10.0.0.0/8`, `fd00::/8`. Anything not in this list has its forwarded
 headers ignored entirely and is treated as the client itself. **Empty is the safe default.**
+Several `X-Forwarded-For` or `Forwarded` lines in one request are read as one list, so a proxy that
+appends a line of its own is believed rather than the client.
 
 **`cookie_security`** — `auto` follows the scheme of the external URL and is right for almost
 every deployment. `always` is for a proxy that terminates TLS but is described by an `http` URL;

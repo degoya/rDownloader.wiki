@@ -135,7 +135,8 @@ package in it still needs your plugin key, approved by the person installing it.
 
 The SDK's reusable CI workflow,
 [`sdk/ci/plugin.yml`](https://github.com/degoya/rDownloader/blob/main/sdk/ci/plugin.yml), builds,
-checks the imports, packages, signs and runs conformance on every push.
+checks the imports, packages and runs conformance on every push and pull request; it signs only
+on a push to the default branch or a tag, so a pull request never sees the key.
 
 ## Read next
 

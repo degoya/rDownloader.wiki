@@ -173,7 +173,11 @@ Behaviour:
 - Afterwards the address limits are forgotten and the waiting downloads are queued again.
 
 **Off by default.** The checks that confirm the new address are the one part of this feature that
-contacts an outside service; which addresses are asked is configurable.
+contacts an outside service; which addresses are asked is configurable. Each check address keeps
+to the rule for an address you entered — your own network is fine, a link-local address and
+rDownloader's own ports are not — on every redirect too, and only the first 1 KiB of its answer is
+read. Switching reconnect on, the script and the check addresses need the administration area
+(`api:admin`).
 
 ## Related pages
 

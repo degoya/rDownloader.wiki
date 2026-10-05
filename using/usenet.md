@@ -34,7 +34,7 @@ well as to web and FTP downloads, including to this test.
 
 Every server row shows what that server delivered **today** (since midnight UTC), over the **last 30
 days** and in **total** — the same figures the [Statistics](statistics#traffic-per-usenet-server)
-page lists for all servers.
+tab lists for all servers.
 
 A **block account** or a plan with a volume gets a **quota**: **Set quota** on its row takes
 
@@ -203,6 +203,11 @@ Anything else — a server that is temporarily offline, a body that does not dec
 that breaks mid-article — is retried on a fresh connection, three times, with a growing pause. If
 no server delivers, the file goes back into the queue as a retryable failure with its partial data
 intact, rather than being called complete while full of zeros.
+
+What a server sends is checked against the NZB: an article whose yEnc header announces a file size
+outside what the NZB counts for that file is refused (`usenet.declared_size_implausible`), and the holes of
+articles every server refused are filled only while the disk keeps its free-space reserve —
+otherwise the file waits and is tried again (`usenet.gap_fill_no_space`).
 
 ## PAR2 and post-processing
 

@@ -1,19 +1,20 @@
 # Statistics
 
-The **Statistics** view answers what the service has actually moved: how many transfers finished,
+The **Statistics** tab answers what the service has actually moved: how many transfers finished,
 how many failed, how much data went through, and how that is distributed over kinds and
 providers.
 
 Everything on it is read from stored figures, so the page says the same after a restart as
 before one — unlike the counters in the Downloads toolbar, which are about this moment.
 
-Open it from the sidebar or with <kbd>7</kbd>.
+It is the first tab of **Statistics & history**, which you open from the sidebar or with
+<kbd>7</kbd>; the second tab is the [download history](download-history).
 
 ![Statistics: the six figures for the last 24 hours, the data transferred per hour, and the tables by kind and by provider](images/screenshots/18-statistics.png)
 
 ## The range
 
-Four ranges, chosen in the header: **24 hours**, **7 days**, **30 days** and **1 year**. Every
+Four ranges, chosen beside the heading: **24 hours**, **7 days**, **30 days** and **1 year**. Every
 figure on the page follows the one you pick, except the all-time tile.
 
 ## The six figures

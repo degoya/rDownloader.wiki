@@ -33,7 +33,7 @@ Package and file names are timestamped.
 
 ## Scheduling
 
-![Two watched channels and the schedule form: channel, weekdays, start time, length, time zone and how early to start watching](images/screenshots/13-streams-channels.png)
+![The schedule form and the list of schedules: channel, weekdays, start time, length, time zone and how early to start watching](images/screenshots/13-streams-channels.png)
 
 A channel can carry **recurring weekly windows** or a **one-off event time**, each with a
 configurable **pre-roll** and **post-roll** for broadcasts that start early or overrun.
