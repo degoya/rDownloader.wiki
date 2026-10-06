@@ -106,7 +106,8 @@ alongside it, and an optional authenticator code (TOTP) is independent of both.
 
 **Can it run behind a reverse proxy, or under a sub-path?**
 Yes, including the API, the event stream and the MCP endpoint. Tell it about the proxy under
-**Settings → Security → Reverse proxy**. See [Reverse proxy](reverse-proxy).
+**Settings → Security → Reachability & reverse proxy**. See
+[Reverse proxy](reverse-proxy).
 
 **Can I change the administrator password?** Yes, under **Settings → Security → Sign-in →
 Administrator password**, with the current one. The change ends every other session; API tokens keep
@@ -150,7 +151,7 @@ answers the other question — who asked it to. See
 [Diagnostics and maintenance](diagnostics-and-maintenance).
 
 **How do I give somebody enough to help me, without giving them a credential?**
-Create a diagnostic bundle at the foot of the *Logs* page. You see an inventory of what it would
+Create a diagnostic bundle on the *Diagnostic bundle* tab of the *Logs* page. You see an inventory of what it would
 hold before it is written, can untick anything the recipient should not get, and nothing is
 uploaded anywhere — the file is written on your own machine. It never contains download file names
 or contents, credential-bearing URLs, or secrets of any kind.

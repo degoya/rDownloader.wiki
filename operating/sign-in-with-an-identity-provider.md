@@ -11,8 +11,8 @@ you link; every other account at the provider is refused. The password stays as 
 ## What you need
 
 - **An external URL.** The provider sends your browser back to one fixed address, and rDownloader
-  builds it from the external URL under **Settings → Security → Reverse proxy** — never from what
-  a request says. Without an external URL the provider cannot be switched on. See
+  builds it from the external URL under **Settings → Security → Reachability & reverse proxy** —
+  never from what a request says. Without an external URL the provider cannot be switched on. See
   [Reverse proxy](reverse-proxy).
 - **A provider reachable over `https`** (plain `http` only on the same machine), offering the
   authorization code flow with **PKCE (S256)** and signing its ID tokens with **RS256, PS256, ES256
@@ -110,7 +110,8 @@ reachable — is refused now, with the reason, and not at your first sign-in.
 Saving is not enough: the provider has to show once which account is yours. Type the password and
 press **Link an account**. Your browser goes to the provider; sign in there with the account that
 should be the administrator, and you come back to the card with *Account linked*. From then on the
-sign-in screen offers **Sign in with <name>**.
+sign-in screen offers **Sign in with <name>**. If the session that started the link is
+signed out, revoked or ended by a password change before the provider answers, nothing is linked.
 
 rDownloader remembers the account by the provider's issuer, the client ID and the account's
 permanent identifier there — never by its email address or name, which can change and which two
@@ -152,8 +153,8 @@ While it is off:
 
 - Signing in works through the provider and with a **passkey**.
 - The password still confirms changes in the settings.
-- Removing the provider, changing its issuer or client ID, and unlinking are refused, because each
-  would leave you without the provider.
+- Removing the provider, changing its issuer, client ID or group condition, and unlinking are
+  refused, because each would leave you without the provider.
 
 ## The way back
 
@@ -192,7 +193,7 @@ log records it as *Password sign-in switched*.
 
 | The message says | What to check |
 | --- | --- |
-| *needs the external URL* | Set the external URL under **Security → Reverse proxy**. |
+| *needs the external URL* | Set the external URL under **Security → Reachability & reverse proxy**. |
 | *speaks for another issuer* | The issuer field: copy it from the provider's discovery document, trailing slash and all. |
 | *does not offer PKCE with S256* | Switch PKCE (S256) on for the client at the provider. |
 | *signs with no algorithm rDownloader accepts* | Give the client a signing key (Authentik: *Signing Key*); HS256 is never accepted. |

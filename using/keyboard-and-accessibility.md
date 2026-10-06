@@ -51,7 +51,7 @@ same question first, then every package whose files have all finished leaves the
 their destination folder.
 
 <kbd>f</kbd> puts the keyboard in the search of the page you are on: the LinkGrabber's indexer
-search, or the name search on Downloads. While no indexer is enabled under **Settings › Usenet ›
+search, or the name search on Downloads. While no indexer is enabled under **Settings → Usenet →
 Indexers** the indexer field is disabled, and the key lands on the hint's link to those settings
 instead; on any other page it does nothing. <kbd>Ctrl</kbd>+<kbd>F</kbd> stays your browser's find, and
 <kbd>Shift</kbd>+<kbd>F</kbd> does nothing. See [Usenet and NZB](usenet#searching-indexers-from-the-linkgrabber).
@@ -132,7 +132,7 @@ Error messages from the service are shown in your language too.
 
 ## Byte display
 
-Under **Settings → Interface**, two independent choices:
+Under **Settings → Interface → Display**, two independent choices:
 
 - **Ladder** — binary (KiB/MiB/GiB) or decimal (KB/MB/GB). Binary is the default.
 - **Magnitude** — `Scale automatically`, or a pinned step (byte, kilo, mega, giga, tera, peta).
@@ -146,8 +146,8 @@ reads `<0.001`.
 While something is running, the tab reads `1.5 MiB/s · 3 active · rDownloader`, falling back to
 the application name at rest. A rate that cannot be measured is left out.
 
-It is one switch under **Settings → Interface**, on by default — turn it off if a title that keeps
-changing is a distraction.
+It is one switch under **Settings → Interface → Display**, on by default — turn it off if a title
+that keeps changing is a distraction.
 
 ## What a green audit does not prove
 

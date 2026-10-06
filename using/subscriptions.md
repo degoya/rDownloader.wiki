@@ -285,7 +285,7 @@ address. The smallest rights are enough:
 A private file is handed to the LinkGrabber at the short-lived address GitHub redirects to, which
 needs no token. A self-hosted GitLab that serves the file itself needs an
 [authentication profile](security-and-privacy#authentication-profiles) of type
-*Bearer* with the same token for its host (**Settings › Network › Authentication**), so the
+*Bearer* with the same token for its host (**Settings → Accounts → Site logins**), so the
 download carries it too.
 
 ### Rate limits

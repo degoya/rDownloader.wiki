@@ -1,11 +1,12 @@
 # Bandwidth and power
 
-Beyond the single speed limit in the Downloads toolbar, rDownloader has scoped bandwidth limits,
+Beyond the single speed limit in the Downloads toolbar and on the transfer rail, rDownloader has scoped bandwidth limits,
 traffic budgets, a weekly schedule, quiet hours, and actions that run when the queue drains.
 
 It sits on two settings pages:
 
-- **Settings → Bandwidth** — profiles, scoped limits, traffic budgets and the weekly schedule.
+- **Settings → Bandwidth** — three tabs: *Status & limits* (what applies now, and the download
+  and upload limits set by hand), *Profiles* (scoped limits and traffic budgets) and *Schedule*.
 - **Settings → Unattended operation** — quiet hours, what happens once the queue is empty, and
   pausing on battery or a metered connection.
 
@@ -33,7 +34,8 @@ On top of the global rate, limits can be set **per protocol, host, provider acco
 A transfer is subject to every limit that applies to it, so **the strictest applicable limit
 wins**. The status names which limit it was.
 
-The speed limit you set by hand in the Downloads toolbar is a limit of its own: it survives every
+The speed limit you set by hand in the Downloads toolbar, or on *Status & limits*, is a limit of
+its own: it survives every
 profile switch, and whichever of the two is stricter takes effect.
 
 ### A limit for one package
@@ -58,8 +60,8 @@ that holds a torrent, and the torrent capabilities report `per_torrent_limits: f
 Uploads have a limit of their own; they never count against a download limit. Two values set it:
 
 - the active profile's **Upload limit**,
-- the **Upload limit** set by hand under **Settings → General**, which survives every profile
-  switch.
+- the **Upload limit** set by hand under **Settings → Bandwidth → Status & limits**, which
+  survives every profile switch.
 
 The stricter of the two wins; both are unlimited by default. The limit applies to every upload:
 torrent seeding, [object storage](object-storage#uploading-finished-packages) uploads, the

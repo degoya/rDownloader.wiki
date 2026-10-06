@@ -92,6 +92,13 @@ again**. Should rDownloader not answer for six minutes, the dialog stops waiting
 do: end rDownloader if it still runs, and start it. The card under **Settings → System → Updates**
 shows the last update's outcome afterwards.
 
+**Every other open page says so too.** A browser tab that was open across the update — or one that
+stood open while a package manager or a new container image updated rDownloader — notices that the
+service now runs another version, when you open it and when it reconnects after the restart, and
+shows *New version available — reload* with a **Reload** button. It never reloads by itself, so
+nothing you are typing is lost. An ordinary reload is enough: the page is never taken from the
+browser's cache, only its unchanging files are.
+
 Before it starts, the update needs the program folder to be writable and about twice the
 download's size free there; otherwise it says so and changes nothing.
 

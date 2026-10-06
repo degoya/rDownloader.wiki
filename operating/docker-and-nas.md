@@ -200,8 +200,8 @@ rDownloader about it — the trusted range in Docker is the container network, n
 address, `localhost`, the host of the external URL and names that exist only on the local network
 always work — `http://nas:8710`, `http://syno-xyz.local:8710`, or `http://rdownloader:8710` from
 another container. A name under a real or router domain — `http://nas.lan:8710`,
-`http://downloads.example.org` — is refused until you add it under **Settings → Security → Reverse
-proxy → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names).
+`http://downloads.example.org` — is refused until you add it under **Settings → Security →
+Reachability & reverse proxy → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names).
 
 **A switched-off login does not apply in a container.** It trusts only loopback, and behind
 Docker's port mapping every request arrives from the bridge network, so the password stays

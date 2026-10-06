@@ -39,8 +39,8 @@ state of the package — handy when it failed because your own Usenet servers no
 articles. The provider fetches the NZB itself and the finished files come back into the
 LinkGrabber as links, like every [remote job](remote-jobs). The package stays and shows a
 *Handed to …* badge that opens **Remote jobs**; it goes as soon as you forget or discard the job.
-Without such an account the entry is not shown; **Show the hand-over in the Downloads** on the
-**Collector** tab of the settings switches it off.
+Without such an account the entry is not shown; **Show the hand-over in the Downloads** under
+**Settings → Interface → Display** switches it off.
 
 Where a [metadata enricher](overview#metadata-enrichers) found out more about a
 package — title, series, season, episode, year, rating, genre, runtime — it shows as chips under
@@ -84,6 +84,10 @@ A Usenet recovery volume held back until a repair needs it reads **Postponed** r
   the button, or <kbd>p</kbd>, resumes now and ends the pause.
 - **Limit** — the global speed limit in MiB/s. Empty means unlimited. It applies live; no
   restart, no re-queue.
+- **max** — on the transfer rail beside *N running*: how many downloads run at once (1–32), the
+  same value as *Simultaneous downloads* in the settings. A higher number starts more on the scheduler's
+  next pass, within half a second; a lower one starts nothing new until fewer run, and stops
+  none of the running ones.
 - **Live** — the current combined rate of everything running.
 - **Search** — narrows the list to the files whose name, or whose package's name, contains what
   you type; capitals do not matter. A package that matches keeps all its files. <kbd>f</kbd> puts
@@ -131,11 +135,11 @@ The order survives a restart. Two moves are refused with a reason:
 
 | Setting | Default | Where |
 | --- | --- | --- |
-| Parallel files | 3 | Settings → General |
+| Simultaneous downloads | 3 | Settings → General, or *max* on the transfer rail |
 | Chunks per file | 4 | Settings → General |
 | Connections per host | 6 | Settings → General |
-| NNTP connections per file | 0 = as many as the servers allow | Settings → General |
-| Usenet files at once | 0 = automatic (2–8); all of them take one *Parallel files* slot | Settings → General |
+| NNTP connections per file | 0 = as many as the servers allow | Settings → Usenet |
+| Usenet files at once | 0 = automatic (2–8); all of them take one *Simultaneous downloads* slot | Settings → Usenet |
 | Parallel media jobs | 2 (1–8) | Settings → Media |
 | Parallel gallery jobs | 2 (1–8) | Settings → Media |
 | Parallel recordings | 2 (1–8) | Settings → Media |
@@ -186,7 +190,7 @@ The recognition is conservative:
   it, so none of them are ever grouped as mirrors.
 
 A waiting mirror can be promoted by hand. The whole feature can be switched off under
-**Settings → General**, where it is called *Recognise mirrors*.
+**Settings → LinkGrabber**, where it is called *Recognise mirrors*.
 
 ### When the running mirror gives up
 

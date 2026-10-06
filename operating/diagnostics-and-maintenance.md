@@ -7,20 +7,23 @@ Where to look when you want to know what the service thinks its own state is: th
 
 ![Settings → System on its Status tab, beside Updates and Retention: the state of HTTP, the capture agent and Usenet, the setup checklist, and the key runtime facts](images/screenshots/49-settings-system.png)
 
-**Settings → System** — *System overview*, the last page in the **Administration** group — is the
+**Settings → System** — *System & maintenance*, in the **Administration** group — is the
 status page. The **global settings reset** sits in its header; below it are three tabs:
 
 - **Status** — the **status cards** (HTTP and hosters, capture-agent pairing, Usenet), **the
   readiness checklist** (see below) and the **facts**: version, the web UI address and the
   configured port, the capture agent's `127.0.0.1:9666`, the hotfolder interval, the NZB intake.
 - **Updates** — the update check; see [Updates](updates).
-- **Retention** — **log retention**, a way straight into the log viewer, and **Clear** for the
-  service log; **audit retention**, the OpenTelemetry export switch beside it, and **Clear** for
-  the audit log; **statistics retention**, and **Clear** for the transfer statistics.
+- **Logs & retention** — **log retention**, a way straight into the log viewer, and **Clear** for
+  the service log; **audit retention**, the OpenTelemetry export switch beside it, and **Clear**
+  for the audit log; the **download history** retention; **statistics retention**, and **Clear**
+  for the transfer statistics; and **Import history** — whether imported NZB entries and stored
+  `.torrent` files are kept once their download is done.
 
-The **Updates** and **Retention** tabs carry the save bar for their fields.
+The **Updates** and **Logs & retention** tabs carry the save bar for their fields.
 
-Pairing a capture agent, and the list of paired agents, are under **Settings → Desktop client**.
+Pairing a capture agent or the browser extension, and the list of paired clients, are under
+**Settings → Clients & API** (tabs *Desktop* and *Browser*).
 
 ### The readiness card
 
@@ -125,8 +128,9 @@ the **audit log** is who asked it to.
 
 ![The Logs view: a filter card for minimum level, component, code, correlation id and a search in messages, with Apply and Clear filters, above the service's recent records, each row opening its fields behind the chevron](images/screenshots/19-logs.png)
 
-*Logs* in the sidebar. Every event the service lets through its log filter is also written to the
-database and shown here. The filter card sits above the list: minimum level, component prefix,
+*Logs* in the sidebar, its first tab, *Log*; the second tab is the [diagnostic
+bundle](#the-diagnostic-bundle). Every event the service lets through its log filter is also
+written to the database and shown here. The filter card sits above the list: minimum level, component prefix,
 exact code, exact correlation id, and a case-insensitive search in messages; **Apply** sets them,
 **Clear filters** empties them. Each row shows time,
 level, component, code, correlation id and message; a record with further fields opens them behind
@@ -140,7 +144,7 @@ names — is replaced whole. See [Redaction](security-and-privacy#redaction).
 **Logging never blocks a download.** When the store falls behind, records are dropped and counted;
 the viewer shows the drop count above the list.
 
-Retention is two settings under **Settings → System → Retention**, applied within a minute, without
+Retention is two settings under **Settings → System → Logs & retention**, applied within a minute, without
 a restart. To start from an empty log instead — before a test run, say — see [Clearing logs, audit
 records and statistics](#clearing-logs-audit-records-and-statistics).
 
@@ -186,11 +190,12 @@ from the audit log into the log viewer's correlation filter and you read one pie
 end.
 
 Traces can additionally be exported over OpenTelemetry — **off by default**, switched on under
-**Settings → System → Retention** with an endpoint and a timeout.
+**Settings → System → Logs & retention** with an endpoint and a timeout.
 
 ## The diagnostic bundle
 
-At the foot of the *Logs* page. An archive for a support request, written **on this machine only**
+The *Diagnostic bundle* tab of the *Logs* page, `/logs?tab=bundle` — one click, no scrolling
+through the log. An archive for a support request, written **on this machine only**
 — there is no upload — under `<data directory>/diagnostics/rdownloader-diagnostics-<UTC>.zip`.
 
 It is created in two steps:
@@ -294,7 +299,7 @@ Linux and Windows packages carry the helper tools' license texts under `vendor/l
 ## Clearing logs, audit records and statistics
 
 Retention governs how old records age out; it does not give you a fresh start. For that, **Settings
-→ System → Retention** has a **Clear** button in each of the three cards — the service log, the
+→ System → Logs & retention** has a **Clear** button in each of the three cards — the service log, the
 audit log and the transfer statistics — each with the number of records currently stored beside it.
 
 - **Each store is cleared on its own**; there is no "reset everything".

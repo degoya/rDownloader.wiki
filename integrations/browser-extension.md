@@ -24,7 +24,7 @@ mode on (*Load unpacked*). In Firefox, the manifest in `about:debugging#/runtime
 build **temporarily** — it is gone after a restart, because release Firefox keeps only add-ons
 Mozilla signed.
 
-Pairing uses a **capture token** from **Settings → Desktop client** — the same kind the desktop
+Pairing uses a **capture token** from **Settings → Clients & API → Browser** — the same kind the desktop
 agent uses; the pairing card offers the raw token. Enter it in the
 extension's options page along with the server address, press **Test connection**, then **Save**.
 

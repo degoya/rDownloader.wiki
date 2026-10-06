@@ -21,12 +21,12 @@ identities for scripts and assistants are handled by
 [API tokens](accounts-sessions-and-permissions), not by extra logins.
 
 On a machine you alone use, the login can be switched off later with **Disable admin login** under
-**Settings → General**. This applies to **this computer only**: a request from this machine's
+**Settings → Security → Sign-in**. This applies to **this computer only**: a request from this machine's
 loopback address that no proxy forwarded gets in without the password; every other request —
 another computer in your network, a reverse proxy, a Docker port mapping — still has to sign in.
 In a container the login is therefore always required.
 
-Change the password later under **Settings → General**. A second factor and passkeys are added
+Change the password later under **Settings → Security → Sign-in**. A second factor and passkeys are added
 under **Settings → Security → Sign-in**; see
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
@@ -58,7 +58,8 @@ reported in: *Browser extension connected*, or *No browser extension has reporte
 Without the extension, a username and password or an API key remain.
 
 You can always add links by hand instead, and you can pair a client later under
-**Settings → Desktop client**.
+**Settings → Clients & API** — the *Desktop* tab for the capture agent, *Browser* for the
+extension.
 
 See [Desktop capture agent](capture-agent) and
 [Browser extension](browser-extension).

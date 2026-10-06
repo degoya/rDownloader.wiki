@@ -147,7 +147,7 @@ No custom headers are needed: the live updates are Server-Sent Events, not WebSo
 within DSM's default timeouts. Afterwards assign the
 certificate to the new entry under *Control Panel → Security → Certificate → Settings*.
 
-**Tell rDownloader about it.** Under **Settings → Security → Reverse proxy**:
+**Tell rDownloader about it.** Under **Settings → Security → Reachability & reverse proxy**:
 
 - **External URL** — `https://rd.example.com`. This makes the session cookie `Secure`, and it is
   what passkeys are bound to.
@@ -193,7 +193,7 @@ it goes there too if you use it. See [External tools](external-tools).
 
 The desktop capture agent does not run on the NAS; the
 [browser extension](browser-extension) is its companion there. Press **Pair** under
-**Settings → Desktop client**, and enter the token and the NAS's address in the extension's options
+**Settings → Clients & API → Browser**, and enter the token and the NAS's address in the extension's options
 — `http://192.168.1.20:8710` at home, or `https://rd.example.com` through the reverse proxy — then
 **Test connection** and **Save**. The browser asks once for permission to reach that address.
 
@@ -209,7 +209,7 @@ at pairing time for the same reason.
 | Saving the download folder in the setup assistant fails with a permission error | The path is the DSM path (`/volume1/downloads`), which does not exist inside the container, so creating it fails. Enter the path inside the container: `/downloads` or a folder below it. |
 | Downloads fail with permission errors | `PUID`/`PGID` are not a user with read/write on the folder. Check `id <user>`, and in *Control Panel → Shared Folder → (folder) → Edit → Permissions* give that user **Read/Write** — DSM's shared-folder permissions take precedence over the folder's owner. |
 | The project does not start: port 8710 is already allocated | Another container or package uses it. Change the left-hand side only (`"8711:8710"`) and open that port. |
-| `403` with `request.host_not_allowed` | You opened the service by a name that is neither an IP address nor the external URL's host. Add it under **Settings → Security → Reverse proxy → Allowed host names**. |
+| `403` with `request.host_not_allowed` | You opened the service by a name that is neither an IP address nor the external URL's host. Add it under **Settings → Security → Reachability & reverse proxy → Allowed host names**. |
 | Every device shows the same address in the session list | **Trusted proxies** does not cover the container network. |
 | The container stays unhealthy | *Container Manager → Container → rdownloader → Log*. Within the first 90 seconds that is the start; later, the log names the reason. |
 | A storage root is badged **NOT PERSISTENT** | It is a DSM path or an unmounted one. Add a volume and use the path inside the container. |

@@ -14,8 +14,8 @@ remote service.
 
 ![Settings → Desktop client: pairing a native capture agent by name, with May pause the queue and Expires set to Never, and no agent paired yet](images/screenshots/25-settings-desktop.png)
 
-The agent needs a **capture token**, issued in the web interface under **Settings → Desktop
-client** (or during the [setup wizard](first-run)). It is shown exactly once.
+The agent needs a **capture token**, issued in the web interface under **Settings → Clients & API →
+Desktop** (or during the [setup wizard](first-run)). It is shown exactly once.
 **Expires** sets how long it lasts — *Never*, the default, or 7, 30, 90 or 365 days; an expired
 token is refused and stays listed until you revoke it.
 

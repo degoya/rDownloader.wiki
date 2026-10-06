@@ -34,9 +34,10 @@ up. (For [media downloads](media-downloads), cookie profiles are managed inside 
 
 | Setting | Default |
 | --- | --- |
-| Path to `gallery-dl` | Empty = the vendor folder, then `PATH`; the folder itself is set under **Settings → Tools** |
 | Host list | 12 presets, editable |
 | Parallel gallery jobs | 2 (1–8) |
+
+The path to `gallery-dl` is under **Settings → Tools → Custom paths**; empty means the vendor folder, then `PATH`.
 
 ## Galleries on a schedule
 

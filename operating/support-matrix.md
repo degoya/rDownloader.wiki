@@ -14,6 +14,8 @@ The **Tested** column uses these words:
   installer, its package or its updater.
 - **Not tested yet** — built or expected to work, but never run by the project. It may work; if
   it does not, a report is welcome.
+- **Not supported** — rDownloader works with it, but the project does not test the real thing and
+  makes no promise for it. A report is still welcome.
 
 ## Server
 
@@ -64,7 +66,7 @@ hand before each release. See [Browser extension](browser-extension).
 | `streamlink` | 5.5.0 | As for `yt-dlp` |
 | `unrar` (and `rar`) | 6.12, for security | Every change: the version rule, on every system; an unpack refusing a too-old tool, with a stand-in tool on Linux. The real tool: not tested yet |
 | `7z` (7-Zip) | 25.00, for security; p7zip is below it | As for `unrar` |
-| `rclone` | None | Not tested yet against a real `rclone` |
+| `rclone` | None | Not supported: rDownloader runs the `rclone` you install with four plain commands (copy, move, delete, list), tested on every change against a stand-in on Linux; a real `rclone` is never run by the project |
 | PAR2 repair | Built in | Every change, on every system but macOS |
 | ClamAV (`clamd`) | None; tested against 1.5.4 | Every change: the scan against a stand-in clamd, on every system but macOS; against the real `clamav/clamav:1.5.4` image with the EICAR test file in CI. A clamd on a local socket: not tested automatically |
 
@@ -89,8 +91,8 @@ Endpoint by endpoint: [Automation tool compatibility](automation-tool-compatibil
 | Homebrew `degoya/rdownloader` | macOS Apple Silicon and Intel, Linux x86-64 and ARM64 | Every change, on macOS: install, `brew test`, `brew services` up to a running service. After each release, on macOS Apple Silicon and Intel and on Linux x86-64 and ARM64: the published formula installed, started, upgraded from an older release with the database kept, and uninstalled with the data kept |
 | Scoop `degoya/scoop-rdownloader` | Windows x86-64 | Every change: install, launcher, a running service, the persist folder, start at login. After each release: the published bucket, the same steps and the upgrade, as for Homebrew |
 | Container registry `ghcr.io` | `linux/amd64`, `linux/arm64` | See [Server](#server) |
-| Windows installer `rdownloader-windows-x86_64.msi` (GitHub release) | Windows x86-64, per user | Every change to it, on Windows Server 2025: a silent install, the Start menu entries, the service started up to a running service, an upgrade with the start at login switched on, and an uninstall that keeps the data folder. The installer's dialogs and a click on a Start menu entry: by hand before each release |
-| deb and rpm packages (GitHub release) | Linux x86-64 and ARM64, glibc 2.39 | Every change to them, on x86-64 and on ARM64: the deb on Ubuntu 24.04 through its systemd user unit, the rpm on Fedora 44, each up to a running service, installed again over itself, and removed keeping the data |
+| Windows installer `rdownloader-windows-x86_64.msi`, and `-de.msi`, `-es.msi`, `-fr.msi` in German, Spanish and French (GitHub release) | Windows x86-64, per user | Every change to it, on Windows Server 2025: a silent install, the Start menu entries, the service started up to a running service, an upgrade with the start at login switched on, and an uninstall that keeps the data folder; the German installer installed silently with its German Start menu entry and removed. The installer's dialogs and a click on a Start menu entry: by hand before each release |
+| deb and rpm packages (GitHub release) | Linux x86-64 and ARM64, glibc 2.39 | Every change to them, on x86-64 and on ARM64: the deb on Ubuntu 24.04 through its systemd user unit, the rpm on Fedora 44, each up to a running service, installed again over itself, and removed keeping the data; the menu entry installed and removed with the package. A click on the menu entry: by hand before each release |
 | apt and dnf repository `degoya.github.io/rdownloader-packages` | Debian, Ubuntu, Fedora, openSUSE; x86-64 and ARM64 | Every change to it: a test repository built the same way, installed, upgraded and downgraded with apt on Ubuntu 24.04 and Debian, with dnf on Fedora and with zypper on openSUSE Tumbleweed, each on x86-64 and ARM64; a repository whose signed index was altered offers nothing. The published repository itself: not tested yet |
 | winget `degoya.rDownloader` | Windows x86-64 | Every change to it, on Windows Server 2025: the package validated and installed against a published release, started from `PATH` up to a running service with the database in the package folder, and uninstalled keeping it; on request, an upgrade from an older release keeping the database and data. Each stable release is submitted to the winget community repository, whose review publishes it |
 
@@ -106,7 +108,7 @@ that is tested. What the update does: [Updates](updates).
 | Installation | Installs an update itself | Tested |
 | --- | --- | --- |
 | Portable archive, Linux x86-64 and ARM64, Windows x86-64 | Yes, with **Install and restart**; the previous version comes back if the new one does not start | Every change to it, on Ubuntu 24.04 (x86-64 and ARM64) and Windows Server 2025: a real update to the next version, a new version that ends at once and one that answers as unhealthy — both taken back. An interruption at each step of the switch: every change |
-| Portable archive, macOS | Yes, the same way | Not tested yet |
+| Portable archive, macOS | Yes, the same way | Not tested yet, by decision: the macOS test machines cost ten times the others |
 | Windows installer | Yes; the first update after installing by hand cannot be taken back by itself, and the dialog says so | By hand before each release; the service's side every change |
 | deb and rpm packages | No — the dialog shows the `apt` or `dnf` command | Every change |
 | Homebrew, Scoop, winget, the container image | No — the dialog shows the package manager's or the container's command | Every change |

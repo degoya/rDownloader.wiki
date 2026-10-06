@@ -29,8 +29,8 @@ its names, sizes and subfolder structure, the shared folder's own name suggestin
 share protected by a password takes it as the part of the address after a `#` —
 `…/s/<token>#password` — and a wrong one says so instead of reporting an empty folder.
 
-**A protected share is not an account** but an *authentication profile* (under **Settings → Network
-→ Authentication**), scoped to that host and the share's path — never to a whole host — with the
+**A protected share is not an account** but an *authentication profile* (under **Settings → Accounts
+→ Site logins**), scoped to that host and the share's path — never to a whole host — with the
 password stored encrypted. The password appears in no link, API answer or log line.
 
 ## Credentials

@@ -14,7 +14,7 @@ It never opens the database directly, so the service has to be running.
 | `--timeout` | — | 30 seconds |
 | `--json` | — | table output otherwise |
 
-Issue a token under **Settings → API & MCP**. Read-only commands work with an `api:read` token;
+Issue a token under **Settings → Clients & API → API & MCP**. Read-only commands work with an `api:read` token;
 adding and removing need more. See
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 

@@ -114,7 +114,7 @@ when it was queued into a category.
 | Control | What it does |
 | --- | --- |
 | **Interface binding** | Binds all torrent sockets to one network interface (Linux and macOS) |
-| **Kill switch** | Pauses every torrent within ten seconds of that interface disappearing, and resumes them when it returns |
+| **Kill switch** | Pauses every torrent within ten seconds of that interface disappearing, and resumes exactly the torrents it paused when it returns |
 | **IP blocklist** | Loaded from an `http(s)` URL |
 | **Peer transports** | TCP, uTP, or both |
 | **Peer limit** | Per torrent |
@@ -140,6 +140,11 @@ right now:
 The refresh button reads it again. While the kill switch holds the torrents, **Downloads** shows a
 warning naming the interface that went, with a button to this card; it disappears on its own once
 the torrents run again.
+
+**The kill switch checks again on every pass while the interface is gone**: a torrent that still
+carries traffic is paused again, and one the engine refuses to pause is named in the log. A torrent
+you stopped yourself stays stopped when the interface returns, and a refused resume is tried
+again.
 
 **The SOCKS5 proxy covers peer connections only** — tracker and metadata traffic is not routed
 through it, and the setting says so.

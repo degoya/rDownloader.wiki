@@ -17,13 +17,15 @@ This page is the map: what each screen is, and which wiki page explains it.
   expands it again. On a settings page the **Settings** group is open with that page highlighted,
   and the bar at the top names the page — *Bandwidth*, *Tools*.
 - **Transfer rail** — a compact strip showing what is currently moving, visible from every view,
-  so you do not have to switch back to Downloads to see progress.
+  so you do not have to switch back to Downloads to see progress. Beside *N running* it sets how
+  many downloads may run at once (*max*, 1–32; *Apply* or <kbd>Enter</kbd>), and beside that the
+  global speed limit. Both take effect without a restart; on a narrow window the first folds away.
 - **Footer** — a gear named **Language and theme** holding those two preferences, and
   **Sign out**. A language still being translated is marked *(in progress)* and shows English
   wherever it has no text yet; [Translating rDownloader](translating) explains how to add one.
 - **Browser tab title** — while transfers are running the tab reads
   `1.5 MiB/s · 3 active · rDownloader`, and falls back to the application name at rest. Switch it
-  off under **Settings → Interface** if a changing title distracts you.
+  off under **Settings → Interface → Display** if a changing title distracts you.
 
 Dialogs appear for anything destructive or ambiguous: deletions, resets, replaying a captured
 request, and bulk actions name what they will affect and how many.
@@ -128,9 +130,10 @@ collapsed rail).
 rubrics, each card carrying that page's title and description. Every page has its own address —
 `/settings/bandwidth` opens Bandwidth directly; an unknown one lands on the overview.
 
-**A page with more than five cards is split into tabs by topic** — **Storage & rules**,
-**Plugins**, **Network**, **Security** and **System**; every other page is one scroll. The tab is
-part of the address (`/settings/plugins?tab=trust`), so reloading, **Back** and **Forward**, a
+**A page with more than five cards, or with two subjects, is split into tabs by topic** —
+**Storage & rules**, **Bandwidth**, **Accounts**, **Usenet**, **Plugins**, **Clients & API**,
+**Network**, **Security** and **System**; every other page is one scroll. The tab is part of the
+address (`/settings/plugins?tab=trust`), so reloading, **Back** and **Forward**, a
 bookmark and the settings search all land on it; an unknown tab opens the first one. The save bar
 appears only under the tabs whose fields it saves.
 
@@ -138,9 +141,11 @@ appears only under the tabs whose fields it saves.
 or another tab keeps it and asks nothing. Leaving the settings with a change still unsaved asks
 *Discard unsaved changes?*: **Discard** leaves and drops it, **Cancel** stays with it. Closing or
 reloading the browser tab brings up the browser's own question instead. The **Captcha & solver**
-form is dropped with its page, so leaving that page for another settings page asks too. Pages
-that save each entry on its own — accounts, Usenet servers, proxy profiles, watched folders,
-plugins — have no save bar and never ask.
+form and the proxy profile being typed on **Network** are dropped with their page, so leaving
+that page for another settings page asks too. Pages that save each entry on its own — accounts,
+Usenet servers, watched folders, plugins — have no save bar and never ask. Outside the settings,
+a subscription being typed and an open automation draft ask the same question before a leave
+drops them.
 
 **Nothing is saved over settings that did not load.** While the settings are still loading, or when
 loading failed — the service restarting with the page open, say — the fields bound to them,
@@ -152,76 +157,84 @@ usable, and the tab bar stays in reach.
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **General** | Parallel files, chunks per file, connections per host, NNTP connections per file, Usenet files at once, retries and the automatic retry of failed downloads, SHA-256, mirror recognition, auto-removal of finished packages, the UI port and the password protection | [The download queue](download-queue) |
-| **Interface** | Language, theme, byte display, tab-title status, browser notifications | this page |
-| **Desktop client** | Pairing the capture agent and the browser extension | [Desktop capture agent](capture-agent) |
+| **General** | *Queue & retries*: simultaneous downloads, chunks per file, connections per host, retries and the automatic retry of failed downloads, auto-removal of finished packages, SHA-256 | [The download queue](download-queue) |
+| **Interface** | Language, theme and browser notifications for this browser; byte display, tab-title status, indexer cover images and the NZB hand-over menus for every browser | this page |
 
 ### Downloads
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **Storage & rules** | Tabs *Storage roots*, *Categories*, *Rules* and *Collector*: storage roots, categories, routing rules and the collector's own options | [Storage, categories and rules](storage-categories-and-rules) |
 | **Hotfolders** | The watched folders and how often all of them are checked | [Watched folders](hotfolders) |
-| **Bandwidth** | Profiles, scoped limits, traffic budgets and the weekly schedule | [Bandwidth and power](bandwidth-and-power) |
-| **Unattended operation** | Quiet hours, what happens once the queue is empty, and pausing on battery or a metered connection | [Bandwidth and power](bandwidth-and-power) |
+| **LinkGrabber** | The blocklist of excluded domains, DLC and CCF containers, mirror recognition | [The LinkGrabber](linkgrabber) |
+| **Storage & rules** | Tabs *Storage roots*, *Categories* and *Rules*: storage roots with the global storage capacity (minimum free space, headroom, collision policy, automatic resume), categories and routing rules | [Storage, categories and rules](storage-categories-and-rules) |
 | **Post-processing** | Repair, unpack, cleanup, scripts and upload destinations | [Post-processing](post-processing) |
+| **Bandwidth** | Tabs *Status & limits* (the live state, the download and upload limits set by hand), *Profiles* (scoped limits, traffic budgets) and *Schedule* | [Bandwidth and power](bandwidth-and-power) |
+| **Unattended operation** | Quiet hours, what happens once the queue is empty, and pausing on battery or a metered connection | [Bandwidth and power](bandwidth-and-power) |
 
 ### Sources & protocols
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **Accounts** | Hoster, multihoster and cloud-drive logins | [Hosters and accounts](hosters-and-accounts) |
+| **Services** | Switch off what this installation should not do | [The download queue](download-queue) |
+| **Accounts** | Tabs *Accounts* (hoster, multihoster and cloud-drive logins) and *Site logins* (the sign-ins for protected sites) | [Hosters and accounts](hosters-and-accounts) |
 | **Captcha & solver** | Whether a captcha goes to a solver service or is asked of you, and how long it waits | [Hosters and accounts](hosters-and-accounts) |
 | **Site rules** | Which release pages are recognised and by which rule: importing the project's signed rule file, the rule editor, duplicating a rule | [The LinkGrabber](linkgrabber) |
-| **Usenet** | The NNTP server chain | [Usenet and NZB](usenet) |
+| **Usenet** | Tabs *Servers* (the NNTP server chain with its quotas, NNTP connections per file and Usenet files at once) and *Indexers* | [Usenet and NZB](usenet) |
 | **BitTorrent** | Listen port, sharing and seeding, interface binding and kill switch, blocklist, peer proxy | [BitTorrent](torrents) |
-| **Media** | yt-dlp, gallery-dl and streamlink — their paths, host lists, parallelism and output template | [Video and audio downloads](media-downloads) |
+| **Media** | yt-dlp, gallery-dl and streamlink — host lists, parallelism and output template | [Video and audio downloads](media-downloads) |
 | **FTP, SFTP, WebDAV & S3** | Stored logins, confirmed SSH host keys, transfer limits, object storage profiles | [FTP, SFTP and WebDAV](remote-transfers), [Object storage](object-storage) |
 
 ### Integrations
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **Services** | Switch off what this installation should not do | [The download queue](download-queue) |
 | **Plugins** | Tabs *Installed* (enable, disable, remove), *Add* (package upload, available services), *Updates*, *Repositories* and *Trust* (withdrawn packages, confirmed publishers) | [Installing and trust](installing-and-trust) |
-| **Tools** | The vendor folder every tool is looked up in, the version each one reports and whether it is supported, and the managed versions the service installs itself | [External tools](external-tools) |
+| **Tools** | The vendor folder every tool is looked up in, *Custom paths* to yt-dlp, ffmpeg, gallery-dl, streamlink, the RAR tool and rclone, the version each one reports and whether it is supported, and the managed versions the service installs itself | [External tools](external-tools) |
 | **Notifications** | Webhooks, e-mail, Apprise and notifier plugins, with rules and a delivery history | [Notifications](notifications) |
-| **API & MCP** | API tokens for REST, the CLI, SABnzbd- and qBittorrent-compatible clients and MCP | [MCP server](mcp-server) |
+| **Clients & API** | Tabs *Desktop* (pairing the capture agent), *Browser* (pairing the browser extension) and *API & MCP* (API tokens for REST, the CLI, SABnzbd- and qBittorrent-compatible clients and MCP) | [Desktop capture agent](capture-agent), [Browser extension](browser-extension), [MCP server](mcp-server) |
 
 ### Network & security
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **Network** | Tabs *Proxies & TLS* (proxy profiles and the global fallback, your own certificate authority), *Authentication* (authentication profiles) and *Reconnect* (the reconnect script) | [Security and privacy](security-and-privacy) |
-| **Security** | Tabs *Sign-in* (the administrator password, second factor, passkeys), *Sessions* (how long a sign-in lasts, live sessions) and *Reverse proxy* (the reverse proxy this service may believe) | [Accounts, sessions and permissions](accounts-sessions-and-permissions) |
+| **Network** | Tabs *Proxies & TLS* (proxy profiles and the global fallback, your own certificate authority) and *Reconnect* (the reconnect script) | [Security and privacy](security-and-privacy) |
+| **Security** | Tabs *Sign-in* (the administrator password, *Disable admin login*, second factor, passkeys), *Sessions* (how long a sign-in lasts, live sessions) and *Reachability & reverse proxy* (the UI port, the external address and the reverse proxy this service may believe) | [Accounts, sessions and permissions](accounts-sessions-and-permissions) |
 
 ### Administration
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
 | **Backup & restore** | Export and import of the server configuration | [Backup and restore](backup-and-restore) |
-| **System** | Tabs *Status* (service status, readiness, key facts, extension pairing), *Updates* (the application update check) and *Retention* (the retention of the statistics, the log and the audit log, and clearing each of the three) | [Diagnostics and maintenance](diagnostics-and-maintenance) |
+| **System** | *System & maintenance*, in tabs *Status* (service status, capture-agent pairing state, readiness, key facts), *Updates* (the application update check) and *Logs & retention* (the retention of the statistics, the log, the audit log and the download history, clearing each of them, and whether the import history is kept) | [Diagnostics and maintenance](diagnostics-and-maintenance) |
 | **About rDownloader** | Nothing to configure: the running build, the project's addresses, the author, and the licenses of everything the packages ship | [Diagnostics and maintenance](diagnostics-and-maintenance#about-rdownloader) |
 
 ## Interface preferences
 
 ![Settings → Interface: language, theme, data sizes, data size unit, state in the browser tab and browser notifications](images/screenshots/24-settings-interface.png)
 
-Under **Settings → Interface**, or from the footer:
+Under **Settings → Interface**. The card *This browser only* holds what this browser alone
+remembers — also reachable from the footer:
 
 - **Language** — English, German, French or Spanish. Auto-detected from the browser on first
   visit.
 - **Theme** — light, dark or system.
+- **Browser notifications** — permission for the notifications the interface itself raises when
+  links arrive, the queue finishes, or a download fails.
+
+The card *Display* is saved with the settings in the service and holds in every browser:
+
 - **Byte display** — two independent choices. The *ladder* is binary (KiB/MiB/GiB) or decimal
   (KB/MB/GB); the *magnitude* is either `Scale automatically` (each value on the step that fits
   it) or a fixed step — byte, kilo, mega, giga, tera or peta — so a column spanning several orders
   of magnitude can be read straight down. Anything below a thousandth of a fixed unit prints
   `<0.001`.
 - **Tab title status** — whether the browser tab carries the rate and active count.
-- **Browser notifications** — permission for the notifications the interface itself raises when
-  links arrive, the queue finishes, or a download fails.
+- **Show cover images** — whether the cover images of indexer hits are loaded.
+- **NZB hand-over** — whether the *Hand to provider* menu appears in the LinkGrabber and in the
+  Downloads.
 
-The **UI port** is under **Settings → General**, next to the password protection. It takes effect
+The **UI port** is under **Settings → Security → Reachability & reverse proxy**, beside the
+external address. It takes effect
 on the next start, and `--listen` and `RDOWNLOADER_LISTEN` always override it, so a wrong value
 cannot lock you out.
 
@@ -231,7 +244,9 @@ The web interface is a **Progressive Web App**: it carries a manifest, icons and
 display mode, so your browser can install it and it gets its own window and home-screen entry.
 
 **The API, the event stream and the compatibility adapters are never cached**, so an installed
-app never shows a stale queue.
+app never shows a stale queue. The interface itself is cached once per version: after an update
+the app offers *New version available — reload* instead of keeping the old one (see
+[Updates](updates)).
 
 ### Sharing a link to it
 

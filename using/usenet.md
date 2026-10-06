@@ -81,7 +81,7 @@ categories it offers — the cheapest request that proves address and key.
 ### Searching indexers from the LinkGrabber
 
 The [LinkGrabber](linkgrabber) shows a search at the top; <kbd>f</kbd> puts the keyboard in it.
-Until at least one indexer is enabled under **Settings › Usenet › Indexers**, the field is
+Until at least one indexer is enabled under **Settings → Usenet → Indexers**, the field is
 disabled and a hint below it links there — an indexer subscription alone is not searched, the
 indexer has to be defined once (above); <kbd>f</kbd> then lands on that link. With an indexer
 enabled, choose one indexer or all of them, then:
@@ -114,7 +114,7 @@ An indexer set to the **Detailed** list style draws its hits with a small cover 
 and, under it, one line of what the indexer sends along — year, genre, IMDb score, language,
 resolution and a short description; point at the line to read all of it. Size, age, category and
 the download button stay where they are. The covers load only while **Show cover images**
-is on ([Collector options](storage-categories-and-rules#collector-options), the same switch the
+is on (**Settings → Interface → Display**, the same switch the
 [subscription hits](subscriptions) follow); without one, or when it does not load, the row shows
 the rDownloader mark in its place, so the titles still start in one column. Searching all indexers, each hit follows its own indexer's style. Which
 indexers send covers and metadata differs — set the style per indexer where it pays off.
@@ -173,19 +173,21 @@ queued; delete the row to import the file again.
 **An archive password written into the NZB is used** for extraction, whatever route the NZB came
 in by. An explicit package password or a `{{password}}` marker in the file name still wins.
 
-The history is retained by default and configurable under **Settings → General**.
+The history is kept by default. Switched off — **Keep import history** under **Settings → System
+→ Logs & retention** — an entry is removed once its download finishes, and a re-imported NZB is
+no longer recognised as a duplicate.
 
 ## How the download works
 
 - **Every connection the enabled servers allow is used per file by default.** The setting is
-  *NNTP connections per file* under **Settings → General**; its default `0` means exactly that,
+  *NNTP connections per file* under **Settings → Usenet**, below the servers; its default `0` means exactly that,
   and a number caps one file at that many connections per server. The page tells you whether the
   value binds and what the largest enabled server allows.
 - **Several Usenet files download at once, so every connection stays busy across file
-  boundaries.** The setting is *Usenet files at once* under **Settings → General**. The default
+  boundaries.** The setting is *Usenet files at once* under **Settings → Usenet**. The default
   `0` is automatic — between two and eight files, fewer when they are large; a fixed value from 1
-  to 8 is possible too. However many run, **all Usenet files together take one slot of *Parallel
-  files***, because they share the server connections.
+  to 8 is possible too. However many run, **all Usenet files together take one slot of
+  *Simultaneous downloads***, because they share the server connections.
 - Segments are yEnc-decoded and **CRC-checked**, both per segment and for the complete file.
 - File names are reconstructed from the yEnc header and the Subject line, which is what makes
   obfuscated posts usable.

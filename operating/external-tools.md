@@ -9,7 +9,7 @@ asks of it. The versions are therefore checked.
 
 ## Where a tool is looked up
 
-In this order:
+A program path set under **Settings → Tools → Custom paths** comes first; without one, in this order:
 
 1. The **configured vendor directory** (**Settings → Tools**).
 2. `vendor/` next to the executable.
@@ -104,7 +104,7 @@ These two floors are about safety, not features, and behave differently from the
   (`UNRAR 7.01 freeware`, `7-Zip (z) 25.01 (x64)`).
 
 A tool below its floor is replaced, not configured around: point **External RAR tool** under
-**Settings → Post-processing & delivery** at a current `unrar`, drop a current 7-Zip into the
+**Settings → Tools → Custom paths** at a current `unrar`, drop a current 7-Zip into the
 vendor folder, or remove the old binary from `PATH`. An `unrar` older than **6.10** whose
 version could not be read is still refused when it runs, with `extract.tool_too_old`, because it
 does not know the `-op` switch the destination is passed in.

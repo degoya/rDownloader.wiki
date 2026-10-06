@@ -139,12 +139,14 @@ and every segment is sanitised like any file name.
 
 | Setting | Default |
 | --- | --- |
-| Paths to `yt-dlp` and `ffmpeg` | Empty = the vendor folder, then `PATH`; the folder itself is set under **Settings → Tools** |
 | Default variant or full default criteria | Best |
 | Parallel media jobs | 2 (1–8) |
 | Probe timeout | 60 seconds (5–600) |
 | Host list | ~50 presets, editable |
 | Output template | — |
+
+The paths to `yt-dlp` and `ffmpeg` are set with the other program paths under **Settings → Tools → Custom paths**; empty
+means the vendor folder, then `PATH`.
 
 File names and paths are sanitised for the current platform and shortened to the permitted path
 lengths.

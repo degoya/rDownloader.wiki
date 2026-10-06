@@ -151,7 +151,8 @@ such a run can reach:
 ## Authentication profiles
 
 Reusable, per-domain credentials — browser session, HTTP Basic, Bearer, optional client
-certificate — kept in the vault and selected per job.
+certificate — kept in the vault and selected per job. They are set up under **Settings → Accounts
+→ Site logins**, beside the provider accounts.
 
 A download that would send credentials is shown for approval first, stating **which category of
 credential goes to which host**, and is confined to the addresses you approve.

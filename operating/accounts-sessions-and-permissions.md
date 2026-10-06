@@ -34,17 +34,17 @@ chat, a screenshot.
   the old one was right.
 - **Every session ends.** The window you made the change in stays signed in with a fresh session;
   every other browser and device has to sign in again. The confirmation says how many sessions
-  were ended.
+  were ended. A change made with an API token ends every session and opens none.
 - **The second factor is not asked for again** and is left as it is, recovery codes included —
   it was checked when this session was opened.
 - **API tokens keep working**, because they do not hang off the password. Anyone who knew the old
-  password could have issued themselves some, so check the token list under **Settings → API &
-  MCP** afterwards and revoke what you do not recognise.
+  password could have issued themselves some, so check the token list under
+  **Settings → Clients & API → API & MCP** afterwards and revoke what you do not recognise.
 
 The change is recorded in the audit log as *Password changed* — who, from where, and how many
 sessions it ended — whether it succeeded or not. Neither password appears in it.
 
-**Disable admin login** under **Settings → General** lets in without a password only a request
+**Disable admin login** under **Settings → Security → Sign-in** lets in without a password only a request
 from this computer's loopback address that no proxy forwarded. Every other machine — on the LAN,
 through a port mapping, a container or a reverse proxy — still signs in.
 
@@ -231,7 +231,7 @@ script and upload destination lists, run histories and the provider table stay *
 
 ## Issuing a token
 
-**Settings → API & MCP.** Choose the areas the token needs from a list that shows how many operations
+**Settings → Clients & API → API & MCP.** Choose the areas the token needs from a list that shows how many operations
 each one reaches, and flags the two — stored credentials and administration — that nothing else
 confers.
 
@@ -277,7 +277,7 @@ They are **strictly separated and cannot be used interchangeably**:
 
 | | Capture token | API token |
 | --- | --- | --- |
-| Issued under | Settings → Desktop client | Settings → API & MCP |
+| Issued under | Settings → Clients & API → Desktop or Browser | Settings → Clients & API → API & MCP |
 | Can push links into the LinkGrabber | Yes | With `api:intake` |
 | Can read the capture event stream | Yes | — |
 | Can pause and resume the whole queue | Only if paired with **May pause the queue** (`capture:queue`) | With `api:queue` |

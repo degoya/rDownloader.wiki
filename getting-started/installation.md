@@ -57,8 +57,14 @@ entries:
 
 The last page of the installer offers **Start the rDownloader service at every login**. Then open
 <http://127.0.0.1:8710/> for the [setup wizard](first-run). The capture agent's own start at login
-comes after pairing it, as with the archive ([Running it at login](#running-it-at-login)). The
-installer's dialogs are in English.
+comes after pairing it, as with the archive ([Running it at login](#running-it-at-login)).
+
+The installer speaks four languages, one file each on the release page:
+`rdownloader-windows-x86_64.msi` in English, `rdownloader-windows-x86_64-de.msi` in German, `-es.msi`
+in Spanish and `-fr.msi` in French — the dialogs, the checkbox and the Start menu entries (*Stop
+rDownloader* is *rDownloader beenden*, *Detener rDownloader*, *Arrêter rDownloader*). An update
+from inside rDownloader installs the English one, so after it the Start menu entries are in
+English again.
 
 > **Windows SmartScreen may warn about the download.** The installer and the programs are not
 > code-signed yet, so Windows can show *Windows protected your PC* for a file it has not seen
@@ -110,14 +116,16 @@ systemctl --user daemon-reload
 systemctl --user enable --now rdownloader      # now and at every login
 ```
 
-Then open <http://127.0.0.1:8710/> for the [setup wizard](first-run). Your data lives in
-`~/.local/share/rdownloader`. To keep the service running while you are not logged in — on a
+Then open <http://127.0.0.1:8710/> for the [setup wizard](first-run) — or choose **rDownloader** in
+your desktop's application menu, which starts the service if it is not running and opens the
+interface in your browser (the first start can take a minute while it prepares the plugins; reload
+the page then). Your data lives in `~/.local/share/rdownloader`. To keep the service running while you are not logged in — on a
 server, say — let your user manager outlive your session with `sudo loginctl enable-linger $USER`.
 
 The capture agent needs a graphical session and a pairing first:
 
 ```bash
-rdownloader-capture configure --token-stdin    # the capture token from Settings → Desktop client
+rdownloader-capture configure --token-stdin    # the capture token from Settings → Clients & API → Desktop
 systemctl --user enable --now rdownloader-capture
 ```
 
@@ -183,10 +191,10 @@ copy or delete that folder as a whole.
 
 Two things follow from the marker:
 
-- **`rdownloader serve`, `doctor` and `stop` find the data by themselves**; the other commands work
-  in the folder your shell is in. On an installed build, give the `plugin` commands the data
-  folder, for example `--database ~/.local/share/rdownloader/data/rdownloader.sqlite3` and
-  `--root ~/.local/share/rdownloader/data/plugins`.
+- **`rdownloader serve`, `doctor`, `stop` and `auth` find the data by themselves**, and so do
+  `plugin keys` and `plugin install` for their database and plugin folder; a file you name
+  on the command line is still read from the folder your shell is in. `--database` and
+  `--root` name another data folder.
 - **Moving from the portable archive to an installer**: stop the portable copy (and run
   `autostart remove` for both programs if you registered them), move its `data/` and `downloads/`
   folders into the data folder in the table, install, start. Going the other way is the same move
@@ -217,7 +225,7 @@ it once and use its own formula:
 
 ```bash
 brew install degoya/rdownloader/rdownloader-capture
-rdownloader-capture configure --token-stdin   # the capture token from Settings → Desktop client
+rdownloader-capture configure --token-stdin   # the capture token from Settings → Clients & API → Desktop
 brew services start rdownloader-capture
 ```
 
@@ -246,7 +254,7 @@ To start both at every login, pair the capture agent once and register them:
 
 ```powershell
 rdownloader autostart install
-'<TOKEN>' | rdownloader-capture configure --token-stdin   # the capture token from Settings → Desktop client
+'<TOKEN>' | rdownloader-capture configure --token-stdin   # the capture token from Settings → Clients & API → Desktop
 rdownloader-capture autostart install
 ```
 
@@ -288,7 +296,7 @@ Homebrew, Scoop and winget carry stable releases only.
 
 **Server on a NAS, capture agent on this PC.** Double-click `start-capture.bat`: it starts only the
 capture agent, and `stop-capture.bat` stops it. Pair it once — the service's web interface shows the
-command under Settings → Desktop client. Until then the start reports that it is not paired yet.
+command under Settings → Clients & API → Desktop. Until then the start reports that it is not paired yet.
 
 No Visual C++ redistributable is required.
 

@@ -22,7 +22,7 @@ client in any language — the web interface's own client is generated from it.
 
 ## Authentication
 
-Issue an **API token** under **Settings → API & MCP**. It is shown once and stored only as a
+Issue an **API token** under **Settings → Clients & API → API & MCP**. It is shown once and stored only as a
 SHA-256 digest.
 
 ```
@@ -109,7 +109,7 @@ A few worth knowing by name:
 The lists that grow with use — `GET /api/v1/downloads`, `/api/v1/packages`,
 `/api/v1/collector/packages`, `/api/v1/collector/batches`, `/api/v1/collector/candidates` and
 `/api/v1/nzb/imports` — take an optional `limit` (1–1000) and `offset`. Without either the whole
-list comes back as before. With one, the answer is that window of the list in its own order, and
+list comes back. With one, the answer is that window of the list in its own order, and
 the `X-Total-Count` header names the length of the whole list; an offset past the end is an empty
 page. A `limit` out of range or a value that is no number is refused with `request.page_limit`
 rather than shortened, so a short page always means the end of the list.

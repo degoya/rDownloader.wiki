@@ -56,9 +56,9 @@ editor, for a rule that differs from an existing one in a detail.
 
 ### Dry run
 
-A dry run evaluates a trigger against a **real package** and reports, per automation, whether the
-trigger matches and whether the condition holds — **without changing anything**. Use it before
-letting a rule loose on the queue.
+A dry run evaluates the automation **as it stands in the form** — saved or not, switched on or
+not — against a **real package**, and reports whether the trigger matches and whether the
+condition holds, **without changing anything**. Use it before saving a rule or switching it on.
 
 ## Versioning and runs
 

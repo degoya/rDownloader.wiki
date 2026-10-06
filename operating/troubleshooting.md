@@ -11,7 +11,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | --- | --- |
 | The native Linux binary fails with `GLIBC_2.39 not found` | The system's glibc is older than 2.39 (Debian 12, Raspberry Pi OS bookworm). Run the container image there, which carries its own. The minimums of every platform are on the [support matrix](support-matrix#server). |
 | `rd-api` fails to build from source | The web frontend was not built first. It is embedded at compile time. |
-| The Windows launcher says the capture agent is not paired | Not a failure. Pair it under **Settings → Desktop client**, or ignore it if you do not use the agent. |
+| The Windows launcher says the capture agent is not paired | Not a failure. Pair it under **Settings → Clients & API → Desktop**, or ignore it if you do not use the agent. |
 | The Windows launcher says port 9666 is busy | Not a failure. A second capture agent from autostart, or JDownloader, has the Click'n'Load port. Decide which should keep it. |
 | The launcher window closes before you can read the error | It stays open only for a *real* failure. `RDOWNLOADER_NO_PAUSE=1` suppresses that pause. |
 | The container never becomes healthy | The first start takes about a minute for plugin installation. Wait for `rDownloader listening` in `docker logs`. |
@@ -40,7 +40,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Symptom | Cause and fix |
 | --- | --- |
 | Everything sits in *Queued* | Check the global **Start all / Pause all** state, and the active-files limit (default 3). |
-| Entries are *Blocked* with a service reason | That transfer service is switched off under **Settings → Services**. Switching it back on returns them to the queue. |
+| Entries are *Blocked* with a service reason | That transfer service is switched off under **Settings → Services**; the service's own settings page says so at its top and leads to the switch. Switching it back on returns them to the queue. |
 | A storage root is refused with `storage_root.protected_directory` | The path is, contains or lies inside rDownloader's data, scripts, vendor, tool or plugin folder. Choose a folder of its own. See [Storage, categories and rules](storage-categories-and-rules#storage-roots). |
 | Entries are *Blocked* with `storage.capacity_blocked` | The storage root is below its free-space threshold. Free space, then release it — the block is persisted and survives a restart. See [Storage, categories and rules](storage-categories-and-rules). |
 | Downloads never start after a certain hour | A [bandwidth profile](bandwidth-and-power) or an exhausted traffic budget. The status names which limit applies. |
@@ -67,7 +67,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Symptom | Cause and fix |
 | --- | --- |
 | Only progressive formats are offered | `ffmpeg` and `ffprobe` are not both available. Without them nothing can be merged. See [External tools](external-tools). |
-| A video fails with "yt-dlp could not reach ffmpeg" (`media.merge_ffmpeg_unreachable`) | yt-dlp downloaded video and audio as separate files and could not merge them, so the download does not count as completed. Check the ffmpeg path under **Settings → Media** or the tool under **Settings → Tools**, then retry. |
+| A video fails with "yt-dlp could not reach ffmpeg" (`media.merge_ffmpeg_unreachable`) | yt-dlp downloaded video and audio as separate files and could not merge them, so the download does not count as completed. Check the ffmpeg path under **Settings → Tools → Custom paths** and what was found under **Settings → Tools**, then retry. |
 | A capability is blocked with `media.tool_incompatible` | The tool is below the tested floor or on the known-bad list. The error names the tool, version, minimum and capability. |
 | A tool version reads as `unknown` | It could not be parsed — an FFmpeg git build, for instance. That **never** blocks anything. |
 | A media link is refused when queued: "no format selected that can be downloaded" | The page offered nothing to choose from — no downloadable format, or video without a single audio track. Check the link again or remove it. A page that merely names no codecs is not this case; it offers **Best**. |
@@ -83,7 +83,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | NZB downloads do not start | No NNTP server is configured, or none is enabled. **Settings → Usenet**, then **Test**. |
 | An NZB is refused | Over the 64 MiB limit, or already in the history as a duplicate. Delete the history entry to import it again. |
 | PAR2 repair says the set is unusable | The main index and every `.vol` file failed to parse: the recovery set is genuinely damaged. |
-| Unpacking fails with `extract.tool_outdated` | The `unrar` in use is older than 6.12, or the 7-Zip older than 25.00: both let an archive write outside the destination, so neither is started. Point **External RAR tool** under **Settings → Post-processing & delivery** at a current `unrar`, drop a current 7-Zip into the vendor folder, or remove the old binary from `PATH`. See [External tools](external-tools#the-archive-tools-security-floor). |
+| Unpacking fails with `extract.tool_outdated` | The `unrar` in use is older than 6.12, or the 7-Zip older than 25.00: both let an archive write outside the destination, so neither is started. Point **External RAR tool** under **Settings → Tools → Custom paths** at a current `unrar`, drop a current 7-Zip into the vendor folder, or remove the old binary from `PATH`. See [External tools](external-tools#the-archive-tools-security-floor). |
 | Unpacking fails with `extract.tool_too_old` | The `unrar` in use is older than 6.10 and does not know the switch the destination is passed in. Replace it as above. |
 | Unpacking fails with *archive created a hard link* | A file the archive tool wrote has a second name, a hard link to a file outside the extraction folder. The unpack is refused before anything reaches the package folder; the archive is not safe to unpack. |
 | A password with a `"` is skipped on Windows (`extract.password_has_quote`) | 7-Zip cannot receive a quotation mark in a password on Windows, so that candidate is not tried and the next one is. Unpack such an archive by hand. |
@@ -113,7 +113,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 
 | Symptom | Cause and fix |
 | --- | --- |
-| `403` with `request.host_not_allowed` — "This service does not answer to the name …" | You opened rDownloader by a host name that is not the external URL's host. Open it by its IP address or `localhost`, then add the name under **Settings → Security → Reverse proxy → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names). |
+| `403` with `request.host_not_allowed` — "This service does not answer to the name …" | You opened rDownloader by a host name that is not the external URL's host. Open it by its IP address or `localhost`, then add the name under **Settings → Security → Reachability & reverse proxy → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names). |
 | Through a Cloudflare Tunnel the browser shows *rDownloader does not answer to this host name* | The tunnel's public name is not allowed yet. Open rDownloader at `http://127.0.0.1:8710` on its own machine (or by its LAN address), set the tunnel's address as the external URL and `127.0.0.1` as trusted proxy. See [Cloudflare Tunnel](reverse-proxy#cloudflare-tunnel). |
 | The login is switched off, but the password is still asked for | **Disable admin login** applies to this computer only. Another machine, a reverse proxy and a Docker port mapping always sign in. |
 | Signing in works, then the login screen returns | The session cookie is `Secure` on a plain-HTTP deployment, so the browser drops it. Set `cookie_security`. See [Reverse proxy](reverse-proxy). |
@@ -137,7 +137,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Permission errors on every write | `PUID`/`PGID` do not match the folder owner on the host. |
 | The container exits with `PUID=… is not a numeric id` or `would run the service as root` | Set `PUID`/`PGID` to the numbers `id -u`/`id -g` print. Root runs only with `RDOWNLOADER_ALLOW_ROOT=1`. See [Docker and NAS](docker-and-nas#puid-pgid-and-file-ownership). |
 | A storage root is badged **NOT PERSISTENT** | The path is not mounted. Add a volume before downloading anything you want to keep. |
-| Sonarr, Radarr or the browser get `403` by a name with a dot | A name without a dot (`rdownloader`, `nas`) and names under `.local`, `.home.arpa` and `.internal` are always accepted; a name such as `nas.lan` or `rdownloader.example.org` is not. Add it under **Settings → Security → Reverse proxy → Allowed host names**. |
+| Sonarr, Radarr or the browser get `403` by a name with a dot | A name without a dot (`rdownloader`, `nas`) and names under `.local`, `.home.arpa` and `.internal` are always accepted; a name such as `nas.lan` or `rdownloader.example.org` is not. Add it under **Settings → Security → Reachability & reverse proxy → Allowed host names**. |
 | The login is switched off, yet every request asks for it | Behind a port mapping no request comes from the container's own loopback address, so the login always applies in Docker. |
 | Schedules fire at the wrong time | `TZ` is unset, so the container runs on UTC. |
 | No hoster resolvers | The startup log says `no bundled plugin packages found`. |

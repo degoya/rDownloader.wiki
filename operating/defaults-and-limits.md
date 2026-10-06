@@ -11,12 +11,12 @@ one can be bookmarked or linked to.
 
 | Group | Pages |
 | --- | --- |
-| **General** | General · Interface · Desktop client |
-| **Downloads** | Storage & rules · Hotfolders · Bandwidth · Unattended operation · Post-processing |
-| **Sources & protocols** | Accounts · Captcha & solver · Site rules · Usenet · BitTorrent · Media · FTP, SFTP, WebDAV & S3 |
-| **Integrations** | Services · Plugins · Tools · Notifications · API & MCP |
+| **General** | General · Interface |
+| **Downloads** | Hotfolders · LinkGrabber · Storage & rules · Post-processing · Bandwidth · Unattended operation |
+| **Sources & protocols** | Services · Accounts · Captcha & solver · Site rules · Usenet · BitTorrent · Media · FTP, SFTP, WebDAV & S3 |
+| **Integrations** | Plugins · Tools · Notifications · Clients & API |
 | **Network & security** | Network · Security |
-| **Administration** | Backup & restore · System |
+| **Administration** | Backup & restore · System · About rDownloader |
 
 A page name is used throughout this handbook as **Settings → \<page\>**. An address that names no
 page opens the overview.
@@ -25,7 +25,7 @@ page opens the overview.
 
 | Setting | Default / limit |
 | --- | --- |
-| Active files | 3 |
+| Simultaneous downloads | 3 |
 | HTTP chunks per file | 4 |
 | Connections per host | 6; `0` lifts the limit |
 | NNTP connections per file | `0` = as many as the servers allow |
@@ -173,7 +173,7 @@ never stored, whatever `RUST_LOG` says.
 | Managed tool versions | Disabled |
 | Tool manifest | The one built into this release; a URL can be configured |
 | Compatibility rule overrides | None |
-| Tool lookup order | Configured vendor dir → `vendor/` beside the executable → `vendor/` in the data dir → `PATH` |
+| Tool lookup order | Custom path → configured vendor dir → `vendor/` beside the executable → `vendor/` in the data dir → `PATH` |
 
 All four are on **Settings → Tools**.
 

@@ -52,10 +52,10 @@ by quoting what you pasted, which could put a password in the message.
 
 ## Searching an indexer
 
-With at least one Newznab or Torznab indexer enabled under **Settings → Usenet**, a search sits at
-the top of the LinkGrabber; <kbd>f</kbd> puts the keyboard in it. One press of **Search** is one
-request per indexer — by term, or as a TV series or film search with its ids — the hits come as a
-sortable table, and **Add selected** brings the chosen releases into this list: an NZB as an NZB
+With at least one Newznab or Torznab indexer enabled under **Settings → Usenet → Indexers**, a
+search sits at the top of the LinkGrabber; <kbd>f</kbd> puts the keyboard in it. One press of
+**Search** is one request per indexer — by term, or as a TV series or film search with its ids —
+the hits come as a sortable table, and **Add selected** brings the chosen releases into this list: an NZB as an NZB
 import, like a dropped file, a torrent as a package with its seeders and leechers shown in the
 row. The details are in
 [Usenet and NZB](usenet#searching-indexers-from-the-linkgrabber).
@@ -391,7 +391,7 @@ password the container declares.
 | **RSDF** | Decrypted on this machine — its key is published | Yes |
 | **`.txt`** | No key needed | Yes |
 
-DLC and CCF are off by default and are enabled under **Settings → Storage & rules → Collector**.
+DLC and CCF are off by default and are enabled under **Settings → LinkGrabber**.
 Once enabled, the only thing sent to the configured decryption service is the container key —
 the links themselves never leave your installation.
 
@@ -417,7 +417,7 @@ use **Import** (or <kbd>n</kbd>) for an NZB, a torrent or any other file the Lin
   **Remote jobs**; **Enqueue** still works and then downloads it here as well. An account whose
   provider takes no NZB is not offered; a failed import cannot be handed over. The badge goes as
   soon as you forget or discard the job under **Remote jobs**. Don't want the offer at all? Switch
-  off **Show the hand-over in the LinkGrabber** on the **Collector** tab of the settings; the menu
+  off **Show the hand-over in the LinkGrabber** under **Settings → Interface → Display**; the menu
   and the selection-bar entry disappear, and a badge already shown stays. A package already in the
   queue can be handed over from the [download queue](download-queue#packages-and-files).
 - A torrent shows its complete file tree, name and total size, and lets you select which files to
@@ -452,7 +452,10 @@ An indexer hit keeps the title its feed gave it, falling back to `Content-Dispos
 ## The domain blocklist
 
 A text file of domains that are never accepted at intake, with comment support and subdomain
-matching. Configure it under **Settings → Storage & rules → Collector**.
+matching. Configure it under **Settings → LinkGrabber**, the page that also holds the container
+formats above and mirror recognition ([Mirror groups](#mirror-groups--one-release-not-five)). The
+two display switches — cover images of indexer hits and the *Hand to provider* menu — are under
+**Settings → Interface → Display**.
 
 ## Related pages
 

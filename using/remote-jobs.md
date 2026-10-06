@@ -122,8 +122,13 @@ account at the provider before you retry.
 | **Failed** | The provider gave up. Terminal — the row stays so you can see what happened |
 | **Deleted at the provider** | Ended inside your account on a confirmed request. The entry stays here and records that it was |
 
-The row also shows the account, what the provider calls the job (**Known there as**) and when it
-started.
+**Each row is named after what you handed over**: the `.torrent` or `.nzb` file name, a magnet's
+display name (its `dn`), or the last part of a web link's address. Only a source without any name
+— a magnet without `dn`, a link ending in `/` — is shown by its **Identifier**, the info hash or
+digest the provider knows the content by. Beside the name the row says what it is in a word —
+**Torrent**, **NZB**, **Magnet**, **Link**, or **File** for a file handed over without a name —
+and which account runs it. Below it: the **Identifier** (click it to select it for copying), what
+the provider calls the job (**Known there as**) and when it started.
 
 A running job is asked for its progress every five seconds to fifteen minutes, as the provider
 suggests. A job **waiting for your selection** is not polled at all; answering it puts the row
@@ -175,7 +180,10 @@ job was added under, where it came from a file.
 - **A job that finishes with nothing is a failure**: *The remote job finished with nothing to
   download*.
 
-The row records the package it produced, and a finished job is never polled again.
+The row records the package it produced and links to it: **Package “…” in the LinkGrabber**
+opens the LinkGrabber with that package in focus while it waits there; once it has gone on — queued
+or removed — the link reads **The package has left the LinkGrabber – go to the download list**. A
+finished job is never polled again.
 
 ## Ending a job
 

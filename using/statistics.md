@@ -79,7 +79,7 @@ kind and provider, without sampling.
 
 ## Retention: hourly figures become daily ones
 
-Two settings under **Settings → System → Retention**, in the *Transfer statistics* card:
+Two settings under **Settings → System → Logs & retention**, in the *Transfer statistics* card:
 
 - **Keep hourly figures** — days before hourly figures are added into daily ones.
 - **Retention** — days the daily figures are kept before being deleted.
@@ -90,7 +90,7 @@ totals are never touched by either setting.**
 
 ## Starting from zero
 
-**Settings → System → Retention → Transfer statistics → Clear** empties the statistics, the all-time
+**Settings → System → Logs & retention → Transfer statistics → Clear** empties the statistics, the all-time
 totals and the traffic per Usenet server among them; a server's quota figure stays. The dialog names how many rows will go and confirms that the service log, the
 audit log, downloads, packages and settings stay. It cannot be undone. The metrics counters below
 start from zero afterwards. See [Diagnostics and
@@ -103,7 +103,7 @@ Prometheus text format: `/api/v1/metrics` on whatever address you reached the in
 
 It needs an area of its own. **A token holding *Metrics* reaches that one route and nothing
 else** — not the queue, not these statistics, not the MCP endpoint — and a read-only API token
-does not reach it. Create one under **Settings → API & MCP** with the *Metrics* area ticked.
+does not reach it. Create one under **Settings → Clients & API → API & MCP** with the *Metrics* area ticked.
 
 What it exposes is the operational picture rather than this page: queue depth by kind and state,
 how long waiting downloads have waited, the current rate, active runners, completed and failed

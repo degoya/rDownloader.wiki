@@ -9,9 +9,9 @@ It exposes **223 tools**.
 
 ## Setting it up
 
-![Settings → API & MCP: creating an API token for chosen permission areas, beside two active tokens](images/screenshots/45-settings-mcp.png)
+![Settings → Clients & API → API & MCP: creating an API token for chosen permission areas, beside two active tokens](images/screenshots/45-settings-mcp.png)
 
-Create an API token under **Settings → API & MCP**, or during the
+Create an API token under **Settings → Clients & API → API & MCP**, or during the
 [setup wizard](first-run). It is shown once and stored only as a SHA-256
 digest. **Expires** sets how long it lasts — *Never*, the default, or 7, 30, 90 or 365 days; an
 expired token is refused like a revoked one and stays in the list marked *Expired* until you
@@ -184,7 +184,7 @@ nothing is saved or moved) ·
 `get_settings` · `update_settings` · `list_configuration` · `list_automations` ·
 `toggle_automation` · `create_automation` · `update_automation` · `delete_automation` ·
 `list_automation_runs` · `list_automation_versions` · `get_automation_vocabulary` ·
-`dry_run_automations` (evaluates triggers and conditions, runs nothing) · `set_plugin_enabled` ·
+`dry_run_automations` (evaluates triggers and conditions, also of an unsaved `draft`, runs nothing) · `set_plugin_enabled` ·
 `uninstall_plugin_version` · `list_plugin_executions` (a plugin's run history) ·
 `get_plugin_messages` (the installed plugins' message catalogue) · `list_plugin_updates` (the
 updates and offers of the plugin repositories; adding a repository and installing stay in the

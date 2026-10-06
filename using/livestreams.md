@@ -98,10 +98,11 @@ supported.
 
 | Setting | Default |
 | --- | --- |
-| Path to `streamlink` | Empty = the vendor folder, then `PATH`; the folder itself is set under **Settings → Tools** |
 | Check interval | 120 seconds (60–3600) |
 | Parallel recordings | 2 (1–8) |
 | Quality | `best` |
+
+The path to `streamlink` is under **Settings → Tools → Custom paths**; empty means the vendor folder, then `PATH`.
 
 ## Backing up the channel list
 

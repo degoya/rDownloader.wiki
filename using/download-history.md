@@ -58,7 +58,7 @@ then shows whether the hoster still accepts it.
 
 ## Retention and clearing
 
-**Settings → System → Retention → Download history retention** sets how many entries are kept
+**Settings → System → Logs & retention → Download history retention** sets how many entries are kept
 (100–100,000, default 10,000) and for how many days (1–3,650, default 365). Whichever runs out
 first applies; the oldest entries go first, within a minute of the change.
 

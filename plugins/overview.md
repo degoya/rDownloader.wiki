@@ -242,6 +242,11 @@ Downloads pinned to a resolver version that is no longer installed resolve throu
 version of the same plugin. A download pinned to a **withdrawn** version says so and waits for you
 to resume it.
 
+**A transfer plugin's download is bound to its version before the first byte**, so a newer
+version installed meanwhile never continues a file an older one began. Partial data without that
+binding is discarded and the file starts anew, as does a bound file with no data yet whose version
+is no longer installed.
+
 ## Related pages
 
 - [Installing and trust](installing-and-trust)

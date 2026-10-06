@@ -8,8 +8,8 @@ directory below that.
 <storage root>/<category path>/<package name>/<file>
 ```
 
-All of it lives under **Settings → Storage & rules**, which has four tabs: *Storage roots*,
-*Categories*, *Rules* and *Collector*. [Watched folders](hotfolders) have a settings page of
+All of it lives under **Settings → Storage & rules**, which has three tabs: *Storage roots*,
+*Categories* and *Rules*. [Watched folders](hotfolders) and the LinkGrabber have settings pages of
 their own.
 
 ## Storage roots
@@ -34,7 +34,10 @@ of its own — in the container, `/downloads` or `/media/movies`, never a folder
 
 ### Free space
 
-Each root has a **minimum free space** threshold, with a global default.
+Each root has a **minimum free space** threshold, with a global default. The global default, the
+headroom for files of unknown size, the global collision policy and automatic resume are the
+**Storage capacity** card below the roots on the same tab; a root's own threshold overrides the
+global one for that root.
 
 - A root below its threshold is blocked **on its own**: its downloads stay queued and its intake is
   refused with `storage.capacity_blocked` — queueing a reviewed NZB included, from the interface,
@@ -168,7 +171,8 @@ A finished file that meets a name already taken at its destination follows one v
 
 The policy is set at three levels, the most specific one winning: per **package** (in its
 **Collisions and duplicates** dialog), per **category** (in the category form, or *Inherit the
-global setting*), and globally under **Settings → General**. The package dialog shows which one
+global setting*), and globally in the **Storage capacity** card under **Settings → Storage & rules → Storage
+roots**. The package dialog shows which one
 is in effect and at which level.
 
 With **Ask**, the downloads view shows a prompt — *"name" already exists* — saying whether the
@@ -244,17 +248,13 @@ The same export is available as `GET /api/v1/routing/export?part=all|categories|
 
 Storage roots and categories that are still referenced cannot be deleted.
 
-## Collector options
+## Link intake
 
-![The Collector tab: the excluded domains file with its format, and the switch for DLC container import](images/screenshots/29-settings-routing-collector.png)
-
-The fourth tab configures link intake itself:
-
-- **Excluded domains** — the blocklist, a text file with comment and subdomain support.
-- **Container formats** — whether DLC and CCF are enabled, and which decryption service is asked
-  for their key. Both are off by default. See [The LinkGrabber](linkgrabber).
-- **Indexer images** — whether cover images from indexer hits are loaded. On by default; switching
-  it off leaves every written detail in place.
+The options for link intake have a page of their own, **Settings → LinkGrabber** — the
+blocklist of excluded domains, the DLC and CCF containers and mirror recognition; see
+[The LinkGrabber](linkgrabber#the-domain-blocklist). The switch for the cover images of indexer
+hits is under **Settings → Interface → Display**: on by default, and switched off it leaves every
+written detail in place.
 
 ## Related pages
 

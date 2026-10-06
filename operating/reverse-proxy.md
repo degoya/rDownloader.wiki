@@ -17,8 +17,8 @@ headers, and the proxy does.
 
 ## The settings
 
-All under **Settings → Security → Reverse proxy**; in the settings document they are `external_url`,
-`trusted_proxies`, `cookie_security` and `allowed_hosts`.
+All under **Settings → Security → Reachability & reverse proxy**; in the settings document they
+are `external_url`, `trusted_proxies`, `cookie_security` and `allowed_hosts`.
 
 **`external_url`** — what the outside world calls this installation, scheme and path included:
 `https://rd.example.com`, or `https://home.example.com/downloads`.
@@ -74,8 +74,8 @@ required.
 **A proxy or tunnel on the same machine must set `X-Forwarded-For`.** One that forwards requests
 without it connects from loopback on everybody's behalf, and with the login switched off everybody
 behind it is the administrator. **Settings → Security** therefore warns while the login is off and
-a trusted proxy or an external URL is set; switch the login back on under **General**, or make
-sure the proxy sets the header.
+a trusted proxy or an external URL is set; switch the login back on under **Settings → Security →
+Sign-in**, or make sure the proxy sets the header.
 
 `rdownloader doctor` prints the resolved contract and warns about the half-configured
 combinations. The settings are read at start and applied again whenever they are saved.
@@ -175,7 +175,7 @@ ingress:
 The first visit through the tunnel shows *rDownloader does not answer to this host name*
 (`request.host_not_allowed`): the name is not allowed yet. Open rDownloader by an address it
 always answers to — `http://127.0.0.1:8710` on the machine itself, or its LAN address — and set
-under **Settings → Security → Reverse proxy**:
+under **Settings → Security → Reachability & reverse proxy**:
 
 - **External URL** `https://rd.example.com`. Its host is always allowed, the session cookie is
   marked `Secure` and passkeys bind to it. If the tunnel is only a second way in and the external
