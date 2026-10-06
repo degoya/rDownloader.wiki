@@ -133,7 +133,7 @@ and every segment is sanitised like any file name.
 
 ## Settings
 
-![Settings → Media, galleries & streams: the yt-dlp and ffmpeg paths with what was found, the default variant, the output template and the list of media hosts](images/screenshots/39-settings-media.png)
+![Settings → Media, galleries & streams: yt-dlp and ffmpeg with the version and place each was found and a link to Tools › Custom paths, the default variant, the output template and the list of media hosts](images/screenshots/39-settings-media.png)
 
 **Settings → Media**:
 

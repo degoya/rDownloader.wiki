@@ -18,7 +18,7 @@ Hashed with **Argon2id**, minimum **10 characters**, set during the
 
 ### Changing the password
 
-![Settings → Security on its Sign-in tab, beside Sessions and Reverse proxy: changing the administrator password, with two-factor sign-in and passkeys below](images/screenshots/47-settings-security.png)
+![Settings → Security on its Sign-in tab, beside Sessions and Reachability & reverse proxy: changing the administrator password, with the local access card below](images/screenshots/47-settings-security.png)
 
 **Settings → Security → Sign-in → Administrator password.** Enter the **Current password**, the
 **New password** (at least ten characters) and **Repeat the new password**, then **Change

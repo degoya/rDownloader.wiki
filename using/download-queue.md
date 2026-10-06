@@ -130,8 +130,7 @@ The order survives a restart. Two moves are refused with a reason:
 
 ## How many things run at once
 
-![Settings → General, one field per row: parallel files, chunks per file, connections per host, NNTP connections per file and Usenet files at once as number fields with minus and plus, then the speed limit in MiB/s and the upload limit](images/screenshots/23-settings-general.png)
-*The speed limit shown is a demo installation's; the defaults are in the table below.*
+![Settings → General, titled Queue & retries: simultaneous downloads, chunks per file and connections per host as number fields with minus and plus, retries per file, then the switches for retrying failed downloads automatically and removing finished packages](images/screenshots/23-settings-general.png)
 
 | Setting | Default | Where |
 | --- | --- | --- |

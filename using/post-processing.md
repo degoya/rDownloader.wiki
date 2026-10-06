@@ -9,7 +9,7 @@ overridden per category and per package.
 
 ## Levels
 
-![Settings → Post-processing & delivery: default level, recursive unpacking, SFV and PAR2 options, scripts directory and timeout, the external RAR tool and the rclone upload](images/screenshots/33-settings-postprocess.png)
+![Settings → Post-processing & delivery: default level, recursive unpacking, unpacking into subfolders and while downloading, SFV verification, post-processing only verified packages, and the PAR2 options](images/screenshots/33-settings-postprocess.png)
 
 Four levels, each including the previous one:
 

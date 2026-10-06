@@ -10,7 +10,7 @@ before one — unlike the counters in the Downloads toolbar, which are about thi
 It is the first tab of **Statistics & history**, which you open from the sidebar or with
 <kbd>7</kbd>; the second tab is the [download history](download-history).
 
-![Statistics: the six figures for the last 24 hours, the data transferred per hour, and the tables by kind and by provider](images/screenshots/18-statistics.png)
+![Statistics & history on its Statistics tab: the ranges 24 hours, 7 days, 30 days and 1 year as one choice row, the six figures for the last 24 hours, the data transferred per hour, and the tables by kind and by provider](images/screenshots/18-statistics.png)
 
 ## The range
 

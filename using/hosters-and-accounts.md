@@ -163,7 +163,7 @@ import a DLC file you downloaded by hand.
 
 ## Adding an account
 
-![Settings → Provider accounts: the form for a new account with provider, sign-in method, display name, connection route and API key, beside the still empty account list](images/screenshots/34-settings-accounts.png)
+![Settings → Accounts on its Accounts tab, beside Site logins: the form for a new account with provider, display name, username, connection route, API key and cookie session, beside the still empty account list](images/screenshots/34-settings-accounts.png)
 
 1. **Settings → Accounts → Add**.
 2. Pick the provider. If it offers more than one way to hold an account, pick the **Sign-in

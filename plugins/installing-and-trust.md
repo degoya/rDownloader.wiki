@@ -13,7 +13,7 @@ The tab is part of the address — `/settings/plugins?tab=trust` opens **Trust**
 
 ## Where plugins come from
 
-![Settings → Plugins on its Installed tab, beside Add, Updates, Repositories and Trust: the inventory of 69 installed plugins filtered by type, and each plugin's version, permissions, hosts, collapsed release notes and update setting](images/screenshots/42-settings-plugins.png)
+![Settings → Plugins on its Installed tab, beside Add, Updates, Repositories and Trust: the inventory of 69 installed plugins with a row of type filters, and each plugin's version, permissions, hosts, collapsed release notes and update setting](images/screenshots/42-settings-plugins.png)
 
 **Bundled.** Sixty-nine ship in the release, next to the executable under `plugins/`. Only the
 services you chose are installed — in the setup assistant, or with one click under **Add → Available

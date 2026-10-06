@@ -12,7 +12,7 @@ remote service.
 
 ## Pairing
 
-![Settings → Desktop client: pairing a native capture agent by name, with May pause the queue and Expires set to Never, and no agent paired yet](images/screenshots/25-settings-desktop.png)
+![Settings → Clients & API on its Desktop tab, beside Browser and API & MCP: pairing a native capture agent by name, with May pause the queue and Expires set to Never, and no agent paired yet](images/screenshots/25-settings-desktop.png)
 
 The agent needs a **capture token**, issued in the web interface under **Settings → Clients & API →
 Desktop** (or during the [setup wizard](first-run)). It is shown exactly once.

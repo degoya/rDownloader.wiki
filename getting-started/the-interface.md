@@ -8,7 +8,7 @@ This page is the map: what each screen is, and which wiki page explains it.
 
 ## Layout
 
-![The Downloads view: the sidebar with the views and Settings on the left; in the middle the direct-job card for a single address above the package list with state, progress, sizes and categories, and the queue status card below it; at the bottom the status bar with the total rate, running transfers and speed limit](images/screenshots/05-downloads.png)
+![The Downloads view: the sidebar with the views and Settings on the left; in the middle the direct-job card for a single address above nine packages with state, progress, sizes and categories, and the queue status card below; at the bottom the status bar with the total rate, the time left, 3 running with its max field, and the speed limit of 2.5 MiB/s](images/screenshots/05-downloads.png)
 
 - **Sidebar** — the nine views and the expandable **Settings** group. Three of the entries carry a
   live badge: **Downloads** shows active packages against the total, **LinkGrabber** the number of
@@ -124,7 +124,7 @@ collapsed rail).
 
 ## Settings
 
-![The Settings overview: a card with a round icon for every settings page, grouped under General, Downloads and Sources & protocols](images/screenshots/22-settings-overview.png)
+![The Settings overview: a card with a round icon for every settings page, grouped under General (Queue & retries, Interface), Downloads (Hotfolders, LinkGrabber, Storage & rules, Post-processing, Bandwidth, Unattended operation) and Sources & protocols, which starts with Services](images/screenshots/22-settings-overview.png)
 
 **Settings** (<kbd>0</kbd>) is an overview page: one card per settings page, grouped into six
 rubrics, each card carrying that page's title and description. Every page has its own address —
@@ -210,7 +210,7 @@ usable, and the tab bar stays in reach.
 
 ## Interface preferences
 
-![Settings → Interface: language, theme, data sizes, data size unit, state in the browser tab and browser notifications](images/screenshots/24-settings-interface.png)
+![Settings → Interface: the Appearance card for this browser only with language, theme and browser notifications, above the Display card for every browser, which starts with data sizes](images/screenshots/24-settings-interface.png)
 
 Under **Settings → Interface**. The card *This browser only* holds what this browser alone
 remembers — also reachable from the footer:

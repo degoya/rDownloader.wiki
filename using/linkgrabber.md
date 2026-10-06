@@ -451,6 +451,8 @@ An indexer hit keeps the title its feed gave it, falling back to `Content-Dispos
 
 ## The domain blocklist
 
+![Settings → LinkGrabber: the Blocklist card with the excluded domains file and its file format beside it, above the DLC containers card with Allow DLC import switched off and the decryption service](images/screenshots/29-settings-linkgrabber.png)
+
 A text file of domains that are never accepted at intake, with comment support and subdomain
 matching. Configure it under **Settings → LinkGrabber**, the page that also holds the container
 formats above and mirror recognition ([Mirror groups](#mirror-groups--one-release-not-five)). The

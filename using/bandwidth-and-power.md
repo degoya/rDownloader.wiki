@@ -14,7 +14,7 @@ The reconnect script is neither: it lives under **Settings → Network → Recon
 
 ## Bandwidth profiles
 
-![Settings → Bandwidth & budgets: the active profile with its strictest limit, next switch and traffic today and this month, what a limit cannot reach, and three bandwidth profiles](images/screenshots/31-settings-bandwidth.png)
+![Settings → Bandwidth & budgets on its Status & limits tab, beside Profiles and Schedule: the active profile, chosen by the schedule, with its strictest limit, next switch and traffic today and this month, what a limit cannot fully reach, and below it the download and upload limits set by hand](images/screenshots/31-settings-bandwidth.png)
 
 A profile bundles:
 
@@ -127,7 +127,7 @@ notification event, once per profile and period.
 
 ## Quiet hours
 
-![Settings → Unattended operation: quiet hours, what happens when the queue is empty, and pausing on battery or a metered connection](images/screenshots/32-settings-unattended.png)
+![Settings → Unattended operation: quiet hours with one window from 11:00 PM to 7:00 AM on every day, deferring repair, unpacking and uploads, grouping notifications until the window ends, then what happens when the queue is empty](images/screenshots/32-settings-unattended.png)
 
 **Settings → Unattended operation.** Quiet hours postpone only the configured work: **PAR2
 repair, unpacking, uploads and notification grouping**. They never touch downloads.

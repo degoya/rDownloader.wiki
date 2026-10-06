@@ -5,7 +5,7 @@ Where to look when you want to know what the service thinks its own state is: th
 
 ## The System settings page
 
-![Settings → System on its Status tab, beside Updates and Retention: the state of HTTP, the capture agent and Usenet, the setup checklist, and the key runtime facts](images/screenshots/49-settings-system.png)
+![Settings → System on its Status tab, beside Updates and Logs & retention: the state of HTTP, the capture agent and Usenet, the setup checklist, and the key runtime facts below](images/screenshots/49-settings-system.png)
 
 **Settings → System** — *System & maintenance*, in the **Administration** group — is the
 status page. The **global settings reset** sits in its header; below it are three tabs:
@@ -126,7 +126,7 @@ the **audit log** is who asked it to.
 
 ### The log viewer
 
-![The Logs view: a filter card for minimum level, component, code, correlation id and a search in messages, with Apply and Clear filters, above the service's recent records, each row opening its fields behind the chevron](images/screenshots/19-logs.png)
+![The Logs view on its Log tab, beside Diagnostic bundle: a filter card for minimum level, component, code, correlation id and a search in messages, with Apply and Clear filters, above the service's recent records, each row opening its fields behind the chevron](images/screenshots/19-logs.png)
 
 *Logs* in the sidebar, its first tab, *Log*; the second tab is the [diagnostic
 bundle](#the-diagnostic-bundle). Every event the service lets through its log filter is also
