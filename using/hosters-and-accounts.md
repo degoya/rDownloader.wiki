@@ -314,6 +314,22 @@ resolve. An account whose plugin was uninstalled stays editable, so you can swit
 Where a plugin is offered for selection, its version is visible: installing a plugin never removes
 the older one, and the highest version wins at load time.
 
+## When a provider is busy
+
+A provider that answers **HTTP 429** (too many requests) or a **5xx** server error without saying
+how long to wait gets a fixed pause from its plugin instead of an immediate retry. A `Retry-After`
+the provider sends always wins.
+
+| Provider | After a 429 | After a 5xx |
+| --- | --- | --- |
+| AllDebrid, Debrid-Link, LinkSnappy, Keep2Share, Nitroflare, Rapidgator, Real-Debrid, TorBox, Put.io, Seedr | 60 seconds | 5 minutes |
+| 1fichier | 5 minutes, its flood protection | 5 minutes |
+| Offcloud | 1 hour — Offcloud reports a used-up allowance as 429 | 5 minutes |
+
+A 429 is a limit the provider imposed: waiting it out spends none of the download's attempts. A
+5xx is a fault and spends one, like any failed attempt — see
+[Retries](download-queue#retries).
+
 ## The generic XFileSharing resolver
 
 One resolver claims **140 XFileSharing sites across 211 domains** — independent installations of

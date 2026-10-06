@@ -159,7 +159,9 @@ hoster's `Retry-After` is honoured rather than overridden, up to one day.
 
 **A hoster's limit costs no retries.** Waiting out a daily or rate limit or an IP block spends none
 of the attempts; the row shows *Next attempt at* with the time. A rate limit that names no reset
-waits an hour. After 48 such waits in a row the download fails with *The hoster’s limit was still
+waits an hour, unless the provider's plugin sets its own pause — most debrid and hoster API plugins
+wait 60 seconds after an HTTP 429 (see
+[When a provider is busy](hosters-and-accounts#when-a-provider-is-busy)). After 48 such waits in a row the download fails with *The hoster’s limit was still
 in place after 48 waits*.
 
 **A file that is gone stays gone.** When a hoster answers that the file no longer exists (`404`,
