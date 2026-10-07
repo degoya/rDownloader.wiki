@@ -338,14 +338,46 @@ a **failure**, not as an indexer with nothing new.
 
 ### How much is fetched
 
-A check follows **up to five pages of 100 results**, stopping at the first short page. A warning
-that the limit was reached means all five pages were full. The local title filter runs on what came
-back.
+A check reads the indexer's newest results **100 at a time and pages on until it reaches a hit it
+already has** — everything after that was there at the previous check — or a short page ends the
+list. A busy category therefore costs a request or two per check, and nothing that appeared in
+between is skipped. The first check of a new subscription reads five pages; later checks stop at
+**20 pages (2,000 results)** at most. The local title filter runs on everything a check read.
+
+A warning under the hits, *This check paged through 2000 indexer results without reaching one it
+already knew*, means a check reached that bound and every result was new: hits that appeared since
+the previous check further down may be missing. A **narrower category** or a **shorter interval**
+closes the gap. The warning does not appear on ordinary checks of a busy category.
+
+When the indexer answers a page with a rate limit — HTTP 429, or "Request limit reached" — the
+check ends there and waits: until the time the indexer named, an hour for "Request limit reached".
+It counts as no failure, and since nothing from the refused check is kept, the next one starts
+from what the subscription already has and misses nothing the indexer still lists.
 
 The archive is paged fifty hits at a time, with totals for **open**, **queued**, **dismissed** and
 **skipped**. Queue-all or dismiss-all covers every page; a hit that arrives meanwhile, or fails to
 queue, stays open. Each subscription can delete its **settled** hits and check records after a
 confirmation; open hits are never deleted.
+
+### Queueing a hit again
+
+A hit that was already decided can go back into the LinkGrabber from the subscription's archive:
+one **dismissed** by mistake — in the LinkGrabber's review too —, a **skipped** one, or a
+**queued** one whose download is gone. **Queue again** on its row does it for one;
+the checkboxes, with **Shift+click** for a range and the checkbox in the archive's header for the
+whole page, and **Queue selected again** do it for several. It takes the way the first queueing
+took — the subscription's category and the LinkGrabber's routing, naming and category rules — and
+the hit is **queued** afterwards. Every one is recorded in the audit log.
+
+- A hit with **no link or NZB** to fetch has no checkbox, and its action is off; the button's
+  tooltip says why.
+- A hit whose address is **still in the LinkGrabber or the download list** is not doubled
+  silently: you are asked once for all of them, and confirmed they arrive in the LinkGrabber
+  marked as duplicates. A queued hit whose download was deleted is not asked about.
+- A hit that could not be queued keeps its state and stays ticked; the line above the list says
+  how many went and why the others did not.
+
+The same is available to MCP clients as `requeue_subscription_items`.
 
 ### Capability discovery
 

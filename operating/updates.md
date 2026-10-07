@@ -20,9 +20,15 @@ The **Updates** tab of **Settings → System** holds the check:
 
 **Check now** checks at once. The card also says which version is installed and **how** it is
 installed (*Installed as: Portable archive*, *Windows installer*, *Debian package*, …), when it last
-checked and when it checks next, and ends with *You have the newest version.* or *Version … is
-available* and **Details**. The first automatic check runs a few minutes after the start, so it
-never holds the start up.
+checked and when it checks next, and *You have the newest version.* when there is nothing newer.
+The first automatic check runs a few minutes after the start, so it never holds the start up.
+
+**A newer version** stands at the top of the card, highlighted: *Version … is available*, the
+release date, the first points of what is new, and the buttons for your installation —
+**Install and restart** and **Download** for the portable archive and the Windows installer,
+**Download** for a build you replace by hand, the command to copy for a package manager — and
+**What's new**, which opens the dialog with the full notes. **Install and restart** asks the same
+questions as in the dialog and then opens it to follow the restart.
 
 **What the check trusts.** The list of releases is signed with rDownloader's update key, which is
 built into the program. A list that was altered, belongs to the other channel, is out of date or is
@@ -37,8 +43,10 @@ reads the Stable channel whatever you choose, and the card says so.
 ## The notice
 
 When a newer version is available, the sidebar shows **Update available** with the version. It
-opens the same dialog as **Details** in the card: the release's notes under *What's new*, a link to
-the **Full release notes**, and what to do for your installation.
+opens the same dialog as **What's new** in the card: under *What's new* a few plain points of what
+the version brings you — what is new, what works better, what is fixed — then **Full changes**,
+the version's complete changelog as it was released, and the **Release page** with every download
+and its checksum, and what to do for your installation.
 
 | Installed as | The dialog offers |
 | --- | --- |
@@ -90,7 +98,8 @@ The dialog follows the restart and reconnects by itself. It ends with *Updated t
 the page**, which loads the new version's interface; when the update failed, with why and **Try
 again**. Should rDownloader not answer for six minutes, the dialog stops waiting and says what to
 do: end rDownloader if it still runs, and start it. The card under **Settings → System → Updates**
-shows the last update's outcome afterwards.
+shows the last update's outcome afterwards, as long as it fits the version that runs: once a later
+version is installed, *Updated to …* of the one before is gone.
 
 **Every other open page says so too.** A browser tab that was open across the update — or one that
 stood open while a package manager or a new container image updated rDownloader — notices that the

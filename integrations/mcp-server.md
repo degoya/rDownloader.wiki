@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **225 tools**.
+It exposes **226 tools**.
 
 ## Setting it up
 
@@ -259,11 +259,12 @@ view in the LinkGrabber, its autoplay and its card aspect ratio are fields like 
 program on the service's machine, so no tool creates, changes, switches or runs one — whatever
 scopes the token holds. It can still be listed and read.
 
-### Subscription review (8)
+### Subscription review (9)
 
 `get_subscription_review_summary` · `list_subscription_items` · `list_subscription_runs` ·
 `set_subscription_enabled` · `poll_subscription` (poll now) · `review_subscription_item` ·
-`review_pending_subscription_items` · `clear_subscription_history`. `set_subscription_enabled`
+`review_pending_subscription_items` · `requeue_subscription_items` (queue decided hits again) ·
+`clear_subscription_history`. `set_subscription_enabled`
 and `poll_subscription` refuse a script subscription, as above. An indexer hit's address
 carries the indexer's key, so every address in these answers comes back masked.
 
