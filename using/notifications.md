@@ -2,7 +2,8 @@
 
 rDownloader delivers notifications **server-side**, with a persistent history — so a finished
 download reaches you with the browser closed. Configure it under **Settings → Notifications**,
-which has three parts: **targets**, **rules** and **history**.
+which has three parts: **targets** and **rules** on the tab **Targets & rules**, and the
+**history** on the tab **History**.
 
 This is separate from the browser notifications the web interface raises for itself (links
 arrived, queue finished, download failed); those need only a permission under
@@ -55,7 +56,7 @@ server.
 2. The copied URL looks like
    `https://discord.com/api/webhooks/123456789012345678/AbCdEf…`. You need only **the part after
    `/api/webhooks/`**: `123456789012345678/AbCdEf…` — the webhook id, a slash, the webhook token.
-3. In rDownloader, **Settings → Notifications → New target**:
+3. In rDownloader, **Settings → Notifications → Targets & rules → New target**:
    - **Kind:** Plugin destination
    - **Plugin:** Discord
    - **Token:** the `<id>/<token>` part from step 2 — **not the full URL**. The plugin puts it
@@ -90,7 +91,7 @@ the bot token (secret) and the chat id (not secret).
      a supergroup's starts with `-100`.
    - *To a public channel:* make the bot an administrator of the channel and use the channel's
      `@username`.
-3. In rDownloader, **Settings → Notifications → New target**:
+3. In rDownloader, **Settings → Notifications → Targets & rules → New target**:
    - **Kind:** Plugin destination
    - **Plugin:** Telegram
    - **Destination:** the chat id — `123456789`, `-1001234567890` or `@channelname`
@@ -113,7 +114,7 @@ The **ntfy** plugin publishes to a topic on **ntfy.sh** or on an ntfy server of 
 1. Install the ntfy app on your phone (or open ntfy.sh or your own server in a browser) and
    subscribe to a topic. On ntfy.sh anyone who knows a topic's name can read it, so pick a name
    nobody would guess.
-2. In rDownloader, **Settings → Notifications → New target**:
+2. In rDownloader, **Settings → Notifications → Targets & rules → New target**:
    - **Kind:** Plugin destination
    - **Plugin:** ntfy
    - **Destination:** a bare topic name, `my-downloads-x7q2`, which means ntfy.sh; or the full
@@ -147,7 +148,7 @@ tag. A 429 or a 5xx answer is retried; any other refusal fails at once.
 
 Signed JSON over HTTP, for your own receiver or an automation tool.
 
-1. **Settings → Notifications → New target**, **Kind:** Webhook.
+1. **Settings → Notifications → Targets & rules → New target**, **Kind:** Webhook.
 2. **URL:** the `http://` or `https://` address to post to. Anything else is refused on save.
 3. **Signing secret:** a random string you also give the receiver. Optional — without one the
    request carries no signature header.
@@ -199,7 +200,7 @@ other 4xx means the request itself is wrong and fails at once.
 
 Mail through a server you have an account on.
 
-1. **Settings → Notifications → New target**, **Kind:** E-mail (SMTP).
+1. **Settings → Notifications → Targets & rules → New target**, **Kind:** E-mail (SMTP).
 2. **SMTP host:** the mail server's host name, `smtp.example.org` — no `smtp://`, no port.
 3. **Password:** the account's password (or the app password your provider issues for this).
 4. **Sender:** the address the mail comes from. Most servers accept only the account's own.
@@ -230,7 +231,7 @@ Gotify, Pushover, Home Assistant and more. rDownloader hands it one message at a
 2. **Write the Apprise URL** for your service, following Apprise's own documentation — for
    Telegram, for example, `tgram://<bot token>/<chat id>`. Try it once by hand with the `apprise`
    command if you are unsure.
-3. **Settings → Notifications → New target**, **Kind:** Apprise:
+3. **Settings → Notifications → Targets & rules → New target**, **Kind:** Apprise:
    - **Apprise target URL:** the URL from step 2. It carries the service's token, so it goes into
      the vault.
    - **Service:** a label for the list, `Telegram` for example. It is shown and not used.
@@ -342,7 +343,7 @@ that sign in with a token (debrid services) report a failed renewal by themselve
 
 ## History
 
-**Delivery history** lists the latest 50 deliveries, newest first. Each row shows:
+**Settings → Notifications → History.** **Delivery history** lists the latest 50 deliveries, newest first. Each row shows:
 
 - the state — **Queued**, **Delivered**, **Retrying** or **Failed**,
 - the title, the time of the last change and the number of attempts,

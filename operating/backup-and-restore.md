@@ -13,7 +13,7 @@ None of them backs up your **downloaded files**. That is your storage's job.
 
 ## The scheduled full backup
 
-**Settings → Backup & restore → Scheduled encrypted full backup.**
+**Settings → Backup & restore → Full backup.**
 
 ### What it contains
 
@@ -128,7 +128,7 @@ removed.
 
 ### Restoring a full backup
 
-**Settings → Backup & restore → Restore a full backup → Restore from a backup …**
+**Settings → Backup & restore → Restore → Restore from a backup …**
 
 A restore replaces the **whole installation** — database, configuration, credentials, torrent
 session, plugin trust — with the state in the archive. It never touches downloaded files, and it
@@ -202,7 +202,7 @@ switched off until you set up a passphrase there.
 
 ![Settings → Backup & restore: exporting the settings, optionally with credentials under a passphrase, and importing a bundle](images/screenshots/48-settings-backup.png)
 
-**Settings → Backup & restore.**
+**Settings → Backup & restore → Configuration.**
 
 ### What it contains
 

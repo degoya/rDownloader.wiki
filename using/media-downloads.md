@@ -3,7 +3,7 @@
 Media pages are resolved and downloaded through the external tools `yt-dlp`, `ffmpeg` and
 `ffprobe`. Around fifty sites are preconfigured — YouTube, Vimeo, Twitch, SoundCloud, TikTok,
 Instagram, Facebook, X/Twitter, Reddit, ARD Mediathek, ZDF, Arte, ORF, SRF, BBC, France.tv, Rai,
-RTVE, Archive.org and others — and the host list is editable under **Settings → Media**.
+RTVE, Archive.org and others — and the host list is editable under **Settings → Media → Media**.
 
 The tools are not bundled with the native builds. Install them, or let rDownloader manage them:
 see [External tools](external-tools). The Docker image already contains them.
@@ -117,8 +117,8 @@ document**, not the file extension.
 
 ## Output templates
 
-Arrange files with a template, globally under **Settings → Media** or per link, with a live
-preview against the real metadata:
+Arrange files with a template, globally under **Settings → Media → Media** or per link, with a
+live preview against the real metadata:
 
 ```
 {uploader}/{upload_year}/{title}
@@ -135,7 +135,7 @@ and every segment is sanitised like any file name.
 
 ![Settings → Media, galleries & streams: yt-dlp and ffmpeg with the version and place each was found and a link to Tools › Custom paths, the default variant, the output template and the list of media hosts](images/screenshots/39-settings-media.png)
 
-**Settings → Media**:
+**Settings → Media → Media**:
 
 | Setting | Default |
 | --- | --- |

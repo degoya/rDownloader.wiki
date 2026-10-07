@@ -4,7 +4,7 @@ rDownloader records livestreams through the external tool `streamlink`, writing 
 Recordings use their own runner slots and never block ordinary downloads.
 
 The **Streams** view (sidebar, or <kbd>3</kbd>) holds the channel list. Settings are under
-**Settings → Media → Stream**.
+**Settings → Media → Streams**.
 
 `streamlink` is not bundled with the native builds — see
 [External tools](external-tools). The Docker image contains it.
@@ -94,7 +94,7 @@ supported.
 
 ## Settings
 
-**Settings → Media → Stream**:
+**Settings → Media → Streams**:
 
 | Setting | Default |
 | --- | --- |

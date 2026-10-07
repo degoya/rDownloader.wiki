@@ -139,9 +139,9 @@ The order survives a restart. Two moves are refused with a reason:
 | Connections per host | 6 | Settings → General |
 | NNTP connections per file | 0 = as many as the servers allow | Settings → Usenet |
 | Usenet files at once | 0 = automatic (2–8); all of them take one *Simultaneous downloads* slot | Settings → Usenet |
-| Parallel media jobs | 2 (1–8) | Settings → Media |
-| Parallel gallery jobs | 2 (1–8) | Settings → Media |
-| Parallel recordings | 2 (1–8) | Settings → Media |
+| Parallel media jobs | 2 (1–8) | Settings → Media → Media |
+| Parallel gallery jobs | 2 (1–8) | Settings → Media → Galleries |
+| Parallel recordings | 2 (1–8) | Settings → Media → Streams |
 
 **Connections per host is a budget shared by every running transfer**, not a per-file figure:
 chunks and parallel files of one hoster all count against it, which keeps hosters from answering

@@ -8,7 +8,8 @@ without an external client.
 - **Azure Blob Storage.**
 - **Google Cloud Storage.**
 
-Profiles are managed under **Settings → FTP, SFTP, WebDAV & S3**, in the card *Object storage*.
+Profiles are managed under **Settings → FTP, SFTP, WebDAV & S3 → S3**, in the card
+*Object storage*.
 
 ## Profiles
 

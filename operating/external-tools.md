@@ -28,7 +28,7 @@ version it reports and its verdict.
 > installer; a `7z.exe` you drop into the vendor folder yourself needs its `7z.dll` next to it.
 
 The Linux and Windows packages carry the license texts of the tools they ship under
-`vendor/licenses/`; **Settings → About rDownloader** lists them too.
+`vendor/licenses/`; **Settings → About rDownloader → Licenses** lists them too.
 
 The Docker image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip with its RAR codec, par2 and
 Apprise at pinned versions, so RAR and RAR5 archives unpack there too. `unrar` stays out: 7-Zip

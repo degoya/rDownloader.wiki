@@ -135,7 +135,9 @@ rubrics, each card carrying that page's title and description. Every page has it
 **Network**, **Security** and **System**; every other page is one scroll. The tab is part of the
 address (`/settings/plugins?tab=trust`), so reloading, **Back** and **Forward**, a
 bookmark and the settings search all land on it; an unknown tab opens the first one. The save bar
-appears only under the tabs whose fields it saves.
+appears only under the tabs whose fields it saves. **Media** (*Media*, *Galleries*, *Streams*) and
+**FTP, SFTP, WebDAV & S3** (*FTP, SFTP & WebDAV*, *S3*) are split by service, each tab with that
+service's notice while it is switched off.
 
 **A change you have not saved is not lost without a question.** Moving to another settings page
 or another tab keeps it and asks nothing. Leaving the settings with a change still unsaved asks
@@ -181,8 +183,8 @@ usable, and the tab bar stays in reach.
 | **Site rules** | Which release pages are recognised and by which rule: importing the project's signed rule file, the rule editor, duplicating a rule | [The LinkGrabber](linkgrabber) |
 | **Usenet** | Tabs *Servers* (the NNTP server chain with its quotas, NNTP connections per file and Usenet files at once) and *Indexers* | [Usenet and NZB](usenet) |
 | **BitTorrent** | Listen port, sharing and seeding, interface binding and kill switch, blocklist, peer proxy | [BitTorrent](torrents) |
-| **Media** | yt-dlp, gallery-dl and streamlink — host lists, parallelism and output template | [Video and audio downloads](media-downloads) |
-| **FTP, SFTP, WebDAV & S3** | Stored logins, confirmed SSH host keys, transfer limits, object storage profiles | [FTP, SFTP and WebDAV](remote-transfers), [Object storage](object-storage) |
+| **Media** | Tabs *Media* (yt-dlp), *Galleries* (gallery-dl) and *Streams* (streamlink) — host lists, parallelism and output template | [Video and audio downloads](media-downloads) |
+| **FTP, SFTP, WebDAV & S3** | Tabs *FTP, SFTP & WebDAV* (stored logins, confirmed SSH host keys, transfer limits) and *S3* (object storage profiles) | [FTP, SFTP and WebDAV](remote-transfers), [Object storage](object-storage) |
 
 ### Integrations
 
@@ -190,7 +192,7 @@ usable, and the tab bar stays in reach.
 | --- | --- | --- |
 | **Plugins** | Tabs *Installed* (enable, disable, remove), *Add* (package upload, available services), *Updates*, *Repositories* and *Trust* (withdrawn packages, confirmed publishers) | [Installing and trust](installing-and-trust) |
 | **Tools** | The vendor folder every tool is looked up in, *Custom paths* to yt-dlp, ffmpeg, gallery-dl, streamlink, the RAR tool and rclone, the version each one reports and whether it is supported, and the managed versions the service installs itself | [External tools](external-tools) |
-| **Notifications** | Webhooks, e-mail, Apprise and notifier plugins, with rules and a delivery history | [Notifications](notifications) |
+| **Notifications** | Tabs *Targets & rules* (webhooks, e-mail, Apprise and notifier plugins, and the rules that send to them) and *History* (the delivery history) | [Notifications](notifications) |
 | **Clients & API** | Tabs *Desktop* (pairing the capture agent), *Browser* (pairing the browser extension) and *API & MCP* (API tokens for REST, the CLI, SABnzbd- and qBittorrent-compatible clients and MCP) | [Desktop capture agent](capture-agent), [Browser extension](browser-extension), [MCP server](mcp-server) |
 
 ### Network & security
@@ -204,9 +206,9 @@ usable, and the tab bar stays in reach.
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **Backup & restore** | Export and import of the server configuration | [Backup and restore](backup-and-restore) |
+| **Backup & restore** | Tabs *Configuration* (export and import of the settings bundle), *Full backup* (the scheduled encrypted full backup: passphrase, schedule, destinations, history) and *Restore* (restoring a full backup) | [Backup and restore](backup-and-restore) |
 | **System** | *System & maintenance*, in tabs *Status* (service status, capture-agent pairing state, readiness, key facts), *Updates* (the application update check) and *Logs & retention* (the retention of the statistics, the log, the audit log and the download history, clearing each of them, and whether the import history is kept) | [Diagnostics and maintenance](diagnostics-and-maintenance) |
-| **About rDownloader** | Nothing to configure: the running build, the project's addresses, the author, and the licenses of everything the packages ship | [Diagnostics and maintenance](diagnostics-and-maintenance#about-rdownloader) |
+| **About rDownloader** | Nothing to configure: tabs *About* (the running build, the project's addresses, the author) and *Licenses* (the licenses of everything the packages ship) | [Diagnostics and maintenance](diagnostics-and-maintenance#about-rdownloader) |
 
 ## Interface preferences
 

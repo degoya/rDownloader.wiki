@@ -13,8 +13,8 @@ Paste the gallery address into the [LinkGrabber](linkgrabber). It is recognised 
 and queued as a single entry.
 
 Presets ship for **Pixiv, DeviantArt, ArtStation, Flickr, Danbooru, Gelbooru, e621, Rule34,
-Kemono, Fanbox, Redgifs and Imgbox**. The host list is editable under **Settings → Media**, so
-any site `gallery-dl` supports can be added.
+Kemono, Fanbox, Redgifs and Imgbox**. The host list is editable under
+**Settings → Media → Galleries**, so any site `gallery-dl` supports can be added.
 
 ## How it behaves
 
@@ -30,7 +30,7 @@ up. (For [media downloads](media-downloads), cookie profiles are managed inside 
 
 ## Settings
 
-**Settings → Media → Gallery**:
+**Settings → Media → Galleries**:
 
 | Setting | Default |
 | --- | --- |

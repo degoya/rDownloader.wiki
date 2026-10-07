@@ -4,7 +4,8 @@ rDownloader downloads from FTP, FTPS, SFTP and WebDAV servers natively — no ex
 directory is reviewed as a file tree before anything is queued, and each selected file becomes its
 own queue row, so it resumes and retries on its own.
 
-Credentials and SSH host keys are managed under **Settings → FTP, SFTP, WebDAV & S3**.
+Credentials and SSH host keys are managed under
+**Settings → FTP, SFTP, WebDAV & S3 → FTP, SFTP & WebDAV**.
 
 ## Supported schemes
 
@@ -37,8 +38,8 @@ password stored encrypted. The password appears in no link, API answer or log li
 
 ![Settings → FTP, SFTP, WebDAV & S3: the form for a stored login and two saved servers, each with Test, edit and delete](images/screenshots/40-settings-transfers.png)
 
-**Settings → FTP, SFTP, WebDAV & S3.** A stored login is keyed on server, port and user, has a
-**Test** action, is stored encrypted and is **never returned by any API**.
+**Settings → FTP, SFTP, WebDAV & S3 → FTP, SFTP & WebDAV.** A stored login is keyed on server,
+port and user, has a **Test** action, is stored encrypted and is **never returned by any API**.
 
 SFTP authenticates with a password, a private key (with an optional passphrase), or an SSH agent.
 An SFTP login always names its user; one without a user name is refused (`sftp.no_username`)

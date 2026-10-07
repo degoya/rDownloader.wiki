@@ -142,7 +142,7 @@ container image the dialog shows the command. See [Updates](updates).
 **What do I back up?**
 The data directory (`/config` in Docker): the database, the encrypted secret store, the installed
 plugins, the password list and your scripts. Separately, the settings bundle under
-**Settings → Backup & restore** is the portable copy of your configuration.
+**Settings → Backup & restore → Configuration** is the portable copy of your configuration.
 
 **Where do I find out what the service actually did?**
 *Logs* in the sidebar: every log record the service kept, redacted before it was stored, filtered

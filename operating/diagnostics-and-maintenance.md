@@ -285,10 +285,11 @@ to be undone.
 
 ## About rDownloader
 
-**Settings → About rDownloader**, under *Administration*, names the running build — **Version**,
-**Commit**, **Built**, **Plugin contract** and **Platform** — the build a bug report should quote.
-Below it are the project's addresses (source code, website, the handbook, the changelog and private
-vulnerability reporting), the author, and the licenses of everything the packages ship —
+**Settings → About rDownloader**, under *Administration*, names on the tab **About** the running
+build — **Version**, **Commit**, **Built**, **Plugin contract** and **Platform** — the build a bug
+report should quote. Below it are the project's addresses (source code, website, the handbook, the
+changelog and private vulnerability reporting) and the author. The tab **Licenses** lists the
+licenses of everything the packages ship —
 rDownloader itself, the bundled helper tools and every shipped library — summarised by license and
 listed in full with **Show all**, filterable by name or license. An address that is not public yet
 reads *not yet published*.
@@ -313,7 +314,7 @@ audit log and the transfer statistics — each with the number of records curren
   on them start again from zero. Tell your monitoring before you do it.
 
 The notification delivery history has a **Clear** of its own, at the list in
-**Settings → Notifications** — see [Notifications](notifications#history).
+**Settings → Notifications → History** — see [Notifications](notifications#history).
 
 Each clear is also a REST call and an MCP tool; it needs the administration area and an explicit
 confirmation in the request. Downloaded files, the queue, accounts and categories stay as they
