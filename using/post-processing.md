@@ -194,6 +194,30 @@ without its volume and extension suffix:
 A user script still receives the package folder as its final directory. Every upload route and
 every plugin step sees the files inside these folders — see [Upload](#upload).
 
+### A folder named like the package
+
+Many releases carry their own folder: the outer RAR of a scene release holds `Release/`, and an
+NZB or torrent often brings one along, so the files end up in `Release/Release/…`. With
+**Dissolve a folder named like the package** on, under **Settings → Post-processing & delivery**,
+rDownloader moves the content of that inner folder up into the package folder and removes the
+empty folder.
+
+- **Off by default.** A category overrides it with **Dissolve a folder named like the package** —
+  *Inherit*, *On* or *Off*.
+- **When:** after unpacking, deleting the archives and the cleanup, before the malware scan, the
+  plugin steps, your script, the upload and the sorting — and only when the package got that far,
+  so a failed package keeps its layout for the next try. A package without archives qualifies too.
+- **Only one folder, only one level.** The package folder must hold nothing but that one folder,
+  and its name must match the package folder's name after the same clean-up a package folder's
+  name gets, ignoring upper and lower case. A second file beside it, another name or a link leaves
+  everything as it is; `Release/Release/Release/` loses one level, not two.
+- **With a folder per archive** the same rule applies inside each archive's folder (`Film/` holding
+  only `Film/`). The archive's own folder stays, even when the archive is named like the package.
+- **A torrent that is still seeding** keeps its files where the torrent client reads them.
+- **Nothing is overwritten.** If a name is already taken one level up, everything stays where it
+  is and the package's steps show a warning. If the service stops halfway, the next start finishes
+  the move.
+
 ### Unpacking while downloading
 
 A large Usenet release is normally unpacked in a second long pass after its last byte. With
@@ -388,6 +412,53 @@ other listed file the package lacks, a release split across two packages for ins
 step completed with a warning on it naming what was not checked; a wrong checksum, or not one
 listed file there to check, fails it.
 
+## Tidy package names
+
+The **Tidy file names** step renames the files *inside* a package folder once the package is
+done; it never touches the folder. **Tidy package names**, under **Settings → Post-processing &
+delivery**, applies the same rules to the **name of a new package** — and so to its folder —
+when the package is created, before the folder exists:
+
+| Rule | Example |
+| --- | --- |
+| Remove bracket tags | `Big Buck Bunny [1080p] (x264)` → `Big Buck Bunny` |
+| Spaces → dots | `Big Buck Bunny` → `Big.Buck.Bunny` |
+| Collapse separators | `Big..Buck_-_Bunny` → `Big.Buck.Bunny` |
+| Lowercase | `Big.Buck.Bunny` → `big.buck.bunny` |
+
+- **All four are off by default.** The settings show what the example *Big Buck Bunny [1080p]*
+  becomes with the switches as they stand, before you save.
+- **A category overrides each switch** — *Inherit*, *On* or *Off* — in its editor under
+  [Storage, categories and rules](storage-categories-and-rules). The category that counts is the
+  one the package lands in; category rules that look at the name see the original one.
+- **Only names rDownloader makes up itself are tidied**: the LinkGrabber's automatic name, an NZB
+  (uploaded, from a hot folder or from Sonarr/Radarr through the SABnzbd adapter), a torrent or
+  magnet, a direct link's name taken from its address, and the release name learned for a
+  package that was named after its hoster. A name you type when adding, a name a request or the
+  browser extension sends, and a name you rename a package to stay exactly as they are.
+- **The LinkGrabber shows the tidied name** of a package before you add it; hovering it shows the
+  original.
+- A name the rules would empty — `[1080p]` with the tags removed — stays unchanged, and the
+  folder name still follows the usual folder rules afterwards.
+
+### Regex rules
+
+After the four switches, an ordered list of **regex rules** runs — each a pattern to find and
+what to replace every match with. `$1`, `$2` … insert the pattern's groups (`${name}` a named
+one), and an empty replacement removes the match. For example `_` → `.` turns
+`Sintel_Directors_Cut_Update_v1.0.2_EXAMPLE` into
+`Sintel.Directors.Cut.Update.v1.0.2.EXAMPLE`.
+
+- Add, edit, reorder and remove rules under **Tidy package names**; at most ten, pattern and
+  replacement at most 200 characters each. **Edit** opens the regex editor the routing rules use,
+  with a **Replace with** field and what each sample package name becomes.
+- The expressions are those of the routing rules: no backreferences and no lookaround, so a rule
+  can never slow intake down. A rule that is not valid is refused when you save, naming its
+  number.
+- A category can use **own regex rules**: its list then replaces the global one — an empty list
+  means no regex rule for that category.
+- A name a rule would empty stays as it was before the rules.
+
 ## Sorting series and films
 
 Without Sonarr or Radarr, a category can file finished episodes and films itself — like SABnzbd's
@@ -450,8 +521,10 @@ packs without episode numbers and films without a year are not recognised.
 
 Per category you can override: post-processing level, script, cleanup list, SFV verification,
 "post-process only verified packages", PAR2 deletion, recursive extraction, a folder per archive
-(**Subfolder per archive**), [unpacking while downloading](#unpacking-while-downloading)
-(**Unpack while downloading**), the malware scan (**Malware scan (ClamAV)**) and upload target. The
+(**Subfolder per archive**), dissolving a folder named like the package (**Dissolve a folder named
+like the package**), [unpacking while downloading](#unpacking-while-downloading)
+(**Unpack while downloading**), the malware scan (**Malware scan (ClamAV)**), the
+[package-name rules](#tidy-package-names) (**Tidy package names**) and upload target. The
 sort templates (**Sort series and films**) belong to the category alone; there is no global
 template.
 

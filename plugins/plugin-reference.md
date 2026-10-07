@@ -1498,6 +1498,14 @@ takes its pin and its checkpoint with it. The guard applies to the loaded versio
 uninstalling a plugin cannot pull a running job's component away either. The refusal names the
 first blocking downloads as well as their number.
 
+All superseded versions go at once with `DELETE /api/v1/plugins/superseded` (every plugin) or
+`DELETE /api/v1/plugins/{id}/superseded` (one plugin), or the MCP tool
+`remove_superseded_plugin_versions` with an optional plugin id. The rules are those of removing
+one, in the administration scope with an audit record per version. The answer lists `removed`
+and `kept`; every kept version carries its reason as a code: `plugin.version_in_use` as above,
+`plugin.version_next_start` for the version the next start loads, `plugin.version_under_test`
+for a version under test. The version that runs is never touched.
+
 Nothing removes a superseded version on its own.
 
 ## Active, staged and previous versions

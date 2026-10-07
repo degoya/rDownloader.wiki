@@ -173,8 +173,10 @@ Nothing else is needed:
 `myhoster-1.1.0.rdplug` takes `myhoster-1.1.0.txt`. A package without a file has no notes. Each
 note is at most 2,000 characters of plain text; newlines and tabs are kept, other control
 characters refuse the index, and nothing is rendered as markup. The notes appear in the install
-preview, beside an update and in the plugin's version history. The SDK workflow passes `notes/`
-when it exists.
+preview, beside an update and in the plugin's version history, where a note longer than three
+lines is folded behind **More**. The SDK workflow passes `notes/` when it exists. Each scaffold
+carries a `CHANGES.md` with a `## <version>` section per version: one to three sentences on what
+someone who installs the plugin notices is what the official plugins publish, and it reads best.
 
 ## Withdrawing a version
 

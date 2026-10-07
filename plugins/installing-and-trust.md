@@ -172,9 +172,17 @@ it started with. Each plugin card has a **Versions** row:
 - **Test** puts a version **Under test** beside the running one. **Only downloads started with
   this version on purpose run it**, until you activate it; **Discard** ends the test.
 - **Release notes** — what the repositories say about each version, as plain text, newest first.
-  For the official plugins these are the changelog entries of that version.
+  For the official plugins these are one to three sentences per version on what you notice, or
+  that nothing changes for you. Longer notes, from older indexes, are folded after three lines;
+  **More** shows them whole.
 - **Superseded versions (N)** — the installed versions that no longer load, collapsed; each can
-  be withdrawn or removed from there.
+  be withdrawn or removed from there, and **Remove all** removes all of them at once.
+
+**Remove superseded versions (N)** beside the heading of the installed list removes the
+superseded versions of every plugin in one go; it shows only while there are any. Both ask once,
+with the number, and a message then says how many went and which stayed, each with its reason:
+a version a download that has not finished still uses, the version the next start runs — right
+after an update, the new one — and a version under test stay. The version that runs never goes.
 
 The actions on the whole plugin sit at the bottom of its card, at the same place in every card:
 **Delete** on the left, **Withdraw** and **Disable** (or **Enable**) on the right.

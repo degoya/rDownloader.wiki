@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **223 tools**.
+It exposes **225 tools**.
 
 ## Setting it up
 
@@ -173,8 +173,10 @@ interface.
 ### Post-processing, external tools and storage (10)
 
 `list_postprocess_options` · `list_postprocess_queue` · `update_category_postprocess` (also the
-sort templates, `sorting`) · `preview_category_sorting` (what the templates make of example names;
-nothing is saved or moved) ·
+sort templates, `sorting`, and the package-name rules, `package_name_rules`) ·
+`preview_category_sorting` (what the templates make of example names; nothing is saved or moved) ·
+`preview_package_name` (what the package-name rules, regex pairs included, make of a name, and
+the folder it gets) ·
 `test_malware_scanner` (asks clamd for its version; nothing is scanned) ·
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
@@ -213,7 +215,7 @@ is used up) and `list_account_hosters` (the hosters an account covers, costs `ap
 ### Routing (8)
 
 Create, update and delete for **categories** and **category rules**, plus `list_category_rules`
-and `test_category_regex` (tries a pattern against sample names).
+and `test_category_regex` (tries a pattern against sample names; with `replacement`, also what each becomes).
 
 ### Storage and watched folders (7)
 

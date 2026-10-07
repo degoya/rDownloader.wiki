@@ -148,10 +148,14 @@ chunks and parallel files of one hoster all count against it, which keeps hoster
 with throttling or a refusal. `www.example.com` and `example.com` share one budget. `0` lifts it. Bytes per second is a separate budget; see
 [Bandwidth and power](bandwidth-and-power).
 
-**A file whose host is full waits without taking a slot.** With four chunks per file, two files of
-one hoster fill its six connections. A third file of that hoster stays *Queued*, says *Waiting for
-a connection to &lt;host&gt;* under its row, and leaves its *Simultaneous downloads* slot to the
-next file of another host; it starts as soon as the hoster has a connection free again.
+**A file whose host is full waits without taking a slot.** A file starts while its host has a
+connection free; a file that is still starting counts as one, whatever its chunks. When the
+running files of a hoster hold all of its connections, the next file of that hoster stays
+*Queued*, says *Waiting for a connection to &lt;host&gt;* under its row, and leaves its
+*Simultaneous downloads* slot to the next file of another host; it starts as soon as the hoster
+has a connection free again. The files of a hoster whose link is served from another server —
+most one-click hosters and debrid services — count against that server's connections once they
+run, so they run side by side as far as *Simultaneous downloads* allows.
 
 A change takes effect on the next job, without a restart.
 

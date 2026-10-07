@@ -94,11 +94,20 @@ A category can also carry defaults that override the global ones:
 - recursive unpacking,
 - **Subfolder per archive** — *Inherit*, *On* or *Off*: unpack each archive into a folder of its
   own,
+- **Dissolve a folder named like the package** — *Inherit*, *On* or *Off*: move the content of a
+  single folder carrying the package's name up one level (see
+  [Post-processing](post-processing#a-folder-named-like-the-package)),
 - **Unpack while downloading** — *Inherit*, *On* or *Off*: unpack a Usenet package's multi-part
   RAR archive while it downloads (see [Post-processing](post-processing#unpacking-while-downloading)),
 - rclone upload target,
 - **Sort series and films** — templates that file finished episodes and films below the
   category's folder (see [Post-processing](post-processing#sorting-series-and-films)),
+- **Tidy package names** — *Inherit*, *On* or *Off* per rule: how the name, and so the folder,
+  of a new package in this category is tidied; the editor shows what *Big Buck Bunny [1080p]*
+  becomes (see [Post-processing](post-processing#tidy-package-names)). This is the package
+  folder's name — the **Tidy file names** step tidies the files inside it,
+- **Own regex rules** — a list of find → replace rules of its own that replaces the global list
+  (see [Post-processing](post-processing#regex-rules)),
 - **On a name collision** — see [Name collisions and duplicates](#name-collisions-and-duplicates).
 
 See [Post-processing](post-processing) for what each of those does.
@@ -148,8 +157,32 @@ Criteria:
 **Intercepted browser downloads count as their own intake source**, so they can be routed
 separately from links you sent through the extension's context menu.
 
-A **visual regex editor** helps build the name pattern; the same editor is available on
-[subscription](subscriptions) title filters.
+**Match the name against** decides which name the name regex is tried on:
+
+- **File name** (the default, and what every rule written before 1.14 keeps) — the link's file
+  name.
+- **Package name** — the name of the LinkGrabber package the link is grouped into; for an NZB,
+  its own name.
+- **Either** — one of the two matching is enough.
+
+The package name helps when the hoster files carry obfuscated names: a release such as
+`Game.Update.v1.2.0.NSW-GROUP` whose parts are called `a8f3c91d0e.part1.rar` still reaches an
+*Updates* category with the pattern `(?i)update.*nsw-` and **Package name** selected. The rules are
+evaluated once, when the links arrive: renaming the package in the LinkGrabber later, or a regroup
+after the online check, does not route it again, and a category you chose yourself is never
+replaced.
+
+A **visual regex editor** helps build the name pattern; its tester follows the name the rule
+matches. The same editor is available on [subscription](subscriptions) title filters.
+
+Under the pattern the editor draws it as a **diagram**, so you can read what it does before you
+save it: boxes in a row for *Starts with*, text, *Any digit* and the other placeholders, a group
+as a labelled frame (*Group #1*, or its name), alternatives and character classes as a *One of*
+stack, and ↻ 1–∞ under anything that repeats. The diagram comes from rDownloader itself, from the
+same regex engine the rules run with, and follows your typing. An invalid pattern shows its error
+instead; a very large pattern says it is too large to draw. A wide diagram scrolls sideways inside
+the editor, and a screen reader reads it as a list of steps (*Starts with, then Text "http", then
+Text "s" (optional), …*).
 
 ## Name collisions and duplicates
 

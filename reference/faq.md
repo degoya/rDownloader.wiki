@@ -71,7 +71,7 @@ Yes. rDownloader answers as SABnzbd for Usenet and as qBittorrent for torrents. 
 step people miss, creating the tool's category on this side.
 
 **What can an AI assistant control?**
-Through the built-in MCP server, 223 tools — everything the interface can do, from the queue,
+Through the built-in MCP server, 225 tools — everything the interface can do, from the queue,
 the LinkGrabber and remote jobs to categories, rules, accounts, subscriptions, automations,
 plugins, the settings, the log and the diagnostic bundle's preview. What is left out, and why, is
 listed on the [MCP server](mcp-server#what-is-deliberately-not-a-tool) page.
