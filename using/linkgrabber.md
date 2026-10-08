@@ -158,7 +158,7 @@ Three sources, in the order they are trusted:
 
 | Evidence | The badge reads | Confidence |
 | --- | --- | --- |
-| The page said so — a site rule that declares its links are copies of one file | `5 mirrors` | Stated by the source |
+| The page said so — a site rule that declares its links (or, per release, the same position at each hoster) are copies of one file | `5 mirrors` | Stated by the source |
 | File name **and** size agree, once the online check has run | `5 mirrors` | Corroborated |
 | Only the file name is shared | `5 possible mirrors` | A proposal |
 
@@ -207,13 +207,14 @@ What happens when the running mirror fails is the queue's business — see
 
 A release page is a page carrying somebody else's links. rDownloader recognises such pages with
 **site rules** — data, not code — and a rule turns the page into one package named after the
-release, holding the hoster links and none of the page's own. The release title the rule read is
-kept after the online check.
+release, holding the hoster links and none of the page's own. A page that lists several releases
+— two seasons in two qualities, say — becomes one package per release instead. The release title
+the rule read is kept after the online check.
 
 **No rule arrives with the program.** The project's rules are one signed file,
-`rdownloader-site-rules.json`, that every release carries beside its packages. It recognises eight
-services: the release boards `scnlog.me`, `downmagaz.net` and Scene-RLS, GetComics, AvaxHome,
-CGPersia, the ControlC pastebin, and the ViperGirls board. Library Genesis and SatDL have no rule,
+`rdownloader-site-rules.json`, that every release carries beside its packages. It recognises ten
+services: the release boards `scnlog.me`, `downmagaz.net`, Scene-RLS and warez.cx, GetComics,
+AvaxHome, CGPersia, the ControlC pastebin, the hide.cx link containers, and the ViperGirls board. Library Genesis and SatDL have no rule,
 so the generic crawlers handle them.
 
 ### Importing the project's rules
@@ -239,7 +240,8 @@ checked* until you test it.
 - **New rule** opens a form editor: each of the seven step kinds shows the fields it needs, and
   steps can be reordered. The group is picked from the existing groups or typed as a new one.
   Before saving, run it against a real address: the trial shows the links it found, the package
-  name it read, how many requests it took, and which links would be dropped as pages.
+  name it read, how many requests it took, and which links would be dropped as pages — for a rule
+  with several packages, one block per package, each link with its mirror number.
 - **Duplicate** on a row makes a switched-off copy under a free identifier (`<id>-copy`,
   `<id>-copy-2`, …) and opens it in the editor — the way to try a change to a working rule
   without losing it.
@@ -269,6 +271,78 @@ Every run is bounded — depth, number of requests, number of links, total time 
 and a run that returns to an address it already fetched ends there. A request per id counts like
 any other, so a very long list ends at the request limit instead of running on. No rule may be pointed at an
 address on your own network.
+
+### A page with several releases
+
+Some pages list several releases at once — warez.cx shows every season of a series in every
+quality, each at two hosters. A rule for such a page switches on **One package per entry** in the
+editor (the `groups` field of the rule):
+
+1. The rule's own steps leave **one entry per release** in a variable — for warez.cx, a pattern
+   that takes each release's block from the site's API answer.
+2. The **steps per entry** run once for every entry, with the same step kinds, and end with that
+   release's links in `links`.
+3. The **package name per entry** is read from the entry (warez.cx: the release's full title). A
+   release whose name is not found takes the page's.
+4. **Mirrors** says which links of one release are the same file: *Same position at every
+   hoster* (the first link at one hoster is a copy of the first at every other, the second of the
+   second, …) or *Every link is the same file*.
+
+The LinkGrabber then shows one package per release, and each file with its copies at the other
+hosters as one mirror group. A release that yields no link is left out; a link two releases list
+stays with the first. Every entry's requests and links count against the same limits as the
+rest of the rule.
+
+```json
+"groups": {
+  "from": "releases",
+  "steps": [
+    { "kind": "regex", "from": "entry", "pattern": "(\"https?:[^\"]+\")", "into": "quoted", "all": true },
+    { "kind": "decode", "encoding": "js-string", "from": "quoted", "into": "links" }
+  ],
+  "package": { "from": "regex", "pattern": "\"fulltitle\":\"([^\"]+)\"", "source": "entry" },
+  "mirrors": "by-host"
+}
+```
+
+A rule with several packages cannot also tick **The links are copies of one file**: with
+packages, mirrors are said per package. Rules written before this keep working unchanged.
+
+### A series page: choose first, then fetch
+
+A series page such as serienjunkies.org lists every episode of every season in several
+qualities, and each release's links sit behind a captcha. Fetching them all would mean thirty
+captchas for one season you wanted. Its rule therefore only **lists** the releases, and nothing is
+fetched until you choose:
+
+1. Paste the series page as usual. Instead of links, the LinkGrabber shows **Choose before
+   fetching** above the list and opens the choice: the page's releases, grouped by season.
+2. Tick what you want — a whole season with the season's checkbox, or single episodes. The
+   filters narrow the list by **season**, **episode** (a season pack is its own choice),
+   **resolution** and **language**; *Pick all shown* takes what the filters leave.
+3. Press **Fetch links**. The releases are fetched one after the other, each with **one captcha**,
+   which you solve as any other — in the captcha window or through the browser extension. The
+   header counts the round ("3 of 8") and says **Waiting for captcha** while one waits for you;
+   **Stop** ends the round.
+4. Each fetched release arrives as **one package** named after it, in the list below.
+
+A captcha nobody answered leaves its release open to another try — it is not marked failed — and
+so does stopping. A release that is done or underway cannot be ticked again. The list lives as
+long as the service runs; after a restart, paste the page again.
+
+In a rule this is the `pick` field of `groups`: the attributes each entry is listed with, as
+`name=pattern` (season, episode, resolution, language, hoster). Such a rule may also send a form
+as **JSON**, name the **page of its captcha** and mark the captcha **invisible**; the trial run
+lists the entries and asks no captcha.
+
+```json
+"groups": {
+  "from": "releases",
+  "pick": { "attributes": { "season": "\"season\":(\\d+)", "episode": "\"episode\":(\\d+)", "resolution": "\"resolution\":\"([^\"]+)\"" } },
+  "steps": [ "… one captcha, one JSON request, the links …" ],
+  "package": { "from": "regex", "pattern": "\"name\":\"([^\"]+)\"", "source": "entry" }
+}
+```
 
 ### Rules say when they have aged
 
@@ -319,6 +393,12 @@ page a video or audio link points into — **Open source page** opens it in a ne
 Metadata a [metadata enricher](overview#metadata-enrichers) added shows as chips under
 a package or link name. **Show metadata** in the toolbar hides them — nothing is deleted, the
 choice is kept per browser, and they are shown by default.
+
+A package you opened or closed stays that way in this browser, across reloads. The button beside
+**Select all** closes every package the filters show, or opens them again; **Open all packages**
+and **Close all packages** are in the `…` menu of each package too. A new package starts open, so
+its links can be reviewed — **Show packages closed in the LinkGrabber** under **Settings →
+Interface → Display** changes that.
 
 ### Hiding hosters
 

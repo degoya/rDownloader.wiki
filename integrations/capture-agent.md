@@ -41,9 +41,10 @@ on every start until it is paired again over `https`.
 The token is stored in the operating-system keyring, with a user-private `0600` file fallback on
 Unix. The service address goes into `capture.json` in the per-user configuration directory.
 
-**A capture token is not an API token.** It may push links into the LinkGrabber and read one
-narrow event stream — nothing else. It cannot read download paths, change settings, or reach the
-MCP endpoint, and it cannot be minted as an API token. See
+**A capture token is not an API token.** It may push links into the LinkGrabber, read one
+narrow event stream and read and switch the agent's own settings (the clipboard pause and the
+shortcuts below) — nothing else. It cannot read download paths, change any other setting, or
+reach the MCP endpoint, and it cannot be minted as an API token. See
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
 **May pause the queue.** Tick this box on the pairing card to let the agent pause and start the
@@ -120,6 +121,33 @@ default; `--clipboard=false` turns it off.
 The native clipboard is used on Windows, macOS, X11 and supported Wayland compositors. A pure
 Wayland session needs the data-control protocol; where the compositor does not provide it,
 Click'n'Load keeps working and the limitation is written to the capture log.
+
+#### Pausing clipboard watching
+
+When you copy links you do not want downloaded, pause the watching:
+
+- the tray's **Pause clipboard watching** entry (ticked while paused),
+- its keyboard shortcut (see below),
+- the switch on **Settings → Clients & API → Desktop**, or the MCP tool
+  `update_capture_agent_settings`,
+- on a desktop without a tray: `rdownloader-capture pause`, `resume` and `status`.
+
+Only the clipboard pauses. Click'n'Load, the browser extension and `rdownloader://` links keep
+working, because you trigger those on purpose. While paused the agent does not read the clipboard
+at all, and **links copied during the pause are not delivered when you switch it back on** — only
+what you copy afterwards. The tray icon turns grey and the status line and tooltip end on
+*capture paused*.
+
+The service keeps the setting, so every switch — tray, settings page, command — is the same one,
+and a change made in the web interface reaches the running agent within five seconds. The agent
+keeps a copy, so it starts paused after a restart even when the service is not up yet.
+
+#### Handing the clipboard over once
+
+**Hand over clipboard now** reads the clipboard once and delivers its links, also while
+watching is paused — for the one link you do want. It is in the tray menu, has its own shortcut,
+and on any desktop `rdownloader-capture send-clipboard` does the same. A notification says how
+many links were handed over, or *No link found on the clipboard*.
 
 ### `.nzb` files
 
@@ -199,10 +227,48 @@ box ticked to use them.
 An icon that cannot be created — in a remote session, for instance — is logged as a warning and the
 agent keeps running headless.
 
-`--no-tray` (or `RDOWNLOADER_NO_TRAY=1`) forces headless mode.
+`--no-tray` (or `RDOWNLOADER_NO_TRAY=1`) forces headless mode. Without the tray there are no
+keyboard shortcuts on Windows and macOS: the tray's event loop is what receives them.
 
 **Linux is always headless**; the systemd user unit from `autostart install` provides the status
 instead.
+
+### Keyboard shortcuts
+
+Every tray command has a system-wide keyboard shortcut, so you can pause, resume or hand the
+clipboard over without opening the menu. The menu shows each one beside its entry.
+
+| Command | Windows and Linux | macOS |
+| --- | --- | --- |
+| Open rDownloader | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>O</kbd> |
+| Start all | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>G</kbd> |
+| Pause all | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>P</kbd> |
+| Pause for 30 minutes | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>K</kbd> |
+| Pause for 1 hour | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> |
+| Pause clipboard watching | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>Z</kbd> |
+| Hand over clipboard now | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>V</kbd> |
+| Quit | none | none |
+
+Change them on **Settings → Clients & API → Desktop**: press **Record** beside a command and
+then the combination; **Reset** brings the default back, **No shortcut** removes it. The running
+agent takes the change within a few seconds, without a restart. MCP sets them with
+`update_capture_agent_settings`, and `rdownloader-capture status` lists them.
+
+A combination needs two of <kbd>Ctrl</kbd>, <kbd>Alt</kbd>/<kbd>Option</kbd> and
+<kbd>Win</kbd>/<kbd>Cmd</kbd> (<kbd>Shift</kbd> may come on top), so it cannot take away a
+program's own shortcut such as copy and paste. Combinations the system already uses (such as
+<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Delete</kbd>) and one that another command has are refused
+when you save. If another program already holds a combination, the agent reports it and the
+settings page names the command — pick another one there.
+
+On Windows, <kbd>AltGr</kbd> is <kbd>Ctrl</kbd>+<kbd>Alt</kbd>. The defaults avoid the
+<kbd>AltGr</kbd> characters of German, French and Spanish keyboards; on a layout that types more
+letters with <kbd>AltGr</kbd> (Polish, Czech), change a default that hides a character you need.
+
+**Linux:** shortcuts work in an X11 session only. Wayland gives no program a system-wide
+shortcut; there the agent registers none and the settings page says so — use
+`rdownloader-capture pause`, `resume` and `send-clipboard`, for example from your desktop's own
+shortcut settings.
 
 ### Desktop notifications
 
@@ -231,12 +297,17 @@ catalogue.
 | `scheme install` / `remove` | URL-scheme handler registration |
 | `association install` / `remove` | `.nzb` file association |
 | `autostart install` / `remove` | Start at login |
+| `pause` / `resume` | Pause or resume clipboard watching |
+| `status` | Whether clipboard watching is paused, and the shortcuts |
+| `send-clipboard` | Hand the clipboard's links over once, also while paused |
 
 Flags for `run`: `--service` (`RDOWNLOADER_SERVICE`), `--token` (`RDOWNLOADER_CAPTURE_TOKEN`),
 `--cnl-listen` (repeatable, defaulting to `127.0.0.1:9666` and `[::1]:9666`), `--clipboard`,
 `--no-notifications` (`RDOWNLOADER_NO_NOTIFICATIONS`), `--no-tray` (`RDOWNLOADER_NO_TRAY`).
 
 Flags for `configure`: `--service`, `--token`, `--token-stdin`, `--allow-insecure-service`.
+
+`pause`, `resume`, `status` and `send-clipboard` take `--service` and `--token` like `run`.
 
 ### Exit codes
 

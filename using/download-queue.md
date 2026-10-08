@@ -47,6 +47,12 @@ package — title, series, season, episode, year, rating, genre, runtime — it 
 the name. **Show metadata** in the toolbar hides them; nothing is deleted, the choice is kept per
 browser, and they are shown by default.
 
+A package you opened or closed stays that way in this browser, across reloads. The button beside
+**Select all** opens every package the filter and the search show, or closes them once they are
+all open; **Open all packages** and **Close all packages** in a package's menu do the same. A new
+package starts closed — **Show packages closed in the Downloads** under **Settings → Interface →
+Display** changes that. Jumping to a selected file still opens its package.
+
 ### Column widths
 
 From a window of 560 px up, a slim header above the list names the columns — name, state,

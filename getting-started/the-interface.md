@@ -234,6 +234,9 @@ The card *Display* is saved with the settings in the service and holds in every 
 - **Show cover images** — whether the cover images of indexer hits are loaded.
 - **NZB hand-over** — whether the *Hand to provider* menu appears in the LinkGrabber and in the
   Downloads.
+- **Package groups** — whether a package you have not opened or closed yet starts closed, one
+  switch for the Downloads (on) and one for the LinkGrabber (off). What you opened or closed by
+  hand stays that way in this browser.
 
 The **UI port** is under **Settings → Security → Reachability & reverse proxy**, beside the
 external address. It takes effect

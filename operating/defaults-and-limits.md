@@ -151,6 +151,8 @@ never stored, whatever `RUST_LOG` says.
 | Byte units | Binary (KiB/MiB/GiB) |
 | Byte magnitude | Scaled automatically |
 | State in the browser tab | Enabled |
+| Packages start closed in the Downloads | Enabled |
+| Packages start closed in the LinkGrabber | Off |
 | Schedule time zone | `Europe/Berlin` |
 | Theme | System |
 | Language | Auto-detected from the browser |

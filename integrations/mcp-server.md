@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **226 tools**.
+It exposes **234 tools**.
 
 ## Setting it up
 
@@ -168,7 +168,22 @@ unless the call carries `confirmed: true`, the equivalent of the interface's con
 `list_site_rules` · `set_site_rule_enabled` · `set_site_rule_group_enabled` ·
 `create_site_rule` · `update_site_rule` · `delete_site_rule` · `test_site_rule` (tries a rule
 against a live page without storing it). Importing the project's signed rule file is done in the
-interface.
+interface. The tool descriptions spell out the rule format, including a rule that splits a page
+with several releases into one package each, so an assistant can write, try and save a rule for a
+new site on its own; `test_site_rule` then answers every package with its links and their mirror
+sets.
+
+### Choosing a series page's releases (6)
+
+`list_page_entries` (lists the releases of a page a two-stage rule claims, with season, episode,
+resolution, language and hoster; nothing is fetched) · `list_page_picks` · `get_page_pick` ·
+`resolve_page_entries` (fetches the chosen releases one after the other; answers at once) ·
+`cancel_page_pick` · `discard_page_pick`. Listing and resolving cost `api:intake`, the rest
+`api:queue`. Every release asks one captcha, which a person solves — no tool solves one: while it
+waits the release reads `captcha` and the page `waiting_for_captcha`, so the assistant can say so.
+A series page given to `collect_links` lands on the same list and answers the code
+`site_rules.pick_waiting`. `create_site_rule` describes how to write such a rule, with
+serienjunkies.org as the example.
 
 ### Post-processing, external tools and storage (10)
 
@@ -181,9 +196,11 @@ the folder it gets) ·
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
 
-### Settings, plugins and automations (22)
+### Settings, plugins and automations (24)
 
-`get_settings` · `update_settings` · `list_configuration` · `list_automations` ·
+`get_settings` · `update_settings` · `get_capture_agent_settings` ·
+`update_capture_agent_settings` (the desktop capture agent's clipboard pause and the system-wide
+shortcuts of its tray commands) · `list_configuration` · `list_automations` ·
 `toggle_automation` · `create_automation` · `update_automation` · `delete_automation` ·
 `list_automation_runs` · `list_automation_versions` · `get_automation_vocabulary` ·
 `dry_run_automations` (evaluates triggers and conditions, also of an unsaved `draft`, runs nothing) · `set_plugin_enabled` ·
