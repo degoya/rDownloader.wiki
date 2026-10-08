@@ -43,6 +43,15 @@ to keep what is stored. A key that does not have the right shape is refused when
 profile that needs a secret and has none is marked *No secret stored* and cannot sign a request
 yet.
 
+A stored secret stays with the address it was entered for. When you change a profile's
+**Endpoint** — or, on Azure, its storage account — the form says that the stored secret is not
+sent to the new address, and you enter it again before saving.
+
+*This machine's environment* together with an **Endpoint** of your own needs one more switch,
+*Send this machine's credentials to the endpoint*: the machine's instance role, managed identity
+or Google token then goes to that address. Turn it on only for a service you run yourself or
+trust; without it the profile is not saved and is not used.
+
 **Amazon S3 and S3-compatible services**
 
 - **Stored keys** — an access key ID and a secret access key, optionally with a session token for
@@ -83,8 +92,9 @@ with its own scheme:
 | `s3://profile@bucket/key` (and the same with `az://`, `gs://`) | Uses the named profile (by name or id) instead of choosing one |
 
 Without a name in the link, the profile of that service bound to the bucket or container is used,
-otherwise its only enabled profile bound to none. When no profile or several fit, the link is
-refused with a message that says which.
+otherwise its only enabled profile bound to none. A named profile that is bound to another bucket
+or container is not used for this one. When no profile or several fit, the link is refused with a
+message that says which.
 
 Names the service would refuse — an IP address or a port in particular — and keys with empty, `.`
 or `..` segments are refused before anything is requested.
@@ -108,8 +118,10 @@ it reads:
 object-storage:<profile-id>/<bucket>/<prefix>
 ```
 
-On Azure the container takes the bucket's place. For a profile bound to a bucket or container it
-is left out: `object-storage:<profile-id>/<prefix>`. Each package goes into a folder of its own under the prefix.
+On Azure the container takes the bucket's place. A profile bound to a bucket or container takes
+only that one: name it, or write `object-storage:<profile-id>` alone for its top level. A target
+that names a profile that does not exist, or another bucket than the bound one, is refused when
+you save it. Each package goes into a folder of its own under the prefix.
 
 - The whole package goes up, its folders included — a file in a [folder per
   archive](post-processing#a-folder-per-archive) keeps its path, so `Film/film.mkv` becomes

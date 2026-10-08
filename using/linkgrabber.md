@@ -272,6 +272,10 @@ and a run that returns to an address it already fetched ends there. A request pe
 any other, so a very long list ends at the request limit instead of running on. No rule may be pointed at an
 address on your own network.
 
+A rule itself has a size limit too: at most 32 steps (and 32 more for its packages), and no
+pattern longer than 1024 characters or too large once compiled. Large Unicode classes count:
+`\w{60}` is refused, `[A-Za-z0-9_]{60}` is not.
+
 ### A page with several releases
 
 Some pages list several releases at once — warez.cx shows every season of a series in every
@@ -327,8 +331,21 @@ fetched until you choose:
 4. Each fetched release arrives as **one package** named after it, in the list below.
 
 A captcha nobody answered leaves its release open to another try — it is not marked failed — and
-so does stopping. A release that is done or underway cannot be ticked again. The list lives as
-long as the service runs; after a restart, paste the page again.
+so does stopping. A release that is done or underway cannot be ticked again.
+
+The page does not have to be pasted here. Copied to the clipboard, sent by the browser extension
+or by Click'n'Load, it lands in the same choice: on the LinkGrabber the choice opens, on any other
+page a notice with **Choose** leads there, and the capture agent or the extension says where to
+choose. Handing the same page in again keeps its list as it is.
+
+The list lives in the service's memory. If it is gone — discarded elsewhere, pushed out after twenty
+pages, or the service restarted — **Fetch links** reads the page again by itself (that costs no
+captcha) and fetches the same releases; **Stop** and **Discard list** simply close it. The captcha
+window always shows in front of the choice.
+
+A page whose releases need no captcha offers the choice as well — warez.cx's rule lists its
+releases by season, resolution and language. **Take all** fetches every release still open in one
+click; each becomes its own package, with the copies at the different hosters as mirrors.
 
 In a rule this is the `pick` field of `groups`: the attributes each entry is listed with, as
 `name=pattern` (season, episode, resolution, language, hoster). Such a rule may also send a form

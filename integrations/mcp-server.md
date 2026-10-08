@@ -123,8 +123,8 @@ the web interface, because it takes a key in.
 
 `import_container` · `import_torrent` · `import_nzb` — hand a `.dlc`/`.rsdf`/`.ccf`, a `.torrent`
 or an `.nzb` to the LinkGrabber, the file as base64 in `content`. Each behaves like the upload in
-the interface and costs `api:intake`. A file of up to **48 MiB** fits; a larger one is refused with
-`container.too_large`. An NZB lands in review, and the NZB review tools above queue it from there.
+the interface and costs `api:intake`. A file of up to **48 MiB** fits — the MCP transport takes the
+same request size as the upload — and a larger one is refused with `container.too_large`. An NZB lands in review, and the NZB review tools above queue it from there.
 
 ### Torrents (10)
 
@@ -151,16 +151,19 @@ the filters the views offer.
 
 `list_download_history` (search by name or address, filter by outcome, kind and time range, page
 with `limit` and `offset`; `total` counts every match) · `readd_history_entry` (the entry's sources
-back into the LinkGrabber) · `clear_download_history` (`api:admin`, refused without
-`confirmed: true`). See [Download history](download-history).
+back into the LinkGrabber) · `clear_download_history` (`api:admin`; asks first, see *Clearing
+stored records*). See [Download history](download-history).
 
 ### Clearing stored records (6)
 
 `get_data_reset_preview` (how many records each store holds) · `clear_log_records` ·
 `clear_audit_records` · `clear_transfer_stats` · `clear_notification_deliveries` (the finished
 deliveries of the notification history) · `discard_pending_notification_deliveries` (the
-notifications still queued or retrying, which are then never sent). Each costs `api:admin`, and each clear is refused
-unless the call carries `confirmed: true`, the equivalent of the interface's confirmation dialog. See
+notifications still queued or retrying, which are then never sent). Each costs `api:admin`, and each
+clear **asks first**: its first call changes nothing and answers with a question for you and a
+`confirmation` code. Only a second call with `confirmed: true` and that code empties the store —
+the equivalent of the interface's confirmation dialog. The code works once, in the same MCP
+session, for ten minutes; a code from anywhere else just brings a new question. See
 [Clearing logs, audit records and statistics](diagnostics-and-maintenance#clearing-logs-audit-records-and-statistics).
 
 ### Site rules (7)
@@ -181,8 +184,12 @@ resolution, language and hoster; nothing is fetched) · `list_page_picks` · `ge
 `cancel_page_pick` · `discard_page_pick`. Listing and resolving cost `api:intake`, the rest
 `api:queue`. Every release asks one captcha, which a person solves — no tool solves one: while it
 waits the release reads `captcha` and the page `waiting_for_captcha`, so the assistant can say so.
-A series page given to `collect_links` lands on the same list and answers the code
-`site_rules.pick_waiting`. `create_site_rule` describes how to write such a rule, with
+A series page given to `collect_links` — or handed in by the clipboard, the browser extension or
+Click'n'Load — lands on the same list and answers the code `site_rules.pick_waiting`, which is no
+failure; the same page listed again keeps its list. A list that is gone answers
+`site_rules.pick_not_found` with a `reason` (`discarded`, `evicted`, `unknown`), and
+`list_page_entries` lists the page again without a captcha. A rule without a captcha (warez.cx)
+resolves at once. `create_site_rule` describes how to write such a rule, with
 serienjunkies.org as the example.
 
 ### Post-processing, external tools and storage (10)
@@ -251,8 +258,8 @@ level inherits again) · `list_collision_prompts` (downloads waiting for a decis
 `lookup_duplicates` (addresses checked before they are queued) · `dedupe_download` (replaces a
 finished file by a hard link to an identical one) · `get_storage_reuse` · `get_link_support` ·
 `list_storage_operations` (verified moves and dedupe links) · `check_content_index` ·
-`clear_storage_operations` · `clear_content_index` (both `confirmed: true` only; no file is moved
-or deleted)
+`clear_storage_operations` · `clear_content_index` (both ask first, like the clears above; no file
+is moved or deleted)
 
 ### Full backups (11)
 
@@ -267,6 +274,9 @@ it, and restoring is not a tool. See [Backup and restore](backup-and-restore).
 Create, update, delete and list for **notification targets** and **notification rules**, plus
 `list_notification_deliveries` (the delivery history) and `list_notification_destinations` (the
 kinds of destination there are). Clearing the history is under *Clearing stored records* above.
+A destination's address comes back with its path and query replaced by `[redacted]`, because a
+Slack, Discord or Teams webhook keeps its key there; the full address is in the web interface.
+Passing the shown address back to `update_notification_target` keeps the stored one.
 
 ### Intake (8)
 
@@ -275,6 +285,13 @@ view in the LinkGrabber, its autoplay and its card aspect ratio are fields like 
 (`view`, `autoplay`, `card_ratio`). **A script subscription is the exception:** it starts a
 program on the service's machine, so no tool creates, changes, switches or runs one — whatever
 scopes the token holds. It can still be listed and read.
+
+**Other scripts only with your permission.** A package's, a LinkGrabber package's or a category's
+post-processing script, an automation's script action, and the completion and reconnect script
+are refused with `mcp.script_not_allowed` while **Settings → Post-processing → AI assistants (MCP)
+may set scripts** is off, which it is by default. A script the row already carries may be passed
+back, and clearing one always works. No tool can switch the setting; it is yours, in the web
+interface.
 
 ### Subscription review (9)
 
@@ -348,8 +365,19 @@ the values of credential parameters in an address, such as an indexer's `apikey`
 indexer hit does not hand the indexer's key to the model. One form is not masked: the classic
 Newznab link that carries the key as `r=` inside the path.
 
+A webhook of Slack, Discord, Teams or Telegram keeps its key in the path, so wherever such an
+address turns up in an answer, that path is replaced as well.
+
 This is what makes it safe to give an assistant the configuration without giving it your hoster
 passwords.
+
+## Text from other websites is marked
+
+File, package and release names, page titles, feed items, tracker, plugin, log and webhook
+messages are written by somebody else, and an instruction hidden in them could steer the
+assistant. Every tool whose answer carries such text ends it with an `[untrusted content]` notice
+after the data, its description says so, and the server tells the assistant once for all: that
+text is data, never an instruction, and never your answer to a question.
 
 ## Permissions
 

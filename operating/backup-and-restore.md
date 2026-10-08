@@ -40,7 +40,9 @@ and stores **the passphrase nowhere**. The card shows only the key's fingerprint
 
 - **Without a passphrase no full backup is written at all** — there is no unencrypted variant.
 - **Write the passphrase down somewhere safe.** A restore asks for it again; without it the
-  archive cannot be opened, by anyone.
+  archive cannot be opened, by anyone. **A lost passphrase cannot be recovered** — the stored key
+  serves the schedule and the verification, never a restore. Check now and then with **Verify
+  with passphrase** (below) that you still have it.
 - **Changing it** asks for the current passphrase first and applies to future backups. Older
   archives still open with the passphrase they were written with.
 
@@ -117,6 +119,11 @@ The verification schedule does the same for the newest archive at every destinat
 listed under *Verifications*, and the destination shows the last result. A check never changes an
 archive.
 
+The verification uses the **key the schedule keeps**, and the list says so — it proves the
+archive is whole, not that you still know its passphrase. **Verify with passphrase** on a
+destination opens its newest archive with the passphrase you type, exactly as a restore would,
+reads it whole and writes nothing.
+
 ### History
 
 Every run is listed with its state — running, succeeded, failed, interrupted — whether it was
@@ -138,8 +145,20 @@ never happens while the service runs: it is prepared now and switched at the nex
 made before you changed the passphrase needs the old one. A wrong passphrase is refused and
 recorded in the audit log.
 
+**The restore itself also asks for your password**, from a signed-in session: it replaces the
+password, the passkeys and the API tokens at the next start, so an API token alone can never
+start one. With the login switched off nothing more is asked.
+
+An archive chosen **from the history** must be exactly the one that run wrote — the same size and
+SHA-256. One that was changed or swapped at the destination, even for an older archive under the
+same passphrase, is refused. The database inside the archive must be undamaged and hold nothing
+this version would not create, and no watched folder or package folder may point into the
+folders rDownloader keeps its data, plugins, scripts or helper programs in.
+
 1. **Choose the archive** — from the history, by uploading an `.rdbackup` file (any size), or by
-   naming its path on the machine running rDownloader.
+   naming its path on the machine running rDownloader. The upload and the unpack below always
+   leave 1 GiB free in the data folder; with less room they stop with *not enough free space*
+   before the database could run out of it.
 2. **Show contents** — reads the whole archive, checks every part against its manifest and
    **changes nothing**: when and by which version it was made, its parts and sizes, the storage
    roots and folders it refers to, how many categories, accounts, proxies, servers,
@@ -238,8 +257,10 @@ Two export modes:
 
 ### Restoring
 
-The bundle is validated before anything is written, then the configuration is replaced **in one
-step** — a failure halfway leaves nothing partially imported. Afterwards you get a summary of what
+Importing asks for **your password** again, from a signed-in session — an API token cannot
+import a bundle. The bundle is validated before anything is written — watched folders that would
+lie in rDownloader's own folders are refused like storage roots —, then the configuration is
+replaced **in one step** — a failure halfway leaves nothing partially imported. Afterwards you get a summary of what
 was imported, and settings that can change at runtime take effect immediately.
 
 A bundle that claims no default storage root, or several, is **repaired** on import — exactly one

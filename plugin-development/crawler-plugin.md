@@ -18,7 +18,8 @@ provider.
 ## What the host promises
 
 - **You are asked before you are handed an address.** `claims-url` runs first and reaches nothing
-  at all, so a plugin that has no business with an address never fetches it.
+  at all, so a plugin that has no business with an address never fetches it. A crawler that
+  claims addresses on hosts it does not declare fails conformance.
 - **You never see a credential.** The account's stored secret reaches a request only as
   `{{secret:<reference>}}`, which the host expands on the way out — and only towards the hosts
   that reference may be sent to.

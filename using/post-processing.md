@@ -262,6 +262,11 @@ archives held, with a [folder per archive](#a-folder-per-archive) as without one
 Scripts live in the scripts directory — `scripts/` next to the database by default, configurable
 in Settings. **Only scripts from this directory can be selected.**
 
+An AI assistant connected over [MCP](mcp-server) cannot choose a script for a
+package, a category or an automation, nor the completion or reconnect script, unless you switch
+**AI assistants (MCP) may set scripts** on in Settings → Post-processing. It is off by default,
+and no assistant can switch it.
+
 They are executed **without a shell**:
 
 - **Unix** — executable files, `.sh`, `.py`

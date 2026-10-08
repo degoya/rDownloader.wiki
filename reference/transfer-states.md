@@ -12,7 +12,7 @@ and what takes it out.
 | **Downloading** | Bytes are moving | It finishes, fails, is paused, or is cancelled |
 | **Paused** | You stopped it | You start it again |
 | **Mirror** | Another link in this package is downloading the same file; this one is its fallback | The active link finishes (this one is done too) or gives up for good (this one takes over) |
-| **Retrying** | It failed, or met a hoster's limit, and is waiting before the next attempt; the row shows *Next attempt at* | The wait elapses, or the retry budget (48 waits in a row for a limit) runs out |
+| **Retrying** | It failed, or met a hoster's limit — an account's used-up traffic included — and is waiting before the next attempt; the row shows *Next attempt at* | The wait elapses, a check finds the account's traffic back, or the retry budget (48 waits in a row for a limit) runs out |
 | **Verifying** | A checksum or SFV index is being checked, or a Usenet file with missing segments waits for its set's PAR2 verdict | Verification passes or fails; a file waiting for its PAR2 verdict can also be cancelled or removed |
 | **Repairing** | PAR2 repair is running | Repair succeeds or the recovery set is unusable |
 | **Extracting** | An archive is being unpacked | Extraction finishes or fails |

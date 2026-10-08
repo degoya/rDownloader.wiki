@@ -119,7 +119,10 @@ rdownloader plugin conformance myhoster.rdplug --json
 ```
 
 Answers machine-readably whether this application would run your package. Run it before you
-publish anything.
+publish anything. Besides what installation checks, it asks a resolver or a crawler whether it
+claims links on hosts it does not declare, and checks that each German, Spanish or French
+catalogue you ship carries every code your English one does — a language you do not ship falls
+back to English.
 
 ## Errors and user-facing text
 

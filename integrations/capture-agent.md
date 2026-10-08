@@ -112,6 +112,14 @@ to only one of the two addresses is reported, not counted as success.
 - A refusal answers with a **stable code**; the detail stays in the log. The answer never says why
   a payload failed to decrypt.
 - Each route has its own size limit, enforced before the body is decoded.
+- At most **30 hand-overs a minute** are accepted; past that a page gets `429` with the code
+  `cnl_rate_limited` and nothing reaches the LinkGrabber. A package name is cut to 200
+  characters, and a password longer than 1024 characters is refused.
+- The preflight answer names the headers `Content-Type` and `X-Referer` — some hoster pages send
+  their address in `X-Referer` and the browser drops the request otherwise; the agent never reads
+  it — and says `Access-Control-Allow-Private-Network: true`, which Chrome asks for before a
+  public page may call `127.0.0.1`. Both open the JDownloader-compatible routes only, which any
+  page may reach anyway; that is what Click'n'Load is.
 
 ### The clipboard
 
@@ -301,13 +309,18 @@ catalogue.
 | `status` | Whether clipboard watching is paused, and the shortcuts |
 | `send-clipboard` | Hand the clipboard's links over once, also while paused |
 
-Flags for `run`: `--service` (`RDOWNLOADER_SERVICE`), `--token` (`RDOWNLOADER_CAPTURE_TOKEN`),
+Flags for `run`: `--service` (`RDOWNLOADER_SERVICE`; https, or plain http on this machine only —
+a plain-http address elsewhere is accepted only from `configure --allow-insecure-service`),
 `--cnl-listen` (repeatable, defaulting to `127.0.0.1:9666` and `[::1]:9666`), `--clipboard`,
 `--no-notifications` (`RDOWNLOADER_NO_NOTIFICATIONS`), `--no-tray` (`RDOWNLOADER_NO_TRAY`).
 
 Flags for `configure`: `--service`, `--token`, `--token-stdin`, `--allow-insecure-service`.
 
-`pause`, `resume`, `status` and `send-clipboard` take `--service` and `--token` like `run`.
+`pause`, `resume`, `status` and `send-clipboard` take `--service` like `run`.
+
+The token is never a command-line argument of these commands: every account on the machine can
+read a command line. It comes from the keyring, the private fallback file, or the environment
+variable `RDOWNLOADER_CAPTURE_TOKEN`.
 
 ### Exit codes
 

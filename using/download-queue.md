@@ -66,6 +66,15 @@ The widths are kept in this browser, separately for the download list and the Li
 widened column gives way before the name does: however wide you drag it, the name keeps at least
 200 px, and a narrow window shrinks the widened columns back towards their usual width first.
 
+### Sorting the view
+
+Click a column name in that header — name, state, progress, size, or category — to sort the
+list by it: the packages, and the files inside each package. A second click turns the order
+around, a third goes back to the queue order. This sorts only what you see: downloads still run
+in queue order, and a notice above the list says so, with **Back to queue order**. While the view
+is sorted, the drag handles are hidden, because a sorted list has no queue position to drop on.
+The sort is kept in this browser.
+
 ## States
 
 A row is always in exactly one of fourteen states — *Queued*, *Resolving*, *Downloading*,
@@ -75,6 +84,13 @@ one and what moves a row between them.
 
 A Usenet recovery volume held back until a repair needs it reads **Postponed** rather than
 *Mirror*. See [Usenet and NZB](usenet#recovery-volumes-are-fetched-only-when-they-are-needed).
+
+A package is shown as finished only when every file in it has completed (or stood down as a
+mirror). While some files are there and the others wait, failed or are blocked, the package reads
+**Waiting for missing files**: its post-processing — unpacking above all — starts only once every
+file has arrived, so an archive is never unpacked with volumes missing. The file that completes
+last starts it. Usenet is the exception: a missing file there may be rebuilt from the recovery
+data, so post-processing starts once every file has settled.
 
 ## Controls
 
@@ -178,6 +194,25 @@ wait 60 seconds after an HTTP 429 (see
 [When a provider is busy](hosters-and-accounts#when-a-provider-is-busy)). After 48 such waits in a
 row the download fails with *The hoster’s limit was still in place after 48 waits*.
 
+**When an account's traffic is used up.** Some hosters give a premium account a traffic quota —
+DDownload, for example, answers *You have reached the download-limit: 200000 Mb for last 1 days*.
+The files that run into it wait as *Retrying* with the hoster's reason; they are not blocked, and
+the account is not called invalid. What else happens is set under **Settings → General → When an
+account's traffic is used up**, and can differ per account:
+
+- **Do nothing** — only the files that ran into the limit wait; the account's other files still
+  try and find out for themselves.
+- **Hold this account's downloads** (the default) — the account's other files wait too; other
+  accounts and hosters keep downloading.
+- **Pause the whole queue** — nothing new starts; what is running finishes.
+
+rDownloader checks the account every 15 minutes and continues by itself as soon as it reports
+traffic again, or when the hoster's wait ends (an hour for DDownload, whose window rolls, so
+traffic comes back a little at a time). **Test** in the account list checks at once. The pause
+control and the account list say whose traffic is used up and when the next check comes; the
+tray says so too. **Continue anyway** next to it, or starting the queue by hand, lets the hold go.
+A pause you set yourself is never lifted by any of this.
+
 **A file that is gone stays gone.** When a hoster answers that the file no longer exists (`404`,
 `410`), the download fails at once instead of spending its attempts; a file withheld for legal
 reasons (`451`) counts as offline and is tried again. A refused sign-in (`401`, `403`) is reported as
@@ -265,6 +300,13 @@ A finished file is only deleted when the confirmation explicitly asks for it; ot
 attempt lands beside it under a collision-free name.
 
 Available per row, over a whole selection, through the REST API and over MCP.
+
+To start every stuck file over at once, use **Reset failed** in the Downloads header and pick
+*Failed*, *Blocked* or *Failed and blocked*; each entry shows how many files of the list — as the
+filter and the search show it — it takes. A package's menu has **Reset failed and blocked files**
+for that package alone. Both ask first and name the files. Cancelled files are left out: you
+stopped those yourself. Over the API the bulk action takes `filter: { states, package_id }`
+instead of ids, and the MCP tool `control_downloads` takes `states` and `package_id`.
 
 ## When a download is refused rather than finished
 
