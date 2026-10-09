@@ -16,7 +16,7 @@ Open **Subscriptions** from the sidebar or with <kbd>4</kbd>.
 | **Gallery profile** | Supported `gallery-dl` profiles |
 | **Feed or podcast** | RSS, Atom and podcast feeds |
 | **Indexer** | Newznab and Torznab indexers |
-| **Release page** | A series, category or tag page whose release pages a [site rule](linkgrabber) reads |
+| **Release page** | A series, category or tag page whose release pages a [site rule](site-rules) reads |
 | **GitHub/GitLab releases** | The release files of a repository on GitHub or GitLab — see [GitHub and GitLab releases](#github-and-gitlab-releases) |
 | **Own script** | A script of yours in the scripts folder, whose output is a list of links — see [Your own script](#your-own-script) |
 
@@ -136,7 +136,7 @@ Anything else is matched as plain text. The regex editor from the
 
 A **Release page** subscription watches a listing — a series page, a category, a tag. At most
 every half hour the listing is fetched conditionally, the release pages on it that a
-[site rule](linkgrabber) recognises become items, and each one enters the LinkGrabber through the
+[site rule](site-rules) recognises become items, and each one enters the LinkGrabber through the
 ordinary intake, where the five hosters one episode was posted to become one row with mirrors.
 
 **An episode is identified by its release name — series, season and episode — not by its

@@ -140,18 +140,15 @@ jobs* page. Ending one at the provider and removing it from the list are two sep
 **Rollback target** — the plugin version that ran before the active one; **Roll back** in the
 plugin's **Versions** panel returns to it from the next start.
 
-**Rule pack** — the project's signed set of site rules, `rdownloader-site-rules.json`, which every
-release carries beside its packages. Importing it verifies the signature and stores its rules as
-your own, switched off; no rule is built into the program.
-
 **Runner** — the component that actually carries out one kind of transfer: HTTP, Usenet, torrent,
 media, gallery, stream, remote.
 
 **SFV** — a CRC32 checksum index. Verified before extraction, for every package kind.
 
 **Site rule** — a declarative description of how to read a release page: which hosts it claims,
-which steps to run, and where the links are — no JavaScript is executed. Grouped as boards,
-paste services, adult, e-books and graphics, and managed under **Settings → Site rules**.
+which steps to run, and where the links are — no JavaScript is executed. The program brings a few
+switched-off examples for free sites; rules travel between installations as exports, with their
+switches. Managed under **Settings → Site rules**; see [Site rules](site-rules).
 
 **Staging** — the area extraction runs in before completed contents are moved into the package
 directory.

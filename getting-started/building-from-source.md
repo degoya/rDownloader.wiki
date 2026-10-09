@@ -197,7 +197,7 @@ stale, unsigned, which is what the tests need; `--development` packages them uns
 project's release key.
 
 Packaging, verifying and signing do not need the service: the publishing commands —
-`plugin package|verify|conformance|new|index` and `site-rules sign|verify` — also come in the small
+`plugin package|verify|conformance|new|index` — also come in the small
 `rd-pack` binary (`cargo build --profile release-test -p rd-pack`), with the same arguments as
 `rdownloader`'s and without a web build. Writing a plugin of your own starts at
 [Developing a plugin](developing-a-plugin).

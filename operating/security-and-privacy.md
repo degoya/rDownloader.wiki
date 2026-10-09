@@ -279,8 +279,8 @@ an address you entered or a redirect (`plugin.http_own_service`), and a link-loc
 cloud's metadata endpoint among them, never is. A plugin's manifest cannot name an IP address or
 `localhost` at all.
 
-Trust is per role — an application release, a plugin, the tool manifest, a repository index, the
-site-rule pack — and a key trusted for one signs nothing under another. **A single bad package can
+Trust is per role — an application release, a plugin, the tool manifest, a repository index —
+and a key trusted for one signs nothing under another. **A single bad package can
 be withdrawn by its digest** without revoking the key that signed it, and both kinds of withdrawal
 are recorded in the audit log.
 

@@ -31,10 +31,7 @@ Every archive and installer also carries a **`VERSION.txt`** beside the programs
 which build you have without starting it: the version, the commit, the build time in UTC and the
 platform.
 
-Beside the packages, every release carries **`rdownloader-site-rules.json`**, the project's signed
-[site rules](linkgrabber#site-rules--release-pages-recognised-by-rule). No rule is built
-into the program: import the file under **Settings → Site rules → Import rules** if you want release
-pages recognised. It also carries **`rdownloader-plugin-index.json`**, the signed index of the
+Beside the packages, every release carries **`rdownloader-plugin-index.json`**, the signed index of the
 release's plugins that the built-in official [plugin
 repository](installing-and-trust#plugin-repositories) reads by itself.
 
@@ -238,8 +235,9 @@ needs glibc 2.39 or newer (below).
 > **After an upgrade on macOS the keychain may want your approval.** The key of the secret store
 > lives in your login keychain (item `rDownloader`, account `master-key`), and macOS lets only the
 > build that created it read it without asking. A background service cannot show that question,
-> so from 1.20.0 it stops at once and its log
-> (`$(brew --prefix)/var/log/rdownloader.log`) says `keychain_interaction_refused`. Stop the
+> so it stops at once — whether macOS declines to ask or rejects the new build outright — and its
+> log (`$(brew --prefix)/var/log/rdownloader.log`) says `keychain_interaction_refused`, names the
+> item and repeats the way out below. Stop the
 > service with `brew services stop rdownloader`, start it once in a terminal with
 > `cd "$(brew --prefix)/var/rdownloader" && "$(brew --prefix)/opt/rdownloader/libexec/rdownloader" serve`,
 > choose **Always Allow**, stop it with Ctrl+C and run `brew services start rdownloader` again.

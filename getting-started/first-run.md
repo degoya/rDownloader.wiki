@@ -186,10 +186,9 @@ Reasonable next steps:
 5. If you want widget captchas — reCAPTCHA, hCaptcha, Turnstile — answered by you rather than by
    a paid service, pair the [browser extension](browser-extension). It is the
    only way a person answers one; see [Hosters and accounts](hosters-and-accounts).
-6. If you take links from release boards, e-book or graphics sites, import the release's signed
-   rule file `rdownloader-site-rules.json` under **Settings → Site rules → Import rules**. A fresh
-   installation recognises no release page by rule; see
-   [The LinkGrabber](linkgrabber#site-rules--release-pages-recognised-by-rule).
+6. If you want release pages recognised, look at **Settings → Site rules**. A fresh installation
+   holds only a few example rules for free software and freely licensed media, switched off; import
+   a rule export somebody gave you, or write a rule of your own. See [Site rules](site-rules).
 
 ## Related pages
 

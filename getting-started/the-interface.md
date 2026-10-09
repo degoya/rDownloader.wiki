@@ -8,7 +8,7 @@ This page is the map: what each screen is, and which wiki page explains it.
 
 ## Layout
 
-![The Downloads view: the sidebar with the views and Settings on the left; in the middle the direct-job card for a single address above nine packages with state, progress, sizes and categories, and the queue status card below; at the bottom the status bar with the total rate, the time left, 3 running with its max field, and the speed limit of 2.5 MiB/s](images/screenshots/05-downloads.png)
+![The Downloads view: the sidebar with the views and Settings on the left; at the top the icon bar with Direct job, Pause all, Reset failed and Clear list; in the middle the row with Select all, the search and the filter above nine packages with state, progress, sizes and categories, and the queue status card below; at the bottom the status bar with the total rate, the time left, 3 running with its max field, and the speed limit of 2.5 MiB/s](images/screenshots/05-downloads.png)
 
 - **Sidebar** — the nine views and the expandable **Settings** group. Three of the entries carry a
   live badge: **Downloads** shows active packages against the total, **LinkGrabber** the number of
@@ -46,7 +46,7 @@ save: the settings say *A number field is empty. Enter a value to save.*, and a 
 submit.
 
 **Files are chosen or dropped in a file field** — a plugin package, an NZB or torrent, a backup,
-a settings export or a site-rules file. The field goes by the file's extension alone, so it takes
+a settings export or a site-rule export. The field goes by the file's extension alone, so it takes
 an `.nzb` even from a browser that cannot name its type. A token, header, command or redirect address
 to copy sits in a read-only field with its copy button, which says *Copied*.
 
@@ -91,7 +91,7 @@ anywhere, and <kbd>x</kbd>, which closes the open dialog.
 | <kbd>n</kbd> | Import files (NZB, torrent, containers, link lists) |
 | <kbd>p</kbd> | Start or pause all downloads; ends a timed pause while one holds |
 | <kbd>k</kbd> | Remove completed packages (on Downloads; the files stay) |
-| <kbd>f</kbd> | Focus the search: the indexer search in the LinkGrabber, the name search on Downloads |
+| <kbd>f</kbd> | Search: opens the indexer search in the LinkGrabber, focuses the name search on Downloads |
 | <kbd>a</kbd> | Open the direct job (on Downloads) |
 | <kbd>a</kbd> / <kbd>e</kbd> / <kbd>w</kbd> / <kbd>r</kbd> | Add links, enqueue all, add all paused, delete all links (in the LinkGrabber; the same key again confirms a question) |
 | <kbd>x</kbd> | Close the dialog, as <kbd>Esc</kbd> does |
@@ -181,7 +181,7 @@ usable, and the tab bar stays in reach.
 | **Services** | Switch off what this installation should not do | [The download queue](download-queue) |
 | **Accounts** | Tabs *Accounts* (hoster, multihoster and cloud-drive logins) and *Site logins* (the sign-ins for protected sites) | [Hosters and accounts](hosters-and-accounts) |
 | **Captcha & solver** | Whether a captcha goes to a solver service or is asked of you, and how long it waits | [Hosters and accounts](hosters-and-accounts) |
-| **Site rules** | Which release pages are recognised and by which rule: importing the project's signed rule file, the rule editor, duplicating a rule | [The LinkGrabber](linkgrabber) |
+| **Site rules** | Which release pages are recognised and by which rule: the switched-off examples, exporting and importing rules with their switches, the rule editor, duplicating a rule, deleting all rules | [Site rules](site-rules) |
 | **Usenet** | Tabs *Servers* (the NNTP server chain with its quotas, NNTP connections per file and Usenet files at once) and *Indexers* | [Usenet and NZB](usenet) |
 | **BitTorrent** | Listen port, sharing and seeding, interface binding and kill switch, blocklist, peer proxy | [BitTorrent](torrents) |
 | **Media** | Tabs *Media* (yt-dlp), *Galleries* (gallery-dl) and *Streams* (streamlink) — host lists, parallelism and output template | [Video and audio downloads](media-downloads) |

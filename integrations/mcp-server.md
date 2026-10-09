@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **239 tools**.
+It exposes **240 tools**.
 
 ## Setting it up
 
@@ -177,32 +177,35 @@ the equivalent of the interface's confirmation dialog. The code works once, in t
 session, for ten minutes; a code from anywhere else just brings a new question. See
 [Clearing logs, audit records and statistics](diagnostics-and-maintenance#clearing-logs-audit-records-and-statistics).
 
-### Site rules (7)
+### Site rules (8)
 
 `list_site_rules` · `set_site_rule_enabled` · `set_site_rule_group_enabled` ·
 `create_site_rule` · `update_site_rule` · `delete_site_rule` · `test_site_rule` (tries a rule
-against a live page without storing it). Importing the project's signed rule file is done in the
-interface. The tool descriptions spell out the rule format, including a rule that splits a page
-with several releases into one package each, so an assistant can write, try and save a rule for a
-new site on its own; `test_site_rule` then answers every package with its links and their mirror
-sets. `list_site_rules` names each rule's origin (signed file with its signer and sequence,
-import, editor, MCP); a rule an assistant creates or changes is marked as written through MCP.
+against a live page without storing it) · `restore_site_rule_examples` (writes the example rules
+for free sites again, switched off, and leaves an example you still have alone). Exporting and
+importing rules, and deleting all of them at once, are done in the interface; an assistant removes
+rules one by one with `delete_site_rule`. The tool descriptions spell out the rule format,
+including a rule that splits a page with several releases into one package each, so an assistant
+can write, try and save a rule for a new site on its own, starting from the examples;
+`test_site_rule` then answers every package with its links and their mirror sets.
+`list_site_rules` names each rule's origin (example, import, editor, MCP, unknown); a rule an
+assistant creates or changes is marked as written through MCP. See [Site rules](site-rules).
 
-### Choosing a series page's releases (6)
+### Choosing a page's releases (6)
 
-`list_page_entries` (lists the releases of a page a two-stage rule claims, with season, episode,
-resolution, language and hoster; nothing is fetched) · `list_page_picks` · `get_page_pick` ·
+`list_page_entries` (lists the releases of a page a two-stage rule claims, with the attributes the
+rule reads — season, episode, resolution, language, hoster; nothing is fetched) · `list_page_picks` · `get_page_pick` ·
 `resolve_page_entries` (fetches the chosen releases one after the other; answers at once) ·
 `cancel_page_pick` · `discard_page_pick`. Listing and resolving cost `api:intake`, the rest
-`api:queue`. Every release asks one captcha, which a person solves — no tool solves one: while it
+`api:queue`. A release whose rule asks a captcha asks one, which a person solves — no tool solves one: while it
 waits the release reads `captcha` and the page `waiting_for_captcha`, so the assistant can say so.
-A series page given to `collect_links` — or handed in by the clipboard, the browser extension or
+A page given to `collect_links` — or handed in by the clipboard, the browser extension or
 Click'n'Load — lands on the same list and answers the code `site_rules.pick_waiting`, which is no
 failure; the same page listed again keeps its list. A list that is gone answers
 `site_rules.pick_not_found` with a `reason` (`discarded`, `evicted`, `unknown`), and
-`list_page_entries` lists the page again without a captcha. A rule without a captcha (warez.cx)
-resolves at once. `create_site_rule` describes how to write such a rule, with
-serienjunkies.org as the example.
+`list_page_entries` lists the page again without a captcha. A rule without a captcha — the
+example `blender-releases` — resolves at once. `create_site_rule` describes how to write such a
+rule, with a made-up series page as the example.
 
 ### Post-processing, external tools and storage (10)
 

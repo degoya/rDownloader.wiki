@@ -32,7 +32,7 @@ and the [plugin pages](overview).
   the same post-processing.
 - **A LinkGrabber in front of it.** Links are grouped into packages, checked for availability and
   reviewed before anything is downloaded, exactly as JDownloader users expect. Release pages are
-  recognised by *site rules*, imported as a signed file, and a release posted to several hosters
+  recognised by *site rules* you exchange as plain exports, and a release posted to several hosters
   arrives as a single row with the rest behind it as mirrors.
 - **Automatic intake.** A desktop capture agent (Click'n'Load, clipboard, `.nzb` files), a browser
   extension, watched folders, subscriptions to channels and feeds, and a REST API.

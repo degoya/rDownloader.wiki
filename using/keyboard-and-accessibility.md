@@ -26,7 +26,7 @@ Press <kbd>?</kbd> anywhere for the list.
 | <kbd>n</kbd> | Import files (NZB, torrent, containers, link lists) |
 | <kbd>p</kbd> | Start or pause all downloads; ends a timed pause while one holds |
 | <kbd>k</kbd> | Remove completed packages (on Downloads); <kbd>k</kbd> again confirms |
-| <kbd>f</kbd> | Focus the search: the indexer search in the LinkGrabber, the name search on Downloads |
+| <kbd>f</kbd> | Search: opens the indexer search in the LinkGrabber, focuses the name search on Downloads |
 | <kbd>a</kbd> | Add: links in the LinkGrabber, a direct job on Downloads |
 | <kbd>e</kbd> | Enqueue all (in the LinkGrabber); <kbd>e</kbd> again confirms |
 | <kbd>w</kbd> | Add all paused (in the LinkGrabber); <kbd>w</kbd> again confirms |
@@ -50,10 +50,11 @@ same question first, then every package whose files have all finished leaves the
 <kbd>k</kbd> a second time to answer the question; its button shows the key. The files stay in
 their destination folder.
 
-<kbd>f</kbd> puts the keyboard in the search of the page you are on: the LinkGrabber's indexer
-search, or the name search on Downloads. While no indexer is enabled under **Settings → Usenet →
-Indexers** the indexer field is disabled, and the key lands on the hint's link to those settings
-instead; on any other page it does nothing. <kbd>Ctrl</kbd>+<kbd>F</kbd> stays your browser's find, and
+<kbd>f</kbd> is the search of the page you are on. In the LinkGrabber it opens the indexer search
+drawer — the **Search indexers** button, which shows the key — with the keyboard in its field; on
+Downloads it puts the keyboard in the name search. While no indexer is enabled under **Settings →
+Usenet → Indexers** the indexer field is disabled, and the key lands on the hint's link to those
+settings instead; on any other page it does nothing. <kbd>Ctrl</kbd>+<kbd>F</kbd> stays your browser's find, and
 <kbd>Shift</kbd>+<kbd>F</kbd> does nothing. See [Usenet and NZB](usenet#searching-indexers-from-the-linkgrabber).
 
 <kbd>a</kbd>, <kbd>e</kbd>, <kbd>w</kbd> and <kbd>r</kbd> are the LinkGrabber's buttons **Add

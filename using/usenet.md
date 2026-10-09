@@ -80,7 +80,8 @@ categories it offers — the cheapest request that proves address and key.
 
 ### Searching indexers from the LinkGrabber
 
-The [LinkGrabber](linkgrabber) shows a search at the top; <kbd>f</kbd> puts the keyboard in it.
+**Search indexers** in the [LinkGrabber](linkgrabber)'s top bar — or <kbd>f</kbd> — opens the
+search in a drawer, with the keyboard in its field.
 Until at least one indexer is enabled under **Settings → Usenet → Indexers**, the field is
 disabled and a hint below it links there — an indexer subscription alone is not searched, the
 indexer has to be defined once (above); <kbd>f</kbd> then lands on that link. With an indexer
@@ -121,7 +122,8 @@ indexers send covers and metadata differs — set the style per indexer where it
 
 Press the download button at the end of a row for that one release, or tick the releases you
 want and press **Add selected**: rDownloader fetches each NZB with the indexer's key and imports
-it exactly like an uploaded file, so it appears in the list below for review. The row's button
+it exactly like an uploaded file, so it appears in the LinkGrabber's list for review. The drawer
+stays open, so you can take more and page on; closed, it keeps your search and its hits. The row's button
 shows how it went — busy while the NZB is fetched, a check mark once it is in the list, a warning
 sign when it could not be fetched (press it again to retry). The key never reaches the browser — a hit's address carries a placeholder where the key
 stands, and it is put back only for the indexer's own server.

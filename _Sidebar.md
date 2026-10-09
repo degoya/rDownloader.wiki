@@ -14,6 +14,7 @@
 - [The download queue](download-queue)
 - [Download history](download-history)
 - [The LinkGrabber](linkgrabber)
+- [Site rules](site-rules)
 - [Hosters and accounts](hosters-and-accounts)
 - [Usenet and NZB](usenet)
 - [BitTorrent](torrents)

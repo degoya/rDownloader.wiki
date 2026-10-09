@@ -9,7 +9,7 @@ signature. This page covers producing one and getting it to users.
 rdownloader plugin keygen --output ./keys --role plugin
 ```
 
-`--role` takes `plugin`, `release`, `tool-manifest`, `repository` or `site-rules`. For a plugin
+`--role` takes `plugin`, `release`, `tool-manifest` or `repository`. For a plugin
 you want `plugin`: a key trusted for one role signs nothing under another.
 
 Keep the private key in your secret store, **not** in version control. The scaffold from

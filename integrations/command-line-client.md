@@ -105,8 +105,6 @@ So a script can tell "the server is down" from "the token is wrong" without pars
 | `openapi [--output PATH]` | [REST API](rest-api) |
 | `plugin …` | [Packaging, signing and distribution](packaging-signing-and-distribution) |
 | `tools …` | [External tools](external-tools) — signing the managed-tool manifest |
-| `site-rules verify <file>` | Checks a signed rule file exactly as **Import rules** does, without importing it — see [The LinkGrabber](linkgrabber#site-rules--release-pages-recognised-by-rule) |
-| `site-rules …` | Signing the rule pack that recognises release pages |
 | `autostart install\|remove` | [Installation](installation) |
 
 ## Related pages

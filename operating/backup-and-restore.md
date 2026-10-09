@@ -276,7 +276,9 @@ to it — stored tokens in the vault included.
 
 Subscriptions, stream channels with their schedules, and automations each export to their own
 bundle, from their own view (**Subscriptions**, **Streams**, **Automation**). Site rules export and
-import the same way, from **Settings → Site rules**; an imported rule arrives switched off.
+import the same way, from **Settings → Site rules**: each rule travels with its switch, and the
+import shows what it would add or replace before anything is stored — see
+[Site rules](site-rules).
 Categories and routing rules export together or on their own from **Settings → Storage & rules**
 — see [Exporting and importing](storage-categories-and-rules#exporting-and-importing).
 

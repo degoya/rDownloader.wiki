@@ -97,8 +97,8 @@ rdownloader plugin keys revoke <KEY_ID>
 
 ### Trust roots, roles and rotation
 
-Every trusted key has a **role** — application release, plugin, tool manifest, repository,
-site-rule pack — and an optional expiry, so a key can be rotated with an overlap window. A key
+Every trusted key has a **role** — application release, plugin, tool manifest, repository — and an
+optional expiry, so a key can be rotated with an overlap window. A key
 trusted for one role signs nothing under another: a tool-manifest key cannot vouch for a plugin
 package.
 

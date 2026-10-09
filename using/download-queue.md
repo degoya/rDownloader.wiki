@@ -10,7 +10,7 @@ rather than starting over.
 
 ## Packages and files
 
-![A package opened in the download queue below the direct-job card: its two files, one of them expanded to its source address, target folder, size, rate, remaining time and authentication](images/screenshots/06-downloads-package-expanded.png)
+![A package opened in the download queue: its two files, one of them expanded to its source address, target folder, size, rate, remaining time and authentication](images/screenshots/06-downloads-package-expanded.png)
 
 Everything is grouped into **packages**. A package is the unit that carries a category, a
 priority, an archive password and a post-processing level; the files inside it inherit them.
@@ -44,7 +44,7 @@ Without such an account the entry is not shown; **Show the hand-over in the Down
 
 Where a [metadata enricher](overview#metadata-enrichers) found out more about a
 package — title, series, season, episode, year, rating, genre, runtime — it shows as chips under
-the name. **Show metadata** in the toolbar hides them; nothing is deleted, the choice is kept per
+the name. **Show metadata** in the row above the list hides them; nothing is deleted, the choice is kept per
 browser, and they are shown by default.
 
 A package you opened or closed stays that way in this browser, across reloads. The button beside
@@ -115,13 +115,6 @@ data, so post-processing starts once every file has settled.
   next pass, within half a second; a lower one starts nothing new until fewer run, and stops
   none of the running ones.
 - **Live** — the current combined rate of everything running.
-- **Search** — narrows the list to the files whose name, or whose package's name, contains what
-  you type; capitals do not matter. A package that matches keeps all its files. <kbd>f</kbd> puts
-  the keyboard in the field.
-- Filters: **All**, **Active**, **Waiting** (retries included), **Paused**, **Failed** (failed,
-  blocked and cancelled files), **Seeding**, **Completed**. Filter and search stay in the address —
-  `/downloads?filter=failed&q=ubuntu` opens the list just so, and a reload keeps it. When they hide
-  everything, the list says so and offers **Reset filter**.
 - List housekeeping: **Remove completed packages** (also <kbd>k</kbd>),
   **Remove failed packages + files**, **Remove all stopped packages**, and — the only red
   entry — **Clear the entire list**.
@@ -150,12 +143,35 @@ above the list until your next action or until you close it. Results come as sho
 corner instead: what went through leaves by itself; what was left untouched or refused — a
 package a clear kept, a drag the list cannot take — stays as a yellow notice until you close it.
 
-**For a selection** — tick several files or packages and a bulk bar appears: start, pause, cancel,
-remove, extract, rename, category, priority, post-processing level, reset. Start, pause, stop
-(cancel), remove, rename and export are icons — point at one for its name; extract, show in list
-and re-resolve keep their words where the window is wide; reset and delete say how many they
-touch. The **×** at the end clears the selection. Category, priority and post-processing level
-apply to whole packages, so the interface asks you to select all of a package's files.
+### The row above the list
+
+Directly above the list sits one row, built the same way as the one in the
+[LinkGrabber](linkgrabber#the-row-above-the-list-and-the-selection-bar), from left to right:
+
+- **Select all** — once something is ticked, its label is the count, *N selected*; point at it
+  for what that is (*3 files in 2 packages*).
+- **Open all packages** / **Close all packages** — one button, opening every package the filter
+  and the search show, or closing them once they are all open.
+- **Search** — narrows the list to the files whose name, or whose package's name, contains what
+  you type; capitals do not matter. A package that matches keeps all its files. <kbd>f</kbd> puts
+  the keyboard in the field.
+- The filter: **All**, **Active**, **Waiting** (retries included), **Paused**, **Failed** (failed,
+  blocked and cancelled files), **Seeding**, **Completed**. Filter and search stay in the address —
+  `/downloads?filter=failed&q=ubuntu` opens the list just so, and a reload keeps it. When they hide
+  everything, the list says so and offers **Reset filter**.
+- **Export all packages**, the **Show metadata** switch, and the figures — packages and files.
+
+### The selection bar
+
+Tick files or packages and the selection bar appears below that row, in one line: the badge
+*N selected*, category, priority and post-processing level, then icon buttons in the same order
+as in the LinkGrabber — **Start**, **Pause** and **Cancel**, **Show in list**, **Export** — followed
+by those only Downloads has: **Extract**, **Rename** (one file), **Re-resolve**, and the two red ones
+that show their icon and how many they touch — *Reset 3 files* and *Delete 1 package*, offered
+when the selection holds something to reset or a whole package. **Remove** comes last.
+Every icon names itself when you point at it or reach it with the keyboard. The **×** at the end
+clears the selection. Category, priority and post-processing level apply to whole packages, so the
+interface asks you to select all of a package's files.
 
 ## Priorities and ordering
 
@@ -344,8 +360,8 @@ zero. The choice is recorded in the audit log as a plugin version choice.
 ## Export and import packages
 
 Packages leave as a link file and come back in through the [LinkGrabber](linkgrabber#link-containers).
-**Export** is in the selection bar and in a package's menu; the button with the download icon in
-the Downloads header exports every package of the list. Finished, running and failed files are
+**Export** is in the selection bar and in a package's menu; **Export all packages** in the row
+above the list exports every package of the list. Finished, running and failed files are
 exported alike.
 
 | Format | Carries | Encrypted? |

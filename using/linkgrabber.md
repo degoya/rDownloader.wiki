@@ -8,7 +8,7 @@ Open it from the sidebar or with <kbd>2</kbd>.
 
 ## What arrives here
 
-![The LinkGrabber with the indexer search above the packages: three hits for 2160p with size, age, category and a download button each, one ticked for Add selected; below, the hoster filter and a package of five online links with sizes, hosts, category, priority and the Enqueue and Add paused actions](images/screenshots/08-linkgrabber.png)
+![The LinkGrabber: the icon bar at the top, the hoster filter, and the row above the list with 5 selected, the state filter and Filters; below it the one-line selection bar with category, priority and post-processing and its actions as icons; then a ticked package of five online links with sizes, hosts, category, priority and its actions, and further packages below](images/screenshots/08-linkgrabber.png)
 
 | Route | Notes |
 | --- | --- |
@@ -52,12 +52,17 @@ by quoting what you pasted, which could put a password in the message.
 
 ## Searching an indexer
 
-With at least one Newznab or Torznab indexer enabled under **Settings → Usenet → Indexers**, a
-search sits at the top of the LinkGrabber; <kbd>f</kbd> puts the keyboard in it. One press of
-**Search** is one request per indexer — by term, or as a TV series or film search with its ids —
-the hits come as a sortable table, and **Add selected** brings the chosen releases into this list: an NZB as an NZB
-import, like a dropped file, a torrent as a package with its seeders and leechers shown in the
-row. The details are in
+**Search indexers** in the LinkGrabber's top bar — or <kbd>f</kbd> — opens the indexer search in
+a drawer from the bottom of the window, with the keyboard in its field. One press of **Search** is
+one request per indexer — by term, or as a TV series or film search with its ids — the hits come
+as a sortable table, and **Add selected** brings the chosen releases into this list: an NZB as an
+NZB import, like a dropped file, a torrent as a package with its seeders and leechers shown in the
+row. The drawer stays open after you add hits, so you can take several and page on; closed, it
+keeps your search and its hits for the next time you open it.
+
+The button is there without an indexer too. Until a Newznab or Torznab indexer is enabled under
+**Settings → Usenet → Indexers**, the field is disabled and a hint links to those settings, and
+<kbd>f</kbd> lands on that link. The details are in
 [Usenet and NZB](usenet#searching-indexers-from-the-linkgrabber).
 
 ## Packaging
@@ -68,7 +73,8 @@ Links are grouped automatically by:
 - a shared name stem,
 - multi-part archive naming — `.part1.rar`, `.r00`, `.7z.001`.
 
-You can override all of it: **Regroup** re-derives automatically named packages, **To new package**
+You can override all of it: **Regroup** (under **Filters** above the list) re-derives
+automatically named packages, **To new package**
 makes a package from the current selection, and links can be moved between packages. Individual
 links and whole packages can be renamed.
 
@@ -77,6 +83,27 @@ every package or link between them is selected too, as in a file manager (<kbd>S
 on a focused checkbox does the same).
 The status bar at the bottom then shows how much is selected, for example "3 selected · 5.4 GiB"
 ("≥" when some sizes are not known yet).
+
+## The row above the list and the selection bar
+
+Directly above the list sits one row, built the same way as the one in
+[Downloads](download-queue#the-row-above-the-list), from left to right:
+
+- **Select all** — once something is ticked, its label is the count, *N selected*; point at it
+  for what that is (*5 links in 2 packages*, and any NZB imports).
+- **Open all packages** / **Close all packages** — one button, opening or closing every package
+  the filters show.
+- The **state filter**, and **Filters**: a button that opens **Prefer a quality**, **Prefer a
+  language**, the hoster filter, the sort order and **Regroup**. A small number on it counts what
+  is set behind it; the button beside it clears those filters.
+- **Export all packages**, the **Show metadata** switch, and the figures — packages and links, or
+  how many links the filters leave of all of them.
+
+Tick a row and the **selection bar** appears below that row, in one line: the badge *N selected*,
+category, priority and post-processing level, then icon buttons — **Download**, **Download
+paused**, **Show in list**, **Export**, **To new package**, **Hand to provider** where an account takes NZB
+files, and **Remove** last. Every icon names itself when you point at it or reach it with the
+keyboard. The **×** at the end clears the selection.
 
 ## The online check
 
@@ -125,7 +152,7 @@ rather than with a file. The reason stands in the badge's title.
 
 ### Nothing that is a web page becomes a file
 
-Every address a crawler — a plugin or a site rule, both described below — returns is judged before
+Every address a crawler — a plugin or a [site rule](site-rules) — returns is judged before
 a row exists for it. An address a resolver, a transfer backend or a known provider claims goes
 through unprobed. Any other address is probed and kept only if the response is file content; one
 that answers with a page is dropped, and the intake says so: `12 of 40 found links were not files
@@ -201,151 +228,37 @@ did not hand over yourself, is listed but never requested.
 What happens when the running mirror fails is the queue's business — see
 [The download queue](download-queue).
 
-## Site rules — release pages recognised by rule
+## Release pages and site rules
 
-![Settings → Site rules: the form for writing a rule beside the rules, grouped by kind into Boards, E-books and Graphics, each group in a card with its own switch](images/screenshots/36-settings-siterules.png)
+A release page — a download folder, a release listing, a page that posts one file at several
+hosters — is recognised by a **site rule**, which turns it into one package named after the
+release, holding the links and none of the page's own. A page that lists several releases becomes
+one package per release instead. The release title the rule read is kept after the online check.
 
-A release page is a page carrying somebody else's links. rDownloader recognises such pages with
-**site rules** — data, not code — and a rule turns the page into one package named after the
-release, holding the hoster links and none of the page's own. A page that lists several releases
-— two seasons in two qualities, say — becomes one package per release instead. The release title
-the rule read is kept after the online check.
+The program brings only a few example rules for free software and freely licensed media, switched
+off; other rules come from an export or from your own hand. How to switch, export, import and
+write them is on [Site rules](site-rules).
 
-**No rule arrives with the program.** The project's rules are one signed file,
-`rdownloader-site-rules.json`, that every release carries beside its packages. It recognises ten
-services: the release boards `scnlog.me`, `downmagaz.net`, Scene-RLS and warez.cx, GetComics,
-AvaxHome, CGPersia, the ControlC pastebin, the hide.cx link containers, and the ViperGirls board. Library Genesis and SatDL have no rule,
-so the generic crawlers handle them.
+### Choose before fetching
 
-### Importing the project's rules
+A rule can list a page's releases and fetch nothing until you choose — for a page with many
+builds or episodes, or one whose every release sits behind a captcha:
 
-**Settings → Site rules → Import rules** takes that file. A file altered after signing, damaged,
-signed by another key, withdrawn or expired is **refused whole**, with the reason. A file that
-verifies has its rules stored **as your own, switched off** — each one then an ordinary rule you
-can edit, duplicate, switch and remove. Switching rules on is a separate step, per rule or per
-group.
-
-Importing the same file again leaves the rules you already have alone: a rule whose identifier is
-taken is skipped and counted, so an edit is never overwritten, and a rule you deleted comes back.
-An **older** rule file than one you already imported from the same signer is refused whole
-(*This rule file is older than one already imported from the same signer*): it would bring back
-rules a newer file fixed. The import dialog also takes a rule export (below); an exported rule is
-unsigned and likewise arrives switched off.
-
-### The rule list
-
-Rules are listed by group — **Boards**, **Paste services**, **Adult**, **E-books** and
-**Graphics** — with a switch per rule and one per group (**Switch the whole group**). Each row
-names the hosts the rule claims and what its last self-test found: *Working*, *Changed*,
-*Blocked*, *Dead* or *Not checked*, with the reason in the badge's title. A rule keeps *Not
-checked* until you test it.
-
-A small icon on each row says **where the rule came from**; hover it for the details:
-
-| Icon | Origin |
-| --- | --- |
-| Check badge | *Signed file* — imported from the project's signed rule file; the tooltip names the signing key and the file's sequence |
-| File with arrow | *Imported* — from an unsigned file or a rule export |
-| Pencil | *Written here* — created or changed in the rule editor |
-| Robot | *Through MCP* — written or changed by an AI assistant over MCP |
-| Question mark | *Origin unknown* — stored before 1.20, when the origin was not recorded |
-
-The editor names the origin of the rule you open as well. Switching a rule on or off keeps its
-origin; saving a **changed** rule from the signed file makes it your own (*Written here*), because
-the signature only covered the file's version.
-
-- **New rule** opens a form editor: each of the seven step kinds shows the fields it needs, and
-  steps can be reordered. The group is picked from the existing groups or typed as a new one.
-  Before saving, run it against a real address: the trial shows the links it found, the package
-  name it read, how many requests it took, and which links would be dropped as pages — for a rule
-  with several packages, one block per package, each link with its mirror number.
-- **Duplicate** on a row makes a switched-off copy under a free identifier (`<id>-copy`,
-  `<id>-copy-2`, …) and opens it in the editor — the way to try a change to a working rule
-  without losing it.
-- **Export rules** writes the rules to a file; **Import rules** reads such a file back, on this
-  installation or another.
-
-Both switches take effect on the next paste rather than after a restart.
-
-### What a rule can and cannot do
-
-A rule fetches pages, reads them with patterns, follows a redirect without being sent anywhere
-else, submits a form, decodes a value and, where the page asks for one, has a captcha answered.
-Base64, hexadecimal, rot13, percent-encoding and concatenated JavaScript string literals are
-decoded.
-
-A rule can also walk an API that lists ids and answers each one separately — a link container
-such as hide.cx, whose page loads its links that way. When a fetch step's address names a list of
-ids, the step asks once per id and keeps every answer in order, so a two-part release yields both
-parts. Only one list per address: a rule naming two is refused rather than guessing how to pair
-them.
-
-**There is no JavaScript interpreter and no browser.** A page that hands out its links by running
-a program, or that answers a non-browser with a challenge, is refused with a stated reason. That
-is why several well-known release and paste sites carry no rule.
-
-Every run is bounded — depth, number of requests, number of links, total time and response size —
-and a run that returns to an address it already fetched ends there. A request per id counts like
-any other, so a very long list ends at the request limit instead of running on. No rule may be pointed at an
-address on your own network.
-
-A rule itself has a size limit too: at most 32 steps (and 32 more for its packages), and no
-pattern longer than 1024 characters or too large once compiled. Large Unicode classes count:
-`\w{60}` is refused, `[A-Za-z0-9_]{60}` is not.
-
-### A page with several releases
-
-Some pages list several releases at once — warez.cx shows every season of a series in every
-quality, each at two hosters. A rule for such a page switches on **One package per entry** in the
-editor (the `groups` field of the rule):
-
-1. The rule's own steps leave **one entry per release** in a variable — for warez.cx, a pattern
-   that takes each release's block from the site's API answer.
-2. The **steps per entry** run once for every entry, with the same step kinds, and end with that
-   release's links in `links`.
-3. The **package name per entry** is read from the entry (warez.cx: the release's full title). A
-   release whose name is not found takes the page's.
-4. **Mirrors** says which links of one release are the same file: *Same position at every
-   hoster* (the first link at one hoster is a copy of the first at every other, the second of the
-   second, …) or *Every link is the same file*.
-
-The LinkGrabber then shows one package per release, and each file with its copies at the other
-hosters as one mirror group. A release that yields no link is left out; a link two releases list
-stays with the first. Every entry's requests and links count against the same limits as the
-rest of the rule.
-
-```json
-"groups": {
-  "from": "releases",
-  "steps": [
-    { "kind": "regex", "from": "entry", "pattern": "(\"https?:[^\"]+\")", "into": "quoted", "all": true },
-    { "kind": "decode", "encoding": "js-string", "from": "quoted", "into": "links" }
-  ],
-  "package": { "from": "regex", "pattern": "\"fulltitle\":\"([^\"]+)\"", "source": "entry" },
-  "mirrors": "by-host"
-}
-```
-
-A rule with several packages cannot also tick **The links are copies of one file**: with
-packages, mirrors are said per package. Rules written before this keep working unchanged.
-
-### A series page: choose first, then fetch
-
-A series page such as serienjunkies.org lists every episode of every season in several
-qualities, and each release's links sit behind a captcha. Fetching them all would mean thirty
-captchas for one season you wanted. Its rule therefore only **lists** the releases, and nothing is
-fetched until you choose:
-
-1. Paste the series page as usual. Instead of links, the LinkGrabber shows **Choose before
-   fetching** above the list and opens the choice: the page's releases, grouped by season.
-2. Tick what you want — a whole season with the season's checkbox, or single episodes. The
-   filters narrow the list by **season**, **episode** (a season pack is its own choice),
-   **resolution** and **language**; *Pick all shown* takes what the filters leave.
-3. Press **Fetch links**. The releases are fetched one after the other, each with **one captcha**,
-   which you solve as any other — in the captcha window or through the browser extension. The
-   header counts the round ("3 of 8") and says **Waiting for captcha** while one waits for you;
-   **Stop** ends the round.
+1. Paste the page as usual. Instead of links, the LinkGrabber shows **Choose before fetching**
+   above the list and opens the choice: the page's releases, grouped by season where the rule
+   reads one.
+2. Tick what you want — a whole season with the season's checkbox, or single releases. The
+   filters narrow the list by what the rule reads — **season**, **episode** (a season pack is its
+   own choice), **resolution** and **language**; *Pick all shown* takes what the filters leave.
+3. Press **Fetch links**. The releases are fetched one after the other, each with **one captcha**
+   where the page asks for one, which you solve as any other — in the captcha window or through
+   the browser extension. The header counts the round ("3 of 8") and says **Waiting for captcha**
+   while one waits for you; **Stop** ends the round.
 4. Each fetched release arrives as **one package** named after it, in the list below.
+
+A page whose releases need no captcha offers **Take all** as well, which fetches every release
+still open in one click; each becomes its own package, with the copies at different hosters as
+mirrors.
 
 A captcha nobody answered leaves its release open to another try — it is not marked failed — and
 so does stopping. A release that is done or underway cannot be ticked again.
@@ -360,37 +273,6 @@ pages, or the service restarted — **Fetch links** reads the page again by itse
 captcha) and fetches the same releases; **Stop** and **Discard list** simply close it. The captcha
 window always shows in front of the choice.
 
-A page whose releases need no captcha offers the choice as well — warez.cx's rule lists its
-releases by season, resolution and language. **Take all** fetches every release still open in one
-click; each becomes its own package, with the copies at the different hosters as mirrors.
-
-In a rule this is the `pick` field of `groups`: the attributes each entry is listed with, as
-`name=pattern` (season, episode, resolution, language, hoster). Such a rule may also send a form
-as **JSON**, name the **page of its captcha** and mark the captcha **invisible**; the trial run
-lists the entries and asks no captcha.
-
-```json
-"groups": {
-  "from": "releases",
-  "pick": { "attributes": { "season": "\"season\":(\\d+)", "episode": "\"episode\":(\\d+)", "resolution": "\"resolution\":\"([^\"]+)\"" } },
-  "steps": [ "… one captcha, one JSON request, the links …" ],
-  "package": { "from": "regex", "pattern": "\"name\":\"([^\"]+)\"", "source": "entry" }
-}
-```
-
-### Rules say when they have aged
-
-`rdownloader doctor site-rules` asks every rule about a real address it names itself and sorts the
-answer into *Working*, *Changed* (reachable, but nothing came back — the site's layout moved),
-*Blocked* (something answered and refused) or *Dead* (nothing answered, or the page is gone). The
-result is stored per rule and shown in the list.
-
-A rule found **dead** is skipped from the next start on, not deleted: it stays switched on and
-comes back the next time the service is found alive. The check runs only when you trigger it.
-
-A rule also carries its service's former domains; an address on one of those is rewritten to the
-current host, so an old bookmark still works.
-
 ## Reviewing before you queue
 
 Per package you can set:
@@ -401,13 +283,13 @@ Per package you can set:
 - **Archive password**.
 - **Post-processing level** and a user script. See [Post-processing](post-processing).
 
-Sort the list by **Name**, **Hoster**, **Size** or **Added**, ascending or descending, or keep it
-**Manual** and drag rows into place — the handle also responds to <kbd>↑</kbd> / <kbd>↓</kbd> once
+Under **Filters**, sort the list by **Name**, **Hoster**, **Size** or **Added**, ascending or
+descending, or keep it **Manual** and drag rows into place — the handle also responds to <kbd>↑</kbd> / <kbd>↓</kbd> once
 it has focus. Reordering under an active filter is refused with a reason, because the visible list
 is not the whole package.
 
-Filters narrow the list by hoster and by state. **Prefer a quality** and **Prefer a language**
-sit beside them: they apply to the whole list, stay set for the next package, and where a mirror
+The state filter beside **Filters** and the hoster filter inside it narrow the list. **Prefer a
+quality** and **Prefer a language** sit inside **Filters** too: they apply to the whole list, stay set for the next package, and where a mirror
 group offers a choice they pick the matching mirror instead of hiding anything.
 
 The header above the list names what a link row shows: **Name**, **Link state**, **Size** and
@@ -425,7 +307,7 @@ hides. Where the link's page is known — the page a captured browser download s
 page a video or audio link points into — **Open source page** opens it in a new tab.
 
 Metadata a [metadata enricher](overview#metadata-enrichers) added shows as chips under
-a package or link name. **Show metadata** in the toolbar hides them — nothing is deleted, the
+a package or link name. **Show metadata** in the row above the list hides them — nothing is deleted, the
 choice is kept per browser, and they are shown by default.
 
 A package you opened or closed stays that way in this browser, across reloads. The button beside
@@ -448,7 +330,7 @@ mirror while a shown one exists — it goes along as the shown link's fallback.
 
 ## Queueing
 
-- **Enqueue** — this package.
+- **Enqueue** — this package: the arrow icon on its row; the pause icon beside it adds it paused.
 - **Enqueue all** (<kbd>e</kbd>) — everything in the list.
 - **Add paused** (<kbd>w</kbd>) — adds to the download list without starting anything.
 - **Delete all** (<kbd>r</kbd>) — clears the LinkGrabber; nothing that was already queued is touched.
@@ -606,3 +488,4 @@ two display switches — cover images of indexer hits and the *Hand to provider*
 - [Hosters and accounts](hosters-and-accounts)
 - [Watched folders](hotfolders)
 - [Subscriptions](subscriptions)
+- [Site rules](site-rules)

@@ -151,7 +151,7 @@ These services have no resolver on purpose:
 | filecrypt.cc | Every container answers with a proof-of-work gate that measures how a human used the widget |
 | UploadGig, SwissTransfer | The operator's own `robots.txt` withholds the download path |
 | Smash | Every package is account-scoped and sold to the sender; there is no route to somebody else's transfer |
-| IcerBox | The terms forbid automated downloading, the service sells premium only, and the files the shipped AvaxHome rule leads to have free downloads switched off |
+| IcerBox | The terms forbid automated downloading, the service sells premium only, and the files people link to have free downloads switched off |
 | `nfile.cc`, `dwp.la` | Not hosters but link cloakers that redirect to one. Their redirect is not followed at intake yet, so open such a link in the browser and paste the address it lands on |
 
 The common line: rDownloader answers a captcha, it does not defeat a bot check by faking a

@@ -104,11 +104,15 @@ docker exec rdownloader rdownloader doctor
 ### `doctor site-rules`
 
 ```bash
-rdownloader doctor site-rules
+rdownloader doctor site-rules                    # every switched-on rule
+rdownloader doctor site-rules --rule debian-cd   # one of them, repeatable
 ```
 
-Tries every site rule against its own probe address and reports what it found, so a rule broken
-by a redesigned page says so instead of quietly matching nothing.
+Tries each switched-on site rule against its own probe address and reports what it found —
+`ok`, `structural`, `blocked` or `dead`, shown in **Settings → Site rules** as *Working*,
+*Changed*, *Blocked* or *Dead* — so a rule broken by a redesigned page says so instead of quietly
+matching nothing. The exit code is 1 as soon as one rule is not `ok`. See
+[Site rules](site-rules#what-the-check-found).
 
 ## Health check
 
