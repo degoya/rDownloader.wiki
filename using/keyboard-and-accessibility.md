@@ -27,7 +27,7 @@ Press <kbd>?</kbd> anywhere for the list.
 | <kbd>p</kbd> | Start or pause all downloads; ends a timed pause while one holds |
 | <kbd>k</kbd> | Remove completed packages (on Downloads); <kbd>k</kbd> again confirms |
 | <kbd>f</kbd> | Focus the search: the indexer search in the LinkGrabber, the name search on Downloads |
-| <kbd>a</kbd> | Add links (in the LinkGrabber) |
+| <kbd>a</kbd> | Add: links in the LinkGrabber, a direct job on Downloads |
 | <kbd>e</kbd> | Enqueue all (in the LinkGrabber); <kbd>e</kbd> again confirms |
 | <kbd>w</kbd> | Add all paused (in the LinkGrabber); <kbd>w</kbd> again confirms |
 | <kbd>r</kbd> | Delete all links (in the LinkGrabber); <kbd>r</kbd> again confirms |
@@ -60,7 +60,10 @@ instead; on any other page it does nothing. <kbd>Ctrl</kbd>+<kbd>F</kbd> stays y
 links**, **Enqueue all**, **Add paused** and **Delete all**; each button shows its key, and a key
 does nothing while its button is disabled or outside the LinkGrabber. When one of them asks first
 — **Delete all** always, the two enqueue buttons when duplicates would be taken along — the same
-key a second time answers the question. See [The LinkGrabber](linkgrabber#queueing).
+key a second time answers the question. See [The LinkGrabber](linkgrabber#queueing). On
+Downloads <kbd>a</kbd> opens the **Direct job** dialog instead, the button beside the page title
+that shows the key; the address field has the keyboard. See
+[The download queue](download-queue#controls).
 
 **The key that asks a question answers it; <kbd>x</kbd> closes every dialog.** <kbd>x</kbd> works
 like <kbd>Esc</kbd>: it closes the dialog on top, cancelling a question, and leaves alone a dialog

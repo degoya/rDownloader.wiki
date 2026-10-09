@@ -91,7 +91,8 @@ anywhere, and <kbd>x</kbd>, which closes the open dialog.
 | <kbd>n</kbd> | Import files (NZB, torrent, containers, link lists) |
 | <kbd>p</kbd> | Start or pause all downloads; ends a timed pause while one holds |
 | <kbd>k</kbd> | Remove completed packages (on Downloads; the files stay) |
-| <kbd>f</kbd> | Focus the indexer search (in the LinkGrabber) |
+| <kbd>f</kbd> | Focus the search: the indexer search in the LinkGrabber, the name search on Downloads |
+| <kbd>a</kbd> | Open the direct job (on Downloads) |
 | <kbd>a</kbd> / <kbd>e</kbd> / <kbd>w</kbd> / <kbd>r</kbd> | Add links, enqueue all, add all paused, delete all links (in the LinkGrabber; the same key again confirms a question) |
 | <kbd>x</kbd> | Close the dialog, as <kbd>Esc</kbd> does |
 | <kbd>?</kbd> | Show keyboard shortcuts |

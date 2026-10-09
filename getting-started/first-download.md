@@ -6,8 +6,9 @@ in.
 
 ## The short way — a direct link
 
-On the **Downloads** page there is an input at the top. Paste a direct HTTP(S) link or a magnet
-link into it and confirm. The transfer starts immediately, in the default category.
+On the **Downloads** page click **Direct job** at the top, or press <kbd>a</kbd>. Paste a direct
+HTTP(S) link or a magnet link into the dialog and click **Enqueue**. The transfer starts
+immediately, in the default category.
 
 Use this for a link you already trust and do not need to review — a plain file URL, a magnet.
 

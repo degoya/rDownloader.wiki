@@ -96,6 +96,10 @@ data, so post-processing starts once every file has settled.
 
 **Globally**, from the Downloads toolbar:
 
+- **Direct job** — or <kbd>a</kbd> on the Downloads page — opens a dialog for one link: paste a
+  direct HTTP(S) link or a magnet, choose category, account, proxy and priority if you like, and
+  **Enqueue**. The dialog closes once the link is queued; a refusal stays in it, with what you typed.
+
 - **Start all** / **Pause all** — or press <kbd>p</kbd> from anywhere in the application.
 - **Pause for a while** — the menu beside it (also on the transfer rail) pauses the whole queue for
   **30 minutes**, **1 hour**, **3 hours** or **until** a time of day (today, or tomorrow if that time
@@ -142,12 +146,16 @@ marked. A notification rule can tell you when the mark is reached (*Stop mark re
 
 **A refused action says so.** When a pause, resume, cancel, removal or delete is not possible —
 a state that does not allow it, another link to the file already downloading — the reason stays
-above the list until your next action or until you close it.
+above the list until your next action or until you close it. Results come as short notices in the
+corner instead: what went through leaves by itself; what was left untouched or refused — a
+package a clear kept, a drag the list cannot take — stays as a yellow notice until you close it.
 
 **For a selection** — tick several files or packages and a bulk bar appears: start, pause, cancel,
-remove, extract, rename, category, priority, post-processing level, reset. Category, priority and
-post-processing level apply to whole packages, so the interface asks you to select all of a
-package's files.
+remove, extract, rename, category, priority, post-processing level, reset. Start, pause, stop
+(cancel), remove, rename and export are icons — point at one for its name; extract, show in list
+and re-resolve keep their words where the window is wide; reset and delete say how many they
+touch. The **×** at the end clears the selection. Category, priority and post-processing level
+apply to whole packages, so the interface asks you to select all of a package's files.
 
 ## Priorities and ordering
 
@@ -342,15 +350,18 @@ exported alike.
 
 | Format | Carries | Encrypted? |
 | --- | --- | --- |
-| **rDownloader (`.rdlinks`)** | The addresses you gave, package name, archive password, category name, file names, sizes, checksums and mirror groups | Optional, with a passphrase of at least 8 characters |
+| **rDownloader (`.rdlinks`)** | The addresses you gave, package name, archive password, category name, file names, sizes, checksums and mirror groups, and the NZBs of Usenet downloads and indexer results | Optional, with a passphrase of at least 8 characters |
 | **JDownloader (`.crawljob`)** | Addresses, package name and archive password | No |
 
 Neither format carries a plugin, a plugin version, an account, a cookie or a token — a login or
 a key inside an address, such as an indexer's `apikey`, is left out too. That is the point: imported again, every link is assigned to its host anew and resolved by the plugin
 installed then — the way to move old links onto a new plugin version, or to another installation.
-Without a passphrase an `.rdlinks` file is readable, archive passwords included. A Usenet file has
-no address of its own and is left out, and the export says how many links it could not carry. One
-file holds at most 2,000 links.
+Without a passphrase an `.rdlinks` file is readable, archive passwords included. A Usenet download
+has no address that works elsewhere, so an `.rdlinks` file carries its NZB, written from the
+articles rDownloader kept, and an indexer result in the LinkGrabber is fetched and carried the same
+way — the indexer's address and key stay behind. The export says how many entries it could not
+carry and names any NZB it could not get, with the reason; a `.crawljob` carries no NZBs. One file
+holds at most 2,000 links and NZBs, and 48 MiB.
 
 ## When a download is refused rather than finished
 

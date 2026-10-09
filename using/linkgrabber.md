@@ -16,7 +16,7 @@ Open it from the sidebar or with <kbd>2</kbd>.
 | Clipboard and Click'n'Load 2 | Via the [desktop capture agent](capture-agent) |
 | The [browser extension](browser-extension) | Context menu, popup, intercepted browser downloads, and NZB, torrent and ZIP files from a site you allowed |
 | [Watched folders](hotfolders) | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`, `.rdlinks` |
-| Drag and drop | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`, `.txt` and `.rdlinks`, dropped anywhere in the app |
+| Drag and drop | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`, `.txt`, `.rdlinks` and `.crawljob`, dropped anywhere in the app |
 | [Subscriptions](subscriptions) | Channels, playlists, galleries, feeds, indexers and release pages |
 | A job that ran at a provider | What a provider account finished with a remote job arrives here as one batch |
 | [REST API](rest-api) and [MCP](mcp-server) | `collect_links` and the collector endpoints |
@@ -494,7 +494,7 @@ See [Security and privacy](security-and-privacy).
 
 ## Link containers
 
-Five container formats are imported through one endpoint, by upload, drag and drop, or a watched
+Six container formats are imported through one endpoint, by upload, drag and drop, or a watched
 folder. Each becomes a reviewable package carrying the names, sizes, package name and archive
 password the container declares.
 
@@ -505,6 +505,7 @@ password the container declares.
 | **RSDF** | Decrypted on this machine — its key is published | Yes |
 | **`.txt`** | No key needed | Yes |
 | **`.rdlinks`** | rDownloader's own export; asks for its passphrase when it is encrypted | Yes |
+| **`.crawljob`** | JDownloader's job file; no key needed | Yes |
 
 DLC and CCF are off by default and are enabled under **Settings → LinkGrabber**.
 Once enabled, the only thing sent to the configured decryption service is the container key —
@@ -514,7 +515,12 @@ A `.txt` link list is one link per line. `[A Name]` on a line of its own opens a
 or `#` starts a comment.
 
 Watched folders accept `.ccf` and `.rsdf` but deliberately **not** `.txt`, which is also a format
-people keep notes in.
+people keep notes in, nor `.crawljob`.
+
+A **`.crawljob`** — the file JDownloader's folder watch reads, and what rDownloader's own export
+writes for it — comes in through the import dialog or a drop: its links, package names and archive
+passwords. Its download folder and its auto-start decide nothing here; the dialog's own category
+and **Add to the download list once checked** do.
 
 An **`.rdlinks`** file is what [Export](download-queue#export-and-import-packages) writes, from the
 download list or from here. Its links come in as proposals, like the links of any document: each
@@ -522,7 +528,14 @@ is assigned to its host again (a short hoster address such as `ddl.to` becomes t
 domain), checked, and resolved by the plugin installed now — never by the version that resolved
 it before. Package names, archive passwords, categories (found again by name), file names, sizes
 and mirror groups come along. An encrypted file asks for its passphrase in the import dialog; a
-watched folder takes only unencrypted ones. The import dialog can also queue the packages of a
+watched folder takes only unencrypted ones.
+
+Usenet downloads and indexer results travel in the file as their **NZB** itself, never as the
+indexer's address or its API key, so they come back on any installation, even one that has never
+seen the indexer. Each lands like an NZB you dropped here — or straight in the download list when
+the import queues — with the package's name, archive password and category. An indexer result is
+fetched at export time; one the indexer refuses then (a reached API limit, say) is left out, and
+the export's message names it with the reason. The import dialog can also queue the packages of a
 container once their links are checked, instead of leaving them here.
 
 LinkGrabber packages are exported the same way: **Export** in the selection bar or a package's
