@@ -129,6 +129,12 @@ agent older than 1.8.1, or one another user on the computer started. The card ha
 rDownloader cannot restart a program in someone's desktop session. Without a running agent there
 is no hint.
 
+**A capture agent installed without rDownloader updates itself** (from 1.21). It has no service
+in its folder to replace it, so it checks the same signed releases on its own and offers
+*Install update to …* in its tray menu, or installs with `rdownloader-capture update`; see
+[Desktop capture agent](capture-agent#keeping-it-up-to-date). The card then says
+that the agent offers itself the new version instead of asking you to restart it.
+
 ### When the new version does not start
 
 If the new version ends right after its start, does not answer within 90 seconds or answers as

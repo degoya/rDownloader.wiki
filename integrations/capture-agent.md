@@ -90,6 +90,39 @@ failure restarts it. The log is `$(brew --prefix)/var/log/rdownloader-capture.lo
 instead of `rdownloader-capture autostart install`, which would start a second agent that finds
 port 9666 taken.
 
+## Keeping it up to date
+
+Where the agent runs beside rDownloader — the same folder, the installer, a Linux package — the
+[service's update](updates) replaces both programs, and the agent restarts as the new
+version by itself within half a minute. Nothing else to do.
+
+An agent **installed without rDownloader** — the service on a NAS, in Docker or on another
+computer — updates itself from 1.21 on:
+
+- A minute after it starts, and then once a day, it asks for a newer version on the channel your
+  rDownloader reads (stable when it cannot tell). It accepts only a release signed with
+  rDownloader's update key, and never offers a version older than the one it runs.
+- The tray menu then shows **Install update to 1.21.0**. Choose it, and the agent downloads its own
+  archive, checks it against the signed release, replaces its program files and restarts as the
+  new version. If the new version does not start within two minutes, the previous one is put back
+  and runs again.
+- Without a tray (Linux), or from a terminal: `rdownloader-capture update`. It checks, installs
+  and says how it ended; `rdownloader-capture update --check` only says what is offered.
+- An agent installed with Homebrew's `rdownloader-capture` formula is told to run
+  `brew upgrade rdownloader-capture` instead.
+- **Settings → System → Updates** in rDownloader shows when a connected agent offers itself an
+  update.
+
+To switch the agent's own check off, or back on:
+
+```bash
+rdownloader-capture update --auto-check off
+```
+
+rDownloader cannot make the agent install anything. It can only ask once the agent allows it —
+`rdownloader-capture update --allow-remote on`, off by default — and the agent then installs only
+the version it found itself.
+
 ## What it captures
 
 ### Click'n'Load 2
@@ -329,6 +362,8 @@ catalogue.
 | `pause` / `resume` | Pause or resume clipboard watching |
 | `status` | Whether clipboard watching is paused, and the shortcuts |
 | `send-clipboard` | Hand the clipboard's links over once, also while paused |
+| `update` | Check for a newer agent and install it — only for an agent installed without rDownloader ([above](#keeping-it-up-to-date)); `--check` only looks |
+| `update --auto-check on\|off`, `--allow-remote on\|off` | Switch the agent's own daily check, and whether rDownloader may ask it to install |
 
 Flags for `run`: `--service` (`RDOWNLOADER_SERVICE`; https, or plain http on this machine only —
 a plain-http address elsewhere is accepted only from `configure --allow-insecure-service`),

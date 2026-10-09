@@ -129,6 +129,17 @@ media download came from in a new tab; it is offered only where that page is kno
 v{version}**, which starts that one download on the tested version — see [Versions: running, under
 test, previous](installing-and-trust#versions-running-under-test-previous).
 
+**Stop mark** — as in JDownloader: **Set stop mark here** in a file's or a package's menu pauses
+the queue once that file is done (finished, or failed for good), or once no file of that package is
+waiting or running any more. Downloads already running finish; nothing new starts, and the pause
+lasts until you resume — the control reads *Stopped at the stop mark*. There is one mark at most: a
+new one replaces the old. It belongs to its file or package, not to a place in the list, so it moves
+along when you reorder and disappears when you remove what it sits on, and it survives a restart.
+The marked row shows a stop sign, and the transfer rail names the mark with an **×** to remove it
+(also **Remove stop mark** in the row's menu). A file or package that is already done cannot be
+marked. A notification rule can tell you when the mark is reached (*Stop mark reached*, see
+[Notifications](notifications)).
+
 **A refused action says so.** When a pause, resume, cancel, removal or delete is not possible —
 a state that does not allow it, another link to the file already downloading — the reason stays
 above the list until your next action or until you close it.
@@ -307,6 +318,39 @@ filter and the search show it — it takes. A package's menu has **Reset failed 
 for that package alone. Both ask first and name the files. Cancelled files are left out: you
 stopped those yourself. Over the API the bulk action takes `filter: { states, package_id }`
 instead of ids, and the MCP tool `control_downloads` takes `states` and `package_id`.
+
+## Re-resolve with the current plugin
+
+A download stays with the plugin version that first resolved it, so an update never changes the
+rules under a file that is already running. The other side of that: a file that started with a
+faulty version keeps it. **Re-resolve** — in the selection bar, a package's menu and a file's
+menu, over the REST API and as the MCP tool `reresolve_downloads` — drops that binding. The next
+start resolves the file with the plugin installed now; a running file is paused and started again
+for it, a finished file is left alone.
+
+What is already on disk stays. When the new resolution names the same size and ETag, the file
+resumes where it stopped; when it names another, the file stops as *blocked* rather than mixing
+two files, exactly as any file that changed on the server does — **Reset** then starts it from
+zero. The choice is recorded in the audit log as a plugin version choice.
+
+## Export and import packages
+
+Packages leave as a link file and come back in through the [LinkGrabber](linkgrabber#link-containers).
+**Export** is in the selection bar and in a package's menu; the button with the download icon in
+the Downloads header exports every package of the list. Finished, running and failed files are
+exported alike.
+
+| Format | Carries | Encrypted? |
+| --- | --- | --- |
+| **rDownloader (`.rdlinks`)** | The addresses you gave, package name, archive password, category name, file names, sizes, checksums and mirror groups | Optional, with a passphrase of at least 8 characters |
+| **JDownloader (`.crawljob`)** | Addresses, package name and archive password | No |
+
+Neither format carries a plugin, a plugin version, an account, a cookie or a token — a login or
+a key inside an address, such as an indexer's `apikey`, is left out too. That is the point: imported again, every link is assigned to its host anew and resolved by the plugin
+installed then — the way to move old links onto a new plugin version, or to another installation.
+Without a passphrase an `.rdlinks` file is readable, archive passwords included. A Usenet file has
+no address of its own and is left out, and the export says how many links it could not carry. One
+file holds at most 2,000 links.
 
 ## When a download is refused rather than finished
 

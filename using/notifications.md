@@ -171,7 +171,7 @@ Each delivery is a `POST` with `Content-Type: application/json` and this body:
 ```
 
 The events are `package_completed`, `package_failed`, `storage_blocked`, `budget_exhausted`,
-`captcha_waiting`, `power_pending` and `usenet_job_hopeless`, and the [operational events](#operational-events)
+`captcha_waiting`, `power_pending`, `usenet_job_hopeless` and `stop_mark_reached`, and the [operational events](#operational-events)
 `backup_failed`, `backup_verify_failed`, `update_available`, `plugin_update_available`,
 `plugin_update_failed`, `account_expiring`, `account_invalid` and `usenet_quota_reached`. A test sends `"event": "test"` with the title `rDownloader test`.
 
@@ -301,6 +301,12 @@ Raised, with severity **error**, when a Usenet download is stopped because more 
 missing than its recovery volumes can repair ([Usenet](usenet#a-download-that-cannot-be-repaired-stops-early)).
 It belongs to the package's category, and its text names the missing and the available blocks.
 The package also ends failed, so a rule that asks for `package_failed` hears about it too.
+
+### The `stop_mark_reached` event
+
+Raised, with severity **info**, when the queue pauses at its [stop mark](download-queue#controls):
+the marked file is done, or no file of the marked package waits or runs any more. It belongs to the
+marked package's category, and its text names the file or package. Once per mark.
 
 ### Operational events
 

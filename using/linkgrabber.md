@@ -15,8 +15,8 @@ Open it from the sidebar or with <kbd>2</kbd>.
 | **Add links** in the interface | One link, many links, or any text with links embedded in it |
 | Clipboard and Click'n'Load 2 | Via the [desktop capture agent](capture-agent) |
 | The [browser extension](browser-extension) | Context menu, popup, intercepted browser downloads, and NZB, torrent and ZIP files from a site you allowed |
-| [Watched folders](hotfolders) | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf` |
-| Drag and drop | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf` and `.txt`, dropped anywhere in the app |
+| [Watched folders](hotfolders) | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`, `.rdlinks` |
+| Drag and drop | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`, `.txt` and `.rdlinks`, dropped anywhere in the app |
 | [Subscriptions](subscriptions) | Channels, playlists, galleries, feeds, indexers and release pages |
 | A job that ran at a provider | What a provider account finished with a remote job arrives here as one batch |
 | [REST API](rest-api) and [MCP](mcp-server) | `collect_links` and the collector endpoints |
@@ -494,7 +494,7 @@ See [Security and privacy](security-and-privacy).
 
 ## Link containers
 
-Four container formats are imported through one endpoint, by upload, drag and drop, or a watched
+Five container formats are imported through one endpoint, by upload, drag and drop, or a watched
 folder. Each becomes a reviewable package carrying the names, sizes, package name and archive
 password the container declares.
 
@@ -504,6 +504,7 @@ password the container declares.
 | **CCF** | Same | No |
 | **RSDF** | Decrypted on this machine — its key is published | Yes |
 | **`.txt`** | No key needed | Yes |
+| **`.rdlinks`** | rDownloader's own export; asks for its passphrase when it is encrypted | Yes |
 
 DLC and CCF are off by default and are enabled under **Settings → LinkGrabber**.
 Once enabled, the only thing sent to the configured decryption service is the container key —
@@ -514,6 +515,18 @@ or `#` starts a comment.
 
 Watched folders accept `.ccf` and `.rsdf` but deliberately **not** `.txt`, which is also a format
 people keep notes in.
+
+An **`.rdlinks`** file is what [Export](download-queue#export-and-import-packages) writes, from the
+download list or from here. Its links come in as proposals, like the links of any document: each
+is assigned to its host again (a short hoster address such as `ddl.to` becomes the hoster's own
+domain), checked, and resolved by the plugin installed now — never by the version that resolved
+it before. Package names, archive passwords, categories (found again by name), file names, sizes
+and mirror groups come along. An encrypted file asks for its passphrase in the import dialog; a
+watched folder takes only unencrypted ones. The import dialog can also queue the packages of a
+container once their links are checked, instead of leaving them here.
+
+LinkGrabber packages are exported the same way: **Export** in the selection bar or a package's
+menu.
 
 ## NZB and torrent imports
 

@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **235 tools**.
+It exposes **239 tools**.
 
 ## Setting it up
 
@@ -70,11 +70,14 @@ default filter has been narrowed.
 an action needs an id, so an assistant never has to guess one. What stays out is listed under
 [What is deliberately not a tool](#what-is-deliberately-not-a-tool).
 
-### Downloads and the queue (8)
+### Downloads and the queue (10)
 
 `add_downloads` (`paused` creates them paused) · `list_downloads` · `get_download` · `get_download_sources` (a Metalink
 download's mirrors and their state) · `control_downloads` (pause/resume/cancel/remove) ·
-`get_status_summary` · `list_packages` · `delete_packages`
+`get_status_summary` · `list_packages` · `delete_packages` · `export_packages` (packages of the
+list or the LinkGrabber as an `.rdlinks` or `.crawljob` file, answered as text; an optional
+`passphrase` encrypts it and is never echoed back) · `reresolve_downloads` (drops a download's
+binding to the plugin version that first resolved it, so the next start uses the one installed now)
 
 ### Pausing for a while and bandwidth profiles (9)
 
@@ -126,8 +129,10 @@ the web interface, because it takes a key in.
 
 ### Container files (3)
 
-`import_container` · `import_torrent` · `import_nzb` — hand a `.dlc`/`.rsdf`/`.ccf`, a `.torrent`
-or an `.nzb` to the LinkGrabber, the file as base64 in `content`. Each behaves like the upload in
+`import_container` · `import_torrent` · `import_nzb` — hand a `.dlc`/`.rsdf`/`.ccf`/`.rdlinks`, a
+`.torrent` or an `.nzb` to the LinkGrabber, the file as base64 in `content`. An encrypted
+`.rdlinks` takes its `passphrase`, and `enqueue: true` queues a container's packages once their
+links are checked. Each behaves like the upload in
 the interface and costs `api:intake`. A file of up to **48 MiB** fits — the MCP transport takes the
 same request size as the upload — and a larger one is refused with `container.too_large`. An NZB lands in review, and the NZB review tools above queue it from there.
 

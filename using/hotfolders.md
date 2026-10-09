@@ -14,6 +14,7 @@ Configure them under **Settings → Hotfolders**.
 | `.dlc` | A DLC link container |
 | `.ccf` | A CCF link container |
 | `.rsdf` | An RSDF link container |
+| `.rdlinks` | A link file rDownloader exported, if it is not encrypted — a folder has nobody to ask for the passphrase |
 
 **`.txt` is deliberately not accepted here**, even though the LinkGrabber takes it by drag and
 drop: a folder full of `.txt` files is also somewhere people keep notes.
