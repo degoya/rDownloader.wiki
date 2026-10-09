@@ -253,6 +253,12 @@ Usenet server or an unfinished download, as the global connection route or as th
 proxy. The question already says so when this page has the profile chosen; change that choice and
 save first.
 
+A stored password stays with the proxy it was entered for. When an edit changes the profile's
+scheme, host or port, the form says that the stored password is not sent to the new proxy, and you
+enter it again before saving — or clear the username for a proxy without a login. Every create,
+edit and delete of a profile is recorded in the audit log, with the proxy's address and the names
+of the changed fields, never the password.
+
 ## The plugin sandbox
 
 Plugins are signed WebAssembly components running in a resource-limited sandbox, with capability

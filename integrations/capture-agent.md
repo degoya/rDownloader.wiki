@@ -102,13 +102,18 @@ If port 9666 is already taken — a second capture agent from autostart, or JDow
 the agent reports it and exits with code `11`; decide which program should have the port. A bind
 to only one of the two addresses is reported, not counted as success.
 
+Only one agent runs per user account. A second one started while the first runs waits up to ten
+seconds — long enough for the restart after an update, where the new agent starts before the old
+one has ended — and then says the agent is already running and exits with code `11` as well.
+
 **Loopback is not a boundary against a browser**: every page open in your browser can reach
 `127.0.0.1:9666`. So the port decides per route who may call it.
 
 - The JDownloader-compatible `/flash*` routes allow cross-origin calls, because a hoster's page
   calls them from its own origin.
-- rDownloader's own NZB route allows no cross-origin calls and refuses any request that carries an
-  `Origin` or a `Referer`; its only caller is the agent's own `open` subcommand.
+- The port takes no NZB file. A double-clicked `.nzb` and an `rdownloader://` link go to the
+  rDownloader service directly, with the agent's pairing token — never through the port, which
+  another account on the same machine could hold while no agent runs.
 - A refusal answers with a **stable code**; the detail stays in the log. The answer never says why
   a payload failed to decrypt.
 - Each route has its own size limit, enforced before the body is decoded.
@@ -129,6 +134,22 @@ default; `--clipboard=false` turns it off.
 The native clipboard is used on Windows, macOS, X11 and supported Wayland compositors. A pure
 Wayland session needs the data-control protocol; where the compositor does not provide it,
 Click'n'Load keeps working and the limitation is written to the capture log.
+
+What a password manager marks as concealed is left alone: neither handed over nor written to the
+log. The agent honours the marks password managers set on each platform —
+`ExcludeClipboardContentFromMonitorProcessing` and `CanIncludeInClipboardHistory` on Windows,
+`org.nspasteboard.ConcealedType` and `TransientType` on macOS, `x-kde-passwordManagerHint` under
+X11 and Wayland. Password managers such as KeePassXC set them for a copied password; one that
+sets none of them is not recognised.
+
+#### Who gets the token
+
+Before the agent sends its token anywhere, it asks the service address who answers there. Only
+rDownloader gets the token. Any other program listening on that address — another account's
+server on a shared machine, a development server, a mistyped port — gets nothing, and the agent
+writes it to its log; a double-clicked `.nzb` or an `rdownloader://` link says so in a
+notification. The check tells rDownloader apart from other programs, not from a program built to
+pass for it.
 
 #### Pausing clipboard watching
 
@@ -316,7 +337,7 @@ a plain-http address elsewhere is accepted only from `configure --allow-insecure
 
 Flags for `configure`: `--service`, `--token`, `--token-stdin`, `--allow-insecure-service`.
 
-`pause`, `resume`, `status` and `send-clipboard` take `--service` like `run`.
+`pause`, `resume`, `status`, `send-clipboard`, `open` and `handle` take `--service` like `run`.
 
 The token is never a command-line argument of these commands: every account on the machine can
 read a command line. It comes from the keyring, the private fallback file, or the environment
@@ -328,7 +349,7 @@ variable `RDOWNLOADER_CAPTURE_TOKEN`.
 | --- | --- |
 | `0` | Fine |
 | `10` | Not paired yet |
-| `11` | Click'n'Load port busy — another agent, or JDownloader |
+| `11` | Already running — another agent of this account, or JDownloader holding the Click'n'Load port |
 | `1` | A real failure |
 
 `10` and `11` are reported by the portable launchers as outcomes, not as a failed start.

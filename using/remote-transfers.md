@@ -40,6 +40,9 @@ password stored encrypted. The password appears in no link, API answer or log li
 
 **Settings → FTP, SFTP, WebDAV & S3 → FTP, SFTP & WebDAV.** A stored login is keyed on server,
 port and user, has a **Test** action, is stored encrypted and is **never returned by any API**.
+A stored password or key stays with the server it was entered for: when an edit changes the
+protocol, the host or the port, the form says so and asks for it again before saving. Every
+create, edit and delete of a login is recorded in the audit log, never with a password or key.
 
 SFTP authenticates with a password, a private key (with an optional passphrase), or an SSH agent.
 An SFTP login always names its user; one without a user name is refused (`sftp.no_username`)

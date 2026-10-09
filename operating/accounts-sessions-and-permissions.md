@@ -246,6 +246,11 @@ same choice appears when you pair a capture agent or the browser extension. An e
 refused exactly like a revoked one, stays in the list marked *Expired* until you revoke it, and
 is replaced by issuing a new one.
 
+**A token can be limited.** *Calls per minute* (empty: no limit) caps what an API token may call —
+REST, MCP and the SABnzbd/qBittorrent APIs together. A call above it is answered `429` with
+`api.token_rate_limited` and a `Retry-After`, and the next minute admits again. Change it with the
+pencil in the token list; the change is recorded in the audit log as *Token limits changed*.
+
 Clients that want the header ready to paste — a desktop assistant asking for an environment
 variable, for instance — are offered the complete `Bearer <TOKEN>` form.
 

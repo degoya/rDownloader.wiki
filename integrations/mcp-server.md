@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **234 tools**.
+It exposes **235 tools**.
 
 ## Setting it up
 
@@ -16,6 +16,11 @@ Create an API token under **Settings → Clients & API → API & MCP**, or durin
 digest. **Expires** sets how long it lasts — *Never*, the default, or 7, 30, 90 or 365 days; an
 expired token is refused like a revoked one and stays in the list marked *Expired* until you
 revoke it ([API tokens](accounts-sessions-and-permissions#issuing-a-token)).
+**Calls per minute** limits how often the token may call — REST and MCP together, every MCP
+message counted; empty is no limit. A call above it is answered `429` with the stable code
+`api.token_rate_limited` and a `Retry-After` saying how many seconds are left of the minute. The
+limit is changed with the pencil in the token list; no tool can change it, so an assistant cannot
+lift the limit it runs under.
 
 ```bash
 claude mcp add --transport http rdownloader http://127.0.0.1:8710/mcp \
@@ -145,7 +150,8 @@ tool** — see below. See [Remote jobs](remote-jobs).
 
 `get_transfer_stats` · `get_usenet_server_traffic` (what each Usenet server delivered today, over
 7, 30 and 365 days and in total, with its quota) · `list_log_records` · `list_audit_records`, with
-the filters the views offer.
+the filters the views offer — `via` among them: how an action came (`rest`, `mcp`, `capture`,
+`compat` or `internal`).
 
 ### Download history (3)
 
@@ -174,7 +180,8 @@ against a live page without storing it). Importing the project's signed rule fil
 interface. The tool descriptions spell out the rule format, including a rule that splits a page
 with several releases into one package each, so an assistant can write, try and save a rule for a
 new site on its own; `test_site_rule` then answers every package with its links and their mirror
-sets.
+sets. `list_site_rules` names each rule's origin (signed file with its signer and sequence,
+import, editor, MCP); a rule an assistant creates or changes is marked as written through MCP.
 
 ### Choosing a series page's releases (6)
 
@@ -399,7 +406,9 @@ endpoint underneath it.
 administrator may change need `api:admin` on top**, as over REST: the administrator login switch,
 the trusted proxies, the executables the service runs, and how long a sign-in lasts. A token
 without `api:admin` that tries one is refused and the refusal is audited; every settings change
-made over MCP stands in the audit log like one made in the interface.
+made over MCP stands in the audit log like one made in the interface, marked **via MCP** — the
+same token's REST calls are marked via REST, so the audit log tells an assistant's changes from a
+script's.
 
 A refused call carries the stable `auth.scope_insufficient` code, as over REST. **So an assistant
 can be given the queue without also being given every stored credential.**

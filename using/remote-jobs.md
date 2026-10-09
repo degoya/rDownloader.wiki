@@ -203,7 +203,8 @@ removed. Nothing was deleted at the provider.*
 outside this machine and cannot be undone. The entry stays in this list afterwards and records
 that it was deleted.*
 
-This is the only action that removes something from a provider account:
+This and *Discard at the provider and clear* below are the only actions that remove something
+from a provider account:
 
 - It is **never** triggered any other way — not by deleting the local package, a failed job or a
   cleanup.
@@ -215,6 +216,34 @@ This is the only action that removes something from a provider account:
 
 Deleting the **account** a job runs on takes its rows with it — that is a local deletion and
 touches nothing at the provider.
+
+### Clearing the whole list
+
+Above the list, two filters narrow it: **All providers** or one provider, **All states** or one
+state. A filter that hides every job says *No job matches this filter.*, with **Reset filter**.
+The filters are part of the page's address, so a reload or a bookmark keeps them.
+
+**Clear list** in the card's header acts on exactly what the filters show, in the same two ways as
+a single job:
+
+- **Clear the list here only** removes the rows and sends nothing anywhere. Its question names how
+  many jobs go and at which providers, and says that whatever the providers hold stays untouched
+  in your accounts.
+- **Discard at the provider and clear** (red, set apart) first deletes each job in your account at
+  its provider, then removes its row. Its question names the count and the providers and says that
+  this happens outside this machine and cannot be undone. A job that names nothing at the provider
+  — never handed over, or already deleted there — only loses its row.
+
+Both leave **jobs still running** alone — *Being handed over*, *The provider is preparing it* and
+*Fetching at the provider* — and the question says how many stay. If a provider cannot delete a
+job, that job stays in the list and the message says why; every other job is cleared all the
+same. Each clear is recorded in the audit log as *Remote jobs list cleared*, with the filter and
+how many jobs went, stayed and were left running.
+
+Over the API the same is `POST /api/v1/remote-jobs/clear` with `confirmed: true`, optionally
+`at_provider`, `provider` and `states`. An AI assistant uses `clear_remote_jobs`, which asks you
+first and only clears the list here: deleting at the provider is never done over MCP, only in
+the web interface.
 
 ## What is not here
 

@@ -235,6 +235,17 @@ well, for example `brew install ffmpeg yt-dlp`. The macOS binaries are ad-hoc si
 notarized; a Homebrew download carries no quarantine flag, so Gatekeeper lets them run. Linux still
 needs glibc 2.39 or newer (below).
 
+> **After an upgrade on macOS the keychain may want your approval.** The key of the secret store
+> lives in your login keychain (item `rDownloader`, account `master-key`), and macOS lets only the
+> build that created it read it without asking. A background service cannot show that question,
+> so from 1.20.0 it stops at once and its log
+> (`$(brew --prefix)/var/log/rdownloader.log`) says `keychain_interaction_refused`. Stop the
+> service with `brew services stop rdownloader`, start it once in a terminal with
+> `cd "$(brew --prefix)/var/rdownloader" && "$(brew --prefix)/opt/rdownloader/libexec/rdownloader" serve`,
+> choose **Always Allow**, stop it with Ctrl+C and run `brew services start rdownloader` again.
+> Instead you can open **Keychain Access**, find the item `rDownloader` and allow the new program
+> under **Access Control**. Nothing in the secret store is changed while it waits for you.
+
 **Scoop** (Windows x86-64):
 
 ```powershell

@@ -47,6 +47,10 @@ A stored secret stays with the address it was entered for. When you change a pro
 **Endpoint** — or, on Azure, its storage account — the form says that the stored secret is not
 sent to the new address, and you enter it again before saving.
 
+rDownloader follows no redirect from an object storage endpoint. A service that answers with one
+fails with *The object storage answered with a redirect* — enter the address it redirects to as
+the profile's **Endpoint** instead.
+
 *This machine's environment* together with an **Endpoint** of your own needs one more switch,
 *Send this machine's credentials to the endpoint*: the machine's instance role, managed identity
 or Google token then goes to that address. Turn it on only for a service you run yourself or

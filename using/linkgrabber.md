@@ -226,8 +226,11 @@ can edit, duplicate, switch and remove. Switching rules on is a separate step, p
 group.
 
 Importing the same file again leaves the rules you already have alone: a rule whose identifier is
-taken is skipped and counted, so an edit is never overwritten. The import dialog also takes a rule
-export (below); an exported rule is unsigned and likewise arrives switched off.
+taken is skipped and counted, so an edit is never overwritten, and a rule you deleted comes back.
+An **older** rule file than one you already imported from the same signer is refused whole
+(*This rule file is older than one already imported from the same signer*): it would bring back
+rules a newer file fixed. The import dialog also takes a rule export (below); an exported rule is
+unsigned and likewise arrives switched off.
 
 ### The rule list
 
@@ -236,6 +239,20 @@ Rules are listed by group — **Boards**, **Paste services**, **Adult**, **E-boo
 names the hosts the rule claims and what its last self-test found: *Working*, *Changed*,
 *Blocked*, *Dead* or *Not checked*, with the reason in the badge's title. A rule keeps *Not
 checked* until you test it.
+
+A small icon on each row says **where the rule came from**; hover it for the details:
+
+| Icon | Origin |
+| --- | --- |
+| Check badge | *Signed file* — imported from the project's signed rule file; the tooltip names the signing key and the file's sequence |
+| File with arrow | *Imported* — from an unsigned file or a rule export |
+| Pencil | *Written here* — created or changed in the rule editor |
+| Robot | *Through MCP* — written or changed by an AI assistant over MCP |
+| Question mark | *Origin unknown* — stored before 1.20, when the origin was not recorded |
+
+The editor names the origin of the rule you open as well. Switching a rule on or off keeps its
+origin; saving a **changed** rule from the signed file makes it your own (*Written here*), because
+the signature only covered the file's version.
 
 - **New rule** opens a form editor: each of the seven step kinds shows the fields it needs, and
   steps can be reordered. The group is picked from the existing groups or typed as a new one.

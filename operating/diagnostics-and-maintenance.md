@@ -164,8 +164,11 @@ log can be emptied from the settings, and that act becomes the emptied log's fir
 and restoring a configuration backup does not touch the log. It is a record of what happened, not
 a protection against somebody with access to the file itself.
 
-Filter by action, outcome, actor kind, target and trace id; export what the filter matched. No
-password, token or signed link ever reaches this list.
+Filter by action, outcome, actor kind, channel, target and trace id; export what the filter
+matched. The **channel** says how an action came: through the web interface or another REST
+client, through an AI assistant over MCP, through the browser extension or desktop agent, through
+a SABnzbd or qBittorrent client, or from the service itself — so one token's changes over MCP and
+over REST are told apart. No password, token or signed link ever reaches this list.
 
 ### The service's own log output
 
