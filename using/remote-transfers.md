@@ -36,7 +36,7 @@ password stored encrypted. The password appears in no link, API answer or log li
 
 ## Credentials
 
-![Settings → FTP, SFTP, WebDAV & S3: the form for a stored login and two saved servers, each with Test, edit and delete](images/screenshots/40-settings-transfers.png)
+![Settings → FTP, SFTP, WebDAV & S3 on its FTP, SFTP & WebDAV tab, beside S3: the form for a stored login and two saved servers, each with Test, edit and delete](images/screenshots/40-settings-transfers.png)
 
 **Settings → FTP, SFTP, WebDAV & S3 → FTP, SFTP & WebDAV.** A stored login is keyed on server,
 port and user, has a **Test** action, is stored encrypted and is **never returned by any API**.

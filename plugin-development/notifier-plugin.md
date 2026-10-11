@@ -35,7 +35,8 @@ created.
 ## Settings of a target
 
 A destination can let each target choose among fixed values — ntfy's priority per severity is
-one. Declare each setting in the manifest:
+one — or take free text, such as the path mapping of the media-server destinations. Declare each
+setting in the manifest:
 
 ```toml
 [[extension.settings]]
@@ -44,10 +45,22 @@ choices = ["1", "2", "3", "4", "5"]     # every value offered, in this order
 default = "2"                           # optional; without it the setting may stay unset
 ```
 
-The target editor offers each setting as a select. Its label is your own code
+A setting without `choices` is free text: one line of at most 256 characters, or several lines
+with `multiline = true` (4096 together), no control character but the line breaks; a default
+follows the same rule.
+
+```toml
+[[extension.settings]]
+name = "path_mapping"
+multiline = true                        # a text area; without it a one-line field
+```
+
+The target editor offers a setting with choices as a select, free text as a field or a text area.
+Its label is your own code
 `<slug>.setting.<name>` in `locales/*.json` (an optional hint `<slug>.setting.<name>.description`),
 each value's label `<slug>.choice.<value>`; without them the name and the value are shown.
-Saving a target refuses a name you did not declare and a value you do not offer. During
+Saving a target refuses a name you did not declare, a value you do not offer and free text
+outside the rule; an empty value leaves the setting at its default. During
 `deliver`, ask the host through the interface `destination-settings`:
 
 ```rust
@@ -58,7 +71,17 @@ let priority = destination_settings::setting("priority_info"); // Option<String>
 
 You hear the target's value, otherwise your default, otherwise `None`. Read `None` and anything
 unexpected as "use the default" rather than failing the delivery. At most 16 settings, each with
-1–32 choices.
+1–32 choices or none.
+
+## The finished package's folder
+
+For `package_completed`, `notification.package-path` names the folder of the finished package as
+rDownloader sees it — its destination, where post-processing left the files; it is `none` for
+every other event and for a test message. A retry, after a restart too, names the same folder.
+Its last segments are a release name someone else wrote, so the host makes its braces inert like
+those of the title; a path that held one is no longer the folder on disk, and a plugin that maps
+it onto another server should not use it. The bundled Plex, Jellyfin and Emby destinations map it
+through their free-text `path_mapping` setting onto the path the media server sees.
 
 Ask for exactly what you use: the install preview shows every grant, and a component importing
 an interface its manifest does not grant cannot be instantiated. Every capability is listed under

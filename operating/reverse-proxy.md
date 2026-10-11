@@ -80,7 +80,10 @@ Sign-in**, or make sure the proxy sets the header.
 `rdownloader doctor` prints the resolved contract and warns about the half-configured
 combinations. The settings are read at start and applied again whenever they are saved.
 
-The whole application works under a sub-path — API, event stream and MCP endpoint included.
+The whole application works under a sub-path — API, event stream and MCP endpoint included, and
+every file the interface loads: its scripts and stylesheets, fonts and the logo are asked for under
+the sub-path too, so a proxy that passes only `/rd/` serves every page and nothing is requested at
+the root.
 
 ## nginx
 

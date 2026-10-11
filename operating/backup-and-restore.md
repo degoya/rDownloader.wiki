@@ -219,7 +219,7 @@ switched off until you set up a passphrase there.
 
 ## The settings bundle
 
-![Settings → Backup & restore: exporting the settings, optionally with credentials under a passphrase, and importing a bundle](images/screenshots/48-settings-backup.png)
+![Settings → Backup & restore on its Configuration tab, beside Full backup and Restore: exporting the settings, optionally with credentials under a passphrase, and importing a bundle](images/screenshots/48-settings-backup.png)
 
 **Settings → Backup & restore → Configuration.**
 

@@ -12,7 +12,7 @@ phone or desktop with no tab open, see [Push to this device](#push-to-this-devic
 
 ## Targets
 
-![Settings → Notifications & webhooks on its Targets & rules tab, beside History: the Edit target form for the plugin destination Phone push (demo) with its ntfy address, and the list of three demo targets, each with Test, Duplicate, edit and delete](images/screenshots/44-settings-notifications.png)
+![Settings → Notifications & webhooks on its Targets & rules tab, beside History: the Edit target form for the plugin destination Phone push (demo) with its ntfy address, and the list of four demo targets, among them the Plex server Plex (demo), each with Test, Duplicate, edit and delete](images/screenshots/44-settings-notifications.png)
 
 A target is a destination. The **New target** form asks for:
 
@@ -269,9 +269,11 @@ when a package finishes**, so a new film or episode shows up without waiting for
 schedule. Every other event is answered as delivered and sends nothing.
 
 **For the scan to find anything, the download folder must lie inside a library folder of the
-media server.** rDownloader tells the server *that* something arrived, not *where*: the whole
-library is scanned, and a film saved outside every library folder stays invisible. See
-[Media server in Docker](#media-server-in-docker) for the usual setup.
+media server**; a film saved outside every library folder stays invisible. With a **Path mapping**
+on the target, rDownloader tells the server *where* the finished package lies, and the server
+scans that folder instead of every library — see [Scan only the new folder](#scan-only-the-new-folder).
+Without one, the whole library is scanned. See [Media server in Docker](#media-server-in-docker)
+for the usual setup.
 
 ### Install the plugin
 
@@ -341,6 +343,26 @@ poster, description and cast:
 
 The delivery reaches only the server the destination names.
 
+### Scan only the new folder
+
+A large library takes a while to scan whole. The target's own fields, below the plugin, let the
+server look at the finished package alone:
+
+- **Path mapping** (all three) — one line per folder, rDownloader's path, `=`, and the path the
+  media server sees for the same folder: `/downloads=/data/movies`. Several lines are allowed; the
+  longest path that holds the package decides. A package that no line holds refreshes the whole
+  library, as without a mapping.
+- **Library section** (Plex only) — the number of the Plex library the downloads go to. Plex Web
+  shows it as `source=<number>` in the library's address. Plex scans a single folder only within
+  one section, so a mapping without a section still refreshes every library.
+
+Jellyfin and Emby are told the folder as newly created and scan the folder that holds it, not
+every library; Plex refreshes the section for that folder alone. The section is one line of up to 256
+characters, the mapping up to 4096 over several lines; a longer text or a control character is
+refused when the target is saved.
+
+![The Edit target form for the Plex destination Plex (demo): the plugin Plex, Library section 2, and Path mapping with two lines, /srv/downloads/movies=/data/movies and /srv/downloads/music=/data/music, above Enabled and Save](images/screenshots/71-settings-notifications-path-mapping.png)
+
 ### When it does not work
 
 What the test reports, and what **History** shows for a finished package:
@@ -348,6 +370,7 @@ What the test reports, and what **History** shows for a finished package:
 | You see | Meaning | What to do |
 | --- | --- | --- |
 | **Delivered**, but the film is not in the library | The scan ran, but the folder is not part of a library | Put the download folder inside a library folder ([Docker](#media-server-in-docker)) |
+| **Delivered**, but the server scans every library | No line of the **Path mapping** holds the package's folder, or a Plex target has no **Library section** | Add the line for the download folder, and for Plex the section ([Scan only the new folder](#scan-only-the-new-folder)) |
 | **Failed** — `Jellyfin answered 401` (or `Emby`, `Plex`) | Wrong or deleted key; for Plex, also a name instead of an IP address without a token | Create a new key and enter it in the target. Failed at once, not retried |
 | **Retrying** — `… error sending request … No route to host`, `Connection refused` or a timeout | The server cannot be reached at that address | Check the address and that the server runs. Retried for about half an hour, then **Failed** |
 | **Failed** — *This destination has no API key stored* | A Jellyfin or Emby target without a key | Edit the target and enter the key |
@@ -360,8 +383,8 @@ wrong token is not noticed — the scan runs anyway.
 ### Media server in Docker
 
 When rDownloader and the media server run as containers, **mount the same host folder into
-both**. The path inside each container may differ — the media server scans its whole library, and
-rDownloader never tells it a path:
+both**. The path inside each container may differ; a [Path mapping](#scan-only-the-new-folder)
+translates one into the other:
 
 ```yaml
 services:
@@ -378,7 +401,8 @@ services:
 ```
 
 In Jellyfin, the *Movies* library then points at `/data/movies`, and the target's destination is
-`http://jellyfin:8096` — containers of one compose project reach each other by service name. Emby
+`http://jellyfin:8096` — containers of one compose project reach each other by service name, and
+the path mapping `/downloads=/data/movies` lets Jellyfin scan just the new film's folder. Emby
 works the same way. If you download into a [storage root](storage-categories-and-rules) instead of
 `/downloads`, mount that folder into both containers. rDownloader puts each package in a folder of
 its own, *Film Name (2026)/*, which is the layout Jellyfin, Emby and Plex expect for films.

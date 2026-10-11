@@ -8,7 +8,7 @@ This page is the map: what each screen is, and which wiki page explains it.
 
 ## Layout
 
-![The Downloads view: the sidebar with the views and Settings on the left; at the top the icon bar with Direct job, Pause all, the timer menu, Reset failed and Clear list; in the middle the row with Select all, the search and the filter above nine packages with state, progress, sizes and categories, two of them with a download-window icon beside the name, and the queue status card below; at the bottom the status bar with the total rate, the time left, 3 running with its max field, and the speed limit of 2.5 MiB/s](images/screenshots/05-downloads.png)
+![The Downloads view: the sidebar with the views and Settings on the left, the running version at its foot; at the top the icon bar with Direct job, Pause all, the timer menu, Reset failed and Clear list; in the middle the row with Select all, the search and the filter above nine packages with state, progress, sizes and categories, two of them with a download-window icon beside the name, and the queue status card below; at the bottom the status bar with the total rate, the time left, 3 running with its max field, and the speed limit of 2.5 MiB/s](images/screenshots/05-downloads.png)
 
 - **Sidebar** — the nine views and the expandable **Settings** group. Three of the entries carry a
   live badge: **Downloads** shows active packages against the total, **LinkGrabber** the number of
@@ -20,9 +20,13 @@ This page is the map: what each screen is, and which wiki page explains it.
   so you do not have to switch back to Downloads to see progress. Beside *N running* it sets how
   many downloads may run at once (*max*, 1–32; *Apply* or <kbd>Enter</kbd>), and beside that the
   global speed limit. Both take effect without a restart; on a narrow window the first folds away.
+  While files are ticked it shows their number and size in full; a narrow window shortens the
+  volume line instead.
 - **Footer** — a gear named **Language and theme** holding those two preferences, and
   **Sign out**. A language still being translated is marked *(in progress)* and shows English
   wherever it has no text yet; [Translating rDownloader](translating) explains how to add one.
+  The running version closes the sidebar — `vX.Y.Z` while it is open, `X.Y` on the rail, the full
+  version in its tooltip — and leads to **Settings → About rDownloader**.
 - **Browser tab title** — while transfers are running the tab reads
   `1.5 MiB/s · 3 active · rDownloader`, and falls back to the application name at rest. Switch it
   off under **Settings → Interface → Display** if a changing title distracts you.

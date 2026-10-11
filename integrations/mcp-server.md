@@ -77,7 +77,9 @@ download's mirrors and their state) · `control_downloads` (pause/resume/cancel/
 `get_status_summary` · `list_packages` · `delete_packages` · `export_packages` (packages of the
 list or the LinkGrabber as an `.rdlinks` or `.crawljob` file, answered as text; an optional
 `passphrase` encrypts it and is never echoed back) · `reresolve_downloads` (drops a download's
-binding to the plugin version that first resolved it, so the next start uses the one installed now) ·
+binding to the plugin version that first resolved it, so the next start uses the one installed now;
+with `check_now` it resolves the files at once and answers each file's name, size and status, links
+of a hoster without an account skipped and counted) ·
 `search_queue` (packages and files by part of their name, without reading the whole queue; the ids
 work with every other tool here) · `set_package_start_after` (holds a package's waiting files back
 until a moment; without one, the hold is removed)
@@ -369,7 +371,9 @@ interface.
 
 `get_subscription_review_summary` · `list_subscription_items` · `list_subscription_runs` ·
 `set_subscription_enabled` · `poll_subscription` (poll now) · `review_subscription_item` ·
-`review_pending_subscription_items` · `requeue_subscription_items` (queue decided hits again) ·
+`review_pending_subscription_items` (queue or dismiss a subscription's open hits — with `until`,
+the `newest_discovered_at` that `list_subscription_items` reported, only those found up to that
+read; with `item_ids`, only those among them) · `requeue_subscription_items` (queue decided hits again) ·
 `clear_subscription_history`. `set_subscription_enabled`
 and `poll_subscription` refuse a script subscription, as above. An indexer hit's address
 carries the indexer's key, so every address in these answers comes back masked.

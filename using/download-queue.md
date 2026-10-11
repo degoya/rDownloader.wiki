@@ -100,7 +100,9 @@ data, so post-processing starts once every file has settled.
   direct HTTP(S) link or a magnet, choose category, account, proxy and priority if you like, and
   **Enqueue**. The dialog closes once the link is queued; a refusal stays in it, with what you typed.
 
-- **Start all** / **Pause all** — or press <kbd>p</kbd> from anywhere in the application.
+- **Start all** / **Pause all** — or press <kbd>p</kbd> from anywhere in the application. Pausing
+  or resuming many files — the whole queue, a package, a selection — is one step for the service,
+  so a queue of a thousand files pauses as quickly as one of ten.
 - **Pause for a while** — the menu beside it (also on the transfer rail) pauses the whole queue for
   **30 minutes**, **1 hour**, **3 hours** or **until** a time of day (today, or tomorrow if that time
   has passed). Nothing new starts meanwhile, a link you add waits too, and the button reads
@@ -230,6 +232,13 @@ The order survives a restart. Two moves are refused with a reason:
   not choose.
 - Moving a package **out of its priority tier** — set the priority first, then order within it.
 
+**Downloads run in that order, and a short retry keeps its place.** A file whose attempt failed and
+retries within ten seconds holds its place against every file after it in the list, so a
+passing error does not hand the slot down the queue and leave begun files behind in several
+packages. A file that has to wait longer — a hoster's limit, a wait the hoster states, a longer
+backoff — gives its place to the files after it meanwhile, and is ahead of them again once the
+wait is over.
+
 ## How many things run at once
 
 ![Settings → General, titled Queue & retries: simultaneous downloads, chunks per file and connections per host as number fields with minus and plus, retries per file, then the switches for retrying failed downloads automatically and removing finished packages](images/screenshots/23-settings-general.png)
@@ -264,8 +273,10 @@ A change takes effect on the next job, without a restart.
 ## Retries
 
 A failed transfer is retried automatically. The default is **8 attempts**, configurable from 0 to
-100 under **Settings → General**. The wait between attempts backs off, and a server's or a
-hoster's `Retry-After` is honoured rather than overridden, up to one day.
+100 under **Settings → General**. The wait between attempts backs off, from seconds up to five
+minutes, and a server's or a hoster's `Retry-After` is honoured rather than overridden, up to one
+day. From the sixth failed attempt in a row a file waits half an hour before the next one; the
+number of attempts still ends it.
 
 **A hoster's limit costs no retries.** Waiting out a daily or rate limit or an IP block spends none
 of the attempts; the row shows *Next attempt at* with the time. A rate limit that names no reset
@@ -393,9 +404,21 @@ instead of ids, and the MCP tool `control_downloads` takes `states` and `package
 A download stays with the plugin version that first resolved it, so an update never changes the
 rules under a file that is already running. The other side of that: a file that started with a
 faulty version keeps it. **Re-resolve** — in the selection bar, a package's menu and a file's
-menu, over the REST API and as the MCP tool `reresolve_downloads` — drops that binding. The next
-start resolves the file with the plugin installed now; a running file is paused and started again
-for it, a finished file is left alone.
+menu, over the REST API and as the MCP tool `reresolve_downloads` — drops that binding and resolves
+the selected files at once with the plugin installed now, without starting a transfer: name, size
+and online status are written back before the download begins, so you see what a link is before
+it runs. A running file is paused for it and starts again after its own resolution; a finished
+file is left alone. Meanwhile the rows say *Resolving now*, and a notice counts the result —
+*3 resolved, 1 failed*.
+
+Only links with an account are resolved ahead. A hoster link without one would go through the
+hoster's free download, with its captcha and wait, so it is skipped, nothing is written, and the
+notice counts it — *2 resolved, 0 failed, 1 skipped (no account)*; it resolves at its start as
+before. A plain direct link is probed. A link that cannot be resolved in time, or not at all now,
+keeps its record and resolves at its next start; one the server reports gone shows that. Over the
+API and MCP, `check_now` asks for this resolution ahead, and the answer lists each file's result.
+
+![The package Nature footage 4K pack opened in the download queue after Re-resolve from its menu: each of its three files says Resolving now in the state column, while the files of Blender open movies 4K above keep downloading](images/screenshots/69-downloads-resolving-now.png)
 
 What is already on disk stays. When the new resolution names the same size and ETag, the file
 resumes where it stopped; when it names another, the file stops as *blocked* rather than mixing

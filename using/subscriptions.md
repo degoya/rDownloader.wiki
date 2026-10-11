@@ -41,6 +41,19 @@ Inside, the hits are grouped per subscription with its name and count. Each grou
 there is no action spanning every subscription. Dismissing deletes nothing — it only stops the hit
 being suggested again. **Check all** asks every indexer subscription to check now.
 
+**The drawer holds still while it is open.** New hits from a check, a finished check or the
+reading after a decision do not move the rows under your hand: the hits on screen stay in place,
+and an alert at the top counts what arrived besides — *3 more hits* — with **Show** to bring them
+in. A subscription whose first hit arrives meanwhile waits there too. What you start yourself —
+opening a group, turning a page, **Show**, closing the drawer — brings everything in.
+
+![The LinkGrabber's subscription drawer after a check of Creative Commons music: the line that the check found 11 and accepted 3, the alert 3 more hits — The list holds still while you work in it — with Show, and below it the group's hits in the order they had, each with size, Queue and Dismiss](images/screenshots/70-linkgrabber-indexer-drawer-held.png)
+
+**Queue all** and **Dismiss all** decide the whole list as it was last shown to you — every page
+of it, also in a folded group — and the confirmation counts exactly those. Hits behind the alert,
+or found after the list was shown, stay for the next decision; **Show** or opening the drawer
+again takes them into the list. A hit someone decided elsewhere meanwhile is not decided twice.
+
 ### List or cards
 
 ![Indexer hits in the LinkGrabber's subscription drawer, shown as cards with a cover, size, IMDb rating and language](images/screenshots/10-linkgrabber-indexer-drawer-cards.png)

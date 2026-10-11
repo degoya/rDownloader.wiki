@@ -145,7 +145,8 @@ right now:
   torrent is paused until the interface returns;
 - a **failed session rebuild** after a saved change, with its reason — the previous session keeps
   running;
-- a **peer proxy that cannot be resolved** — without it the session does not start.
+- a **peer proxy that cannot be resolved** — without it the session does not start;
+- **Port in use** — another program holds the listen port, so the engine does not listen there.
 
 The refresh button reads it again. While the kill switch holds the torrents, **Downloads** shows a
 warning naming the interface that went, with a button to this card; it disappears on its own once
@@ -172,12 +173,19 @@ saved settings, from this machine alone — no outside service is asked. The ans
 | *Listening* | The port answers here, but no peer has connected in yet; whether the internet reaches it is unproven. Check the router's forwarding or UPnP, then test again while a torrent runs |
 | *Not listening* | The engine is not listening for incoming peers |
 | *Could not be started* | The torrent engine could not be started; the reason follows |
+| *Another program holds port …* | The listen port is taken by another program, so the engine does not listen there. Choose another port or close that program |
 
 Below it, the test names how many torrents run and how many peers connected in. A peer proxy
 carries outgoing connections only; incoming peers always arrive directly.
 
 Changes to port, interface, proxy, blocklist and transport take effect on save, without a restart.
 If applying them fails, the previous settings keep running.
+
+**A port another program holds is refused, not shared.** Before the engine listens on a fixed
+port it checks that the port is free. When another program — another torrent client, say — holds
+it, the engine does not start beside it: saving says *Another program holds port 6881, so the
+torrent engine does not listen there; saved settings stay saved. Choose another port or close that
+program.*, and the port test and the network status card say the same.
 
 ## Removing a torrent
 

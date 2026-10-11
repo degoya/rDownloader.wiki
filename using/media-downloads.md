@@ -19,11 +19,14 @@ and appears with its title, duration, uploader and thumbnail.
 **A playlist or channel expands into one link per video**, up to 200 of them. They come from one
 quick listing of the playlist rather than from opening every video, so even a long playlist is
 read well within the probe timeout, and one video that cannot be fetched does not fail the rest.
-YouTube's placeholders for private and deleted videos are left out. Channel and playlist
-[subscriptions](subscriptions) read them the same way.
+YouTube's placeholders for private and deleted videos are left out. After the online check the
+videos of one playlist form one package named after the playlist — or after the channel when the
+playlist has no title — tidied by the [package-name rules](post-processing#tidy-package-names), instead of a
+package named after the site. Channel and playlist [subscriptions](subscriptions) read them the
+same way.
 
 When a check fails, the row says why — yt-dlp's own error message, or its exit code when it gave
-none.
+none — in the language of the interface, with yt-dlp's detail quoted in it.
 
 Two quick choices sit on the row:
 

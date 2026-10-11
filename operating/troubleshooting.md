@@ -102,6 +102,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Files in one priority tier download together | File priorities are emulated by opening one tier at a time; within a tier they are concurrent. |
 | A web seed is listed but never used | BEP 19 web seeds are parsed and displayed but never fetched. |
 | All torrents paused themselves | The kill switch — the bound network interface disappeared. They resume when it returns. Downloads shows a warning while it holds them; **Settings → BitTorrent → Network status** says which interface is missing. |
+| Saving the BitTorrent settings says *Another program holds port …* | Another program — often another torrent client — listens on that port, and the engine does not share it. Choose another **Listen port**, or close that program and save again. |
 
 ## Remote transfers
 

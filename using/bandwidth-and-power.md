@@ -14,7 +14,7 @@ The reconnect script is neither: it lives under **Settings → Network → Recon
 
 ## Bandwidth profiles
 
-![Settings → Bandwidth & budgets on its Status & limits tab, beside Profiles and Schedule: the active profile, chosen by the schedule, with its strictest limit, next switch and traffic today and this month, what a limit cannot fully reach, and below it the download and upload limits set by hand](images/screenshots/31-settings-bandwidth.png)
+![Settings → Bandwidth & budgets on its Status & limits tab, beside Profiles and Schedule: no profile active at this hour, the profile select at No limits beside Holds and Switch, the strictest limit set by hand, the next switch of the schedule, what a limit cannot fully reach, and below it the download and upload limits set by hand](images/screenshots/31-settings-bandwidth.png)
 
 A profile bundles:
 
@@ -103,7 +103,9 @@ The time zone is picked from a searchable list; the default is `Europe/Berlin`.
 
 The card at the top of **Settings → Bandwidth** says which profile is active and why — *Chosen by
 the schedule*, or *Switched by hand, until …*. To put another profile in front of the schedule, or
-lift every limit for a while, pick it (or **No limits**) and how long it holds, then **Switch**:
+lift every limit for a while, pick it (or **No limits**) and how long it holds, then **Switch**.
+The **Profile** select starts at what is in force — the active profile, or **No limits** when no
+profile is active — and keeps a choice you have not switched to yet while the card refreshes:
 
 - **Until the schedule's next change** — fixed when you switch, so editing the schedule afterwards
   does not move it,

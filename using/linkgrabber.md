@@ -8,7 +8,7 @@ Open it from the sidebar or with <kbd>2</kbd>.
 
 ## What arrives here
 
-![The LinkGrabber: the icon bar at the top, the hoster filter, and the row above the list with 5 selected, the state filter and Filters; below it the one-line selection bar with category, priority and post-processing and its actions as icons; then a ticked package of five online links with sizes, hosts, category, priority and its actions, and further packages below](images/screenshots/08-linkgrabber.png)
+![The LinkGrabber: the icon bar at the top, the hoster filter, and the row above the list with 5 selected, the state filter and Filters; below it the one-line selection bar with category, priority and post-processing and its actions as icons; then a ticked package of five online links with sizes, hosts, category, priority and its actions, and further packages below; the status bar at the bottom counts the 5 selected links and their size](images/screenshots/08-linkgrabber.png)
 
 | Route | Notes |
 | --- | --- |
@@ -70,6 +70,8 @@ The button is there without an indexer too. Until a Newznab or Torznab indexer i
 Links are grouped automatically by:
 
 - an explicit package name you gave,
+- a playlist — its videos become one package named after the playlist, or after the channel
+  when the playlist has no title,
 - a shared name stem,
 - multi-part archive naming — `.part1.rar`, `.r00`, `.7z.001`.
 

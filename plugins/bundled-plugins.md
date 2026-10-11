@@ -181,9 +181,9 @@ One service each, so they can be updated and switched off separately.
 | `ntfy-notifier` | An ntfy topic on ntfy.sh or on your own server, with an optional bearer token |
 | `discord-notifier` | A Discord webhook — the token is kept in the vault even though it is part of the address |
 | `telegram-notifier` | A Telegram bot chat, by bot token plus chat id |
-| `plex-notifier` | Refreshes the Plex libraries when a package finishes; the token is optional for a server that admits its own network |
-| `jellyfin-notifier` | Refreshes the Jellyfin libraries when a package finishes, with an API key |
-| `emby-notifier` | Refreshes the Emby libraries when a package finishes, with an API key |
+| `plex-notifier` | Refreshes the Plex libraries when a package finishes; with a library section and a path mapping only the package's folder is scanned. The token is optional for a server that admits its own network |
+| `jellyfin-notifier` | Refreshes the Jellyfin libraries when a package finishes, with an API key; with a path mapping it scans the folder that holds the package instead of every library |
+| `emby-notifier` | Refreshes the Emby libraries when a package finishes, with an API key; with a path mapping it scans the folder that holds the package instead of every library |
 
 See [Notifications](notifications).
 

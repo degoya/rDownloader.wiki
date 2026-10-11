@@ -159,7 +159,7 @@ records and statistics](#clearing-logs-audit-records-and-statistics).
 
 ### The audit log
 
-![The Audit log: a filter card for action, outcome, actor, target type, target id and trace id, with Apply, Clear filters and Export, above records of sign-ins, a settings change and a created token, each row opening behind the chevron](images/screenshots/20-audit-log.png)
+![The Audit log: a filter card for action, outcome, actor, channel, target type, target id and trace id, with Apply, Clear filters and Export, above records of sign-ins, a settings change and a created token, each row opening behind the chevron](images/screenshots/20-audit-log.png)
 
 *Audit log* in the sidebar: who did what, from where, and how it ended — sign-ins and refusals,
 tokens created, revoked and rescoped, settings changed and reset, plugins installed and removed,

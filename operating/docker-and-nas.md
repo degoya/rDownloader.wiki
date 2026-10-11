@@ -98,7 +98,8 @@ Then create the storage roots inside the application, pointing at `/media/movies
 `/media/series`.
 
 A Plex, Jellyfin or Emby container that should pick up new downloads mounts the same host folders
-as a library folder; rDownloader then asks it for a library scan when a package finishes — see
+as a library folder; rDownloader then asks it for a library scan when a package finishes, with a
+path mapping for the package's folder alone — see
 [Plex, Jellyfin and Emby](notifications#media-server-in-docker).
 
 ## PUID, PGID and file ownership
