@@ -8,7 +8,7 @@ This page is the map: what each screen is, and which wiki page explains it.
 
 ## Layout
 
-![The Downloads view: the sidebar with the views and Settings on the left; at the top the icon bar with Direct job, Pause all, Reset failed and Clear list; in the middle the row with Select all, the search and the filter above nine packages with state, progress, sizes and categories, and the queue status card below; at the bottom the status bar with the total rate, the time left, 3 running with its max field, and the speed limit of 2.5 MiB/s](images/screenshots/05-downloads.png)
+![The Downloads view: the sidebar with the views and Settings on the left; at the top the icon bar with Direct job, Pause all, the timer menu, Reset failed and Clear list; in the middle the row with Select all, the search and the filter above nine packages with state, progress, sizes and categories, two of them with a download-window icon beside the name, and the queue status card below; at the bottom the status bar with the total rate, the time left, 3 running with its max field, and the speed limit of 2.5 MiB/s](images/screenshots/05-downloads.png)
 
 - **Sidebar** — the nine views and the expandable **Settings** group. Three of the entries carry a
   live badge: **Downloads** shows active packages against the total, **LinkGrabber** the number of
@@ -91,7 +91,7 @@ anywhere, and <kbd>x</kbd>, which closes the open dialog.
 | <kbd>n</kbd> | Import files (NZB, torrent, containers, link lists) |
 | <kbd>p</kbd> | Start or pause all downloads; ends a timed pause while one holds |
 | <kbd>k</kbd> | Remove completed packages (on Downloads; the files stay) |
-| <kbd>f</kbd> | Search: opens the indexer search in the LinkGrabber, focuses the name search on Downloads |
+| <kbd>f</kbd> | Search: opens the indexer search in the LinkGrabber, from any page |
 | <kbd>a</kbd> | Open the direct job (on Downloads) |
 | <kbd>a</kbd> / <kbd>e</kbd> / <kbd>w</kbd> / <kbd>r</kbd> | Add links, enqueue all, add all paused, delete all links (in the LinkGrabber; the same key again confirms a question) |
 | <kbd>x</kbd> | Close the dialog, as <kbd>Esc</kbd> does |
@@ -161,16 +161,16 @@ usable, and the tab bar stays in reach.
 | Page | What it configures | Page here |
 | --- | --- | --- |
 | **General** | *Queue & retries*: simultaneous downloads, chunks per file, connections per host, retries and the automatic retry of failed downloads, auto-removal of finished packages, SHA-256 | [The download queue](download-queue) |
-| **Interface** | Language, theme and browser notifications for this browser; byte display, tab-title status, indexer cover images and the NZB hand-over menus for every browser | this page |
+| **Interface** | Tabs *This browser* and *Display*: language, theme, colour theme, browser notifications and push on this device for this browser; byte display, tab-title status, indexer cover images and the NZB hand-over menus for every browser | this page |
 
 ### Downloads
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
 | **Hotfolders** | The watched folders and how often all of them are checked | [Watched folders](hotfolders) |
-| **LinkGrabber** | The blocklist of excluded domains, DLC and CCF containers, mirror recognition | [The LinkGrabber](linkgrabber) |
+| **LinkGrabber** | Tabs *General* (mirror recognition, duplicates in the history), *Blocklist* (excluded domains), *Containers* (DLC and CCF) and *LinkFilter* | [The LinkGrabber](linkgrabber) |
 | **Storage & rules** | Tabs *Storage roots*, *Categories* and *Rules*: storage roots with the global storage capacity (minimum free space, headroom, collision policy, automatic resume), categories and routing rules | [Storage, categories and rules](storage-categories-and-rules) |
-| **Post-processing** | Repair, unpack, cleanup, scripts and upload destinations | [Post-processing](post-processing) |
+| **Post-processing** | Tabs *Unpacking*, *Repair & cleanup*, *Package names*, *Malware scan (ClamAV)* and *Scripts & upload* | [Post-processing](post-processing) |
 | **Bandwidth** | Tabs *Status & limits* (the live state, the download and upload limits set by hand), *Profiles* (scoped limits, traffic budgets) and *Schedule* | [Bandwidth and power](bandwidth-and-power) |
 | **Unattended operation** | Quiet hours, what happens once the queue is empty, and pausing on battery or a metered connection | [Bandwidth and power](bandwidth-and-power) |
 
@@ -181,10 +181,10 @@ usable, and the tab bar stays in reach.
 | **Services** | Switch off what this installation should not do | [The download queue](download-queue) |
 | **Accounts** | Tabs *Accounts* (hoster, multihoster and cloud-drive logins) and *Site logins* (the sign-ins for protected sites) | [Hosters and accounts](hosters-and-accounts) |
 | **Captcha & solver** | Whether a captcha goes to a solver service or is asked of you, and how long it waits | [Hosters and accounts](hosters-and-accounts) |
-| **Site rules** | Which release pages are recognised and by which rule: the switched-off examples, exporting and importing rules with their switches, the rule editor, duplicating a rule, deleting all rules | [Site rules](site-rules) |
+| **Site rules** | Which release pages are recognised and by which rule: the switched-off bundled rules, exporting and importing rules with their switches, the rule editor, duplicating a rule, deleting all rules | [Site rules](site-rules) |
 | **Usenet** | Tabs *Servers* (the NNTP server chain with its quotas, NNTP connections per file and Usenet files at once) and *Indexers* | [Usenet and NZB](usenet) |
-| **BitTorrent** | Listen port, sharing and seeding, interface binding and kill switch, blocklist, peer proxy | [BitTorrent](torrents) |
-| **Media** | Tabs *Media* (yt-dlp), *Galleries* (gallery-dl) and *Streams* (streamlink) — host lists, parallelism and output template | [Video and audio downloads](media-downloads) |
+| **BitTorrent** | Listen port and port test, sharing and seeding, active download and seed limits, interface binding and kill switch, blocklist, peer proxy | [BitTorrent](torrents) |
+| **Media** | Tabs *Media* (yt-dlp), *Galleries* (gallery-dl) and *Streams* (streamlink) — host lists, parallelism, output template and pauses between requests | [Video and audio downloads](media-downloads) |
 | **FTP, SFTP, WebDAV & S3** | Tabs *FTP, SFTP & WebDAV* (stored logins, confirmed SSH host keys, transfer limits) and *S3* (object storage profiles) | [FTP, SFTP and WebDAV](remote-transfers), [Object storage](object-storage) |
 
 ### Integrations
@@ -192,9 +192,9 @@ usable, and the tab bar stays in reach.
 | Page | What it configures | Page here |
 | --- | --- | --- |
 | **Plugins** | Tabs *Installed* (enable, disable, remove), *Add* (package upload, available services), *Updates*, *Repositories* and *Trust* (withdrawn packages, confirmed publishers) | [Installing and trust](installing-and-trust) |
-| **Tools** | The vendor folder every tool is looked up in, *Custom paths* to yt-dlp, ffmpeg, gallery-dl, streamlink, the RAR tool and rclone, the version each one reports and whether it is supported, and the managed versions the service installs itself | [External tools](external-tools) |
+| **Tools** | Tabs *Status*, *Paths* and *Managed tools*: the vendor folder every tool is looked up in, *Custom paths* to yt-dlp, ffmpeg, gallery-dl, streamlink, the RAR tool and rclone, the version each one reports and whether it is supported, and the managed versions the service installs itself | [External tools](external-tools) |
 | **Notifications** | Tabs *Targets & rules* (webhooks, e-mail, Apprise and notifier plugins, and the rules that send to them) and *History* (the delivery history) | [Notifications](notifications) |
-| **Clients & API** | Tabs *Desktop* (pairing the capture agent), *Browser* (pairing the browser extension) and *API & MCP* (API tokens for REST, the CLI, SABnzbd- and qBittorrent-compatible clients and MCP) | [Desktop capture agent](capture-agent), [Browser extension](browser-extension), [MCP server](mcp-server) |
+| **Clients & API** | Tabs *Desktop* (pairing the capture agent, its shortcuts and game mode), *Browser* (pairing the browser extension) and *API & MCP* (API tokens for REST, the CLI, SABnzbd-, qBittorrent- and aria2-compatible clients and MCP, and the aria2 switch) | [Desktop capture agent](capture-agent), [Browser extension](browser-extension), [MCP server](mcp-server), [Automation tool compatibility](automation-tool-compatibility) |
 
 ### Network & security
 
@@ -213,18 +213,24 @@ usable, and the tab bar stays in reach.
 
 ## Interface preferences
 
-![Settings → Interface: the Appearance card for this browser only with language, theme and browser notifications, above the Display card for every browser, which starts with data sizes](images/screenshots/24-settings-interface.png)
+![Settings → Interface on its This browser tab, beside Display: the Appearance card with language, theme, colour theme, browser notifications and push on this device](images/screenshots/24-settings-interface.png)
 
-Under **Settings → Interface**. The card *This browser only* holds what this browser alone
-remembers — also reachable from the footer:
+Under **Settings → Interface**, on two tabs. The tab *This browser* holds the card *This browser
+only* — what this browser alone remembers, also reachable from the footer:
 
 - **Language** — English, German, French or Spanish. Auto-detected from the browser on first
   visit.
 - **Theme** — light, dark or system.
+- **Colour theme** — the accent and the greys of the interface: **Signal (default)**, **Ocean**,
+  **Violet**, **Forest**, **Rose** or **Amber**. It sits beside light and dark, not instead of
+  them, and holds in this browser only. Warnings and errors keep their colours in every theme.
 - **Browser notifications** — permission for the notifications the interface itself raises when
   links arrive, the queue finishes, or a download fails.
+- **Push on this device** — rDownloader's notifications as push messages, even with no tab open,
+  best in the installed app; it needs `https` (or `localhost`), and below it you choose this
+  device's events. See [Push to this device](notifications#push-to-this-device).
 
-The card *Display* is saved with the settings in the service and holds in every browser:
+The tab *Display* holds the card of that name, saved with the settings in the service and holds in every browser:
 
 - **Byte display** — two independent choices. The *ladder* is binary (KiB/MiB/GiB) or decimal
   (KB/MB/GB); the *magnitude* is either `Scale automatically` (each value on the step that fits
@@ -243,6 +249,28 @@ The **UI port** is under **Settings → Security → Reachability & reverse prox
 external address. It takes effect
 on the next start, and `--listen` and `RDOWNLOADER_LISTEN` always override it, so a wrong value
 cannot lock you out.
+
+### Make it yours
+
+Two choices decide how rDownloader looks, and both belong to **this browser** — a phone, a
+laptop and a second browser can each look different:
+
+- **Theme** — **Light**, **Dark** or **System**, which follows the operating system and switches
+  with it. Under **Settings → Interface → This browser**, or from the footer.
+- **Colour theme** — the accent and the greys: **Signal** (the default teal), **Ocean**,
+  **Violet**, **Forest**, **Rose** or **Amber**. Under **Settings → Interface → This browser**,
+  beside the theme. Every colour theme works in light and in dark, and warnings and errors keep
+  their own colours in all of them.
+
+Any combination works — twelve in all:
+
+![The Downloads view twelve times, in a grid of four columns: Signal, Ocean, Violet, Forest, Rose and Amber, each in light and in dark, with the same packages — Big Buck Bunny (2008) finished, one download running, one paused, one failed](images/screenshots/58-color-palettes.png)
+
+![The Downloads view in Ocean, dark: blue accents for the active page, the progress bars, the running download's rate and the statistics headings, on dark slate greys](images/screenshots/59-palette-ocean-dark.png)
+
+![The Downloads view in Rose, light: rose-red accents for the active page, the progress bars and the statistics headings on white, the switch for metadata in rose](images/screenshots/60-palette-rose-light.png)
+
+![The Downloads view in Forest, dark: green accents on warm, stone-coloured dark greys](images/screenshots/61-palette-forest-dark.png)
 
 ## Installing it as an app
 

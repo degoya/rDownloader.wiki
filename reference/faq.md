@@ -71,7 +71,7 @@ Yes. rDownloader answers as SABnzbd for Usenet and as qBittorrent for torrents. 
 step people miss, creating the tool's category on this side.
 
 **What can an AI assistant control?**
-Through the built-in MCP server, 240 tools — everything the interface can do, from the queue,
+Through the built-in MCP server, 259 tools — everything the interface can do, from the queue,
 the LinkGrabber and remote jobs to categories, rules, accounts, subscriptions, automations,
 plugins, the settings, the log and the diagnostic bundle's preview. What is left out, and why, is
 listed on the [MCP server](mcp-server#what-is-deliberately-not-a-tool) page.
@@ -174,7 +174,8 @@ see [Updates](updates).
 **Can I scrape it with Prometheus?**
 Yes. `/api/v1/metrics` carries the queue, transfer and error figures behind a permission area of
 its own, `api:metrics`, that reaches nothing else — so a scrape token in a configuration file
-cannot read anything more.
+cannot read anything more. A Grafana dashboard for it comes with the repository; see
+[Statistics](statistics#scraping-the-same-figures).
 
 **A settings page is not where I remember it.**
 The settings are grouped into six rubrics — General, Downloads, Sources & protocols,

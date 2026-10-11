@@ -60,6 +60,11 @@ Checks:
   `service: not running`).
 - **The stored settings** — a value a start would refuse is named as `settings: a start refuses
   them: …`, with the statement that repairs it (see [below](#when-a-stored-setting-stops-the-start)).
+- **The stored credentials** — how many there are and whether this installation's master key
+  opens them all: `vault: 12 stored credentials, all readable`, or how many it cannot read, with
+  what to do (see
+  [Troubleshooting](troubleshooting#installing-and-updating)). It only counts: no value and no name
+  is printed.
 
 The tool and reverse-proxy sections are the same checks the diagnostic bundle carries.
 
@@ -188,7 +193,16 @@ The portable launchers write below `logs/` — appended by the Unix launchers, r
 start by the Windows one. In Docker: `docker logs -f rdownloader`.
 
 A refused MCP token is logged with the **first eight characters of its SHA-256 digest**, so the
-line can be matched against the token list without the token itself ever appearing.
+line can be matched against the token list without the token itself ever appearing. A client that
+keeps knocking with the same refused API token is logged once, and then at most once every ten
+minutes per address, path and reason, with a count of the refusals in between.
+
+**A warning means you should do or know something.** Routine Usenet cases are logged at `debug`:
+obfuscated posts whose articles disagree on the file name (the NZB subject decides it), a
+segment no server has, and a server falling out of step while pipelining. A file with missing
+segments gets one line saying how many, and a warning only when it stays incomplete because its
+set has no PAR2 to repair it; a set beyond repair warns once. A server on which pipelining is
+given up warns once.
 
 ### Tracing a single piece of work
 
@@ -239,7 +253,7 @@ data/
   rdownloader.sqlite3     the database
   secrets/                the encrypted secret store
   plugins/                installed plugin versions
-  plugin-cache/           compiled plugin code, rebuilt when missing
+  plugin-cache/           compiled plugin code, rebuilt when missing; cleaned up, see below
   plugin-repositories/    the last verified index of each plugin repository
   torrents/               uploaded .torrent files
   torrent-session/        the BitTorrent engine's session
@@ -248,8 +262,8 @@ data/
   passwords.txt           the archive password list
   vendor/                 helper binaries, searched before PATH
   diagnostics/            diagnostic bundles you created
-  pre-migration/          database copies from before the last upgrades
-  pre-update/             the backup before each update rDownloader installed itself
+  pre-migration/          database copies from before the last upgrades; cleaned up, see below
+  pre-update/             the backup before each update rDownloader installed itself; likewise
   update/                 an update being installed: the download, its journal, the updater
   local-control.json      while the service runs: the key `rdownloader stop` uses
 ```
@@ -258,9 +272,64 @@ In Docker this is `/config`. Where the folder itself is — beside the programs,
 data folder for an installed build — is under
 [Installation](installation#installed-or-portable-where-the-data-lives).
 
+## Cleaning up the data folder
+
+Three things in the data folder grow with use: the database copies kept for taking an update
+back, each a whole database, the compiled plugin code, and the database itself. rDownloader removes
+what is no longer needed **ten minutes after every start** — time for a fresh update to prove
+itself first — and **once a day** after that, and the card **Update backups, plugin cache and
+database** under **Settings → System → Logs & retention** does it on request.
+
+![The card Update backups, plugin cache and database: the space before updates, before database upgrades and in the plugin cache, the stored events, the subscription archive and the database file, each with what is removable, Clean up now, and the fields Keep the newest copy and Keep skipped subscription entries whole](images/screenshots/68-settings-system-cleanup.png)
+
+- **Before updates** (`pre-update/`) and **Before database upgrades** (`pre-migration/`): behind
+  a **proven** update only the newest file of each kind stays — the database copy and the
+  encrypted backup before the update, and the copy the first start took before upgrading the
+  database. Once those are older than **Keep the newest copy** — 14 days by default, 0 keeps them
+  for good, at most 3,650 — they go too. An update rDownloader installed itself is proven once the
+  new version answered as itself; one installed any other way once the new version runs. While
+  the last update is not proven, or was taken back or failed, every copy stays and the card says
+  so.
+- **Plugin cache** (`plugin-cache/`): the compiled code of plugin versions no longer installed,
+  code an older version of the plugin engine (Wasmtime) wrote, and beyond 256 MiB the code used
+  least recently. A plugin whose code went is compiled again the next time it loads.
+- **Subscription archive**: a **skipped** or **dismissed** subscription entry older than **Keep
+  skipped subscription entries whole** — 30 days by default, 0 keeps everything, at most 3,650 —
+  loses its title, link and details and keeps only what the subscription recognises it by. It
+  leaves the subscription's archive and its counts, but a feed that still lists it brings nothing
+  back. Open and queued entries are never touched. See
+  [Subscriptions](subscriptions#every-item-exactly-once).
+- **Database file**: the space freed inside the file is handed back to the disk. A database
+  created by 1.24 or later does this by itself during every clean-up.
+
+**The first clean-up after updating to 1.24 empties most of the plugin cache once.** The cache
+knows which plugin an entry belongs to only for what it compiled from 1.24 on, so older entries
+count as unused; the next start compiles the plugins again and takes noticeably longer, once.
+
+**A database from before 1.24 is rewritten once.** It cannot hand free space back by itself
+until it has been written anew, so the card says so, and **Clean up now** rewrites it — after
+that it is like a new one. The rewrite needs room in the data folder for a second copy of the
+database, and it waits for a quiet moment: while anything downloads, verifies, unpacks or records,
+it is refused (`system.cleanup_rewrite_busy`), and without the room as well
+(`system.cleanup_rewrite_no_space`). The rest of the clean-up runs either way; try again once
+everything is done. The automatic clean-up never rewrites the file.
+
+Usenet and LinkGrabber progress no longer stays in the database at all: the interface still
+shows it live, but only the events that matter later are stored, for 30 days.
+
+The card shows each kind's size and how much of it is removable — for the database, the stored
+events, the subscription archive with the number of entries to compact, and the file itself.
+**Clean up now** asks first, naming the size, and then says how much was freed. Downloads,
+settings and open subscription entries stay as they are; the clean-up is recorded in the audit
+log as *Data folder cleaned up*. Over REST it is `GET /api/v1/system/cleanup` (what would go) and
+`POST` with `"confirmed": true`; over MCP `get_cleanup_preview` and `clean_up_data_directory`,
+which asks you first. Both need `api:admin`.
+
 ## Restarting and what survives it
 
-Everything that matters is persisted. After a restart:
+A plugin installed or updated runs from the next start; rDownloader then offers **Restart now** —
+see [Restarting when needed](updates#restarting-when-needed). Everything that matters is
+persisted. After a restart:
 
 - the queue, packages, priorities and manual ordering are as they were;
 - interrupted transfers resume from their last checkpoint;

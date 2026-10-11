@@ -14,8 +14,8 @@ be edited or deleted; only retention removes them, oldest first. *Audit log* in 
 application. See [Automation](automation).
 
 **Bandwidth profile** — a reusable bundle of a download rate, an optional upload rate, a
-parallelism cap and traffic budgets, activated by a weekly schedule. See
-[Bandwidth and power](bandwidth-and-power).
+parallelism cap and traffic budgets, activated by a weekly schedule; a profile can also pause
+downloads while it is in force. See [Bandwidth and power](bandwidth-and-power).
 
 **Capture token** — the credential a desktop capture agent or the browser extension uses. It may
 push links into the LinkGrabber and read one narrow event stream, and nothing else. Strictly
@@ -27,6 +27,11 @@ post-processing. Decides where a package's files land. See
 
 **Click'n'Load (CNL2)** — a JDownloader convention where a web page posts links to a local port.
 The capture agent serves it on `127.0.0.1:9666`.
+
+**Compacted subscription entry** — a skipped or dismissed subscription item older than 30 days
+(by default) that keeps only what the subscription recognises it by, so it never comes back; it
+leaves the archive. See
+[Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder).
 
 **Compatibility verdict** — what an external tool's version is judged to be: `supported`,
 `too_old`, `known_bad` or `unknown`. Only the middle two block anything, and only the capabilities
@@ -49,6 +54,11 @@ bundled, and the debrid service TorBox. They need an account by design.
 uploaded: versions, redacted configuration, the system checks, `doctor` output and the most recent
 errors. It is created only after you have seen an inventory of what it would hold and approved
 that inventory. See [Diagnostics and maintenance](diagnostics-and-maintenance).
+
+**Download window** — when downloads may run: a bandwidth profile that pauses downloads, placed
+in the weekly schedule, or weekly time spans of one package or category, outside which it waits.
+See [Downloading only at certain times](bandwidth-and-power#downloading-only-at-certain-times)
+and [Download windows](download-queue#download-windows).
 
 **Free flow** — a hoster's anonymous download path: wait out the countdown, answer the captcha,
 post the form. One at a time per hoster.
@@ -106,6 +116,10 @@ by content, not extension.
 **Passkey (WebAuthn)** — an alternative to the password, not an addition to it. Bound to the
 installation's external URL, which is what makes it unphishable.
 
+**Pending restart** — a change that runs only from rDownloader's next start, such as a plugin
+installed or updated. Shown as **Restart pending** with **Restart now**. See
+[Restarting when needed](updates#restarting-when-needed).
+
 **Permission area** — one of seven scopes an API token can carry: `api:read`, `api:intake`,
 `api:queue`, `api:config`, `api:secrets`, `api:admin` and `api:metrics`. The last is off the
 ladder: it reaches the metrics endpoint alone. See
@@ -114,12 +128,21 @@ ladder: it reaches the metrics endpoint alone. See
 **Postponed** — how the queue labels a Usenet recovery volume held back until a PAR2 repair turns
 out to need it.
 
+**Plugin cache** — the compiled code of the installed plugins in `plugin-cache/`, kept so a start
+need not compile them again. What no installed plugin uses, what an older plugin engine wrote and
+what lies beyond 256 MiB is removed; see
+[Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder).
+
 **Plugin repository** — a signed index of plugin packages that rDownloader checks for updates and
 offers. It only delivers: every package still needs a plugin key you trust. The official one is
 built in; others are added with their address and public key.
 
 **Post-processing level** — `None`, `+Repair`, `+Unpack` or `+Delete`, inherited package →
 category → global default.
+
+**Proven update** — an update whose new version started and answered as itself. Only then are the
+older backups from before it removed, keeping the newest. See
+[Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder).
 
 **`.rdplug`** — a plugin package: manifest, WebAssembly component, optional translations, Ed25519
 signature.
@@ -146,8 +169,8 @@ media, gallery, stream, remote.
 **SFV** — a CRC32 checksum index. Verified before extraction, for every package kind.
 
 **Site rule** — a declarative description of how to read a release page: which hosts it claims,
-which steps to run, and where the links are — no JavaScript is executed. The program brings a few
-switched-off examples for free sites; rules travel between installations as exports, with their
+which steps to run, and where the links are — no JavaScript is executed. rDownloader brings a few
+switched-off rules of its own for free sources (origin *Bundled*); rules travel between installations as exports, with their
 switches. Managed under **Settings → Site rules**; see [Site rules](site-rules).
 
 **Staging** — the area extraction runs in before completed contents are moved into the package

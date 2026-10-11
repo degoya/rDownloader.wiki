@@ -115,7 +115,7 @@ again later*.
 
 A profile of any of the three services is also an **upload target** for
 [post-processing](post-processing#upload), globally or per category. Under **Settings →
-Post-processing & delivery**, *Use an object storage profile* fills the target in; written by hand
+Post-processing → Scripts & upload**, *Use an object storage profile* fills the target in; written by hand
 it reads:
 
 ```text

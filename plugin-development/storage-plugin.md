@@ -126,7 +126,7 @@ every permission and the signing key; a key this installation has not seen asks 
 compare its fingerprint. The message after installing says whether the plugin runs at once or
 after the next restart; see [Installing and trust](installing-and-trust).
 
-Set the upload target under **Settings → Post-processing** to
+Set the upload target under **Settings → Post-processing → Scripts & upload** to
 `plugin:<plugin-id>/<destination>` — *Use a plugin destination* next to the field fills it in;
 everything after the first slash is your plugin's own vocabulary. See
 [Post-processing](post-processing#upload).

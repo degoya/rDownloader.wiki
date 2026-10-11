@@ -62,6 +62,7 @@ page opens the overview.
 | --- | --- |
 | Parallel media jobs | 2, configurable 1–8 |
 | Media probe timeout | 60 seconds, configurable 5–600 |
+| Media pause between requests / before each download | 0 seconds (off), configurable 0–600 |
 | Parallel gallery jobs | 2, configurable 1–8 |
 | Stream check interval | 120 seconds, configurable 60–3,600 |
 | Parallel recordings | 2, configurable 1–8 |
@@ -82,6 +83,8 @@ page opens the overview.
 | Target ratio | 1.0 when seeding is enabled |
 | Peer port | Random |
 | Upload limit | Unlimited |
+| Active torrent downloads | 4, configurable 1–32 |
+| Active seeds | No limit |
 
 ## File size limits
 
@@ -138,6 +141,10 @@ page opens the overview.
 | Daily transfer figures kept | 365 days | 7 – 3,650 |
 | Download history entries kept | 10,000 | 100 – 100,000 |
 | Download history days kept | 365 | 1 – 3,650 |
+| Newest backup before an update kept, after the update is proven | 14 days | 0 (for good) – 3,650 |
+| Compiled plugin code kept in `plugin-cache/` | 256 MiB | fixed |
+| Skipped or dismissed subscription entries kept whole | 30 days | 0 (for good) – 3,650 |
+| Stored service events (progress is not stored) | 30 days | fixed |
 | OpenTelemetry trace export | Disabled | — |
 | OpenTelemetry timeout | 5 seconds | 1 – 60 |
 
@@ -177,7 +184,7 @@ never stored, whatever `RUST_LOG` says.
 | Compatibility rule overrides | None |
 | Tool lookup order | Custom path → configured vendor dir → `vendor/` beside the executable → `vendor/` in the data dir → `PATH` |
 
-All four are on **Settings → Tools**.
+All four are on **Settings → Tools**: the lookup on the tab *Paths*, the rest on *Managed tools*.
 
 Version floors are on [External tools](external-tools).
 

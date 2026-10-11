@@ -31,7 +31,7 @@ Then open <http://127.0.0.1:8710> and work through the
 ## Running the published image
 
 ```bash
-docker run -d --name rdownloader \
+docker run -d --name rdownloader --restart unless-stopped \
   -p 127.0.0.1:8710:8710 \
   -v rdownloader-config:/config \
   -v /srv/media/movies:/media/movies \
@@ -49,6 +49,17 @@ cosign verify ghcr.io/degoya/rdownloader:latest \
 
 The compose example publishes on the host loopback only, runs as an unprivileged user with
 `no-new-privileges`, and keeps `/config` and `/downloads` as persistent mounts.
+
+## Restarting from the interface
+
+A plugin installed or updated runs from the next start, and rDownloader offers **Restart now**
+(under **Settings → System → Updates**, or by itself with **Restart automatically when needed** —
+see [Restarting when needed](updates#restarting-when-needed)). In a container it does not start
+itself again: it stops the clean way and ends with **exit code 75**, and the container's restart
+policy starts it again — `restart: unless-stopped` in `compose.yml`, `--restart unless-stopped`
+above. A container started without a restart policy stays stopped after such a restart; start it
+with `docker start rdownloader`. Exit code 75 is only ever this restart: a stop you ask for
+(`docker stop`) ends with 0 and stays stopped.
 
 ## Volumes
 
@@ -86,6 +97,10 @@ volumes:
 Then create the storage roots inside the application, pointing at `/media/movies` and
 `/media/series`.
 
+A Plex, Jellyfin or Emby container that should pick up new downloads mounts the same host folders
+as a library folder; rDownloader then asks it for a library scan when a package finishes — see
+[Plex, Jellyfin and Emby](notifications#media-server-in-docker).
+
 ## PUID, PGID and file ownership
 
 A bind mount belongs to a user on the host. Unless the user inside the container has the same
@@ -120,7 +135,7 @@ environment:
 ## External tools in the image
 
 The image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip, par2 and Apprise at pinned versions,
-visible under **Settings → Tools**. Media downloads, streams, galleries, unpacking, PAR2 repair and
+visible under **Settings → Tools → Status**. Media downloads, streams, galleries, unpacking, PAR2 repair and
 [Apprise notifications](notifications#apprise) therefore work out of the box.
 
 A newer binary can be dropped into `/config/vendor`, which is searched before `PATH`.
@@ -158,11 +173,50 @@ image does not include. Run the official ClamAV image beside it:
       - ./clamav:/var/lib/clamav
 ```
 
-Then set the clamd address to `clamav:3310` under **Settings → Post-processing** and press **Test
-clamd**. The first start takes a minute or two before clamd answers; the volume keeps the
-signature database across restarts, and the image keeps it current by itself. clamd refuses files
+Then set the clamd address to `clamav:3310` under **Settings → Post-processing → Malware scan
+(ClamAV)** and press **Test clamd**. The first start takes a minute or two before clamd answers;
+the volume keeps the signature database across restarts, and the image keeps it current by itself. clamd refuses files
 larger than its `StreamMaxLength` (25 MiB by default); to scan larger ones, mount a `clamd.conf`
 with a larger value and raise **Largest scanned file** to match.
+
+## Monitoring with Prometheus and Grafana
+
+The service publishes its queue, transfer and storage figures at `/api/v1/metrics` for
+Prometheus. Create a token with only the *Metrics* area ticked (see
+[Statistics](statistics#scraping-the-same-figures)), put it in a file, and run Prometheus
+beside the container:
+
+```yaml
+  prometheus:
+    image: prom/prometheus:v3.15.0
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rdownloader.token:/etc/prometheus/rdownloader.token:ro
+```
+
+with this `prometheus/prometheus.yml`:
+
+```yaml
+scrape_configs:
+  - job_name: rdownloader
+    metrics_path: /api/v1/metrics
+    authorization:
+      credentials_file: /etc/prometheus/rdownloader.token
+    static_configs:
+      - targets: ['rdownloader:8710']
+```
+
+Prometheus runs as the user `nobody` (65534) in its image, so the token file has to be readable
+by it: `sudo chown 65534 prometheus/rdownloader.token && chmod 600 prometheus/rdownloader.token`.
+Add a volume on `/prometheus` if the collected history should survive a new container. Under
+**Status → Target health** the job shows up once the first scrape went through:
+
+![Prometheus's target health page: the rdownloader scrape pool with one endpoint, /api/v1/metrics, its instance and job labels, the last scrape a second ago and the state UP](images/screenshots/51-prometheus-targets.png)
+
+For Grafana, add this Prometheus as a data source (`http://prometheus:9090` from a container in the
+same project) and import the ready dashboard described under
+[Statistics](statistics#scraping-the-same-figures).
 
 ## Environment variables
 
@@ -183,6 +237,21 @@ Plus `PUID`, `PGID`, `TZ`, `RUST_LOG` and `RDOWNLOADER_ALLOW_ROOT`.
 [Synology NAS](synology) walks through it step by step — preparing the folders, finding the user
 ids, creating the project in Container Manager, the first start, reaching it from outside and
 updating. The same shape applies to QNAP, Unraid and TrueNAS.
+
+Two NAS systems have a ready file in the repository, filled in with the NAS's own user ids and
+paths:
+
+- **Unraid** — the template
+  [`packaging/unraid/rdownloader.xml`](https://github.com/degoya/rDownloader/blob/main/packaging/unraid/rdownloader.xml).
+  Add it under *Docker → Add Container → Template repositories*, or copy it to
+  `/boot/config/plugins/dockerMan/templates-user/` on the flash drive. It maps `/config`,
+  `/downloads` and `/media` below `/mnt/user/`, with `PUID` 99 (Unraid's *nobody*) and `PGID` 100
+  (*users*).
+- **TrueNAS SCALE** (24.10 or newer) — the compose file
+  [`packaging/truenas/compose.yml`](https://github.com/degoya/rDownloader/blob/main/packaging/truenas/compose.yml)
+  for *Apps → Discover Apps → ⋮ → Install via YAML*. Create the datasets it mounts first, replace
+  `tank` with your pool's name, and give the `apps` user (568) write access to them — or set
+  `PUID`/`PGID` to the owner.
 
 The three things that decide whether it works:
 
@@ -212,12 +281,13 @@ required.
 | Symptom | Where to look |
 | --- | --- |
 | Container never becomes healthy | `docker logs rdownloader`; wait for `rDownloader listening` |
+| The container stayed stopped after **Restart now** | It has no restart policy; `docker start rdownloader`, and add `--restart unless-stopped` |
 | Is the service alive? | `curl -fsS http://127.0.0.1:8710/api/v1/health` |
 | Environment and paths sane? | `docker exec rdownloader rdownloader doctor` |
 | No hoster resolvers | The startup log says `no bundled plugin packages found` |
 | Downloads fail with permission errors | `PUID`/`PGID` do not match the folder owner on the host |
 | A storage root is badged NOT PERSISTENT | The path is not mounted — add a volume for it |
-| Media downloads fail | **Settings → Tools**; try a newer yt-dlp in `/config/vendor` |
+| Media downloads fail | **Settings → Tools → Status**; try a newer yt-dlp in `/config/vendor` |
 | Schedules fire at the wrong time | `TZ` is unset, so the container runs on UTC |
 
 ## Related pages

@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **240 tools**.
+It exposes **259 tools**.
 
 ## Setting it up
 
@@ -70,29 +70,39 @@ default filter has been narrowed.
 an action needs an id, so an assistant never has to guess one. What stays out is listed under
 [What is deliberately not a tool](#what-is-deliberately-not-a-tool).
 
-### Downloads and the queue (10)
+### Downloads and the queue (12)
 
 `add_downloads` (`paused` creates them paused) · `list_downloads` · `get_download` · `get_download_sources` (a Metalink
 download's mirrors and their state) · `control_downloads` (pause/resume/cancel/remove) ·
 `get_status_summary` · `list_packages` · `delete_packages` · `export_packages` (packages of the
 list or the LinkGrabber as an `.rdlinks` or `.crawljob` file, answered as text; an optional
 `passphrase` encrypts it and is never echoed back) · `reresolve_downloads` (drops a download's
-binding to the plugin version that first resolved it, so the next start uses the one installed now)
+binding to the plugin version that first resolved it, so the next start uses the one installed now) ·
+`search_queue` (packages and files by part of their name, without reading the whole queue; the ids
+work with every other tool here) · `set_package_start_after` (holds a package's waiting files back
+until a moment; without one, the hold is removed)
 
-### Pausing for a while and bandwidth profiles (9)
+### Pausing for a while, bandwidth profiles and download windows (12)
 
-`pause_queue` (for `minutes` or `until` a time; resumes by itself) · `get_queue_pause` ·
+`pause_queue` (for `minutes` or `until` a time; resumes by itself) · `get_queue_pause` (also the
+schedule's pause, `schedule_pause`: the profile that pauses downloads and until when) ·
 `resume_queue` · `get_bandwidth_status` (the active profile, and whether the schedule or a switch by
-hand chose it) · `list_bandwidth_profiles` · `switch_bandwidth_profile` (until the schedule's next
-change, a time, or until switched back) · `return_to_bandwidth_schedule` ·
+hand chose it) · `list_bandwidth_profiles` (with `pause_downloads`) · `switch_bandwidth_profile`
+(until the schedule's next change, a time, or until switched back; the way to download now anyway
+while a profile pauses downloads) · `return_to_bandwidth_schedule` ·
 `get_package_speed_limit` · `set_package_speed_limit` (one package's own download limit; refused
-for a package holding a torrent)
+for a package holding a torrent) · `get_package_download_window` (a package's own window, its
+category's, and whether the window or the schedule holds it now) · `set_package_download_window`
+(weekly spans and *ignore the schedule's pause*; without a window, the package follows its
+category again) · `set_category_download_window` (the window a category's packages follow)
 
-### Queue order, renaming and unpacking (10)
+### Queue order, renaming and unpacking (12)
 
 `reorder_packages` · `reorder_downloads` · `rename_download` · `update_package` ·
 `update_packages` · `rename_package_folder` · `clear_finished_packages` · `extract_downloads` ·
-`extract_packages` (unpack on demand) · `get_package_postprocess`
+`extract_packages` (unpack on demand) · `get_package_postprocess` ·
+`set_stop_mark` (pauses the queue once a download or package is done; one mark at most) ·
+`clear_stop_mark`
 
 ### LinkGrabber (4)
 
@@ -101,21 +111,34 @@ for a package holding a torrent)
 > **Hoster links go through the LinkGrabber flow** — `collect_links` → `check_links` →
 > `enqueue_collector`. Direct HTTP(S) and magnet links go through `add_downloads`.
 
-### LinkGrabber, link by link (14)
+### LinkGrabber, link by link (15)
 
 `list_candidates` first, for the ids every other tool here takes. Then: `update_candidate`
 (file name, media variant) · `move_candidates` · `reorder_candidates` · `delete_candidates` ·
 `clear_linkgrabber` · `enqueue_candidate` (one link on its own) · `get_candidate_details` (a media
-link's formats, a torrent's files, a directory listing) · `set_candidate_plan` ·
+link's formats, a torrent's files, a directory listing) · `set_candidate_plan` (for a media link
+also the audio format — MP3, M4A, Opus or FLAC —, a section of the video and the link's own pauses
+between requests) ·
 `preview_candidate_media` · `resolve_candidate_torrent` · `set_candidate_mirror` ·
 `get_mirror_preference` · `set_mirror_preference` (quality, language and the hidden hosters, as
-`hidden_hosters`)
+`hidden_hosters`) · `unhide_candidates` (shows links a LinkFilter rule hid, so queueing their
+package takes them too)
 
 ### LinkGrabber packages and NZB review (10)
 
 `update_collector_package` · `update_collector_packages` · `delete_collector_package` ·
 `regroup_collector` · `reorder_collector` · `list_nzb_imports` · `get_nzb_import` ·
 `update_nzb_import` · `enqueue_nzb_import` · `delete_nzb_import`
+
+### LinkFilter rules (6)
+
+`list_link_filters` (in the order they are asked) · `create_link_filter` (at the end of the order) ·
+`update_link_filter` · `delete_link_filter` (the links it hid are shown again) ·
+`reorder_link_filters` · `apply_link_filters` (decides every link in the LinkGrabber again by the
+rules as they are now; nothing queued is touched, nothing hidden is deleted). The conditions are
+the ones of the settings card — name pattern (wildcard or regex), size in bytes, file types,
+hoster and source — and the action is hide, accept or route. See
+[LinkFilter rules](linkgrabber#linkfilter-rules).
 
 ### Indexer search (3)
 
@@ -136,19 +159,21 @@ links are checked. Each behaves like the upload in
 the interface and costs `api:intake`. A file of up to **48 MiB** fits — the MCP transport takes the
 same request size as the upload — and a larger one is refused with `container.too_large`. An NZB lands in review, and the NZB review tools above queue it from there.
 
-### Torrents (10)
+### Torrents (11)
 
 `get_torrent_details` (the panel's read-outs, one `view` each) · `set_torrent_file_plan` ·
 `update_torrent_trackers` · `set_torrent_seeding` · `stop_seeding` · `set_category_seeding` ·
 `recheck_torrent` · `move_torrent` (its files to a folder below a storage root) ·
-`get_torrent_engine` · `list_network_interfaces`
+`get_torrent_engine` · `list_network_interfaces` · `test_torrent_port` (the incoming port tested
+from this machine alone: reachable, listening, not listening or unavailable)
 
-### Remote jobs (7)
+### Remote jobs (8)
 
 `list_remote_job_providers` (which providers can take a job; `container: nzb` names those that take NZB files) · `list_remote_jobs` · `submit_remote_job` (a magnet, an address, or a `.torrent`/`.nzb` as base64
 in `container`, at most 16 MiB) · `submit_nzb_import_remote_job` (an NZB import of the LinkGrabber) · `submit_package_remote_job` (the NZB behind a
 queued package) · `choose_remote_job_entries` · `forget_remote_job` (removes the
-entry from this installation's list only). **Deleting a job at the provider is deliberately not a
+entry from this installation's list only) · `clear_remote_jobs` (removes all of them, or those of
+one provider and state, from this list only; nothing is deleted at the provider). **Deleting a job at the provider is deliberately not a
 tool** — see below. See [Remote jobs](remote-jobs).
 
 ### Statistics, logs and the audit log (4)
@@ -165,7 +190,7 @@ with `limit` and `offset`; `total` counts every match) · `readd_history_entry` 
 back into the LinkGrabber) · `clear_download_history` (`api:admin`; asks first, see *Clearing
 stored records*). See [Download history](download-history).
 
-### Clearing stored records (6)
+### Clearing stored records (8)
 
 `get_data_reset_preview` (how many records each store holds) · `clear_log_records` ·
 `clear_audit_records` · `clear_transfer_stats` · `clear_notification_deliveries` (the finished
@@ -177,18 +202,28 @@ the equivalent of the interface's confirmation dialog. The code works once, in t
 session, for ten minutes; a code from anywhere else just brings a new question. See
 [Clearing logs, audit records and statistics](diagnostics-and-maintenance#clearing-logs-audit-records-and-statistics).
 
+`get_cleanup_preview` (how much the backups before updates and database upgrades, the plugin
+cache and the database file hold — its events, the subscription archive with the old skipped
+entries it would compact, and whether a database from before 1.24 would be rewritten or why not —
+and how much of it could go) · `clean_up_data_directory` (removes that; asks first the same way).
+Both cost `api:admin`; see
+[Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder).
+`update_settings` sets the days the newest backup stays (`update_backup_retention_days`) and the
+days a skipped subscription entry stays whole (`subscription_item_retention_days`), both with
+`api:admin`.
+
 ### Site rules (8)
 
 `list_site_rules` · `set_site_rule_enabled` · `set_site_rule_group_enabled` ·
 `create_site_rule` · `update_site_rule` · `delete_site_rule` · `test_site_rule` (tries a rule
-against a live page without storing it) · `restore_site_rule_examples` (writes the example rules
-for free sites again, switched off, and leaves an example you still have alone). Exporting and
+against a live page without storing it) · `restore_site_rule_examples` (writes the rules that come
+with rDownloader again, switched off, and leaves one you still have alone). Exporting and
 importing rules, and deleting all of them at once, are done in the interface; an assistant removes
 rules one by one with `delete_site_rule`. The tool descriptions spell out the rule format,
 including a rule that splits a page with several releases into one package each, so an assistant
-can write, try and save a rule for a new site on its own, starting from the examples;
+can write, try and save a rule for a new site on its own, starting from the bundled rules;
 `test_site_rule` then answers every package with its links and their mirror sets.
-`list_site_rules` names each rule's origin (example, import, editor, MCP, unknown); a rule an
+`list_site_rules` names each rule's origin (`example` for a bundled rule, import, editor, MCP, unknown); a rule an
 assistant creates or changes is marked as written through MCP. See [Site rules](site-rules).
 
 ### Choosing a page's releases (6)
@@ -204,10 +239,10 @@ Click'n'Load — lands on the same list and answers the code `site_rules.pick_wa
 failure; the same page listed again keeps its list. A list that is gone answers
 `site_rules.pick_not_found` with a `reason` (`discarded`, `evicted`, `unknown`), and
 `list_page_entries` lists the page again without a captcha. A rule without a captcha — the
-example `blender-releases` — resolves at once. `create_site_rule` describes how to write such a
+bundled `blender-releases` — resolves at once. `create_site_rule` describes how to write such a
 rule, with a made-up series page as the example.
 
-### Post-processing, external tools and storage (10)
+### Post-processing, external tools and storage (11)
 
 `list_postprocess_options` · `list_postprocess_queue` · `update_category_postprocess` (also the
 sort templates, `sorting`, and the package-name rules, `package_name_rules`) ·
@@ -218,15 +253,19 @@ the folder it gets) ·
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
 
-### Settings, plugins and automations (24)
+### Settings, plugins and automations (25)
 
 `get_settings` · `update_settings` · `get_capture_agent_settings` ·
-`update_capture_agent_settings` (the desktop capture agent's clipboard pause and the system-wide
-shortcuts of its tray commands) · `list_configuration` · `list_automations` ·
-`toggle_automation` · `create_automation` · `update_automation` · `delete_automation` ·
+`update_capture_agent_settings` (the desktop capture agent's clipboard pause, the system-wide
+shortcuts of its tray commands — one for every tray entry — and its game mode, switch
+`game_mode.enabled` included) · `list_configuration` · `list_automations` ·
+`toggle_automation` · `create_automation` (actions include `pause_queue` and `start_queue`) ·
+`update_automation` · `delete_automation` ·
 `list_automation_runs` · `list_automation_versions` · `get_automation_vocabulary` ·
 `dry_run_automations` (evaluates triggers and conditions, also of an unsaved `draft`, runs nothing) · `set_plugin_enabled` ·
-`uninstall_plugin_version` · `list_plugin_executions` (a plugin's run history) ·
+`uninstall_plugin_version` · `remove_superseded_plugin_versions` (every version another version
+of the same plugin replaced, at once; one a download is still bound to stays) ·
+`list_plugin_executions` (a plugin's run history) ·
 `get_plugin_messages` (the installed plugins' message catalogue) · `list_plugin_updates` (the
 updates and offers of the plugin repositories; adding a repository and installing stay in the
 interface) · `get_plugin_update_settings` · `set_plugin_update_settings` (whether every installed
@@ -236,14 +275,27 @@ as the setup assistant offers them; a first install of a hoster or sign-in plugi
 `remove_bundled_services` (every installed version of a service's plugins; one a download is still
 bound to stays)
 
-### Power, reconnect, updates and diagnostics (8)
+`update_settings` reaches, among the rest, the switch of the aria2 adapter (`aria2_rpc_enabled`,
+see [Automation tool compatibility](automation-tool-compatibility#the-aria2-adapter)), the media
+pauses between requests (`media_sleep_requests_seconds`, `media_sleep_interval_seconds`) and the
+duplicate check against the download history (`duplicates_include_history`). Automatic updates
+(`update_auto_install`, `update_auto_install_window`) and the automatic restart
+(`restart_when_needed`) need `api:admin`; `get_update_status` says
+whether the installation installs itself (`installs_itself`) and whether it does so automatically
+(`auto_install`).
+
+### Power, reconnect, updates and diagnostics (10)
 
 `get_power_status` · `cancel_power_action` (stops a running countdown; no tool starts one) ·
 `get_reconnect_status` · `get_metrics` (the Prometheus text, costs `api:metrics`) ·
 `preview_diagnostic_bundle` (what the bundle would contain; writing it is not a tool, see below) ·
 `get_about` (the running build, the project's addresses and the licenses, as the About page shows
 them) · `get_update_status` (the running version, the channel and the newer version on offer) ·
-`check_for_updates` (checks now; installs nothing)
+`check_for_updates` (checks now; installs nothing) · `get_restart_status` (whether a restart is
+pending, why, and how this installation comes back) · `restart_service` (restarts now to apply
+it — the same version comes back, and this MCP session ends with the process; running downloads
+refuse it unless `allow_active` is set); both cost `api:admin`. See
+[Restarting when needed](updates#restarting-when-needed).
 
 ### Credentials (12)
 
@@ -270,7 +322,8 @@ level inherits again) · `list_collision_prompts` (downloads waiting for a decis
 ### Duplicates and storage reuse (9)
 
 `get_download_duplicates` (the same source queued, and the same content on disk) ·
-`lookup_duplicates` (addresses checked before they are queued) · `dedupe_download` (replaces a
+`lookup_duplicates` (addresses checked before they are queued; with `duplicates_include_history`
+on, also against the download history) · `dedupe_download` (replaces a
 finished file by a hard link to an identical one) · `get_storage_reuse` · `get_link_support` ·
 `list_storage_operations` (verified moves and dedupe links) · `check_content_index` ·
 `clear_storage_operations` · `clear_content_index` (both ask first, like the clears above; no file
@@ -284,11 +337,15 @@ is moved or deleted)
 `list_backup_verifications`. The passphrase is set up in the interface only; no tool reads or sets
 it, and restoring is not a tool. See [Backup and restore](backup-and-restore).
 
-### Notifications (10)
+### Notifications (12)
 
 Create, update, delete and list for **notification targets** and **notification rules**, plus
 `list_notification_deliveries` (the delivery history) and `list_notification_destinations` (the
-kinds of destination there are). Clearing the history is under *Clearing stored records* above.
+kinds of destination there are). A rule takes the activity events too — `download_started` and
+`links_added` only when it lists them. `list_web_push_subscriptions` lists the browsers that
+receive [push messages](notifications#push-to-this-device) and
+`delete_web_push_subscription` stops one, for a lost device; turning push on is not a tool, since
+only a browser can subscribe itself. Clearing the history is under *Clearing stored records* above.
 A destination's address comes back with its path and query replaced by `[redacted]`, because a
 Slack, Discord or Teams webhook keeps its key there; the full address is in the web interface.
 Passing the shown address back to `update_notification_target` keeps the stored one.
@@ -303,8 +360,8 @@ scopes the token holds. It can still be listed and read.
 
 **Other scripts only with your permission.** A package's, a LinkGrabber package's or a category's
 post-processing script, an automation's script action, and the completion and reconnect script
-are refused with `mcp.script_not_allowed` while **Settings → Post-processing → AI assistants (MCP)
-may set scripts** is off, which it is by default. A script the row already carries may be passed
+are refused with `mcp.script_not_allowed` while **Settings → Post-processing → Scripts & upload → AI
+assistants (MCP) may set scripts** is off, which it is by default. A script the row already carries may be passed
 back, and clearing one always works. No tool can switch the setting; it is yours, in the web
 interface.
 

@@ -111,6 +111,20 @@ transfers, bytes, retries and turnaround by kind and provider, accounts by provi
 hosts, and free, total and blocked space per storage root. The counters never go backwards across
 a restart or a retention sweep; only clearing the statistics by hand resets them.
 
+![Prometheus's query page graphing rdownloader_transfer_rate_bytes_per_second over twenty minutes of demo downloads: one line for the kind http, rising and falling between about two and fifteen megabytes per second](images/screenshots/52-prometheus-graph.png)
+
+How to run Prometheus beside the container, with the token in a file, is in [Docker and
+NAS](docker-and-nas#monitoring-with-prometheus-and-grafana).
+
+**A ready Grafana dashboard** for these metrics is in the repository:
+[`packaging/grafana/rdownloader-dashboard.json`](https://github.com/degoya/rDownloader/blob/main/packaging/grafana/rdownloader-dashboard.json).
+Import it in Grafana (*Dashboards → New → Import*) and pick your Prometheus data source; it shows
+version and uptime, the queue by state, rates, transfers ended, throughput and retries per
+provider, mean turnaround, queue wait, accounts and free space per storage root, with a choice of
+data source and instance at the top.
+
+![The rDownloader dashboard in Grafana during twenty minutes of demo downloads: the data source and instance pickers at the top, then version, uptime, downloads waiting in the queue, active runners, the transfer rate and blocked hosts, and below them the transfer rate by kind and the queue by state over time](images/screenshots/50-grafana-dashboard.png)
+
 ## Related pages
 
 - [The download queue](download-queue) — the live figures, and the queue these totals describe

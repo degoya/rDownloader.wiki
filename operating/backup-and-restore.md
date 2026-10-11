@@ -281,6 +281,8 @@ import shows what it would add or replace before anything is stored — see
 [Site rules](site-rules).
 Categories and routing rules export together or on their own from **Settings → Storage & rules**
 — see [Exporting and importing](storage-categories-and-rules#exporting-and-importing).
+LinkFilter rules export and import from their card under **Settings → LinkGrabber → LinkFilter** — see
+[LinkFilter rules](linkgrabber#linkfilter-rules).
 
 Unlike the settings bundle, they **merge by name** rather than replacing, carry **no
 credentials** (so no passphrase), and reference categories, notification targets and channels
@@ -313,7 +315,7 @@ directory** as well:
 | `data/scripts/` | Your post-processing scripts |
 | `data/vendor/` | Helper binaries you placed there |
 | `data/tools/` | Managed external-tool versions — re-downloadable, so optional |
-| `data/plugin-cache/` | Compiled plugin code — rebuilt when missing, so optional |
+| `data/plugin-cache/` | Compiled plugin code — rebuilt when missing, so optional; [cleaned up](diagnostics-and-maintenance#cleaning-up-the-data-folder) by itself |
 | `data/plugin-repositories/` | The last verified index of each plugin repository — fetched again, so optional |
 | `data/pre-migration/` | Copies of the database from before the last upgrades — see below, so optional |
 | `data/pre-update/` | The backup before each update rDownloader installed itself — see [Updates](updates#the-backup-before-an-update), so optional |
@@ -327,8 +329,11 @@ In Docker that is the whole of `/config`.
 copy of a live database can be inconsistent.
 
 > The secret store's master key comes from the **operating-system keyring**, with a private `0600`
-> fallback file on Unix. A copy of `data/` on a different machine may therefore not be able to
-> decrypt the secrets. The settings bundle with encrypted credentials is the portable route.
+> fallback file on Unix. A copy of `data/` on a different machine or under another user account
+> may therefore not be able to decrypt the secrets. rDownloader says so — a warning at the start,
+> a count in `rdownloader doctor`, and `secret.unreadable` wherever such a credential is used —
+> and you enter those credentials again. A full backup with its passphrase, or the settings
+> bundle with encrypted credentials, is the portable route.
 
 ## Before an upgrade
 
@@ -339,7 +344,9 @@ backup first, encrypted when a passphrase is set up — see
 
 That first start also copies the database before it changes anything, into
 `data/pre-migration/rdownloader-<from>-to-<to>-<time>.sqlite3` (the numbers are the database's
-schema before and after). The newest three copies are kept. The copy is not encrypted, like
+schema before and after). The newest three copies are kept; once the update is proven, only the
+newest, and after **Keep the newest copy** days not that one either — see
+[Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder). The copy is not encrypted, like
 `rdownloader.sqlite3` beside it; your credentials are in neither, but in the encrypted secret
 store.
 

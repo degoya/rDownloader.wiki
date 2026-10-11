@@ -285,7 +285,8 @@ They are **strictly separated and cannot be used interchangeably**:
 | Issued under | Settings → Clients & API → Desktop or Browser | Settings → Clients & API → API & MCP |
 | Can push links into the LinkGrabber | Yes | With `api:intake` |
 | Can read the capture event stream | Yes | — |
-| Can pause and resume the whole queue | Only if paired with **May pause the queue** (`capture:queue`) | With `api:queue` |
+| Can pause and resume the whole queue | Only if paired with **May control the queue** (`capture:queue`), which also lets the tray add everything from the LinkGrabber and game mode hold a pause | With `api:queue` |
+| Can install rDownloader's offered update | Only if paired with **May install server updates** (`capture:server_update`) | With `api:admin` |
 | Can reach `/api/v1` | No | Yes, within its areas |
 | Can reach `/mcp` | **No** | Yes, with any API area |
 | Can be minted as the other kind | **No** | **No** |

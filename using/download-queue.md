@@ -126,7 +126,7 @@ media download came from in a new tab; it is offered only where that page is kno
 v{version}**, which starts that one download on the tested version — see [Versions: running, under
 test, previous](installing-and-trust#versions-running-under-test-previous).
 
-**Stop mark** — as in JDownloader: **Set stop mark here** in a file's or a package's menu pauses
+**Stop mark** — **Set stop mark here** in a file's or a package's menu pauses
 the queue once that file is done (finished, or failed for good), or once no file of that package is
 waiting or running any more. Downloads already running finish; nothing new starts, and the pause
 lasts until you resume — the control reads *Stopped at the stop mark*. There is one mark at most: a
@@ -140,8 +140,9 @@ marked. A notification rule can tell you when the mark is reached (*Stop mark re
 **A refused action says so.** When a pause, resume, cancel, removal or delete is not possible —
 a state that does not allow it, another link to the file already downloading — the reason stays
 above the list until your next action or until you close it. Results come as short notices in the
-corner instead: what went through leaves by itself; what was left untouched or refused — a
-package a clear kept, a drag the list cannot take — stays as a yellow notice until you close it.
+corner instead, and they say only what happened, not what was left alone. What went through
+leaves by itself; what was refused — a drag the list cannot take — stays as a yellow notice until
+you close it. A long package name in a notice wraps onto the next line instead of being cut off.
 
 ### The row above the list
 
@@ -153,8 +154,8 @@ Directly above the list sits one row, built the same way as the one in the
 - **Open all packages** / **Close all packages** — one button, opening every package the filter
   and the search show, or closing them once they are all open.
 - **Search** — narrows the list to the files whose name, or whose package's name, contains what
-  you type; capitals do not matter. A package that matches keeps all its files. <kbd>f</kbd> puts
-  the keyboard in the field.
+  you type; capitals do not matter. A package that matches keeps all its files. The field has no
+  key: <kbd>f</kbd> opens the indexer search in the LinkGrabber instead.
 - The filter: **All**, **Active**, **Waiting** (retries included), **Paused**, **Failed** (failed,
   blocked and cancelled files), **Seeding**, **Completed**. Filter and search stay in the address —
   `/downloads?filter=failed&q=ubuntu` opens the list just so, and a reload keeps it. When they hide
@@ -172,6 +173,50 @@ when the selection holds something to reset or a whole package. **Remove** comes
 Every icon names itself when you point at it or reach it with the keyboard. The **×** at the end
 clears the selection. Category, priority and post-processing level apply to whole packages, so the
 interface asks you to select all of a package's files.
+
+## Starting later
+
+**Start not before…** in a package's menu holds the package's waiting files back until a day and a
+time you choose; what already runs carries on. The row shows an alarm clock that names the moment,
+and **Remove the start time** lets the package go with the queue again. A moment that has passed
+holds nothing.
+
+### Download windows
+
+**Download window…** in a package's menu says when the package may download, week after week.
+Switch on **Own download window** and add time spans — weekdays and a part of the day, also past
+midnight; the first one offered is every day from 22:00 to 06:00, and there can be 28. The times are
+read in the time zone of the [bandwidth schedule](bandwidth-and-power#the-schedule). Outside its
+window the package's waiting files wait, and its running downloads that can resume pause until the
+window opens again; what would have to start over runs to its end, as with the
+[schedule's pause](bandwidth-and-power#downloading-only-at-certain-times).
+
+![The Download window dialog of the package Community Distro 26.04: Own download window switched on with one time span, every day from 10:00 PM to 6:00 AM, past midnight into the next day, Add time span, and Ignore the schedule's pause switched off](images/screenshots/62-downloads-download-window.png)
+
+- **A category** can carry a window for its packages, set in the
+  [category editor](storage-categories-and-rules#categories). A package's own window replaces its
+  category's as a whole; with neither, the package follows the bandwidth schedule alone. With
+  **Own download window** off, the dialog says which of the two applies.
+- **Ignore the schedule's pause** lets the package download while a bandwidth profile pauses
+  downloads — one urgent download during the day. A window without time spans is just that
+  exception: the package downloads at any time.
+- **No window makes a package faster.** The global limit, the active profile's and the one set by
+  hand still apply, and the strictest wins.
+
+While a window applies, the row shows a calendar clock, in the warning colour while the window is
+closed; pointing at it names the spans (*Outside its download window, waiting: …*) or that the
+package ignores the schedule's pause.
+
+While a bandwidth profile pauses downloads, the control beside **Start all** / **Pause all** and the
+transfer rail read *Paused by schedule until 22:00*; see
+[Downloading only at certain times](bandwidth-and-power#downloading-only-at-certain-times).
+
+![The Downloads view while the schedule pauses downloads: Paused by schedule until 10:00 PM in the toolbar beside Switch profile, the same calendar clock on the transfer rail, and two packages with a download-window icon](images/screenshots/65-downloads-schedule-pause.png)
+
+The REST API offers `PUT /api/v1/packages/{id}/start-after` and
+`GET|PUT /api/v1/packages/{id}/download-window` (the read also names the category's window and
+whether the window or the schedule holds the package right now), the MCP server
+`set_package_start_after`, `get_package_download_window` and `set_package_download_window`.
 
 ## Priorities and ordering
 
@@ -276,7 +321,7 @@ The recognition is conservative:
   it, so none of them are ever grouped as mirrors.
 
 A waiting mirror can be promoted by hand. The whole feature can be switched off under
-**Settings → LinkGrabber**, where it is called *Recognise mirrors*.
+**Settings → LinkGrabber → General**, where it is called *Recognise mirrors*.
 
 ### When the running mirror gives up
 
@@ -429,7 +474,7 @@ that survive a restart — see [Statistics](statistics).
 packages*, *Remove failed packages + files*, *Remove all stopped packages* — works on **whole
 packages**: a package with a
 member still running, waiting, paused, seeding or being post-processed is kept, and the notice
-groups the skipped packages by reason. *Remove all stopped packages* takes every package that has
+says only how many packages were removed. *Remove all stopped packages* takes every package that has
 stopped working, whatever the outcome — finished, failed or cancelled.
 
 **Clear the entire list** removes every package, running ones included. Running and waiting
@@ -481,7 +526,7 @@ rather than silently sent again, and can be restarted from the beginning as an e
 
 The web interface raises browser notifications when links reach the LinkGrabber, when the queue
 completes, and when a download fails. This needs no desktop agent — grant the permission under
-**Settings → Interface**. Server-side delivery to webhooks, e-mail and Apprise services is a
+**Settings → Interface → This browser**. Server-side delivery to webhooks, e-mail and Apprise services is a
 separate feature; see [Notifications](notifications).
 
 ## Related pages

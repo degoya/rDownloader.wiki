@@ -71,6 +71,34 @@ Without an outside scheduler, let rDownloader run the script itself: an
 [Own script subscription](subscriptions#your-own-script) runs it on an interval or a cron
 schedule and keeps a run history.
 
+## Following events
+
+```bash
+rdownloader events
+rdownloader events --json | jq -r '.kind'
+```
+
+`events` follows the service's live event stream — the same one the web interface follows — one
+line per event: the time to the second, the event's name and its payload, shortened to fit a line.
+With `--json` each line is the event's JSON (JSON Lines), ready for `jq` or a script. It shows
+what the token's areas allow it to see. When the connection drops, it connects again and carries
+on after the last event it saw, so nothing in between is lost; a refused token ends it with the
+exit codes below. Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+
+## Shell completion
+
+`rdownloader completions <shell>` prints the completion script for `bash`, `zsh`, `fish`,
+`powershell` or `elvish`. Load it the way your shell expects, for example:
+
+```bash
+rdownloader completions bash > ~/.local/share/bash-completion/completions/rdownloader
+rdownloader completions zsh > "${fpath[1]}/_rdownloader"
+rdownloader completions fish > ~/.config/fish/completions/rdownloader.fish
+```
+
+In PowerShell, add `rdownloader completions powershell | Out-String | Invoke-Expression` to your
+profile. The script completes every command and flag.
+
 ## Removals need `--yes`
 
 Every destructive command requires `--yes`; there is no interactive prompt.
@@ -105,7 +133,10 @@ So a script can tell "the server is down" from "the token is wrong" without pars
 | `openapi [--output PATH]` | [REST API](rest-api) |
 | `plugin …` | [Packaging, signing and distribution](packaging-signing-and-distribution) |
 | `tools …` | [External tools](external-tools) — signing the managed-tool manifest |
+| `update …` | [Updates](updates) — builds, signs and verifies a release's signed update list (for maintainers) |
 | `autostart install\|remove` | [Installation](installation) |
+| `stop [--wait SECONDS]` | [Installation](installation#stopping-the-service) — stops the service on this machine cleanly and waits until it has ended |
+| `auth reset-password`, `auth password-login on` | [Accounts, sessions and permissions](accounts-sessions-and-permissions#a-forgotten-password), [Sign in with an identity provider](sign-in-with-an-identity-provider#switching-the-password-sign-in-off) — sign-in steps only this machine may take |
 
 ## Related pages
 

@@ -95,7 +95,8 @@ Replace `PUID`, `PGID`, `TZ` and the left-hand paths with your own values.
   you change it. `:latest` follows the newest release instead, so a recreated container can move to
   a new version without you deciding it.
 - **`restart: unless-stopped`** brings the container back after a NAS reboot unless you stopped it
-  yourself.
+  yourself, and after rDownloader [restarts itself](updates#restarting-when-needed) to apply a
+  plugin installed or updated.
 - **`TZ`** decides when schedules, quiet hours and bandwidth windows fire; without it the container
   runs on UTC.
 - The **health check** is built into the image; the compose file needs none.
@@ -182,7 +183,7 @@ it, and an older version is not designed to run on it afterwards. Going back mea
 
 The image brings ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip with the RAR codec, par2 and
 Apprise, so media downloads, streams, galleries, unpacking, PAR2 repair and Apprise notifications
-work without installing anything on the NAS. **Settings → Tools** shows each version and where it
+work without installing anything on the NAS. **Settings → Tools → Status** shows each version and where it
 was found.
 
 yt-dlp ages fast. A newer binary dropped into `/volume1/docker/rdownloader/config/vendor` (that is

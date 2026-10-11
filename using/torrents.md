@@ -82,6 +82,16 @@ limit and the torrent upload limit applies.
 
 Seed time keeps counting across restarts, and ongoing seeding resumes after one.
 
+## How many run at once
+
+Under **Settings → BitTorrent**:
+
+- **Active torrent downloads** — how many torrents download at once (1–32, default 4); the rest
+  wait in the queue. The queue's general limit on active downloads still applies on top.
+- **Active seeds** — how many finished torrents seed at once; empty means no limit. Past it, the
+  torrents that have seeded longest finish first, so newly finished ones get their turn. A seed
+  whose data is still being checked counts, but the limit never ends it.
+
 ## Checking a torrent again
 
 **Recheck** in a torrent's menu hashes its data against the torrent's pieces again — for example
@@ -151,6 +161,21 @@ through it, and the setting says so.
 
 A failed UPnP mapping never blocks outgoing downloads.
 
+### Testing the port
+
+**Test port** (field *Port test* in **Settings → BitTorrent**) checks the incoming port with the
+saved settings, from this machine alone — no outside service is asked. The answer is one of:
+
+| Result | Meaning |
+| --- | --- |
+| *Reachable* | A peer has connected in through the port — the internet reaches it |
+| *Listening* | The port answers here, but no peer has connected in yet; whether the internet reaches it is unproven. Check the router's forwarding or UPnP, then test again while a torrent runs |
+| *Not listening* | The engine is not listening for incoming peers |
+| *Could not be started* | The torrent engine could not be started; the reason follows |
+
+Below it, the test names how many torrents run and how many peers connected in. A peer proxy
+carries outgoing connections only; incoming peers always arrive directly.
+
 Changes to port, interface, proxy, blocklist and transport take effect on save, without a restart.
 If applying them fails, the previous settings keep running.
 
@@ -174,8 +199,10 @@ The interface disables what the engine cannot do, and the API rejects it with a 
 
 - **File priorities are emulated** by opening one tier at a time rather than being native, so
   files within a tier still download concurrently.
-- **Not available:** sequential download, first/last-piece prioritisation, protocol encryption
-  (MSE/PE), separate proxies per traffic class, NAT-PMP and PCP.
+- **Not available:** sequential download and first/last-piece prioritisation — the engine has one
+  fixed piece order (files by name, each file's first and last piece, then front to back) that
+  cannot be switched — as well as protocol encryption (MSE/PE), separate proxies per traffic class,
+  NAT-PMP and PCP.
 - **BEP 19 web seeds** are parsed and displayed but never fetched.
 - **No speed limit per torrent:** the engine takes a torrent's rates only when it adds the torrent
   and cannot change them later, so a package holding a torrent takes no

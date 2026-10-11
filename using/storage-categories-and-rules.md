@@ -108,9 +108,15 @@ A category can also carry defaults that override the global ones:
   folder's name — the **Tidy file names** step tidies the files inside it,
 - **Own regex rules** — a list of find → replace rules of its own that replaces the global list
   (see [Post-processing](post-processing#regex-rules)),
+- **Download window** — weekly time spans in which the category's packages may download, and
+  the exception *Ignore the schedule's pause*; a package's own window wins (see
+  [Download windows](download-queue#download-windows); REST
+  `PUT /api/v1/categories/{id}/download-window`, MCP `set_category_download_window`),
 - **On a name collision** — see [Name collisions and duplicates](#name-collisions-and-duplicates).
 
 See [Post-processing](post-processing) for what each of those does.
+
+![The category editor for Podcasts at its end: Download window switched on with one time span, every day from 10:00 PM to 6:00 AM, Ignore the schedule's pause switched off, and Save](images/screenshots/63-settings-routing-category-window.png)
 
 ### Moving a package to another category
 
@@ -283,9 +289,11 @@ Storage roots and categories that are still referenced cannot be deleted.
 
 ## Link intake
 
-The options for link intake have a page of their own, **Settings → LinkGrabber** — the
-blocklist of excluded domains, the DLC and CCF containers and mirror recognition; see
-[The LinkGrabber](linkgrabber#the-domain-blocklist). The switch for the cover images of indexer
+The options for link intake have a page of their own, **Settings → LinkGrabber**, with the tabs
+*General*, *Blocklist*, *Containers* and *LinkFilter* — the blocklist of excluded domains, the DLC and CCF containers, mirror recognition and the LinkFilter
+rules, which can hide a link or sort it into a package or category as it arrives; see
+[The LinkGrabber](linkgrabber#the-domain-blocklist) and
+[LinkFilter rules](linkgrabber#linkfilter-rules). The switch for the cover images of indexer
 hits is under **Settings → Interface → Display**: on by default, and switched off it leaves every
 written detail in place.
 

@@ -14,13 +14,22 @@ see [External tools](external-tools). The Docker image already contains them.
 ## Adding a media link
 
 Paste the page address into the [LinkGrabber](linkgrabber). The link is analysed with `yt-dlp`
-and appears with its title, duration, uploader and thumbnail. Playlists expand into individual
-LinkGrabber entries.
+and appears with its title, duration, uploader and thumbnail.
+
+**A playlist or channel expands into one link per video**, up to 200 of them. They come from one
+quick listing of the playlist rather than from opening every video, so even a long playlist is
+read well within the probe timeout, and one video that cannot be fetched does not fail the rest.
+YouTube's placeholders for private and deleted videos are left out. Channel and playlist
+[subscriptions](subscriptions) read them the same way.
+
+When a check fails, the row says why — yt-dlp's own error message, or its exit code when it gave
+none.
 
 Two quick choices sit on the row:
 
 - **Media variant** — Best, 2160p, 1440p, 1080p, 720p, 480p.
-- **Switch to MP3 audio** — audio only, converted to MP3.
+- **Switch to MP3 audio** — audio only, converted to MP3. For another audio format, use
+  **Audio format** in the format selector below.
 
 For anything finer, expand the row: it opens the format selector.
 
@@ -45,6 +54,9 @@ Per link, filter on:
 
 The estimated size and the resulting format update live.
 
+**Audio format** extracts the sound alone as **MP3**, **M4A**, **Opus** or **FLAC**; **Keep the
+video** downloads the video as usual. It is offered only where `ffmpeg` is installed.
+
 **A combination that matches nothing is explained.** The selector shows how many formats each
 criterion would keep on its own, which distinguishes "this page has no HDR" from "it has AV1 and
 HDR, but never in the same format".
@@ -61,6 +73,26 @@ A selection is either:
 What is stored is the **selection criteria**, not the site's format id, and they are resolved
 again at download time — so a format the site renamed meanwhile falls back to an equivalent one
 instead of failing.
+
+### Only a section of a video
+
+**Only a section** in the format selector downloads part of a video: **From** and **To** take a
+time as seconds, `m:ss` or `h:mm:ss` (`90`, `1:30`, `1:02:03`); leave **From** empty for the
+beginning or **To** empty for the end. The end must come after the start. The cut lands on the
+nearest keyframe, without re-encoding, so it may start a moment early. It needs `ffmpeg`; without
+it the field is shown but disabled.
+
+### Pauses between requests
+
+Some sites refuse a client that asks too fast. `yt-dlp` can wait:
+
+- **Pause between requests** — seconds between the requests it makes while reading a page;
+- **Pause before each download** — seconds before a media download starts.
+
+Both are set globally under **Settings → Media → Media** (0–600 seconds, 0 = no pause, the
+default). For one link, tick **Own pauses for this link** in the format selector and set
+**Between requests** and **Before the download**; left unticked, the settings apply. The quick
+look-up when a link arrives in the LinkGrabber never pauses.
 
 ## Audio tracks and subtitles
 
@@ -144,8 +176,10 @@ and every segment is sanitised like any file name.
 | Probe timeout | 60 seconds (5–600) |
 | Host list | ~50 presets, editable |
 | Output template | — |
+| Pause between requests | 0 seconds (0–600) |
+| Pause before each download | 0 seconds (0–600) |
 
-The paths to `yt-dlp` and `ffmpeg` are set with the other program paths under **Settings → Tools → Custom paths**; empty
+The paths to `yt-dlp` and `ffmpeg` are set with the other program paths under **Settings → Tools → Paths**; empty
 means the vendor folder, then `PATH`.
 
 File names and paths are sanitised for the current platform and shortened to the permitted path
@@ -153,7 +187,7 @@ lengths.
 
 ## Which version of the tool you have matters
 
-**Settings → Tools** shows each tool's version and a verdict — *Supported*, *Too old*, *Known bad*
+**Settings → Tools → Status** shows each tool's version and a verdict — *Supported*, *Too old*, *Known bad*
 or *Version unknown* — and, where a tool is behind, **which capabilities that blocks**; everything
 else keeps downloading. rDownloader can also download and update the tools itself, **off unless
 you switch it on**. Both are explained on [External tools](external-tools).

@@ -21,11 +21,14 @@ A profile bundles:
 - a global **download rate**,
 - an optional **upload rate**,
 - a **parallelism cap**,
-- **traffic budgets**.
+- **traffic budgets**,
+- **Pause downloads** — while the profile is in force, downloads wait; see
+  [Downloading only at certain times](#downloading-only-at-certain-times).
 
 Profiles are reusable, and a weekly schedule decides when each one applies. Each profile's line in
 the list names its monthly and daily budget, its parallel-file cap and its upload limit, so a
-profile with only a budget does not read as *Unlimited*.
+profile with only a budget does not read as *Unlimited*, and one that pauses downloads says
+*pauses downloads*.
 
 ### Scoped limits
 
@@ -110,6 +113,63 @@ lift every limit for a while, pick it (or **No limits**) and how long it holds, 
 **Back to the schedule** ends it early. The switch survives a restart; deleting the profile in force
 hands back to the schedule as well. Its budget counts while it is active, like any profile's.
 
+The [desktop capture agent](capture-agent#game-mode) can switch a profile on for you
+while a game or another full-screen program runs (*game mode*), and hands back to the schedule
+afterwards; it never ends a switch somebody else made.
+
+### Downloading only at certain times
+
+A profile with **Pause downloads** switched on (*Profiles* tab, off by default) is a download
+window: while it is in force, no download starts. To download only at night — from 22:00, paused
+at 06:00 — make such a profile and give it a schedule window **Mon–Sun 06:00–22:00**. Outside that
+window the schedule's other profiles apply, or none, and the queue runs.
+
+![A bandwidth profile in its editor on the Profiles tab: Daytime — downloads paused with its limits and budgets empty and Pause downloads switched on, beside the list of the other profiles](images/screenshots/64-settings-bandwidth-pause-downloads.png)
+
+What the pause does to a download depends on whether it can resume:
+
+- **Pauses, and goes on when the window ends** — HTTP from a server that names the size and
+  serves ranges, Usenet, FTP, SFTP, WebDAV, object storage, and a torrent's download.
+- **Runs to its end** — what would have to start over: a livestream recording, a media download, a
+  gallery, a transfer a plugin carries out, HTTP of unknown size or from a server that ignores
+  ranges. A recording never waits for the window either.
+- **Not touched** — seeding and post-processing go on; uploads keep their own
+  [limit](#uploads).
+
+The schedule's pause is kept apart from yours: its end resumes only what it paused itself, never
+a download you had paused by hand, and it never lifts a pause of yours.
+
+While it holds, the Downloads toolbar and the transfer rail read *Paused by schedule until 22:00*.
+Pointing at it names the profile, and **Switch profile** leads to the card on *Status & limits*,
+which says the same.
+
+![Settings → Bandwidth & budgets on its Status & limits tab while the schedule pauses downloads: the active profile Daytime — downloads paused, chosen by the schedule, its next switch at 10:00 PM, and the notice that downloads are paused until then, with how to download now anyway](images/screenshots/66-settings-bandwidth-paused.png)
+
+**Downloading now anyway.** [Switch by hand](#switching-a-profile-by-hand) to a profile that does
+not pause downloads, or to **No limits** — for an hour, say, or until the schedule's next change.
+That lets everything through. To let one package through and leave the rest waiting, give it
+**Ignore the schedule's pause** in its [download window](download-queue#download-windows).
+
+Two [automations](automation#actions) at a time do something similar for the whole queue:
+**Pause queue** at 06:00 and **Start queue** at 22:00. That pause is the one **Pause all** sets:
+it pauses every download, also one that has to start over afterwards, and has no exception for a
+single package.
+
+The REST API names the setting `pause_downloads` on the profile, and `GET /api/v1/queue/pause`
+reports the schedule's pause as `schedule_pause`. MCP shows it in `list_bandwidth_profiles`,
+`get_bandwidth_status` and `get_queue_pause`.
+
+### A window for one package or category
+
+A package can have a download window of its own, and a category one for its packages — weekly
+time spans in the schedule's time zone, outside which the package waits, and the exception
+**Ignore the schedule's pause**. Set it with **Download window…** in a package's menu, or in the
+[category editor](storage-categories-and-rules#categories); the
+[download queue](download-queue#download-windows) describes both.
+
+A package is never faster than the global limit, the profile's or the one set by hand: its window
+can bypass the schedule's pause, never the speed ceiling, which protects the line.
+
 ## Traffic budgets
 
 **Daily** and **monthly** budgets, counted per local calendar period; a restart continues the
@@ -187,4 +247,5 @@ read. Switching reconnect on, the script and the check addresses need the admini
 - [Post-processing](post-processing) — what quiet hours postpone
 - [Hosters and accounts](hosters-and-accounts) — why reconnect exists
 - [BitTorrent](torrents) — the torrent session's own limits
+- [Desktop capture agent](capture-agent#game-mode) — game mode
 - [Defaults and limits](defaults-and-limits)

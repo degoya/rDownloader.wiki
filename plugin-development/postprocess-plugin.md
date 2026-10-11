@@ -128,7 +128,7 @@ every permission and the signing key; a key this installation has not seen asks 
 compare its fingerprint. The message after installing says whether the plugin runs at once or
 after the next restart; see [Installing and trust](installing-and-trust).
 
-Enable the step under **Settings → Post-processing**, globally or for one category, and
+Enable the step under **Settings → Post-processing → Scripts & upload**, globally or for one category, and
 download a package into it; see [Post-processing](post-processing#plugin-steps).
 
 ### 7. Publish it

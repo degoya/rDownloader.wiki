@@ -10,29 +10,38 @@ page that lists several releases becomes one package per release instead.
 Open them under **Settings → Site rules**. The page has the rule form on one side and the rule
 list on the other.
 
-![Settings → Site rules: the Write a rule form on the left; on the right the rule list with Export rules, Import rules, Restore examples and Delete all, and the group Examples with its four rules, each switched off, with its host, description, Duplicate, edit and delete](images/screenshots/36-settings-siterules.png)
+![Settings → Site rules: the Write a rule form on the left; on the right the rule list with Export, Import and a menu, its rules grouped by project — Internet Archive, Blender and Linux — each group with its count and switch, each rule switched off, with its host, description, Duplicate, edit and delete](images/screenshots/36-settings-siterules.png)
 
-Rules carry no signature. Every rule here is an ordinary rule of yours — whether it came with the
-program as an example, from an export somebody gave you, or from your own hand — and you can
-switch, edit, duplicate, export and remove it alike.
+Rules carry no signature. Every rule here is an ordinary rule of yours — whether it came with
+rDownloader, from an export somebody gave you, or from your own hand — and you can switch, edit,
+duplicate, export and remove it alike.
 
-## The examples that come with the program
+## The rules that come with rDownloader
 
-rDownloader brings four example rules for sites that publish free software and freely licensed
-media. They are installed at the first start, **switched off**, so nothing fetches a page you did
-not ask for, and they sit in the group **Examples**:
+rDownloader brings thirteen rules for sources that publish free software, freely licensed media
+and public pastes. They are installed at the first start, **switched off**, so nothing fetches a
+page you did not ask for, and they are grouped by project:
 
-| Rule | What it reads |
-| --- | --- |
-| **Debian installation images** | An image folder on `cdimage.debian.org`: every `.iso` in it becomes one package, named after the network installer |
-| **Ubuntu release images** | A release folder on `releases.ubuntu.com` (`24.04/`, `noble/` …): its `.iso` images as one package, named after the page title |
-| **Blender releases** | A release folder on `download.blender.org/release/` — every build for every platform; you choose builds by version, platform and format before anything is fetched |
-| **Blender open movies** | A film folder under `download.blender.org/demo/movies/` (Big Buck Bunny, Tears of Steel, Sintel): you choose the video by resolution and format |
+| Group | Rule | What it reads |
+| --- | --- | --- |
+| **Linux** | **Debian installation images** | An image folder on `cdimage.debian.org`: every `.iso` in it becomes one package, named after the network installer |
+| **Linux** | **Ubuntu release images** | A release folder on `releases.ubuntu.com` (`24.04/`, `noble/` …): its `.iso` images as one package, named after the page title |
+| **Linux** | **Fedora release images** | The image folder of one Fedora release on the kernel.org mirror |
+| **Linux** | **Arch Linux installation image** | Arch Linux's ISO folder on its own mirror, `latest/` or one dated release |
+| **Linux** | **Linux Mint release images** | A version folder on `pub.linuxmint.io` (`22.3/` …): its `.iso` images as one package |
+| **Blender** | **Blender releases** | A release folder on `download.blender.org/release/` — every build for every platform; you choose builds by version, platform and format before anything is fetched |
+| **Blender** | **Blender open movies** | A film folder under `download.blender.org/demo/movies/` (Big Buck Bunny, Tears of Steel, Sintel): you choose the video by resolution and format |
+| **Free software** | **LibreOffice downloads** | One platform folder of a stable LibreOffice release (`win/x86_64/`, `deb/x86_64/` …); you choose what to fetch first |
+| **Free software** | **VLC media player downloads** | One platform folder of a VLC release on VideoLAN's download server (`win64/`, `macosx/` …); you choose what to fetch first |
+| **Internet Archive** | **Internet Archive items** | An item page (`archive.org/details/<item>`): every uploaded file of the item as one package |
+| **Paste services** | **Pastebin pastes** | A public paste on `pastebin.com`: every address in its text |
+| **Paste services** | **Rentry pages** | A public page on `rentry.co` or `rentry.org`: every address in its text |
+| **Paste services** | **sourcehut pastes** | A public paste on `paste.sr.ht`: every address in its files |
 
-Each example carries a description, shown below its name in the list, that explains how the rule
-is built — open one in the form to see the steps. The two Debian and Ubuntu rules are one-stage
-rules; the two Blender rules are two-stage rules that let you choose first (see
-[Choose first, then fetch](#choose-first-then-fetch)).
+Each of them carries a description, shown below its name in the list, that explains how the rule
+is built — open one in the form to see the steps. Four of them — the two Blender rules,
+LibreOffice and VLC — are two-stage rules that let you choose first (see
+[Choose first, then fetch](#choose-first-then-fetch)); the others are one-stage rules.
 
 To try one, switch it on, paste an address it claims — its probe address, shown in the form, is
 a real one — into the [LinkGrabber](linkgrabber), and switch it off again when you are done.
@@ -45,16 +54,16 @@ wrote, or you write them yourself.
 Rules are listed by group, each group in a card with its own switch (**Switch the whole group**)
 and every rule with its own (**Switch this rule**). A rule is consulted only when both its switch
 and its group's are on; *The group is switched off, so this rule is not consulted* says when the
-group holds it back. The groups have names in the interface — **Examples**, **Boards**, **Paste
-services**, **Adult**, **E-books**, **Graphics** — and a group you type yourself is shown as you
-typed it. Both switches take effect on the next paste, not after a restart.
+group holds it back. The groups have names in the interface — **Linux**, **Blender**, **Free software**,
+**Internet Archive**, **Paste services**, **Boards**, **Adult**, **E-books**, **Graphics** — and a
+group you type yourself is shown as you typed it. Both switches take effect on the next paste, not after a restart.
 
 Each row names the hosts the rule claims and its description. A small icon says **where the rule
 came from**; point at it for the details:
 
 | Icon | Origin |
 | --- | --- |
-| Light bulb | *Example* — one of the example rules for free sites that come with the program |
+| Light bulb | *Bundled* — comes with rDownloader |
 | File with arrow | *Imported* — from a rule export |
 | Pencil | *Written here* — created or changed in the rule editor |
 | Robot | *Through MCP* — written or changed by an AI assistant over MCP |
@@ -95,7 +104,7 @@ of those is rewritten to the current host, so an old bookmark still works.
 
 1. Tick the rules you want to give away — the checkbox at the start of each row. Tick none to
    export all of them.
-2. Press **Export rules** above the list; with ticks it reads **Export N rules**. With no rule
+2. Press **Export** above the list; with ticks it reads **Export N rules**. With no rule
    in the list there is nothing to export, and the button is disabled.
 3. A file `rdownloader-site-rules-<date>.json` is saved. Each rule in it carries **the switch
    it has here**, on or off.
@@ -105,7 +114,7 @@ rework.
 
 ## Importing rules
 
-1. Press **Import rules** and choose an export file. Nothing is stored yet.
+1. Press **Import** above the list and choose an export file. Nothing is stored yet.
 2. The dialog **Import rules** shows every rule the file brings, with its name, its hosts and
    whether it arrives *Switched on* or *Switched off*, and what an import would do with it:
 
@@ -130,20 +139,21 @@ never be pointed at an address in your own network, and every run is bounded (se
 The file must be an export of this kind; anything else is refused with *That file is not a rule
 export*.
 
-## Deleting all rules and restoring the examples
+## Deleting all rules and restoring the bundled ones
 
-**Delete all** — the red button above the list — removes every rule of this installation at once.
+**Delete all** — the red entry in the **⋮** menu (*More actions*) above the list, beside
+**Export** and **Import** — removes every rule of this installation at once.
 It asks first: *Delete every site rule?* names how many rules go and advises to export them
 before. Confirm with **Delete all**: the rules go with their check results, and the group switches
 stay. The deletion is written to the audit log (*All site rules deleted*).
 
-An empty list says that no release page is recognised by rule and offers **Restore examples** and
-**Write a rule**; an import works as well.
+An empty list says that no release page is recognised by rule and offers **Restore bundled rules**
+and **Write a rule**; an import works as well.
 
-**Restore examples** — also above the list at any time — writes the example rules again, switched
-off. An example you still have stays as it is, edited or not; when every example is already
-there, the notice says so. Examples you deleted one by one come back only this way, never by
-themselves.
+**Restore bundled rules** — at any time in the same **⋮** menu — writes the rules that come with
+rDownloader again, switched off. One you still have stays as it is, edited or not; when every
+bundled rule is already there, the notice says so (*Every bundled rule is already here*). Bundled
+rules you deleted one by one come back only this way, never by themselves.
 
 ## Writing a rule
 
@@ -211,8 +221,8 @@ mirrors are said per package.
 When a page lists many releases and you want only some of them — or each release's links sit
 behind a captcha — the rule can list the releases and fetch nothing until you choose. In the form
 that is **Choose first, then fetch**: one attribute per line as `name=pattern`, such as season,
-episode, resolution, language or hoster; the **Blender releases** example reads version, platform
-and format this way. Such a rule may also **Send the fields as JSON**, name the **Page of the
+episode, resolution, language or hoster; the bundled **Blender releases** rule reads version,
+platform and format this way. Such a rule may also **Send the fields as JSON**, name the **Page of the
 captcha** and mark the captcha an **Invisible widget**; its trial run lists the entries and asks no
 captcha.
 

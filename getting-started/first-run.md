@@ -175,7 +175,7 @@ Read it once before you queue anything large.
 Reasonable next steps:
 
 1. [Add your first download](first-download).
-2. Set the interface language and theme under **Settings → Interface**, or from the gear in the
+2. Set the interface language and theme under **Settings → Interface → This browser**, or from the gear in the
    sidebar footer.
 3. Decide which [services](download-queue) you actually need — BitTorrent, Usenet,
    media, galleries, recordings and remote transfer can each be switched off under
@@ -187,8 +187,9 @@ Reasonable next steps:
    a paid service, pair the [browser extension](browser-extension). It is the
    only way a person answers one; see [Hosters and accounts](hosters-and-accounts).
 6. If you want release pages recognised, look at **Settings → Site rules**. A fresh installation
-   holds only a few example rules for free software and freely licensed media, switched off; import
-   a rule export somebody gave you, or write a rule of your own. See [Site rules](site-rules).
+   holds only the thirteen rules that come with rDownloader — Linux distributions, Blender, free
+   software, Internet Archive items and paste services — switched off; import a rule export
+   somebody gave you, or write a rule of your own. See [Site rules](site-rules).
 
 ## Related pages
 

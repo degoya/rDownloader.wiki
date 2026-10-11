@@ -37,7 +37,7 @@ up. (For [media downloads](media-downloads), cookie profiles are managed inside 
 | Host list | 12 presets, editable |
 | Parallel gallery jobs | 2 (1–8) |
 
-The path to `gallery-dl` is under **Settings → Tools → Custom paths**; empty means the vendor folder, then `PATH`.
+The path to `gallery-dl` is under **Settings → Tools → Paths**; empty means the vendor folder, then `PATH`.
 
 ## Galleries on a schedule
 
@@ -47,7 +47,7 @@ still apply.
 
 ## Which version of the tool you have matters
 
-**Settings → Tools** shows the version `gallery-dl` reported and a verdict — *Supported*, *Too
+**Settings → Tools → Status** shows the version `gallery-dl` reported and a verdict — *Supported*, *Too
 old*, *Known bad* or *Version unknown*. A tool that is behind blocks only the capabilities it is
 named for. rDownloader can also download and activate verified versions itself; this is **off
 unless you switch it on**. See [External tools](external-tools).

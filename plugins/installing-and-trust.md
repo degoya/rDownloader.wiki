@@ -63,6 +63,13 @@ and every update, becomes active after the next restart, so a running download n
 plugin half-way. The message after installing says which of the two it was; until the restart,
 testing an account whose plugin waits says **installed; it runs after the next restart**.
 
+**Restarting.** A change that waits for the next start makes a restart *pending*: the message
+carries **Restart now**, the sidebar shows **Restart pending**, and **Settings → System → Updates**
+lists what waits. Running downloads are confirmed first and continue after the restart. With
+**Restart automatically when needed** switched on there, rDownloader restarts by itself once
+nothing has run for five minutes. See
+[Restarting when needed](updates#restarting-when-needed).
+
 ## Trust
 
 Every `.rdplug` carries an **Ed25519 signature**. Verification happens when it is installed, and
@@ -158,7 +165,9 @@ the top of the **Updates** tab. It covers every installed plugin and every plugi
 later. While it is on, each plugin's own switch shows on and cannot be changed; switch the one for
 all plugins off and every plugin goes back to the choice you made for it. The same rules hold: an
 update marked **New permissions** waits for your review, a plugin you rolled back or are testing
-keeps the version it runs, and an update becomes active only after a restart.
+keeps the version it runs, and an update becomes active only after a restart. To have that restart
+happen without you, switch on **Restart automatically when needed** under **Settings → System →
+Updates** ([Restarting automatically](updates#restarting-automatically)).
 
 ## Versions: running, under test, previous
 

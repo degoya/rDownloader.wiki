@@ -5,7 +5,7 @@ pointer, including the two things list interfaces usually get wrong: reordering 
 
 ## Global shortcuts
 
-![The keyboard shortcuts dialog scrolled to its end: the number keys 7 to 0 for the last views and Settings, H for the history, and B, N, P, K, F, the LinkGrabber's A, E, W and R, X to close a dialog, ?, / and Ctrl K for actions](images/screenshots/21-shortcuts-help.png)
+![The keyboard shortcuts dialog: the number keys 1 to 0 and H to go to the views, the history and Settings, then the actions B, N, P and K, F for the indexer search from any page, A for links in the LinkGrabber or a direct job in Downloads, and E](images/screenshots/21-shortcuts-help.png)
 
 Press <kbd>?</kbd> anywhere for the list.
 
@@ -26,7 +26,7 @@ Press <kbd>?</kbd> anywhere for the list.
 | <kbd>n</kbd> | Import files (NZB, torrent, containers, link lists) |
 | <kbd>p</kbd> | Start or pause all downloads; ends a timed pause while one holds |
 | <kbd>k</kbd> | Remove completed packages (on Downloads); <kbd>k</kbd> again confirms |
-| <kbd>f</kbd> | Search: opens the indexer search in the LinkGrabber, focuses the name search on Downloads |
+| <kbd>f</kbd> | Search: opens the indexer search in the LinkGrabber, from any page |
 | <kbd>a</kbd> | Add: links in the LinkGrabber, a direct job on Downloads |
 | <kbd>e</kbd> | Enqueue all (in the LinkGrabber); <kbd>e</kbd> again confirms |
 | <kbd>w</kbd> | Add all paused (in the LinkGrabber); <kbd>w</kbd> again confirms |
@@ -50,11 +50,11 @@ same question first, then every package whose files have all finished leaves the
 <kbd>k</kbd> a second time to answer the question; its button shows the key. The files stay in
 their destination folder.
 
-<kbd>f</kbd> is the search of the page you are on. In the LinkGrabber it opens the indexer search
-drawer — the **Search indexers** button, which shows the key — with the keyboard in its field; on
-Downloads it puts the keyboard in the name search. While no indexer is enabled under **Settings →
-Usenet → Indexers** the indexer field is disabled, and the key lands on the hint's link to those
-settings instead; on any other page it does nothing. <kbd>Ctrl</kbd>+<kbd>F</kbd> stays your browser's find, and
+<kbd>f</kbd> opens the indexer search from every page: it goes to the LinkGrabber and opens the
+indexer search drawer — the **Search indexers** button, which shows the key — with the keyboard in
+its field. While no indexer is enabled under **Settings → Usenet → Indexers** the indexer field is
+disabled, and the key lands on the hint's link to those settings instead. The name search on
+Downloads has no key; click into it. <kbd>Ctrl</kbd>+<kbd>F</kbd> stays your browser's find, and
 <kbd>Shift</kbd>+<kbd>F</kbd> does nothing. See [Usenet and NZB](usenet#searching-indexers-from-the-linkgrabber).
 
 <kbd>a</kbd>, <kbd>e</kbd>, <kbd>w</kbd> and <kbd>r</kbd> are the LinkGrabber's buttons **Add
@@ -124,8 +124,11 @@ address naming no page lands on the overview.
 
 ## Theme and contrast
 
-Light, dark or system, chosen under **Settings → Interface** or from the footer. Nothing depends
-on colour alone: a state carries a label, not just a hue.
+Light, dark or system, chosen under **Settings → Interface → This browser** or from the footer. Beside it, a
+**Colour theme** on the same tab changes the accent and the greys for this browser —
+Signal (default), Ocean, Violet, Forest, Rose or Amber; every one keeps its accent at a contrast
+of at least 4.5:1 in light and in dark, and warnings and errors keep their colours. Nothing depends on
+colour alone: a state carries a label, not just a hue.
 
 ## Language
 

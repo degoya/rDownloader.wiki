@@ -84,6 +84,8 @@ A few worth knowing by name:
 | `GET /api/v1/torrents/capabilities` | What the embedded torrent engine can actually do |
 | `GET /api/v1/bandwidth/capabilities` | Which transports a limit can be enforced on |
 | `GET`, `PUT /api/v1/packages/{id}/speed-limit` | A package's own download limit (`download_bytes_per_second`, `null` for none); refused with `torrent.capability_unsupported` for a package holding a torrent |
+| `GET`, `PUT /api/v1/packages/{id}/download-window` | A package's own [download window](download-queue#download-windows) (`download_window` with its weekly `windows` and `ignore_schedule_pause`; `null` follows the category's); the read also names the category's window and `held` — `window`, `schedule` or `null` |
+| `PUT /api/v1/categories/{id}/download-window` | The window a category's packages follow (`null` leaves them to the bandwidth schedule); both refuse a bad window with `download_window.window_invalid` or `download_window.too_many_windows` (at most 28 spans) |
 | `POST /api/v1/storage/capacity/{target}/resume` | Release a storage root blocked on free space |
 | `POST /api/v1/packages/{id}/extract/force` | Post-process anyway, despite a failed verification |
 | `POST /api/v1/power/cancel` | Cancel a standby or shutdown countdown |
@@ -91,6 +93,9 @@ A few worth knowing by name:
 | `GET /api/v1/diagnostics/logs` | The stored log records, filtered |
 | `GET /api/v1/audit/records` | The audit log, filtered |
 | `POST /api/v1/auth/password` | Change the administrator password; needs the current one and ends every other session |
+| `GET`, `POST /api/v1/system/restart` | Whether a [restart is pending](updates#restarting-when-needed) — `pending`, `reasons`, `how` (`self`, `supervisor` or `manual`), `can_restart` — and the restart itself (`api:admin`); running downloads refuse it with `restart.transfers_active` unless `"allow_active": true` |
+| `POST /api/v1/capture/server-update/restart` | The capture agent's **Restart server** (capture token with `capture:server_update`) |
+| `GET`, `POST /api/v1/system/cleanup` | What a [clean-up of the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder) would remove — backups before updates and database upgrades, compiled plugin code, old skipped subscription entries, free database space — and the clean-up itself (`api:admin`); refused without `"confirmed": true` |
 | `GET /api/v1/system/data-reset` | How many records the log, the audit log, the statistics and the notification history hold |
 | `POST /api/v1/diagnostics/logs/clear`, `/api/v1/audit/records/clear`, `/api/v1/stats/transfers/clear`, `/api/v1/notifications/deliveries/clear` | Empty one store; refused without `"confirmed": true` |
 | `GET /api/v1/history` | The download history, newest first; `q`, `outcome`, `kind`, `from`, `to` filter it, `limit`/`offset` page it with `X-Total-Count` |

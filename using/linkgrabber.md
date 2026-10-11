@@ -2,7 +2,7 @@
 
 The LinkGrabber is the review stage in front of the queue. Links arrive here from every intake
 route, get grouped into packages, are checked for availability, and only reach the download list
-when you say so — the workflow JDownloader users already know.
+when you say so.
 
 Open it from the sidebar or with <kbd>2</kbd>.
 
@@ -235,8 +235,9 @@ hosters — is recognised by a **site rule**, which turns it into one package na
 release, holding the links and none of the page's own. A page that lists several releases becomes
 one package per release instead. The release title the rule read is kept after the online check.
 
-The program brings only a few example rules for free software and freely licensed media, switched
-off; other rules come from an export or from your own hand. How to switch, export, import and
+rDownloader brings thirteen rules of its own, switched off — Linux distributions, Blender, free
+software, Internet Archive items and paste services; other rules come from an export or from your
+own hand. How to switch, export, import and
 write them is on [Site rules](site-rules).
 
 ### Choose before fetching
@@ -328,6 +329,47 @@ quality**, so it survives a reload and a restart. **Hidden links stay in the Lin
 neither queued nor checked.** Inside a mirror group, a hidden hoster's mirror is never the chosen
 mirror while a shown one exists — it goes along as the shown link's fallback.
 
+### LinkFilter rules
+
+**LinkFilter** rules decide the moment a link reaches the
+LinkGrabber what happens to it. Write them under **Settings → LinkGrabber → LinkFilter**, card *LinkFilter
+rules*, with **Create rule**.
+
+A rule has a **Name**, **Conditions** and an **Action**. Every condition you fill in has to hold;
+one left empty matches everything:
+
+| Condition | What it matches |
+| --- | --- |
+| **File name** | A pattern on the name — **Wildcard** (`*` any run of characters, `?` one, the whole name, capitals ignored) or **Regex** (searched in the name as written; `(?i)` ignores capitals) |
+| **Size (MiB)** | From–up to, both inclusive. A link whose size is not known yet matches no bound |
+| **File types** | Endings without the dot, such as `nfo` or `part1.rar`; one matching is enough |
+| **Hoster** | A host name without scheme; its subdomains match too |
+| **Source** | How the link arrived — Manual entry, Clipboard, Click'n'Load, API, NZB import, Hotfolder, Browser extension, Browser download or Subscription |
+
+| Action | What it does |
+| --- | --- |
+| **Hide** | The link stays in the LinkGrabber but is shown only with **Show hidden**, and queueing its package leaves it behind |
+| **Accept** | The link stays as it is and no later rule is asked — an exception above a broader rule |
+| **Sort into** | The link goes into the package of this name and/or its package gets this category |
+
+**The first enabled rule in the list that matches decides.** The arrows on a row set the order,
+the switch on a row turns a rule off, and an *Accept* rule placed above a broader *Hide* rule is
+the exception to it. **Duplicate** copies a rule. **Export** and **Import** carry the rules to another installation as
+a bundle, like the other per-area bundles (see
+[Backup and restore](backup-and-restore#per-area-bundles)); categories travel by name.
+JDownloader's own filter files cannot be imported.
+
+**Hidden links are kept, never deleted.** In the LinkGrabber, **Filters** has the switch **Show
+hidden (n)**; a hidden link carries a *Hidden* badge, and its menu offers **Show again**. Queueing
+its package leaves a hidden link behind unless you selected it. Deleting a rule shows the links it
+hid again.
+
+Rules work on links as they arrive. To decide the links already in the list again — after you
+changed a rule, or once the online check has learned the sizes a size bound needs — press **Apply
+LinkFilter** under **Filters** (or **Apply to LinkGrabber** on the settings card). A notice counts
+how many links were hidden, shown again and sorted in. **A rule never changes anything in the
+download list.**
+
 ## Queueing
 
 - **Enqueue** — this package: the arrow icon on its row; the pause icon beside it adds it paused.
@@ -389,7 +431,7 @@ password the container declares.
 | **`.rdlinks`** | rDownloader's own export; asks for its passphrase when it is encrypted | Yes |
 | **`.crawljob`** | JDownloader's job file; no key needed | Yes |
 
-DLC and CCF are off by default and are enabled under **Settings → LinkGrabber**.
+DLC and CCF are off by default and are enabled under **Settings → LinkGrabber → Containers**.
 Once enabled, the only thing sent to the configured decryption service is the container key —
 the links themselves never leave your installation.
 
@@ -473,11 +515,11 @@ An indexer hit keeps the title its feed gave it, falling back to `Content-Dispos
 
 ## The domain blocklist
 
-![Settings → LinkGrabber: the Blocklist card with the excluded domains file and its file format beside it, above the DLC containers card with Allow DLC import switched off and the decryption service](images/screenshots/29-settings-linkgrabber.png)
+![Settings → LinkGrabber on its General tab, beside Blocklist, Containers and LinkFilter: Recognise mirrors switched on and Look for duplicates in the history too switched off, with Factory settings and Save configuration](images/screenshots/29-settings-linkgrabber.png)
 
 A text file of domains that are never accepted at intake, with comment support and subdomain
-matching. Configure it under **Settings → LinkGrabber**, the page that also holds the container
-formats above and mirror recognition ([Mirror groups](#mirror-groups--one-release-not-five)). The
+matching. Configure it under **Settings → LinkGrabber → Blocklist**; the same page holds the container
+formats above (tab *Containers*) and mirror recognition (tab *General*) ([Mirror groups](#mirror-groups--one-release-not-five)). The
 two display switches — cover images of indexer hits and the *Hand to provider* menu — are under
 **Settings → Interface → Display**.
 
@@ -489,3 +531,4 @@ two display switches — cover images of indexer hits and the *Hand to provider*
 - [Watched folders](hotfolders)
 - [Subscriptions](subscriptions)
 - [Site rules](site-rules)
+- [Storage, categories and rules](storage-categories-and-rules) — the categories a LinkFilter rule sorts into

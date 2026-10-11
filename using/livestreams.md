@@ -102,7 +102,7 @@ supported.
 | Parallel recordings | 2 (1–8) |
 | Quality | `best` |
 
-The path to `streamlink` is under **Settings → Tools → Custom paths**; empty means the vendor folder, then `PATH`.
+The path to `streamlink` is under **Settings → Tools → Paths**; empty means the vendor folder, then `PATH`.
 
 ## Backing up the channel list
 
@@ -111,7 +111,7 @@ The file references categories by name and carries no credentials.
 
 ## Which version of the tool you have matters
 
-**Settings → Tools** shows the version `streamlink` reported and a verdict — *Supported*, *Too
+**Settings → Tools → Status** shows the version `streamlink` reported and a verdict — *Supported*, *Too
 old*, *Known bad* or *Version unknown*. A tool that is behind blocks only the capabilities it is
 named for. rDownloader can also download and activate verified versions itself; this is **off
 unless you switch it on**. See [External tools](external-tools).

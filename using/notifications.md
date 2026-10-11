@@ -7,26 +7,31 @@ which has three parts: **targets** and **rules** on the tab **Targets & rules**,
 
 This is separate from the browser notifications the web interface raises for itself (links
 arrived, queue finished, download failed); those need only a permission under
-**Settings → Interface**.
+**Settings → Interface → This browser**. To get rDownloader's server-side notifications as push messages on a
+phone or desktop with no tab open, see [Push to this device](#push-to-this-device).
 
 ## Targets
 
-![Settings → Notifications & webhooks: the form for a new webhook target and two demo targets](images/screenshots/44-settings-notifications.png)
+![Settings → Notifications & webhooks on its Targets & rules tab, beside History: the Edit target form for the plugin destination Phone push (demo) with its ntfy address, and the list of three demo targets, each with Test, Duplicate, edit and delete](images/screenshots/44-settings-notifications.png)
 
 A target is a destination. The **New target** form asks for:
 
 | Field | What it is |
 | --- | --- |
 | **Name** | Your label, 1 to 100 characters. Rules name their target by it |
-| **Kind** | **Webhook**, **E-mail (SMTP)**, **Apprise** or **Plugin destination** |
+| **Kind** | **Webhook**, **E-mail (SMTP)**, **Apprise**, **Plugin destination** or **Browser push** |
 | The address field | Its label follows the kind: **URL**, **SMTP host**, **Service** or **Destination**. Always required |
 | The secret field | Its label follows the kind: **Signing secret**, **Password**, **Apprise target URL** or **Token** |
 | **Plugin** | Only for **Plugin destination**: which installed notifier delivers |
 | **Enabled** | A switched-off target keeps its queued deliveries until it is switched on again |
 
-**Plugin destination** is offered only while at least one notifier plugin is installed. Three are
-bundled — Discord, Telegram and ntfy — so an ordinary installation has it. A notifier installed
-while the service runs may need a restart of the service before a target can use it.
+**Plugin destination** is offered only while at least one notifier plugin is installed. Six are
+bundled — Discord, Telegram, ntfy, and Plex, Jellyfin and Emby for media libraries — but a fresh
+installation lists them as available, not installed: choose them in the setup assistant's *Your
+services* step or install them under **Settings → Plugins → Add → Available services**. A notifier
+installed while the service runs may need a restart of the service before a target can use it.
+**Browser push** needs no address and no secret; the first browser that turns push on creates it
+by itself.
 
 **The secret goes straight into the encrypted vault.** When you edit a target the secret field
 starts empty; leave it empty to keep the stored one.
@@ -42,6 +47,8 @@ The setup guides below go through each kind:
 - [Webhook](#webhook)
 - [E-mail (SMTP)](#e-mail-smtp)
 - [Apprise](#apprise)
+- [Plex, Jellyfin and Emby](#plex-jellyfin-and-emby)
+- [Push to this device](#push-to-this-device)
 
 Then [add a rule](#rules) — **a target without a rule receives nothing but tests.**
 
@@ -171,8 +178,10 @@ Each delivery is a `POST` with `Content-Type: application/json` and this body:
 ```
 
 The events are `package_completed`, `package_failed`, `storage_blocked`, `budget_exhausted`,
-`captcha_waiting`, `power_pending`, `usenet_job_hopeless` and `stop_mark_reached`, and the [operational events](#operational-events)
-`backup_failed`, `backup_verify_failed`, `update_available`, `plugin_update_available`,
+`captcha_waiting`, `power_pending`, `usenet_job_hopeless` and `stop_mark_reached`, the
+[activity events](#activity-events) `download_started`, `links_added`, `stream_recorded` and
+`subscription_matched`, and the [operational events](#operational-events)
+`backup_failed`, `backup_verify_failed`, `update_available`, `update_installed`, `update_failed`, `service_restarting`, `plugin_update_available`,
 `plugin_update_failed`, `account_expiring`, `account_invalid` and `usenet_quota_reached`. A test sends `"event": "test"` with the title `rDownloader test`.
 
 Two headers come with it:
@@ -226,7 +235,7 @@ Gotify, Pushover, Home Assistant and more. rDownloader hands it one message at a
    a Python program, and `pip install apprise` is the usual way. rDownloader looks for `apprise`
    like every other helper — see
    [Where a tool is looked up](external-tools#where-a-tool-is-looked-up) — and a
-   changed vendor folder applies without a restart. **Settings → Tools** and `rdownloader doctor`
+   changed vendor folder applies without a restart. **Settings → Tools → Status** and `rdownloader doctor`
    show whether it was found, with its path and version.
 2. **Write the Apprise URL** for your service, following Apprise's own documentation — for
    Telegram, for example, `tgram://<bot token>/<chat id>`. Try it once by hand with the `apprise`
@@ -252,6 +261,153 @@ runs but fails, the reason is what Apprise printed — on its error output and o
 where it reports most errors — with the target URL masked.
 **Every Apprise failure is retried** — a wrong token and an outage look the same — so a wrong URL
 reaches **Failed** only after the sixth attempt.
+
+## Plex, Jellyfin and Emby
+
+These three plugins do not send a message: they ask your media server to **scan its libraries
+when a package finishes**, so a new film or episode shows up without waiting for the server's own
+schedule. Every other event is answered as delivered and sends nothing.
+
+**For the scan to find anything, the download folder must lie inside a library folder of the
+media server.** rDownloader tells the server *that* something arrived, not *where*: the whole
+library is scanned, and a film saved outside every library folder stays invisible. See
+[Media server in Docker](#media-server-in-docker) for the usual setup.
+
+### Install the plugin
+
+The three plugins ship with rDownloader but are not installed until you choose them — in the setup
+assistant's *Your services* step, or under **Settings → Plugins → Add → Available services**
+(*Plex notifications*, *Jellyfin notifications*, *Emby notifications*). **Plugin destination**
+appears under **Kind** once one is installed; a notifier installed while the service runs may need a
+restart of the service before a target can use it.
+
+### Get the credential
+
+**Jellyfin** — an API key, required:
+
+1. Sign in to Jellyfin's web interface as an administrator.
+2. **Dashboard → Advanced → API Keys → New API Key** (in older versions the **+** button).
+3. Enter an app name such as `rDownloader` and press **Create**. The key appears in the list;
+   copy it.
+
+![Jellyfin's dashboard, page API Keys: a New API Key button above a table with one key, issued to the app rDownloader, with its date and a delete button](images/screenshots/53-jellyfin-api-key.png)
+
+**Emby** — an API key, required: in Emby's web interface open the server's settings (the gear
+icon), then **Advanced → Api Keys → New Api Key**, enter `rDownloader` as the app name and copy the
+key from the list.
+
+**Plex** — an `X-Plex-Token`, or nothing:
+
+- **With a token** — the way Plex itself documents: sign in to Plex Web, open any item of a
+  library, choose **⋯ → Get Info**, then **View XML** at the bottom of the dialog. The page that
+  opens has `X-Plex-Token=…` at the end of its address; copy the value after the `=`. Treat it like
+  a password — it is your Plex account's sign-in for that server.
+- **Without a token** — a Plex server that admits a network without sign-in needs none from
+  inside it. In Plex Web: **Settings → Network → Show Advanced → List of IP addresses and networks
+  that are allowed without auth**, for example `192.168.1.0/24` or, for a Docker network,
+  `172.16.0.0/12` (the `plexinc/pms-docker` image takes it as `ALLOWED_NETWORKS`). Then the
+  destination must be the server's **IP address**, `http://192.168.1.20:32400` — Plex treats a
+  request addressed by a name it does not know, `http://plex:32400`, as coming from outside and
+  answers 401.
+
+### Create the target and the rule
+
+1. **Settings → Notifications → Targets & rules → New target**:
+   - **Kind:** Plugin destination
+   - **Name:** your label, `Jellyfin` for example
+   - **Destination:** the server's address, such as `http://192.168.1.20:32400` (Plex) or
+     `http://jellyfin:8096`. Like ntfy, it must be `https` outside your own network; a base path
+     behind a reverse proxy (`https://media.example.org/jellyfin`) is kept. A destination that is
+     not an address is refused when the target is saved.
+   - **Token:** the API key or token from [Get the credential](#get-the-credential) (empty for a
+     Plex server that admits rDownloader's network).
+   - **Plugin:** Plex, Jellyfin or Emby
+
+   ![Settings → Notifications, New target: kind Plugin destination, name Jellyfin, destination http://jellyfin:8096, the token field filled and masked, plugin Jellyfin; beside it the three targets Emby, Jellyfin and Plex](images/screenshots/54-notification-target-jellyfin.png)
+
+2. **Create target**, then press **Test** on its row. For these three plugins the test is a real
+   library scan, so it checks the address and the key: *Test notification delivered to
+   "Jellyfin".* means the server accepted it.
+3. Add a [rule](#rules) for **Package finished** (`package_completed`) with this target — the only
+   event these plugins act on. One rule per target; three servers need three rules.
+
+The next finished package then shows up in the library within seconds. Named like the film,
+*Big Buck Bunny (2008)*, a package is matched by the media server's own metadata lookup, with
+poster, description and cast:
+
+![Jellyfin's home page: the Movies library with Big Buck Bunny as its picture, and under Recently Added in Movies the film Big Buck Bunny (2008), downloaded by rDownloader as a torrent a moment before](images/screenshots/56-jellyfin-library-new-item.png)
+
+![Jellyfin's page for Big Buck Bunny: the Big Buck Bunny logo over a still of the film, 2008, 11 minutes, the plot summary, the English subtitles that came with the torrent, director Sacha Goedegebure and the studio Blender Foundation](images/screenshots/57-jellyfin-big-buck-bunny.png)
+
+The delivery reaches only the server the destination names.
+
+### When it does not work
+
+What the test reports, and what **History** shows for a finished package:
+
+| You see | Meaning | What to do |
+| --- | --- | --- |
+| **Delivered**, but the film is not in the library | The scan ran, but the folder is not part of a library | Put the download folder inside a library folder ([Docker](#media-server-in-docker)) |
+| **Failed** — `Jellyfin answered 401` (or `Emby`, `Plex`) | Wrong or deleted key; for Plex, also a name instead of an IP address without a token | Create a new key and enter it in the target. Failed at once, not retried |
+| **Retrying** — `… error sending request … No route to host`, `Connection refused` or a timeout | The server cannot be reached at that address | Check the address and that the server runs. Retried for about half an hour, then **Failed** |
+| **Failed** — *This destination has no API key stored* | A Jellyfin or Emby target without a key | Edit the target and enter the key |
+
+A Plex server that admits rDownloader's network without sign-in **ignores the token**, so there a
+wrong token is not noticed — the scan runs anyway.
+
+![Settings → Notifications → History: five deliveries for the package Moon Garden Test (2026) — three Delivered, one Failed with Jellyfin answered 401, one Retrying with a No route to host error](images/screenshots/55-notification-deliveries-media.png)
+
+### Media server in Docker
+
+When rDownloader and the media server run as containers, **mount the same host folder into
+both**. The path inside each container may differ — the media server scans its whole library, and
+rDownloader never tells it a path:
+
+```yaml
+services:
+  rdownloader:
+    image: ghcr.io/degoya/rdownloader:latest
+    volumes:
+      - ./config:/config
+      - /srv/media/movies:/downloads
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    volumes:
+      - ./jellyfin-config:/config
+      - /srv/media/movies:/data/movies
+```
+
+In Jellyfin, the *Movies* library then points at `/data/movies`, and the target's destination is
+`http://jellyfin:8096` — containers of one compose project reach each other by service name. Emby
+works the same way. If you download into a [storage root](storage-categories-and-rules) instead of
+`/downloads`, mount that folder into both containers. rDownloader puts each package in a folder of
+its own, *Film Name (2026)/*, which is the layout Jellyfin, Emby and Plex expect for films.
+
+For Plex without a token, use the Plex container's IP address rather than `http://plex:32400` (see
+[Get the credential](#get-the-credential)), or give the target a token.
+
+## Push to this device
+
+rDownloader can send its notifications as **Web Push** messages to a browser — best the installed
+app on a phone or desktop. They arrive while the browser runs, with no rDownloader tab open, and a
+click opens the view of the event (a finished package the downloads, a failed backup the
+backups).
+
+1. Open rDownloader over **`https`** (or as `localhost` on the same machine). Push needs a secure
+   context; on plain `http` the switch stays off and says so — see
+   [Reverse proxy](reverse-proxy) for `https`.
+2. **Settings → Interface → This browser**, card *This browser only*: switch on **Push on this device** and allow
+   notifications when the browser asks. It holds for **this browser only**; turn it on in every
+   browser or device that should receive pushes.
+3. Under **Events** below the switch, choose which events reach this device; none chosen means
+   every event.
+
+**The first browser that turns push on creates the target *Browser push*** and a rule for every
+event; every further browser joins that same target. A message is encrypted for the one browser
+and signed with a key of this installation, made on first use and kept in the vault — no
+third-party push account is involved; the browser's own push service only carries it. A browser
+whose subscription its push service dropped is removed by itself; a lost device is removed over
+[MCP](mcp-server) (`delete_web_push_subscription`) or the REST API.
 
 ## Testing
 
@@ -288,6 +444,9 @@ A rule routes events to a target, filtered by:
 
 **One event produces at most one delivery per rule**, even across a restart.
 
+Under **Events**, nothing selected means every event **except** *Download started* and *Links
+added*: a rule gets those two only when you select them (see [Activity events](#activity-events)).
+
 ### The `budget_exhausted` event
 
 Raised when the active [bandwidth profile](bandwidth-and-power#traffic-budgets) uses up its daily
@@ -308,16 +467,39 @@ Raised, with severity **info**, when the queue pauses at its [stop mark](downloa
 the marked file is done, or no file of the marked package waits or runs any more. It belongs to the
 marked package's category, and its text names the file or package. Once per mark.
 
+### Activity events
+
+Four events report ordinary activity rather than an outcome. All of them have severity **info**.
+
+| Event | Shown as | Raised when | Category |
+| --- | --- | --- | --- |
+| `download_started` | *Download started* | a download leaves the queue for the transfer — resuming after a pause or a retry wait is not a start | the package's |
+| `links_added` | *Links added* | links arrive in the [LinkGrabber](linkgrabber); the text names how many and where they came from | none |
+| `stream_recorded` | *Stream recorded* | a [livestream recording](livestreams) finishes | the package's |
+| `subscription_matched` | *Subscription found new items* | a [subscription](subscriptions) check accepted new items | the subscription's |
+
+**Download starts and added links are opt-in.** They can come in large numbers, so a rule
+without a selected event does not receive them; select them under **Events** to hear about them.
+
+**A burst arrives as one notification.** Starts and added links are gathered per event and
+category until ten seconds pass without another, or a minute after the first: a hundred pasted
+links or a fifty-file package starting arrive as one message with the total and the first names.
+
+Plugin destinations receive these events like every other one.
+
 ### Operational events
 
-Eight events come from what rDownloader does in the background rather than from the queue. They
+Eleven events come from what rDownloader does in the background rather than from the queue. They
 belong to **no category**, so a rule restricted to one never receives them.
 
 | Event | Severity | Raised when | Sent once per |
 | --- | --- | --- | --- |
 | `backup_failed` | error | a **scheduled** [full backup](backup-and-restore) fails, or reaches only some of its destinations | backup run |
 | `backup_verify_failed` | error | a **scheduled** verification finds an archive changed, unreadable or gone | verification |
-| `update_available` | info | the [update check](updates) finds a newer rDownloader | version |
+| `update_available` | info | the [update check](updates) finds a newer rDownloader, and when an [automatic install](updates#installing-updates-automatically) of it begins | version |
+| `update_installed` | info | rDownloader runs a newer version after an update — automatic or by hand | version |
+| `update_failed` | error | an update did not go ahead, or was taken back | version |
+| `service_restarting` | info | rDownloader [restarts to apply](updates#restarting-when-needed) a plugin change — on **Restart now**, from the tray, or by itself; queued before the stop, so it is delivered at the latest once rDownloader is back | restart |
 | `plugin_update_available` | info | the plugin repository refresh finds an update that waits for you — set to manual, or asking for new permissions | plugin and version |
 | `plugin_update_failed` | error | a plugin set to update automatically could not fetch or install its update; the installed version keeps running | plugin and version |
 | `account_expiring` | warning | an account check reports the premium ending within **seven days**, or already ended | account and end date |

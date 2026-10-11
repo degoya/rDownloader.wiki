@@ -12,7 +12,7 @@ remote service.
 
 ## Pairing
 
-![Settings → Clients & API on its Desktop tab, beside Browser and API & MCP: pairing a native capture agent by name, with May pause the queue and Expires set to Never, and no agent paired yet](images/screenshots/25-settings-desktop.png)
+![Settings → Clients & API on its Desktop tab, beside Browser and API & MCP: pairing a native capture agent by name, with May control the queue, May install server updates and Expires set to Never, and no agent paired yet](images/screenshots/25-settings-desktop.png)
 
 The agent needs a **capture token**, issued in the web interface under **Settings → Clients & API →
 Desktop** (or during the [setup wizard](first-run)). It is shown exactly once.
@@ -47,12 +47,20 @@ shortcuts below) — nothing else. It cannot read download paths, change any oth
 reach the MCP endpoint, and it cannot be minted as an API token. See
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
-**May pause the queue.** Tick this box on the pairing card to let the agent pause and start the
-whole queue from its tray (see below). It is off unless you tick it, it is offered for the desktop
-agent only, and it adds exactly that: pausing everything, for a while or until resumed, and
-resuming it — no single download, no reordering, no reading the queue. To give an agent that is
+**May control the queue.** Tick this box on the pairing card to let the agent pause and start the
+whole queue from its tray, add everything from the LinkGrabber, and step aside for games (all
+below). It is off unless you tick it, it is offered for the desktop agent only, and it adds
+exactly that: pausing everything, for a while or until resumed, resuming it, sending the
+LinkGrabber's contents to the downloads, and the game-mode hold — no single download, no
+reordering, no reading the queue. To give an agent that is
 already paired the right, pair it again with the box ticked; the list of paired connections shows
 `capture:queue` beside the ones that have it.
+
+**May install server updates.** A second box on the pairing card, also off unless you tick it,
+lets the agent install rDownloader's own update from its tray (see
+[Installing the server's update](#installing-the-servers-update)) and restart rDownloader when a
+restart is pending (see [Restarting the server](#restarting-the-server)). Without it, the update
+entry only opens the update page in the browser, and **Restart server** is not shown.
 
 ## Running it
 
@@ -122,6 +130,18 @@ rdownloader-capture update --auto-check off
 rDownloader cannot make the agent install anything. It can only ask once the agent allows it —
 `rdownloader-capture update --allow-remote on`, off by default — and the agent then installs only
 the version it found itself.
+
+**Installing by itself.** A portable agent installed without rDownloader can also install an
+update the moment its check finds one, with the same verification and roll-back: tick **Install
+updates automatically** in its tray menu, or run
+
+```bash
+rdownloader-capture update --auto-install on
+```
+
+(`off` switches it back). It is off by default and kept across restarts. Beside the service the
+item is not shown: there rDownloader's own *Install updates automatically* setting decides for
+both programs — see [Updates](updates#installing-updates-automatically).
 
 ## What it captures
 
@@ -267,9 +287,14 @@ through the [browser extension](browser-extension#widget-captchas).
 
 ## Tray icon and notifications
 
-On **Windows and macOS**, `run` shows a tray or menu-bar icon with the paired service, a status
-item, **Open rDownloader** and **Quit**. The icon carries a badge while work is going on, and
+On **Windows and macOS**, `run` shows a tray or menu-bar icon with the paired service, two status
+lines, **Open rDownloader** and **Quit**. The icon carries a badge while work is going on, and
 "Open" is enabled only when there is something to open. On macOS the agent stays out of the Dock.
+
+The menu opens on two status lines: the first names the agent's version and address with what the
+queue is doing, the second the server — *Server v1.24.0 — running*, or *Server — not reachable*
+without a version while it does not answer. The server's version is shown only when the address
+answers as rDownloader. The tooltip keeps one line naming the agent and the server's state.
 
 Below them the menu lists the queue controls, named like the **Start all** / **Pause all** control
 in the web interface. Each is enabled while it would do something:
@@ -283,9 +308,29 @@ in the web interface. Each is enabled while it would do something:
 
 While a timed pause holds, the status line starts with *paused until 18:30*.
 
-The controls work only for an agent paired with **May pause the queue** ticked. An agent paired
+Beside them, two entries empty the LinkGrabber the way <kbd>e</kbd> and <kbd>w</kbd> do in the
+web interface:
+
+- **Add all from LinkGrabber** — every package with a link checked online and every imported NZB
+  goes to the downloads and starts.
+- **Add all from LinkGrabber paused** — the same, added paused.
+
+A package or NZB that holds something already added stays in the LinkGrabber: the web interface
+asks about those, the tray cannot. A desktop notification says what happened — *5 links and 1 NZB
+added to the downloads*, or *The LinkGrabber has nothing to add*.
+
+The controls work only for an agent paired with **May control the queue** ticked. An agent paired
 without it shows them greyed out with *Pair again to control the queue*: pair it again with the
 box ticked to use them.
+
+**Pause while gaming** is a check item that switches [game mode](#game-mode) on and off without
+opening the web interface; it is the same switch as on the settings page. It is greyed out with
+*(set up in Settings)* while no program and no full screen is set to watch for, and for an agent
+paired without **May control the queue**.
+
+**Install updates automatically** is a check item of an agent installed without rDownloader only;
+see [Keeping it up to date](#keeping-it-up-to-date). Beside the service it is not shown.
+
 An icon that cannot be created — in a remote session, for instance — is logged as a warning and the
 agent keeps running headless.
 
@@ -295,10 +340,37 @@ keyboard shortcuts on Windows and macOS: the tray's event loop is what receives 
 **Linux is always headless**; the systemd user unit from `autostart install` provides the status
 instead.
 
+### Installing the server's update
+
+While rDownloader is offered a newer version, the menu shows **Install server update 1.25.0**
+(with the offered version):
+
+- **Paired with May install server updates** — choosing it installs the update, the same install
+  as **Settings → System → Updates** with its backup, checks and roll-back. A notification says it
+  started, the server line reads *Server — updating to v1.25.0…*, and a second notification tells
+  how it ended, also when the update restarted the agent. While downloads are running, the entry
+  asks first: choose it again within two minutes to go ahead; they continue after the restart.
+- **Paired without it** — the entry opens the update page in the browser.
+- **An installation a package manager or Docker updates** shows its update command, greyed out,
+  and installs nothing.
+
+### Restarting the server
+
+When something waits for rDownloader's next start — a plugin installed or updated, see
+[Restarting when needed](updates#restarting-when-needed) — the server line ends in
+*restart pending*. An agent paired with **May install server updates** then shows **Restart
+server**, greyed out while an update is being installed or a restart has already begun. Choosing
+it restarts rDownloader the way **Restart now** in the web interface does, and a notification says
+that it restarts and how it comes back. While downloads are running, the entry asks first: choose
+it again within two minutes to go ahead; they continue after the restart. An agent paired without
+the right does not show the entry; its shortcut only says to pair again.
+
 ### Keyboard shortcuts
 
-Every tray command has a system-wide keyboard shortcut, so you can pause, resume or hand the
-clipboard over without opening the menu. The menu shows each one beside its entry.
+Every entry of the tray menu that you can choose can have a system-wide keyboard shortcut, so
+you can pause, resume or hand the clipboard over without opening the menu. Fifteen commands, seven
+with a shortcut by default; the others have none until you give them one. The menu shows each
+shortcut beside its entry. Only the status lines have none, since there is nothing to choose.
 
 | Command | Windows and Linux | macOS |
 | --- | --- | --- |
@@ -309,7 +381,24 @@ clipboard over without opening the menu. The menu shows each one beside its entr
 | Pause for 1 hour | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> |
 | Pause clipboard watching | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>Z</kbd> |
 | Hand over clipboard now | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd> | <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>V</kbd> |
+| Pause while gaming | none | none |
+| Install server update | none | none |
+| Install updates automatically | none | none |
 | Quit | none | none |
+| Add all from LinkGrabber | none | none |
+| Add all from LinkGrabber paused | none | none |
+| Install update (the agent's own) | none | none |
+| Restart server | none | none |
+
+The commands without a default can be given a shortcut like the others; **Quit** has none by
+default so that a stray key press does not end the agent. A shortcut does what the menu entry
+would, under the same rules: where the entry would be greyed out or refused, the shortcut does
+nothing and says why. The two LinkGrabber shortcuts of an agent paired without **May control the
+queue**, and **Install update** while the agent has no update of its own to install — beside the
+service, or with nothing offered — tell you so in a desktop notification.
+
+A tray entry added in a later version comes with its command as well, so it can always have a
+shortcut.
 
 Change them on **Settings → Clients & API → Desktop**: press **Record** beside a command and
 then the combination; **Reset** brings the default back, **No shortcut** removes it. The running
@@ -348,6 +437,33 @@ daemon is a log warning and nothing more.
 The agent's text — tray menu and notifications — is **English only**; it carries no translation
 catalogue.
 
+## Game mode
+
+The agent can step aside while you play, watch a film or present. Set it under **Settings →
+Clients & API → Desktop**, card *Step aside for games*:
+
+- **While a program is full screen** — games, videos and presentations in full screen. Windows
+  only: macOS cannot tell without the screen-recording permission.
+- **While these programs run** — process names such as `game.exe` or `obs64`, without a path;
+  capitals and the `.exe` ending do not matter. Windows and macOS.
+- **What the agent does then** — **Pause the queue** (running and waiting downloads stop and start
+  again afterwards) or **Switch on a bandwidth profile** (downloads go on at the
+  [profile](bandwidth-and-power)'s limits; the schedule decides again afterwards). The
+  profile has to exist first, under Bandwidth.
+
+Press **Save game mode**; the running agent takes it over within a few seconds. **Game mode
+switched on** at the top of the card is the same switch as **Pause while gaming** in the tray:
+switched off, the programs are kept for next time, and a pause the agent set ends at once. The
+switch survives a restart of the agent. An assistant sets
+the same over MCP with `update_capture_agent_settings`.
+
+The agent holds the pause or the profile for **15 minutes at a time** and renews it while the
+program runs, so an agent that crashed or a machine that went to sleep leaves nothing behind for
+longer. It **lifts only what it set itself**: it does not take over a pause or a profile somebody
+else switched on, and a pause of its own that you resume in between stays resumed until the game
+is over. Game mode needs the agent paired with **May control the queue**. **Linux has no game
+mode.**
+
 ## Commands and flags
 
 | Command | Does |
@@ -364,6 +480,7 @@ catalogue.
 | `send-clipboard` | Hand the clipboard's links over once, also while paused |
 | `update` | Check for a newer agent and install it — only for an agent installed without rDownloader ([above](#keeping-it-up-to-date)); `--check` only looks |
 | `update --auto-check on\|off`, `--allow-remote on\|off` | Switch the agent's own daily check, and whether rDownloader may ask it to install |
+| `update --auto-install on\|off` | Whether the agent installs a found update by itself |
 
 Flags for `run`: `--service` (`RDOWNLOADER_SERVICE`; https, or plain http on this machine only —
 a plain-http address elsewhere is accepted only from `configure --allow-insecure-service`),

@@ -2,9 +2,11 @@
 
 Sonarr, Radarr, Lidarr, Readarr and similar tools talk to download clients they already know.
 rDownloader answers as **SABnzbd** for Usenet and as **qBittorrent** for torrents, so it can be
-used as their download client without a plugin on either side.
+used as their download client without a plugin on either side. For front ends built for
+**aria2** — AriaNg, Motrix-style front ends, browser extensions and Android remotes — it answers
+aria2's JSON-RPC as well.
 
-**Neither adapter can reach anything the native API does not already expose.**
+**No adapter can reach anything the native API does not already expose.**
 
 ## Setting it up
 
@@ -17,6 +19,7 @@ used as their download client without a plugin on either side.
    - **SABnzbd** — host and port of rDownloader, no URL base (or `sabnzbd` if the tool insists on
      one), and the token as the **API key**.
    - **qBittorrent** — host and port, **any** username, and the token as the **password**.
+   - **aria2** — see [The aria2 adapter](#the-aria2-adapter); it has to be switched on first.
 3. **Create the category your tool uses** — `tv-sonarr`, `movies-radarr` — under
    **Settings → Storage & rules → Categories**, with exactly that name.
 
@@ -24,7 +27,7 @@ used as their download client without a plugin on either side.
 > categories are configured here, and [routing rules](storage-categories-and-rules)
 > decide the destination — so the category has to exist here for the tool to find what it queued.
 
-Both adapters can be used at the same time, from different tools, against one installation.
+The adapters can be used at the same time, from different tools, against one installation.
 
 ## The SABnzbd adapter
 
@@ -82,6 +85,40 @@ Torrents are addressed by their BitTorrent **info hash**. A magnet whose metadat
 yet is listed at once under the 40-character hex hash from its `xt=urn:btih:` parameter; a base32
 or v2 `btmh` magnet is listed only once its metadata arrives.
 
+## The aria2 adapter
+
+It is **off by default**. Switch it on under **Settings → Clients & API → API & MCP**, card
+*aria2-compatible clients*, with **Answer aria2 JSON-RPC**; while it is off, the path `/jsonrpc`
+does not exist (`404`). The card shows the RPC address to copy (**Copy RPC address**).
+
+Setting up **AriaNg** (or another aria2 front end):
+
+1. Issue an API token with the areas **`api:intake`, `api:queue` and `api:read`**, as in
+   [Setting it up](#setting-it-up).
+2. In AriaNg's *AriaNg Settings → RPC*, enter the RPC address
+   `http(s)://<host>:<port>/jsonrpc` — host, port `8710` (or your reverse proxy's), path
+   `/jsonrpc` — with the **HTTP** protocol and the **POST** method.
+3. Paste the token as the **secret token**. A wrong, revoked or too narrow token is answered as
+   aria2 answers a wrong secret (`Unauthorized`).
+
+| Method | Status | Notes |
+| --- | --- | --- |
+| `aria2.addUri` | Supported | HTTP(S) and magnet links; **only the first URI** is taken, since aria2 reads the list as mirrors of one file. `out` names the file, `pause` adds it paused; **`dir` is ignored** — the category and routing rules decide where it goes |
+| `aria2.tellStatus` | Supported | |
+| `aria2.tellActive` | Supported | Running, post-processing and seeding downloads |
+| `aria2.tellWaiting` | Supported | Queued, waiting, blocked and paused |
+| `aria2.tellStopped` | Supported | Completed, failed and cancelled |
+| `aria2.pause`, `forcePause`, `aria2.unpause` | Supported | |
+| `aria2.remove`, `forceRemove` | Supported | The download leaves the list with its part data; a finished file stays |
+| `aria2.getGlobalStat`, `aria2.getVersion` | Supported | The version reported is aria2 1.37.0 |
+| `system.listMethods`, `system.multicall` | Supported | `listMethods` needs the secret too |
+| Everything else | Refused | `No such method` |
+
+Each download has a 16-digit GID, the form aria2 uses, which stays valid across restarts. Not
+available: the WebSocket transport and its notifications, `addTorrent`, `addMetalink`, the option
+methods (`getOption`, `changeGlobalOption` …), `removeDownloadResult` and `purgeDownloadResult`.
+Upload figures are always zero.
+
 ## Deliberate departures
 
 - **`addurl` and non-magnet `urls` are refused.** Fetching a URL chosen by the caller would let an
@@ -90,7 +127,7 @@ or v2 `btmh` magnet is listed only once its metadata arrives.
 - **`del_files=1` / `deleteFiles=true` do not delete finished files.** Transfers are cancelled and
   part files cleared; deleting completed data stays a deliberate action inside the application.
 - **Categories are not created by a client**; the call is acknowledged without effect.
-- **Neither adapter appears in the OpenAPI document.**
+- **No adapter appears in the OpenAPI document.**
 
 ## Which applications work
 

@@ -3,11 +3,11 @@
 An automation is a rule of the form **"when this happens, if this holds, do that"**, edited in a
 visual editor under **Automation** (sidebar, or <kbd>6</kbd>).
 
-![Automation: the Create automation card with New automation beside the list card of three automations, each with its trigger, version and last run, two switched on and one off](images/screenshots/17-automation.png)
+![Automation: the Create automation card with New automation beside the list card of five automations, each with its trigger, version and last run — three started by an event, two at a set time — four switched on and one off](images/screenshots/17-automation.png)
 
 ## Triggers
 
-Thirteen, covering the whole lifecycle:
+Fourteen: thirteen covering the whole lifecycle, and one for a time.
 
 | Trigger | Fires when |
 | --- | --- |
@@ -24,6 +24,26 @@ Thirteen, covering the whole lifecycle:
 | Storage threshold | A storage root crossed its free-space threshold |
 | Subscription item | A subscription accepted an item |
 | Usenet download beyond repair | A Usenet download was stopped because more PAR2 blocks are missing than its volumes can repair ([Usenet](usenet#a-download-that-cannot-be-repaired-stops-early)) |
+| At a time | The [schedule](#at-a-time) says so |
+
+### At a time
+
+The trigger **At a time** runs an automation on a schedule instead of on an event:
+
+- **Every few minutes** — every N **Minutes**, counted from midnight (1 to 1440): 60 runs on the
+  hour, 1440 once a day at midnight.
+- **Cron expression** — five fields, *minute hour day month weekday*, for example `0 6 * * 1-5`
+  for weekdays at six.
+
+Times are read in the service's time zone. **A missed time is not caught up**: a time the service
+missed by more than two minutes — because it was off or restarting — is skipped, and a time is
+run only once even when the service restarts within those two minutes. A schedule names no
+package, so the package actions below are not offered with it.
+
+Two of them make a download window for the whole queue: **Pause queue** at `0 6 * * *` and
+**Start queue** at `0 22 * * *`. A bandwidth profile that pauses downloads does the same with more
+care — it lets downloads that cannot resume finish, and lets single packages through; see
+[Downloading only at certain times](bandwidth-and-power#downloading-only-at-certain-times).
 
 ## Conditions
 
@@ -38,14 +58,27 @@ narrows with the field, so a size compared with `contains` cannot be built at al
 
 Up to **ten per automation**:
 
-- call a configured [webhook](notifications),
-- run a script from the post-processing scripts directory,
-- move the package to a category,
-- pause the package,
-- resume the package.
+| Action | Does |
+| --- | --- |
+| Call webhook | Calls a configured [webhook](notifications) |
+| Run script | Runs a script from the post-processing scripts directory |
+| Move to category | Moves the package to a category |
+| Pause package / Resume package | Pauses or resumes the package |
+| Set priority | Sets the package's priority: Low, Normal or High |
+| Extract package | Unpacks the package |
+| Pause queue | Pauses the whole queue as **Pause all** does, until a **Start queue** — by hand or from another automation — ends it |
+| Start queue | Ends a pause of the whole queue |
+| Notify | Sends a **Message** of your own (1–500 characters) through a [notification target](notifications) |
+| Add links | Adds **Links, one per line** — to the **LinkGrabber**, where routing rules and the online check apply, or straight to the **Downloads** (HTTP(S) links only, each a package of its own) |
 
-**An action cannot name a URL, a path or a secret.** It picks from what is already configured, so
-an automation cannot make the service fetch or write anything else.
+The package actions need a trigger that names a package.
+
+**An action cannot name a path or a secret.** It picks from what is already configured; the only
+addresses an automation names are the links of **Add links**, and those go through the ordinary
+intake. Because they run unattended, they keep the rule for links from your own intake: an
+address in your own network is fine, but **never this machine** — in the LinkGrabber such a link
+is marked and not checked, and the downloads refuse it. **Add links** into the LinkGrabber on the
+trigger *Links arrived* is refused, since it would start the automation again.
 
 ## The editor
 
@@ -58,7 +91,8 @@ editor, for a rule that differs from an existing one in a detail.
 
 A dry run evaluates the automation **as it stands in the form** — saved or not, switched on or
 not — against a **real package**, and reports whether the trigger matches and whether the
-condition holds, **without changing anything**. Use it before saving a rule or switching it on.
+condition holds, **without changing anything**. It lists the actions a match would run and, for
+a schedule, when it runs next. Use it before saving a rule or switching it on.
 
 ## Versioning and runs
 
@@ -85,8 +119,8 @@ A failing automation cannot affect the download that triggered it.
 
 ## Backing automations up
 
-Automations can be written to a file and read back on another installation. The file references
-categories and targets by name and carries no credentials.
+Automations can be written to a file and read back on another installation, with all their
+actions. The file references categories and targets by name and carries no credentials.
 
 ## Related pages
 

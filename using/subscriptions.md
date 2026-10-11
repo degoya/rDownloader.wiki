@@ -108,6 +108,15 @@ A hit is marked **queued** only once the LinkGrabber has it. If rDownloader stop
 between, or the LinkGrabber refuses the link, the hit stays in the review list, where you queue it
 by hand — it is neither lost nor queued twice.
 
+**Old skipped and dismissed items are compacted.** Once a **skipped** or **dismissed** item is
+older than **Keep skipped subscription entries whole** under **Settings → System → Logs &
+retention** — 30 days by default, 0 keeps everything — the [data folder
+clean-up](diagnostics-and-maintenance#cleaning-up-the-data-folder) drops its title,
+link and details and keeps only what the subscription recognises it by. It no longer appears in
+the archive or its counts and cannot be queued again, but a feed or indexer that still lists it
+brings nothing back. Open and queued items are never compacted. Clearing a subscription's history
+or deleting the subscription removes these keys too.
+
 ## Filtering
 
 Items are filtered by:

@@ -31,7 +31,7 @@ and the [plugin pages](overview).
   FTP/FTPS/SFTP/WebDAV — all in the same list, with the same priorities, the same speed limit and
   the same post-processing.
 - **A LinkGrabber in front of it.** Links are grouped into packages, checked for availability and
-  reviewed before anything is downloaded, exactly as JDownloader users expect. Release pages are
+  reviewed before anything is downloaded. Release pages are
   recognised by *site rules* you exchange as plain exports, and a release posted to several hosters
   arrives as a single row with the rest behind it as mirrors.
 - **Automatic intake.** A desktop capture agent (Click'n'Load, clipboard, `.nzb` files), a browser
@@ -56,7 +56,7 @@ and the [plugin pages](overview).
 | Capture agent port | `9666`, loopback only |
 | Interface languages | English, German, French, Spanish |
 | API | REST under `/api/v1`, OpenAPI document, Server-Sent Events, Prometheus metrics, MCP under `/mcp` |
-| Bundled plugins | 69 signed WebAssembly components across eleven plugin types |
+| Bundled plugins | 72 signed WebAssembly components across eleven plugin types |
 
 ## All pages
 

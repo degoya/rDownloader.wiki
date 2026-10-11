@@ -2,7 +2,8 @@
 
 rDownloader finds out by itself when a new version is out and shows it in the sidebar. What happens
 next depends on how you installed it: the portable archive and the Windows installer **install the
-update themselves** on one click — with a backup before it, and the previous version back
+update themselves** on one click, or by themselves once you
+[switch that on](#installing-updates-automatically) — with a backup before it, and the previous version back
 automatically if the new one does not start — while a package manager or a container keeps that
 job, and rDownloader shows you its command.
 
@@ -135,6 +136,35 @@ in its folder to replace it, so it checks the same signed releases on its own an
 [Desktop capture agent](capture-agent#keeping-it-up-to-date). The card then says
 that the agent offers itself the new version instead of asking you to restart it.
 
+**From the desktop agent's tray.** While an update is offered, the capture agent's tray shows
+**Install server update …**. An agent paired with **May install server updates** starts the same
+install as **Install and restart** here; without that right the entry opens this page. See
+[Installing the server's update](capture-agent#installing-the-servers-update).
+
+### Installing updates automatically
+
+**Install updates automatically** on the **Updates** tab lets rDownloader install an offered
+version by itself — the same download, backup and roll-back as **Install and restart**. It is
+**off by default** and only offered where the installation updates itself (the portable archive
+and the Windows installer); with a package manager or Docker it is greyed out and says why, since
+those update rDownloader themselves.
+
+It waits until **nothing has downloaded, post-processed or recorded for five minutes**. A
+seeding torrent does not hold it back; it seeds on after the restart. With **Install and restart
+only within a time window** it installs only between **From** and **Until**, for example
+03:00–06:00, in the bandwidth schedule's time zone; without a window, at any time. The same window
+holds for [restarting automatically](#restarting-automatically).
+
+A version whose install failed or was taken back is not tried again by itself. The start is
+announced as the notification event `update_available`, and how the update ended, once per
+version, as `update_installed` or `update_failed` — see
+[Operational events](notifications#operational-events). The audit log records the
+install as the service's own.
+
+Beside the service, the setting decides for the desktop capture agent as well; an agent installed
+on its own has its own switch — see
+[Keeping it up to date](capture-agent#keeping-it-up-to-date).
+
 ### When the new version does not start
 
 If the new version ends right after its start, does not answer within 90 seconds or answers as
@@ -166,9 +196,17 @@ Windows installer):
   new release changes the database; otherwise one that fails is noted in the log and the audit log,
   and the update goes on with the copy.
 
-The three newest of each stay, apart from your scheduled backups. If the copy — or, for a release
-that changes the database, the encrypted backup — cannot be written and checked, **the update does
-not start** (`update.backup_failed`) and the installed version keeps running unchanged.
+The three newest of each stay, apart from your scheduled backups, until the update is **proven**:
+the new version started and answered as itself, as *Updated to …* in the dialog says. From then on
+only what taking that update back would need stays — the newest copy and the newest encrypted
+backup — and once those are older than **Keep the newest copy** (14 days by default; 0 keeps them
+for good), they go too. An update that is not proven yet, was taken back or failed keeps every
+copy. The clean-up runs ten minutes after every start, daily after that, and on **Clean up now** — see
+[Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder).
+
+If the copy — or, for a release that changes the database, the encrypted backup — cannot be
+written and checked, **the update does not start** (`update.backup_failed`) and the installed
+version keeps running unchanged.
 
 Updates you install with a package manager or by hand do not write this backup; the copy that every
 first start of a new version makes before it migrates the database
@@ -189,6 +227,68 @@ completely — is anything left to you:
 3. In the data folder, delete `rdownloader.sqlite3-wal` and `rdownloader.sqlite3-shm`, and replace
    `rdownloader.sqlite3` with the newest `pre-update/rdownloader-<old>-to-<new>-….sqlite3`.
 4. Delete `update/journal.json` in the data folder and start the previous version.
+
+## Restarting when needed
+
+Some changes take effect only at the next start of rDownloader, so that a running download never
+changes plugin half-way: a plugin installed or updated — by hand or by the
+[automatic plugin update](installing-and-trust#updates) — a plugin version chosen,
+rolled back or put under test, a plugin switched on, off or removed, a signing key revoked or a
+package withdrawn. rDownloader then counts a restart as **pending** and says so:
+
+- the sidebar shows **Restart pending** below the update notice (an icon in the narrow sidebar),
+  which opens this tab;
+- a notice at the top of the **Updates** card lists what waits — *… installed*, *… updated: 1.2.0 →
+  1.3.0*, *… switched off* — says how this installation comes back, and carries **Restart now**;
+- the messages under **Settings → Plugins** that say a change runs after the next restart carry
+  **Restart now** as well, and so does the setup wizard's note after it installed your services.
+
+What a start already finds — a plugin that does not load at any start — does not count, so a
+restart never asks for the next one. The list lives in memory; the restart empties it.
+
+![Settings → System → Updates with a restart pending: the notice listing ntfy switched off, that rDownloader starts itself again, and Restart now, above the update settings with Install updates automatically and Restart automatically when needed; Restart pending also shows in the sidebar](images/screenshots/67-settings-system-restart.png)
+
+**Restart now** asks first while downloads are running (**Restart anyway**): the stop saves them,
+and they continue after the restart. The page then shows *rDownloader is restarting …* and reloads
+by itself once the service answers again; after five minutes without an answer it stops waiting
+and says the service may need starting by hand. A restart replaces nothing — the same version
+comes back. While an update is being installed there is no separate restart; the update restarts
+the service itself.
+
+### How it comes back
+
+The notice says which of these applies to your installation:
+
+| rDownloader runs | After **Restart now** |
+| --- | --- |
+| Under systemd — the units of the Linux packages, or a unit of your own with `Restart=on-failure` | It stops the clean way and ends with **exit code 75**; systemd starts it again |
+| In a container | It stops the clean way and ends with **exit code 75**; the container's restart policy starts it again — `restart: unless-stopped` in the compose file. A container started without one (`docker run` without `--restart`) stays stopped: start it with `docker start rdownloader`. See [Docker and NAS](docker-and-nas#restarting-from-the-interface) |
+| Any other way — the portable archive, the Windows installer, started by hand or at login | It starts itself again: a small helper, started like the updater, stops it, starts the same program with the same arguments in the same folder, and waits until it answers as the same version |
+| In the rare case it cannot repeat its own start | It stops; start it again yourself — the notice says so beforehand |
+
+Exit code 75 means only this restart. A stop you ask for — `rdownloader stop`, `systemctl stop`,
+`docker stop` — ends with 0, and rDownloader stays stopped.
+
+Every restart is recorded in the [audit log](diagnostics-and-maintenance#the-audit-log) as a stop
+request and announced as the notification event `service_restarting`
+([Operational events](notifications#operational-events)).
+
+### Restarting automatically
+
+**Restart automatically when needed**, beside **Install updates automatically** on the **Updates**
+tab, lets rDownloader carry out a pending restart by itself. It is **off by default**, and offered on
+every installation. It waits for the same quiet as the automatic install — nothing downloaded,
+post-processed or recorded for five minutes — and, with **Install and restart only within a time
+window**, for that window. With [automatic plugin updates](installing-and-trust#updates)
+on, this switch is what brings an updated plugin into service without you.
+
+### From the capture agent and an assistant
+
+The desktop capture agent's tray says *restart pending* on its server line and, paired with **May
+install server updates**, offers **Restart server** — see
+[Restarting the server](capture-agent#restarting-the-server). An assistant reads the
+same notice with the MCP tool `get_restart_status` and restarts with `restart_service`; over REST it
+is `GET` and `POST /api/v1/system/restart`.
 
 ## Troubleshooting
 
@@ -218,6 +318,10 @@ failures leave the installed version as it is; the next check tries again.
 | `update.msi_rollback_unavailable` | The new version did not start, and the Windows installer's first update had no previous installer to go back to | The new version stays installed; install the previous one from its release page if you need it — [above](#when-the-new-version-does-not-start) |
 | `update.interrupted` | The update was interrupted before it changed anything | Nothing to do; the installed version was kept |
 | `update.rollback_failed` | The previous version could not be put back completely | Follow [Going back by hand](#going-back-by-hand) |
+| `restart.transfers_active` | **Restart now** while downloads are running | Confirm with **Restart anyway** — they are saved and continue after the restart |
+| `restart.update_running` | An update is being installed | Nothing to do; the update restarts rDownloader itself |
+| `restart.already_restarting` | A restart has already begun | Wait for the page to reload |
+| `restart.relaunch_failed` | rDownloader could not start its helper to come back | rDownloader keeps running; restart it by hand ([Stopping the service](installation#stopping-the-service), then start it) |
 
 ## Related pages
 

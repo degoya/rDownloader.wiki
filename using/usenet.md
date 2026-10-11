@@ -80,8 +80,8 @@ categories it offers — the cheapest request that proves address and key.
 
 ### Searching indexers from the LinkGrabber
 
-**Search indexers** in the [LinkGrabber](linkgrabber)'s top bar — or <kbd>f</kbd> — opens the
-search in a drawer, with the keyboard in its field.
+**Search indexers** in the [LinkGrabber](linkgrabber)'s top bar — or <kbd>f</kbd> from any page,
+which goes to the LinkGrabber first — opens the search in a drawer, with the keyboard in its field.
 Until at least one indexer is enabled under **Settings → Usenet → Indexers**, the field is
 disabled and a hint below it links there — an indexer subscription alone is not searched, the
 indexer has to be defined once (above); <kbd>f</kbd> then lands on that link. With an indexer
@@ -236,7 +236,7 @@ only as many volumes as are needed are released, smallest first, and the pipelin
 they land. The main index is never postponed. Where the postponed volumes cannot cover the gap,
 the step reports the blocks needed against the blocks available.
 
-**Download all PAR2 volumes** under **Settings → Post-processing** fetches every volume instead.
+**Download all PAR2 volumes** under **Settings → Post-processing → Repair & cleanup** fetches every volume instead.
 It is off by default, as it is in SABnzbd.
 
 A recovery volume whose segments are all gone is not counted as an error and raises no
@@ -258,7 +258,7 @@ delivers is not missing. And where the set does not say enough to be sure — ob
 still to come, recovery data without a block count in its name, or no `vol` volume at all — the
 download carries on and the PAR2 step decides at the end.
 
-It is on by default; **Abort hopeless Usenet downloads** under **Settings → Post-processing**
+It is on by default; **Abort hopeless Usenet downloads** under **Settings → Post-processing → Repair & cleanup**
 switches it off. A [notification rule](notifications) or an [automation](automation) can react to
 it with the event `usenet_job_hopeless`.
 

@@ -53,7 +53,7 @@ picker, the tests, the helper script — reads it from there.
    that ship today, and every new feature arrives in it too.
 
 When the interface starts, it uses the browser's language only if that language is complete. An
-in-progress language has to be chosen in the footer or under *Settings → Interface*.
+in-progress language has to be chosen in the footer or under *Settings → Interface → This browser*.
 
 ## Placeholders
 

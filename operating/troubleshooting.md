@@ -27,6 +27,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Windows shows *Windows protected your PC* for the installer | The installer is not code-signed yet. Check it against `SHA256SUMS` on the release page, then **More info → Run anyway**. See [Installation](installation#windows-installer-msi). |
 | `start-rdownloader` is not found after `winget install` | The terminal was open before the install and does not see the changed `PATH`. Open a new one. |
 | The deb or rpm package is installed, but nothing answers at port 8710 | The package starts nothing by itself. `systemctl --user daemon-reload && systemctl --user enable --now rdownloader`. |
+| After moving the data folder to another machine or user account, accounts, Usenet servers, indexers or notification targets fail with `secret.unreadable` | The stored credentials are encrypted with a master key kept in the old system's credential store, which did not move with the folder. Enter those credentials again, or restore a [full backup](backup-and-restore#moving-to-another-machine-or-system) with its passphrase, which carries them. The start logs a warning and `rdownloader doctor` counts how many cannot be read. |
 | An installed build does not see the data of the portable copy | An installed build keeps its data in your user's data folder, not beside the program. Move `data/` and `downloads/` there — see [where the data lives](installation#installed-or-portable-where-the-data-lives). |
 | An update is refused with `update.backup_failed` | The backup before the update could not be written and checked; the message names the step and the cause, usually free space or the backup passphrase. Nothing changed. See [Updates](updates#the-backup-before-an-update). |
 | After **Install and restart** the old version runs again | The new version did not start properly, so rDownloader went back to the previous one with the database from before the update. The dialog names why; report it with a [diagnostic bundle](diagnostics-and-maintenance). |
@@ -68,10 +69,11 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Symptom | Cause and fix |
 | --- | --- |
 | Only progressive formats are offered | `ffmpeg` and `ffprobe` are not both available. Without them nothing can be merged. See [External tools](external-tools). |
-| A video fails with "yt-dlp could not reach ffmpeg" (`media.merge_ffmpeg_unreachable`) | yt-dlp downloaded video and audio as separate files and could not merge them, so the download does not count as completed. Check the ffmpeg path under **Settings → Tools → Custom paths** and what was found under **Settings → Tools**, then retry. |
+| A video fails with "yt-dlp could not reach ffmpeg" (`media.merge_ffmpeg_unreachable`) | yt-dlp downloaded video and audio as separate files and could not merge them, so the download does not count as completed. Check the ffmpeg path under **Settings → Tools → Paths** and what was found under **Settings → Tools → Status**, then retry. |
 | A capability is blocked with `media.tool_incompatible` | The tool is below the tested floor or on the known-bad list. The error names the tool, version, minimum and capability. |
 | A tool version reads as `unknown` | It could not be parsed — an FFmpeg git build, for instance. That **never** blocks anything. |
 | A media link is refused when queued: "no format selected that can be downloaded" | The page offered nothing to choose from — no downloadable format, or video without a single audio track. Check the link again or remove it. A page that merely names no codecs is not this case; it offers **Best**. |
+| A YouTube playlist stays one link "playlist" with *check failed* | Versions before 1.24 opened every video of the playlist first, which took too long or failed on one private video. Update; a playlist then expands into one link per video, up to 200. See [Video and audio downloads](media-downloads#adding-a-media-link). |
 | A format selection matches nothing | The selector shows how many formats each criterion would keep on its own, which tells you which one is the problem. |
 | A stream is refused as DRM-protected | It is. Ordinary AES-128 encryption is not DRM and works. |
 | A subtitle or chat sidecar is missing | Recorded with the reason. Subtitles and live chat are unsupported for recordings: streamlink passes the muxed stream through. |
@@ -84,7 +86,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | NZB downloads do not start | No NNTP server is configured, or none is enabled. **Settings → Usenet**, then **Test**. |
 | An NZB is refused | Over the 64 MiB limit, or already in the history as a duplicate. Delete the history entry to import it again. |
 | PAR2 repair says the set is unusable | The main index and every `.vol` file failed to parse: the recovery set is genuinely damaged. |
-| Unpacking fails with `extract.tool_outdated` | The `unrar` in use is older than 6.12, or the 7-Zip older than 25.00: both let an archive write outside the destination, so neither is started. Point **External RAR tool** under **Settings → Tools → Custom paths** at a current `unrar`, drop a current 7-Zip into the vendor folder, or remove the old binary from `PATH`. See [External tools](external-tools#the-archive-tools-security-floor). |
+| Unpacking fails with `extract.tool_outdated` | The `unrar` in use is older than 6.12, or the 7-Zip older than 25.00: both let an archive write outside the destination, so neither is started. Point **External RAR tool** under **Settings → Tools → Paths** at a current `unrar`, drop a current 7-Zip into the vendor folder, or remove the old binary from `PATH`. See [External tools](external-tools#the-archive-tools-security-floor). |
 | Unpacking fails with `extract.tool_too_old` | The `unrar` in use is older than 6.10 and does not know the switch the destination is passed in. Replace it as above. |
 | Unpacking fails with *archive created a hard link* | A file the archive tool wrote has a second name, a hard link to a file outside the extraction folder. The unpack is refused before anything reaches the package folder; the archive is not safe to unpack. |
 | A password with a `"` is skipped on Windows (`extract.password_has_quote`) | 7-Zip cannot receive a quotation mark in a password on Windows, so that candidate is not tried and the next one is. Unpack such an archive by hand. |
@@ -142,6 +144,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | The login is switched off, yet every request asks for it | Behind a port mapping no request comes from the container's own loopback address, so the login always applies in Docker. |
 | Schedules fire at the wrong time | `TZ` is unset, so the container runs on UTC. |
 | No hoster resolvers | The startup log says `no bundled plugin packages found`. |
+| The container stayed stopped after **Restart now** | rDownloader ended with exit code 75 for its restart, and the container has no restart policy. `docker start rdownloader`, and add `restart: unless-stopped` (compose) or `--restart unless-stopped`. See [Docker and NAS](docker-and-nas#restarting-from-the-interface). |
 
 ## Plugins
 
@@ -150,7 +153,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | A plugin is listed as incompatible | Built for an older contract, or asking for a permission this version does not know. The reason is shown rather than the plugin being ignored. |
 | A disabled plugin is still listed | Deliberate — so it can be switched back on. It takes effect on the next start. |
 | Two versions of one plugin are installed | Installing never removes the older one. The **Versions** panel on the plugin's card shows which one runs and which one the next start runs. |
-| A version choice or an update has not taken effect | Every version choice and every installed update applies at the next start; the card says **Restart to apply**. |
+| A version choice or an update has not taken effect | Every version choice and every installed update applies at the next start; the card says **Restart to apply**. Use **Restart now** (sidebar: **Restart pending**), or switch on **Restart automatically when needed** — see [Restarting when needed](updates#restarting-when-needed). |
 | An update installs only on a click although updates are automatic | It is marked **New permissions**: it asks for more than the installed version, so it waits for your review. |
 | A download says its plugin version "has been withdrawn" (`plugin.pinned_version_withdrawn`) | The version it was pinned to was withdrawn. Resume it to continue with the plugin's current version. |
 | A repository install fails with "does not match its index entry" | The downloaded package differs from what the repository's index says about it — publisher, permissions, version or digest. Nothing was installed; tell the repository's publisher. |
@@ -165,6 +168,9 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Creating a diagnostic bundle is refused as stale | The inventory changed between the preview and the approval. Draw the preview again and approve that one. |
 | A bundle cannot be written | No data directory is configured; there is nowhere to put it. |
 | An entry disappeared from the audit log | Only retention removes records, oldest first and whole. Nothing else deletes one. |
+| **Clean up now** says the database was not rewritten (`system.cleanup_rewrite_busy`) | A database from before 1.24 is rewritten once to hand its free space back, and never while anything downloads, verifies, unpacks or records. The rest of the clean-up ran; try again once everything is done. See [Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder). |
+| The rewrite is refused with `system.cleanup_rewrite_no_space` | The data folder needs room for a second copy of the database. Free space on that drive, then clean up again. |
+| Old skipped or dismissed entries are gone from a subscription's archive | After 30 days (**Keep skipped subscription entries whole**) they keep only what the subscription recognises them by, so they do not come back. 0 keeps them whole. See [Subscriptions](subscriptions#every-item-exactly-once). |
 
 ## Still stuck
 

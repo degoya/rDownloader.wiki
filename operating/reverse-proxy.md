@@ -131,6 +131,62 @@ rd.example.com {
 Caddy sets `X-Forwarded-For` itself. Settings: `external_url = https://rd.example.com`,
 `trusted_proxies = 127.0.0.1`.
 
+### DynDNS and Let's Encrypt with Caddy
+
+For a home connection without a fixed address: a dynamic DNS name points at your router, the router
+forwards HTTPS to the machine running Caddy, and Caddy fetches and renews a Let's Encrypt
+certificate by itself. rDownloader keeps listening on loopback only.
+
+1. **Get a DynDNS name** and keep it current. Most routers do this themselves — on a FRITZ!Box
+   under *Internet → Permit Access → DynDNS* (or use its MyFRITZ! name); otherwise a small update
+   client from your DynDNS provider. Example name: `rd.example.dyndns.org`.
+2. **Forward the ports in the router** to the machine Caddy runs on — on a FRITZ!Box under
+   *Internet → Permit Access → Port Sharing*:
+   - TCP **443** — the HTTPS traffic;
+   - TCP **80** — Let's Encrypt checks the name over plain HTTP before it issues a certificate,
+     and Caddy answers that check itself and redirects everything else to HTTPS.
+
+   Never forward rDownloader's own port (`8710`); only Caddy is reachable from outside.
+3. **Run Caddy** on that machine with this `Caddyfile`:
+
+   ```caddyfile
+   rd.example.dyndns.org {
+       reverse_proxy 127.0.0.1:8710 {
+           flush_interval -1   # do not buffer the event stream
+       }
+   }
+   ```
+
+   On first start Caddy requests the certificate; from then on it renews it before it runs out.
+   On Windows, `caddy run` in the folder holding the `Caddyfile`, or install it as a service; on
+   Linux the `caddy` package runs it as a systemd service.
+4. **Tell rDownloader about it** under **Settings → Security → Reachability & reverse proxy**:
+   - `external_url = https://rd.example.dyndns.org`
+   - `trusted_proxies = 127.0.0.1` — or Caddy's address when it runs on another machine, or the
+     container network (see [In Docker](#in-docker)).
+
+   The host of the external URL is allowed automatically; nothing needs to go under *Allowed host
+   names*.
+5. **Check it from outside**, for example from a phone on mobile data: `https://rd.example.dyndns.org`
+   shows the sign-in page with a valid certificate, and the session list under *Settings →
+   Security → Sessions* shows the phone's address rather than Caddy's.
+
+**When port 80 cannot be opened** (some providers block it), Caddy can prove the name over DNS
+instead: that needs a Caddy build with your DNS provider's module and an API token of that
+provider, configured with `tls { dns <provider> … }`. Not every DynDNS service offers such an API.
+
+**Without a public IPv4 address** (DS-Lite, carrier-grade NAT) nothing can be forwarded on IPv4.
+Either forward over IPv6 — the DynDNS name then needs an AAAA record, and your router has to
+open the port for the machine's IPv6 address — or use a tunnel such as
+[Cloudflare Tunnel](#cloudflare-tunnel), which needs no open port at all.
+
+**Before you open it to the internet**: a strong administrator password and a second factor — a
+passkey or an authenticator app (see
+[Accounts, sessions and permissions](accounts-sessions-and-permissions)). With the external URL
+set, passkeys work under the DynDNS name too ([Passkeys need the external URL](#passkeys-need-the-external-url)).
+HTTPS is also what Web Push needs: the interface installed as an app on a phone can receive
+notifications.
+
 ## Traefik
 
 ```yaml

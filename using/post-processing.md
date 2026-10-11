@@ -4,12 +4,13 @@ Post-processing is everything that happens after the last byte arrives: verifyin
 repairing it, unpacking it, cleaning up, running your script and uploading the result. It is
 modelled on SABnzbd's, and where it deliberately departs, this page says so.
 
-Global settings are under **Settings → Post-processing**; almost every one of them can be
-overridden per category and per package.
+Global settings are under **Settings → Post-processing**, on the tabs *Unpacking*, *Repair &
+cleanup*, *Package names*, *Malware scan (ClamAV)* and *Scripts & upload*; almost every one of
+them can be overridden per category and per package.
 
 ## Levels
 
-![Settings → Post-processing & delivery: default level, recursive unpacking, unpacking into subfolders and while downloading, SFV verification, post-processing only verified packages, and the PAR2 options](images/screenshots/33-settings-postprocess.png)
+![Settings → Post-processing & delivery on its Unpacking tab, beside Repair & cleanup, Package names, Malware scan (ClamAV) and Scripts & upload: default level, recursive unpacking, unpacking into subfolders, dissolving a folder named like the package, unpacking while downloading, pausing downloads during post-processing and the password list](images/screenshots/33-settings-postprocess.png)
 
 Four levels, each including the previous one:
 
@@ -166,7 +167,7 @@ torrent packages**, to protect payloads that may still be seeding.
 ### A folder per archive
 
 By default everything an archive holds is unpacked straight into the package folder. With
-**Unpack into subfolders** on, under **Settings → Post-processing & delivery**, every archive set
+**Unpack into subfolders** on, under **Settings → Post-processing → Unpacking**, every archive set
 is unpacked into a folder of its own inside the package folder instead, named after the archive
 without its volume and extension suffix:
 
@@ -198,7 +199,7 @@ every plugin step sees the files inside these folders — see [Upload](#upload).
 
 Many releases carry their own folder: the outer RAR of a scene release holds `Release/`, and an
 NZB or torrent often brings one along, so the files end up in `Release/Release/…`. With
-**Dissolve a folder named like the package** on, under **Settings → Post-processing & delivery**,
+**Dissolve a folder named like the package** on, under **Settings → Post-processing → Unpacking**,
 rDownloader moves the content of that inner folder up into the package folder and removes the
 empty folder.
 
@@ -221,7 +222,7 @@ empty folder.
 ### Unpacking while downloading
 
 A large Usenet release is normally unpacked in a second long pass after its last byte. With
-**Unpack while downloading** on, under **Settings → Post-processing & delivery**, a multi-part RAR
+**Unpack while downloading** on, under **Settings → Post-processing → Unpacking**, a multi-part RAR
 archive (`Film.part1.rar`, `Film.part2.rar` … or `Film.rar`, `Film.r00` …) is unpacked part by
 part while the rest is still downloading, so the package is done shortly after the download.
 
@@ -264,7 +265,7 @@ in Settings. **Only scripts from this directory can be selected.**
 
 An AI assistant connected over [MCP](mcp-server) cannot choose a script for a
 package, a category or an automation, nor the completion or reconnect script, unless you switch
-**AI assistants (MCP) may set scripts** on in Settings → Post-processing. It is off by default,
+**AI assistants (MCP) may set scripts** on in Settings → Post-processing → Scripts & upload. It is off by default,
 and no assistant can switch it.
 
 They are executed **without a shell**:
@@ -365,7 +366,7 @@ together with the service.
 
 rDownloader can have every finished package checked by [ClamAV](https://www.clamav.net/) before
 it counts as finished and before a plugin step, your script or the upload sees it. Switch on
-**Scan packages for malware (ClamAV)** under **Settings → Post-processing**; a category can switch
+**Scan packages for malware (ClamAV)** under **Settings → Post-processing → Malware scan (ClamAV)**; a category can switch
 it on or off for itself.
 
 ClamAV itself is not part of rDownloader. It talks to a running `clamd`, the ClamAV daemon:
@@ -404,7 +405,7 @@ For Docker, see [Docker and NAS](docker-and-nas#scanning-packages-with-clamav).
 
 Post-processing plugins add steps of their own. Three are bundled: SHA-256 and MD5 sidecar
 verification, and a file-name tidier that replaces spaces with dots. Enable them under
-**Settings → Post-processing**.
+**Settings → Post-processing → Scripts & upload** (*Plugin steps*).
 
 A step sees every file of the package, including those inside a [folder per
 archive](#a-folder-per-archive), and a file it renames keeps its folder: the tidier renames
@@ -420,8 +421,8 @@ listed file there to check, fails it.
 ## Tidy package names
 
 The **Tidy file names** step renames the files *inside* a package folder once the package is
-done; it never touches the folder. **Tidy package names**, under **Settings → Post-processing &
-delivery**, applies the same rules to the **name of a new package** — and so to its folder —
+done; it never touches the folder. **Tidy package names**, under **Settings → Post-processing →
+Package names**, applies the same rules to the **name of a new package** — and so to its folder —
 when the package is created, before the folder exists:
 
 | Rule | Example |

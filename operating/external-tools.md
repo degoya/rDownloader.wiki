@@ -9,15 +9,15 @@ asks of it. The versions are therefore checked.
 
 ## Where a tool is looked up
 
-A program path set under **Settings → Tools → Custom paths** comes first; without one, in this order:
+A program path set under **Settings → Tools → Paths** (*Custom paths*) comes first; without one, in this order:
 
-1. The **configured vendor directory** (**Settings → Tools**).
+1. The **configured vendor directory** (**Settings → Tools → Paths**).
 2. `vendor/` next to the executable.
 3. `vendor/` inside the data directory.
 4. `PATH`.
 
 Dropping the binaries into one folder is enough — no system-wide installation, no per-tool paths.
-**Settings → Tools** and `rdownloader doctor` show for each tool **where it was found**, which
+**Settings → Tools → Status** and `rdownloader doctor` show for each tool **where it was found**, which
 version it reports and its verdict.
 
 > `yt-dlp` needs `ffprobe` next to `ffmpeg` to merge video and audio. Installing one without the
@@ -95,7 +95,7 @@ These two floors are about safety, not features, and behave differently from the
 
 - **A tool below the floor is not started.** The archive set fails with `extract.tool_outdated`,
   naming the tool, the version found and the minimum, and the RAR integrity test is skipped.
-  **Settings → Tools** and `rdownloader doctor` show the tool as `too_old` with its floor.
+  **Settings → Tools → Status** and `rdownloader doctor` show the tool as `too_old` with its floor.
 - **Nothing lifts them.** They are part of the program: the signed manifest cannot change them
   and `tool_compatibility_overrides` cannot name either tool.
 - **An unreadable version still extracts.** A renamed or wrapped binary whose version cannot be
@@ -104,7 +104,7 @@ These two floors are about safety, not features, and behave differently from the
   (`UNRAR 7.01 freeware`, `7-Zip (z) 25.01 (x64)`).
 
 A tool below its floor is replaced, not configured around: point **External RAR tool** under
-**Settings → Tools → Custom paths** at a current `unrar`, drop a current 7-Zip into the
+**Settings → Tools → Paths** at a current `unrar`, drop a current 7-Zip into the
 vendor folder, or remove the old binary from `PATH`. An `unrar` older than **6.10** whose
 version could not be read is still refused when it runs, with `extract.tool_too_old`, because it
 does not know the `-op` switch the destination is passed in.
@@ -113,7 +113,7 @@ does not know the `-op` switch the destination is passed in.
 
 **Optional, and off by default.** rDownloader can download, verify, activate and roll back
 `yt-dlp`, `gallery-dl`, `streamlink`, `ffmpeg` and `ffprobe` itself. Switch it on under
-**Settings → Tools → Manage tools automatically**.
+**Settings → Tools → Managed tools → Manage tools automatically**.
 
 How it works:
 
@@ -160,7 +160,7 @@ The rules travel in the same signed manifest as the builds, so a rule can be cor
 new release; on any error the rules built into the release apply. The manifest URL is a setting:
 empty means the built-in manifest, which needs no network.
 
-When a verdict is wrong for your installation, **Settings → Tools → Override compatibility rules**
+When a verdict is wrong for your installation, **Settings → Tools → Managed tools → Override compatibility rules**
 takes the tools whose verdict should be reported but not enforced. The warning and the badge stay;
 only the block goes, and every skipped block is written to the log. A tool with no rule behind it
 is refused when the settings are saved.
@@ -172,7 +172,7 @@ rdownloader doctor
 ```
 
 names each tool, where it was found, its version, its verdict and the upgrade path when there is
-one. The same information is on **Settings → Tools** and in a diagnostic bundle's
+one. The same information is on **Settings → Tools → Status** and in a diagnostic bundle's
 `system-checks.json`.
 
 ## What has actually been verified

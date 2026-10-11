@@ -124,7 +124,7 @@ every permission and the signing key; a key this installation has not seen asks 
 compare its fingerprint. The message after installing says whether the plugin runs at once or
 after the next restart; see [Installing and trust](installing-and-trust).
 
-Switch on **Ask enricher plugins about links** under **Settings → Post-processing**, then paste a
+Switch on **Ask enricher plugins about links** under **Settings → Post-processing → Scripts & upload**, then paste a
 link your plugin is offered: your fields show as chips on the candidate.
 
 ### 7. Publish it
