@@ -6,7 +6,7 @@ apply exactly as they do to a link you pasted yourself.
 
 Open **Subscriptions** from the sidebar or with <kbd>4</kbd>.
 
-![Subscriptions: the form for a new subscription on the left, and three subscriptions, two indexer searches and a podcast feed, on the right](images/screenshots/14-subscriptions.png)
+![Subscriptions: the form for a new subscription on the left, and the subscriptions — indexer searches and a podcast feed — on the right](images/screenshots/14-subscriptions.png)
 
 ## The seven kinds
 
@@ -47,7 +47,7 @@ and an alert at the top counts what arrived besides — *3 more hits* — with *
 in. A subscription whose first hit arrives meanwhile waits there too. What you start yourself —
 opening a group, turning a page, **Show**, closing the drawer — brings everything in.
 
-![The LinkGrabber's subscription drawer after a check of Creative Commons music: the line that the check found 11 and accepted 3, the alert 3 more hits — The list holds still while you work in it — with Show, and below it the group's hits in the order they had, each with size, Queue and Dismiss](images/screenshots/70-linkgrabber-indexer-drawer-held.png)
+![The LinkGrabber's subscription drawer after a check of Creative Commons music: the line with what the check found and accepted, the alert about more hits — The list holds still while you work in it — with Show, and below it the group's hits in the order they had, each with size, Queue and Dismiss](images/screenshots/70-linkgrabber-indexer-drawer-held.png)
 
 **Queue all** and **Dismiss all** decide the whole list as it was last shown to you — every page
 of it, also in a folded group — and the confirmation counts exactly those. Hits behind the alert,

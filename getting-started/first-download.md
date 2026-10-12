@@ -14,7 +14,7 @@ Use this for a link you already trust and do not need to review — a plain file
 
 ## The normal way — through the LinkGrabber
 
-![The Add links dialog: three example addresses pasted in with surrounding text, a package name and an empty archive password field](images/screenshots/09-linkgrabber-add-links.png)
+![The Add links dialog: example addresses pasted in with surrounding text, a package name and an empty archive password field](images/screenshots/09-linkgrabber-add-links.png)
 
 Everything else goes through the **LinkGrabber** first. It is the review stage: links are grouped,
 checked and given a category before a single byte is fetched.

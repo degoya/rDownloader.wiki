@@ -49,6 +49,7 @@ and the [plugin pages](overview).
 | --- | --- |
 | Licence | GNU GPL v3.0 or later |
 | Author | Alexander Herling |
+| Publisher | DEGOYA.digital |
 | Repository | <https://github.com/degoya/rDownloader> |
 | Project site | <https://rdownloader.net> |
 | Platforms | Windows x86-64, Linux x86-64 and ARM64, macOS Intel and Apple Silicon, Docker `amd64`/`arm64` |

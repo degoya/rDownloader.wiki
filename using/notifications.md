@@ -7,12 +7,17 @@ which has three parts: **targets** and **rules** on the tab **Targets & rules**,
 
 This is separate from the browser notifications the web interface raises for itself (links
 arrived, queue finished, download failed); those need only a permission under
-**Settings → Interface → This browser**. To get rDownloader's server-side notifications as push messages on a
+**Settings → Interface → This browser**. With several tabs open, one of them speaks for the
+browser, so each of these appears once. What [Push to this device](#push-to-this-device) already
+sends to this browser is not raised a second time by a tab, and links handed over while the
+[capture agent](capture-agent) is connected are announced by the agent alone.
+Failed downloads arrive once per package with the number of failed files, and *queue finished*
+only when nothing waits any more — a pause is no end — and at most once in ten minutes. To get rDownloader's server-side notifications as push messages on a
 phone or desktop with no tab open, see [Push to this device](#push-to-this-device).
 
 ## Targets
 
-![Settings → Notifications & webhooks on its Targets & rules tab, beside History: the Edit target form for the plugin destination Phone push (demo) with its ntfy address, and the list of four demo targets, among them the Plex server Plex (demo), each with Test, Duplicate, edit and delete](images/screenshots/44-settings-notifications.png)
+![Settings → Notifications & webhooks on its Targets & rules tab, beside History: the Edit target form for the plugin destination Phone push (demo) with its ntfy address, and the list of demo targets, among them the Plex server Plex (demo), each with Test, Duplicate, edit and delete](images/screenshots/44-settings-notifications.png)
 
 A target is a destination. The **New target** form asks for:
 
@@ -28,7 +33,7 @@ A target is a destination. The **New target** form asks for:
 **Plugin destination** is offered only while at least one notifier plugin is installed. Six are
 bundled — Discord, Telegram, ntfy, and Plex, Jellyfin and Emby for media libraries — but a fresh
 installation lists them as available, not installed: choose them in the setup assistant's *Your
-services* step or install them under **Settings → Plugins → Add → Available services**. A notifier
+services* step or install them under **Settings → Plugins → Catalogue**. A notifier
 installed while the service runs may need a restart of the service before a target can use it.
 **Browser push** needs no address and no secret; the first browser that turns push on creates it
 by itself.
@@ -278,7 +283,7 @@ for the usual setup.
 ### Install the plugin
 
 The three plugins ship with rDownloader but are not installed until you choose them — in the setup
-assistant's *Your services* step, or under **Settings → Plugins → Add → Available services**
+assistant's *Your services* step, or under **Settings → Plugins → Catalogue**
 (*Plex notifications*, *Jellyfin notifications*, *Emby notifications*). **Plugin destination**
 appears under **Kind** once one is installed; a notifier installed while the service runs may need a
 restart of the service before a target can use it.
@@ -292,7 +297,7 @@ restart of the service before a target can use it.
 3. Enter an app name such as `rDownloader` and press **Create**. The key appears in the list;
    copy it.
 
-![Jellyfin's dashboard, page API Keys: a New API Key button above a table with one key, issued to the app rDownloader, with its date and a delete button](images/screenshots/53-jellyfin-api-key.png)
+![Jellyfin's dashboard, page API Keys: a New API Key button above the table of keys, the key issued to the app rDownloader with its date and a delete button](images/screenshots/53-jellyfin-api-key.png)
 
 **Emby** — an API key, required: in Emby's web interface open the server's settings (the gear
 icon), then **Advanced → Api Keys → New Api Key**, enter `rDownloader` as the app name and copy the
@@ -325,7 +330,7 @@ key from the list.
      Plex server that admits rDownloader's network).
    - **Plugin:** Plex, Jellyfin or Emby
 
-   ![Settings → Notifications, New target: kind Plugin destination, name Jellyfin, destination http://jellyfin:8096, the token field filled and masked, plugin Jellyfin; beside it the three targets Emby, Jellyfin and Plex](images/screenshots/54-notification-target-jellyfin.png)
+   ![Settings → Notifications, New target: kind Plugin destination, name Jellyfin, the Jellyfin server's address, the token field filled and masked, plugin Jellyfin; beside it the targets Emby, Jellyfin and Plex](images/screenshots/54-notification-target-jellyfin.png)
 
 2. **Create target**, then press **Test** on its row. For these three plugins the test is a real
    library scan, so it checks the address and the key: *Test notification delivered to
@@ -337,9 +342,9 @@ The next finished package then shows up in the library within seconds. Named lik
 *Big Buck Bunny (2008)*, a package is matched by the media server's own metadata lookup, with
 poster, description and cast:
 
-![Jellyfin's home page: the Movies library with Big Buck Bunny as its picture, and under Recently Added in Movies the film Big Buck Bunny (2008), downloaded by rDownloader as a torrent a moment before](images/screenshots/56-jellyfin-library-new-item.png)
+![Jellyfin's home page: the Movies library with Big Buck Bunny as its picture, and under Recently Added in Movies the film Big Buck Bunny, downloaded by rDownloader as a torrent a moment before](images/screenshots/56-jellyfin-library-new-item.png)
 
-![Jellyfin's page for Big Buck Bunny: the Big Buck Bunny logo over a still of the film, 2008, 11 minutes, the plot summary, the English subtitles that came with the torrent, director Sacha Goedegebure and the studio Blender Foundation](images/screenshots/57-jellyfin-big-buck-bunny.png)
+![Jellyfin's page for Big Buck Bunny: the Big Buck Bunny logo over a still of the film, its year and length, the plot summary, the English subtitles that came with the torrent, director Sacha Goedegebure and the studio Blender Foundation](images/screenshots/57-jellyfin-big-buck-bunny.png)
 
 The delivery reaches only the server the destination names.
 
@@ -361,7 +366,7 @@ every library; Plex refreshes the section for that folder alone. The section is 
 characters, the mapping up to 4096 over several lines; a longer text or a control character is
 refused when the target is saved.
 
-![The Edit target form for the Plex destination Plex (demo): the plugin Plex, Library section 2, and Path mapping with two lines, /srv/downloads/movies=/data/movies and /srv/downloads/music=/data/music, above Enabled and Save](images/screenshots/71-settings-notifications-path-mapping.png)
+![The Edit target form for the Plex destination Plex (demo): the plugin Plex, the library section, and Path mapping with a line per folder, the download folder on the left and Plex's folder on the right of the equals sign, above Enabled and Save](images/screenshots/71-settings-notifications-path-mapping.png)
 
 ### When it does not work
 
@@ -378,7 +383,7 @@ What the test reports, and what **History** shows for a finished package:
 A Plex server that admits rDownloader's network without sign-in **ignores the token**, so there a
 wrong token is not noticed — the scan runs anyway.
 
-![Settings → Notifications → History: five deliveries for the package Moon Garden Test (2026) — three Delivered, one Failed with Jellyfin answered 401, one Retrying with a No route to host error](images/screenshots/55-notification-deliveries-media.png)
+![Settings → Notifications → History: the deliveries for a test package — most of them Delivered, one Failed with Jellyfin answering that it was unauthorized, one Retrying with a No route to host error](images/screenshots/55-notification-deliveries-media.png)
 
 ### Media server in Docker
 
@@ -468,6 +473,17 @@ A rule routes events to a target, filtered by:
 
 **One event produces at most one delivery per rule**, even across a restart.
 
+**One notification per moment.** An event is raised once, when the state changes, never again
+for the same moment:
+
+- **Package finished** comes once, when the package finishes — not again when it is written
+  again, moves on to a later step or is reordered. A package whose files all failed ends failed
+  and raises `package_failed` with the number of failed files.
+- A storage root that is released again does not report *out of space*.
+- *A captcha is waiting* comes when the first captcha starts waiting, not for every answer or
+  expiry; *Captcha not answered in time* when the last one runs out.
+- A standby or shutdown countdown is one event when it starts and one when it is cancelled.
+
 Under **Events**, nothing selected means every event **except** *Download started* and *Links
 added*: a rule gets those two only when you select them (see [Activity events](#activity-events)).
 
@@ -551,7 +567,12 @@ that sign in with a token (debrid services) report a failed renewal by themselve
   429, a 5xx answer, no network — or one the plugin could not classify is retried as above. A
   target whose plugin is no longer installed fails at once.
 - A hanging endpoint delays neither the other targets nor any transfer.
-- [Quiet hours](bandwidth-and-power) **group** deliveries instead of dropping them.
+- [Quiet hours](bandwidth-and-power#quiet-hours) **hold** deliveries instead of dropping them.
+  When they end, each target receives **one summary** — *While it was quiet: N notifications*,
+  naming the first five and how many more — carrying the most serious of the held events, so a
+  rule or browser that would have let the worst of them through lets the summary through. A
+  single held notification arrives as itself. Quiet hours hold the browser tab's and the capture
+  agent's notifications too.
 
 ## History
 

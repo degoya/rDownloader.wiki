@@ -10,7 +10,7 @@ rather than starting over.
 
 ## Packages and files
 
-![A package opened in the download queue: its two files, one of them expanded to its source address, target folder, size, rate, remaining time and authentication](images/screenshots/06-downloads-package-expanded.png)
+![A package opened in the download queue: its files, one of them expanded to its source address, target folder, size, rate, remaining time and authentication](images/screenshots/06-downloads-package-expanded.png)
 
 Everything is grouped into **packages**. A package is the unit that carries a category, a
 priority, an archive password and a post-processing level; the files inside it inherit them.
@@ -94,7 +94,11 @@ data, so post-processing starts once every file has settled.
 
 ## Controls
 
-**Globally**, from the Downloads toolbar:
+**Globally**, from the Downloads toolbar. Every action there is an icon button: point at it, or
+reach it with the keyboard, and its tooltip names it with its key in parentheses — *Direct job (A)*,
+*Start all (P)*. The keys come from the shortcut list, so a key you change changes the tooltips and
+the menus' key hints with it. Only the file count and the time a timed pause holds stay text, and
+**Start all** keeps its colour.
 
 - **Direct job** — or <kbd>a</kbd> on the Downloads page — opens a dialog for one link: paste a
   direct HTTP(S) link or a magnet, choose category, account, proxy and priority if you like, and
@@ -151,8 +155,9 @@ you close it. A long package name in a notice wraps onto the next line instead o
 Directly above the list sits one row, built the same way as the one in the
 [LinkGrabber](linkgrabber#the-row-above-the-list-and-the-selection-bar), from left to right:
 
-- **Select all** — once something is ticked, its label is the count, *N selected*; point at it
-  for what that is (*3 files in 2 packages*).
+- **Select all** — once something is ticked, its label names what is selected, packages and files
+  apart: *4 packages · 11 files selected*, or *3 files in 1 package selected* while one package
+  holds them all. A package counts as soon as one of its files is ticked.
 - **Open all packages** / **Close all packages** — one button, opening every package the filter
   and the search show, or closing them once they are all open.
 - **Search** — narrows the list to the files whose name, or whose package's name, contains what
@@ -166,12 +171,14 @@ Directly above the list sits one row, built the same way as the one in the
 
 ### The selection bar
 
-Tick files or packages and the selection bar appears below that row, in one line: the badge
-*N selected*, category, priority and post-processing level, then icon buttons in the same order
+Tick files or packages and the selection bar appears below that row, in one line: the badge with
+the same count (*4 packages · 11 files selected*; in a narrow bar the file count, both numbers in
+its tooltip), category, priority and post-processing level, then icon buttons in the same order
 as in the LinkGrabber — **Start**, **Pause** and **Cancel**, **Show in list**, **Export** — followed
 by those only Downloads has: **Extract**, **Rename** (one file), **Re-resolve**, and the two red ones
 that show their icon and how many they touch — *Reset 3 files* and *Delete 1 package*, offered
-when the selection holds something to reset or a whole package. **Remove** comes last.
+when the selection holds something to reset or a whole package; their tooltips say what the
+figure counts. **Remove** comes last.
 Every icon names itself when you point at it or reach it with the keyboard. The **×** at the end
 clears the selection. Category, priority and post-processing level apply to whole packages, so the
 interface asks you to select all of a package's files.
@@ -193,7 +200,7 @@ window the package's waiting files wait, and its running downloads that can resu
 window opens again; what would have to start over runs to its end, as with the
 [schedule's pause](bandwidth-and-power#downloading-only-at-certain-times).
 
-![The Download window dialog of the package Community Distro 26.04: Own download window switched on with one time span, every day from 10:00 PM to 6:00 AM, past midnight into the next day, Add time span, and Ignore the schedule's pause switched off](images/screenshots/62-downloads-download-window.png)
+![The Download window dialog of a package: Own download window switched on with a night-time span on every day, past midnight into the next day, Add time span, and Ignore the schedule's pause switched off](images/screenshots/62-downloads-download-window.png)
 
 - **A category** can carry a window for its packages, set in the
   [category editor](storage-categories-and-rules#categories). A package's own window replaces its
@@ -213,7 +220,7 @@ While a bandwidth profile pauses downloads, the control beside **Start all** / *
 transfer rail read *Paused by schedule until 22:00*; see
 [Downloading only at certain times](bandwidth-and-power#downloading-only-at-certain-times).
 
-![The Downloads view while the schedule pauses downloads: Paused by schedule until 10:00 PM in the toolbar beside Switch profile, the same calendar clock on the transfer rail, and two packages with a download-window icon](images/screenshots/65-downloads-schedule-pause.png)
+![The Downloads view while the schedule pauses downloads: Paused by schedule until the end of the window in the toolbar beside Switch profile, the same calendar clock on the transfer rail, and packages with a download-window icon](images/screenshots/65-downloads-schedule-pause.png)
 
 The REST API offers `PUT /api/v1/packages/{id}/start-after` and
 `GET|PUT /api/v1/packages/{id}/download-window` (the read also names the category's window and
@@ -418,7 +425,7 @@ before. A plain direct link is probed. A link that cannot be resolved in time, o
 keeps its record and resolves at its next start; one the server reports gone shows that. Over the
 API and MCP, `check_now` asks for this resolution ahead, and the answer lists each file's result.
 
-![The package Nature footage 4K pack opened in the download queue after Re-resolve from its menu: each of its three files says Resolving now in the state column, while the files of Blender open movies 4K above keep downloading](images/screenshots/69-downloads-resolving-now.png)
+![A package opened in the download queue after Re-resolve from its menu: each of its files says Resolving now in the state column, while the files of another package above keep downloading](images/screenshots/69-downloads-resolving-now.png)
 
 What is already on disk stays. When the new resolution names the same size and ETag, the file
 resumes where it stopped; when it names another, the file stops as *blocked* rather than mixing

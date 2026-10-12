@@ -11,11 +11,11 @@ Where to look when you want to know what the service thinks its own state is: th
 status page. The **global settings reset** sits in its header; below it are three tabs:
 
 - **Status** — the **status cards** (HTTP and hosters, capture-agent pairing, Usenet), **the
-  readiness checklist** (see below) and the **facts**: version, the web UI address and the
-  configured port, the capture agent's `127.0.0.1:9666`, the hotfolder interval, the NZB intake.
+  readiness checklist** (see below) and the **facts**: rDownloader with its publisher,
+  DEGOYA.digital, and licence, the version, the web UI address and the configured port, the capture agent's `127.0.0.1:9666`, the hotfolder interval, the NZB intake.
 - **Updates** — the update check; see [Updates](updates).
-- **Logs & retention** — **log retention**, a way straight into the log viewer, and **Clear** for
-  the service log; **audit retention**, the OpenTelemetry export switch beside it, and **Clear**
+- **Logs & retention** — the **log level**, **log retention**, a way straight into the log viewer,
+  and **Clear** for the service log; **audit retention**, the OpenTelemetry export switch beside it, and **Clear**
   for the audit log; the **download history** retention; **statistics retention**, and **Clear**
   for the transfer statistics; and **Import history** — whether imported NZB entries and stored
   `.torrent` files are kept once their download is done.
@@ -135,11 +135,11 @@ the **audit log** is who asked it to.
 
 ### The log viewer
 
-![The Logs view on its Log tab, beside Diagnostic bundle: a filter card for minimum level, component, code, correlation id and a search in messages, with Apply and Clear filters, above the service's recent records, each row opening its fields behind the chevron](images/screenshots/19-logs.png)
+![The Logs view on its Log tab, beside Diagnostic bundle: the card with the log level and Debug for a while — area, plugin, duration and Start debug — and the notice which area is on debug until when, with End now; below it a filter card for minimum level, component, code, correlation id and a search in messages, with Apply and Clear filters, above the service's recent records](images/screenshots/19-logs.png)
 
 *Logs* in the sidebar, its first tab, *Log*; the second tab is the [diagnostic
-bundle](#the-diagnostic-bundle). Every event the service lets through its log filter is also
-written to the database and shown here. The filter card sits above the list: minimum level, component prefix,
+bundle](#the-diagnostic-bundle). Every event the service lets through its [log
+level](#the-log-level) is also written to the database and shown here. The filter card sits above the list: minimum level, component prefix,
 exact code, exact correlation id, and a case-insensitive search in messages; **Apply** sets them,
 **Clear filters** empties them. Each row shows time,
 level, component, code, correlation id and message; a record with further fields opens them behind
@@ -179,12 +179,34 @@ client, through an AI assistant over MCP, through the browser extension or deskt
 a SABnzbd or qBittorrent client, or from the service itself — so one token's changes over MCP and
 over REST are told apart. No password, token or signed link ever reaches this list.
 
+### The log level
+
+**Log level** decides what the service records — **Error**, **Warning**, **Info** (the default) or
+**Debug**. Set it under **Settings → System → Logs & retention** or at the top of the *Logs* page.
+A change holds from the next line, without a restart, and is kept in the settings; the same level
+governs the console, the log viewer and the trace export.
+
+**Debug for a while**, on the *Logs* page, puts one area on debug for **15, 30 or 60 minutes** —
+plugins (all of them or one), hosters and providers, Usenet, torrent, media, the LinkGrabber,
+subscriptions, HTTP or the scheduler — while everything else stays at the level you set. The page
+says until when; **End now** stops it early. Afterwards the level holds again by itself, also when
+rDownloader restarted in between. Secrets stay redacted on debug too.
+
+**`RUST_LOG` wins.** Set when the service starts, it decides what is logged; the page then names
+its value, and the level and debug for a while cannot be changed until the service starts without
+it. Over MCP the same is `get_log_level`, `set_log_level`, `start_log_debug` and `stop_log_debug`.
+
+**A plugin writes at most 50 log lines per call.** What it writes beyond that is dropped and
+counted in one warning at the end of the call — *… n more lines suppressed*, with the plugin's id,
+version and the operation. Lines the level filters out do not count towards the 50.
+
 ### The service's own log output
 
-Controlled with `RUST_LOG` — the same filter governs stderr and the store:
+Without a `RUST_LOG`, the level above decides. `RUST_LOG` overrides it for the whole run — the
+same filter then governs stderr and the store:
 
 ```bash
-RUST_LOG=info rdownloader serve …          # the default
+RUST_LOG=info rdownloader serve …          # info everywhere
 RUST_LOG=rd_api=debug rdownloader serve …  # one component louder
 RUST_LOG=debug rdownloader serve …         # everything
 ```
@@ -234,7 +256,7 @@ It is created in two steps:
 | `configuration.json` | The settings document with every credential-named field replaced, certificate material replaced by a marker, and every string passed through the URL and header redaction |
 | `system-checks.json` | Tool locations, versions and compatibility verdicts, and the reverse-proxy contract, as structured checks |
 | `doctor.txt` | The same checks rendered exactly as `rdownloader doctor` prints them |
-| `recent-errors.json` | The newest 200 records at warning level and above, and how many records the store holds |
+| `recent-errors.json` | The newest 200 records at warning level and above, how many records the store holds, the log level, a running debug window and whether `RUST_LOG` is set |
 
 **Never included, whatever the settings hold:** file contents and file names of downloads, full
 URLs with credential-bearing query values, and secrets of any kind — passwords, tokens, API keys,
@@ -354,7 +376,7 @@ installer install it themselves, with a backup before it and the previous versio
 one does not start. See [Updates](updates). By hand: stop the service, replace the program, start
 it again. Migrations run on the first start of the new version. Bundled plugins newer than the
 installed ones are installed automatically; plugins update from their
-[repositories](installing-and-trust#updates).
+[repositories](installing-and-trust#the-catalogue-and-updates).
 
 Back up `data/` first — see [Backup and restore](backup-and-restore); migrations are not designed
 to be undone.
@@ -364,7 +386,8 @@ to be undone.
 **Settings → About rDownloader**, under *Administration*, names on the tab **About** the running
 build — **Version**, **Commit**, **Built**, **Plugin contract** and **Platform** — the build a bug
 report should quote. Below it are the project's addresses (source code, website, the handbook, the
-changelog and private vulnerability reporting), the author, and the thanks to the projects
+changelog and private vulnerability reporting), the author — Alexander Herling / DEGOYA.digital —
+and the thanks to the projects
 rDownloader is built on, with a link to the tab **Licenses**. That tab lists the
 licenses of everything the packages ship —
 rDownloader itself, the bundled helper tools and every shipped library — summarised by license and

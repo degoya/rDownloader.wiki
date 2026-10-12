@@ -8,7 +8,7 @@ This page is the map: what each screen is, and which wiki page explains it.
 
 ## Layout
 
-![The Downloads view: the sidebar with the views and Settings on the left, the running version at its foot; at the top the icon bar with Direct job, Pause all, the timer menu, Reset failed and Clear list; in the middle the row with Select all, the search and the filter above nine packages with state, progress, sizes and categories, two of them with a download-window icon beside the name, and the queue status card below; at the bottom the status bar with the total rate, the time left, 3 running with its max field, and the speed limit of 2.5 MiB/s](images/screenshots/05-downloads.png)
+![The Downloads view: the sidebar with the views and Settings on the left, the running version at its foot; at the top the icon bar with Direct job, Pause all, the timer menu, Reset failed and Clear list; in the middle the row with Select all, the search and the filter above the packages with state, progress, sizes and categories, some of them with a download-window icon beside the name, and the queue status card below; at the bottom the status bar with the total rate, the time left, the running downloads with their max field, and the speed limit](images/screenshots/05-downloads.png)
 
 - **Sidebar** — the nine views and the expandable **Settings** group. Three of the entries carry a
   live badge: **Downloads** shows active packages against the total, **LinkGrabber** the number of
@@ -16,17 +16,23 @@ This page is the map: what each screen is, and which wiki page explains it.
   rail with the switch in its header or with <kbd>b</kbd>; on the rail the rDownloader mark
   expands it again. On a settings page the **Settings** group is open with that page highlighted,
   and the bar at the top names the page — *Bandwidth*, *Tools*.
+- **Bar at the top** — on Downloads and in the LinkGrabber it holds the view's actions as icon
+  buttons. Point at one, or reach it with the keyboard, and its tooltip names it with its key in
+  parentheses, *Direct job (A)*; a key you change in the shortcut list changes the tooltip too.
 - **Transfer rail** — a compact strip showing what is currently moving, visible from every view,
   so you do not have to switch back to Downloads to see progress. Beside *N running* it sets how
   many downloads may run at once (*max*, 1–32; *Apply* or <kbd>Enter</kbd>), and beside that the
   global speed limit. Both take effect without a restart; on a narrow window the first folds away.
-  While files are ticked it shows their number and size in full; a narrow window shortens the
-  volume line instead.
+  While rows are ticked it shows what is selected, packages and files apart — *4 packages · 11
+  files selected* — and its size; a narrow window shows the file count, both numbers in the
+  tooltip.
 - **Footer** — a gear named **Language and theme** holding those two preferences, and
   **Sign out**. A language still being translated is marked *(in progress)* and shows English
   wherever it has no text yet; [Translating rDownloader](translating) explains how to add one.
   The running version closes the sidebar — `vX.Y.Z` while it is open, `X.Y` on the rail, the full
-  version in its tooltip — and leads to **Settings → About rDownloader**.
+  version in its tooltip — and leads to **Settings → About rDownloader**. The sign-in page and
+  the setup assistant end on a signature line naming the version and the publisher,
+  DEGOYA.digital.
 - **Browser tab title** — while transfers are running the tab reads
   `1.5 MiB/s · 3 active · rDownloader`, and falls back to the application name at rest. Switch it
   off under **Settings → Interface → Display** if a changing title distracts you.
@@ -195,7 +201,7 @@ usable, and the tab bar stays in reach.
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **Plugins** | Tabs *Installed* (enable, disable, remove), *Add* (package upload, available services), *Updates*, *Repositories* and *Trust* (withdrawn packages, confirmed publishers) | [Installing and trust](installing-and-trust) |
+| **Plugins** | Tabs *Installed* (enable, disable, remove), *Catalogue* (package upload, every service and plugin with its updates), *Repositories* and *Trust* (withdrawn packages, confirmed publishers) | [Installing and trust](installing-and-trust) |
 | **Tools** | Tabs *Status*, *Paths* and *Managed tools*: the vendor folder every tool is looked up in, *Custom paths* to yt-dlp, ffmpeg, gallery-dl, streamlink, the RAR tool and rclone, the version each one reports and whether it is supported, and the managed versions the service installs itself | [External tools](external-tools) |
 | **Notifications** | Tabs *Targets & rules* (webhooks, e-mail, Apprise and notifier plugins, and the rules that send to them) and *History* (the delivery history) | [Notifications](notifications) |
 | **Clients & API** | Tabs *Desktop* (pairing the capture agent, its shortcuts and game mode), *Browser* (pairing the browser extension) and *API & MCP* (API tokens for REST, the CLI, SABnzbd-, qBittorrent- and aria2-compatible clients and MCP, and the aria2 switch) | [Desktop capture agent](capture-agent), [Browser extension](browser-extension), [MCP server](mcp-server), [Automation tool compatibility](automation-tool-compatibility) |
@@ -268,7 +274,7 @@ laptop and a second browser can each look different:
 
 Any combination works — twelve in all:
 
-![The Downloads view twelve times, in a grid of four columns: Signal, Ocean, Violet, Forest, Rose and Amber, each in light and in dark, with the same packages — Big Buck Bunny (2008) finished, one download running, one paused, one failed](images/screenshots/58-color-palettes.png)
+![The Downloads view in a grid of every colour theme — Signal, Ocean, Violet, Forest, Rose and Amber, each in light and in dark — with the same packages: a finished one, a running download, a paused and a failed one](images/screenshots/58-color-palettes.png)
 
 ![The Downloads view in Ocean, dark: blue accents for the active page, the progress bars, the running download's rate and the statistics headings, on dark slate greys](images/screenshots/59-palette-ocean-dark.png)
 

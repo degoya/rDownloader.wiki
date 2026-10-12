@@ -163,7 +163,7 @@ import a DLC file you downloaded by hand.
 
 ## Adding an account
 
-![Settings → Accounts on its Accounts tab, beside Site logins: the form for a new account with provider, display name, username, connection route, API key and cookie session, beside the still empty account list](images/screenshots/34-settings-accounts.png)
+![Settings → Accounts on its Accounts tab, beside Site logins: the form for a new account with provider, display name, username, connection route, API key and cookie session, beside the account list, each account on a single line with its switch, name, key icon, Test, edit and delete, and under the name what only some accounts have — Take over from browser, Connect — and Supported hosters](images/screenshots/34-settings-accounts.png)
 
 1. **Settings → Accounts → Add**.
 2. Pick the provider. If it offers more than one way to hold an account, pick the **Sign-in
@@ -177,8 +177,13 @@ import a DLC file you downloaded by hand.
 A newly saved account is checked in the background straight afterwards (the check can wait on a
 captcha); the result appears on the row.
 
-Accounts can be enabled, disabled, tested and deleted from the list. Where the provider reports
-it, the row shows account status, premium status, label and remaining traffic.
+Accounts can be enabled, disabled, tested and deleted from the list. Each account's first line
+looks the same on every account: the switch, the name, a place each for the key and the cookie
+icon, then **Test**, **Edit** and **Delete**. **Connect**, **Take over from browser** and the badges
+— where the provider reports it, account status, premium status, label and remaining traffic — go
+on a second line under the name, shown only when there is something on it. In a narrow list
+**Test** becomes an icon that names itself when you point at it. A multihoster's **Supported
+hosters** opens from the chevron below the row, with a filter.
 
 ### What a green test means
 
@@ -374,7 +379,7 @@ that talks to somebody outside your machine, and which addresses are asked is co
 
 ## Captchas
 
-![Settings → Captcha & solver: the solver service, its API endpoint and key, whether to ask for image captchas, and the answer timeout of 180 seconds](images/screenshots/35-settings-captcha.png)
+![Settings → Captcha & solver: the solver service, its API endpoint and key, whether to ask for image captchas, and the answer timeout](images/screenshots/35-settings-captcha.png)
 
 A captcha a sandboxed resolver cannot answer is handed to the application, which either buys an
 answer from a solver service or asks you. Six kinds are carried:

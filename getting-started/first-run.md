@@ -9,7 +9,7 @@ You can reopen the assistant at any time; it is offered again from the **System*
 
 ## Step 1 — Password
 
-![Setup assistant, step 1 of 6: setting the administrator password, with the steps Password, Client, Storage, API & MCP, Your services and Accounts across the top](images/screenshots/01-setup-wizard-password.png)
+![Setup assistant, its first step: setting the administrator password, with the steps Password, Client, Storage, API & MCP, Your services and Accounts across the top](images/screenshots/01-setup-wizard-password.png)
 
 > *Set the local administrator password. The service stays bound to loopback by default.*
 
@@ -32,7 +32,7 @@ under **Settings → Security → Sign-in**; see
 
 ## Step 2 — Client
 
-![Setup assistant, step 2 of 6, Client: the steps Password, Client, Storage, API & MCP, Your services and Accounts across the top, a notice that no browser extension has reported in yet, the three pairing steps, and the form for pairing a native capture agent beside the still empty list of paired connections](images/screenshots/02-setup-wizard-pairing.png)
+![Setup assistant, the Client step: the steps Password, Client, Storage, API & MCP, Your services and Accounts across the top, a notice that no browser extension has reported in yet, the pairing steps, and the form for pairing a native capture agent beside the still empty list of paired connections](images/screenshots/02-setup-wizard-pairing.png)
 
 > *Pair the desktop capture agent or the browser extension so links reach rDownloader
 > automatically.*
@@ -66,7 +66,7 @@ See [Desktop capture agent](capture-agent) and
 
 ## Step 3 — Storage
 
-![Setup assistant, step 3 of 6, Storage: in one card the form for a new storage root — name, absolute path, minimum free space with Global default as its placeholder, default root — beside the still empty list of storage roots](images/screenshots/03-setup-wizard-storage.png)
+![Setup assistant, the Storage step: in one card the form for a new storage root — name, absolute path, minimum free space with Global default as its placeholder, default root — beside the still empty list of storage roots](images/screenshots/03-setup-wizard-storage.png)
 
 > *Downloads need a target directory. Add at least one storage root to continue.*
 
@@ -132,13 +132,16 @@ next start. **Cancel** there keeps you on the step with nothing changed. A servi
 unfinished download still uses stays installed, and the step names it; the others are removed. A
 removed service is not installed again at a later start.
 
-Installing shows a progress bar. Then the accounts step opens and offers exactly what you chose;
+Installing shows a progress bar. Each plugin comes from the plugin repository when it offers the
+same or a newer version under the same key and asking for no more permissions, and from the bundle
+beside the program otherwise — without a network, for example (see
+[Installing and trust](installing-and-trust#where-plugins-come-from)). Then the accounts step opens and offers exactly what you chose;
 an account you add there can be tested straight away. If something you chose runs only
 after a restart, the accounts step says so; its accounts can still be added right away. **Skip**
 installs and removes nothing.
 
 Everything you did not choose, and everything you removed, stays under
-**Settings → Plugins → Add → Available services**, where one click installs it later; a release
+**Settings → Plugins → Catalogue**, where one click installs it later; a release
 that adds a new plugin lists it there too, instead of installing it unasked. See
 [Bundled plugins](bundled-plugins).
 

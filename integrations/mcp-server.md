@@ -5,11 +5,11 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **259 tools**.
+It exposes **263 tools**.
 
 ## Setting it up
 
-![Settings → Clients & API on its API & MCP tab, beside Desktop and Browser: creating an API token for chosen permission areas, beside two active tokens](images/screenshots/45-settings-mcp.png)
+![Settings → Clients & API on its API & MCP tab, beside Desktop and Browser: creating an API token for chosen permission areas, beside the active tokens](images/screenshots/45-settings-mcp.png)
 
 Create an API token under **Settings → Clients & API → API & MCP**, or during the
 [setup wizard](first-run). It is shown once and stored only as a SHA-256

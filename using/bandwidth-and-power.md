@@ -145,7 +145,7 @@ While it holds, the Downloads toolbar and the transfer rail read *Paused by sche
 Pointing at it names the profile, and **Switch profile** leads to the card on *Status & limits*,
 which says the same.
 
-![Settings → Bandwidth & budgets on its Status & limits tab while the schedule pauses downloads: the active profile Daytime — downloads paused, chosen by the schedule, its next switch at 10:00 PM, and the notice that downloads are paused until then, with how to download now anyway](images/screenshots/66-settings-bandwidth-paused.png)
+![Settings → Bandwidth & budgets on its Status & limits tab while the schedule pauses downloads: the active profile Daytime — downloads paused, chosen by the schedule, its next switch, and the notice that downloads are paused until then, with how to download now anyway](images/screenshots/66-settings-bandwidth-paused.png)
 
 **Downloading now anyway.** [Switch by hand](#switching-a-profile-by-hand) to a profile that does
 not pause downloads, or to **No limits** — for an hour, say, or until the schedule's next change.
@@ -189,10 +189,14 @@ notification event, once per profile and period.
 
 ## Quiet hours
 
-![Settings → Unattended operation: quiet hours with one window from 11:00 PM to 7:00 AM on every day, deferring repair, unpacking and uploads, grouping notifications until the window ends, then what happens when the queue is empty](images/screenshots/32-settings-unattended.png)
+![Settings → Unattended operation: quiet hours with a night-time window on every day, deferring repair, unpacking and uploads, grouping notifications until the window ends, then what happens when the queue is empty](images/screenshots/32-settings-unattended.png)
 
 **Settings → Unattended operation.** Quiet hours postpone only the configured work: **PAR2
 repair, unpacking, uploads and notification grouping**. They never touch downloads.
+
+Notifications held during quiet hours arrive at their end as one summary per target, and the
+browser tab and the capture agent stay silent until then as well; see
+[Notifications](notifications#delivery-and-retries).
 
 A job already running is not interrupted; only the next one waits.
 

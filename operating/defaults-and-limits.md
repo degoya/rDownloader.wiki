@@ -133,6 +133,9 @@ page opens the overview.
 
 | Setting | Default | Range |
 | --- | --- | --- |
+| Log level | Info | Error, Warning, Info, Debug; `RUST_LOG` at start overrides it |
+| Debug for a while | — | 15, 30 or 60 minutes, one area |
+| Log lines per plugin call | 50 | fixed; the rest summed up in one warning |
 | Log records kept | 20,000 | 1,000 – 500,000 |
 | Log days kept | 14 | 1 – 365 |
 | Audit records kept | 100,000 | 10,000 – 2,000,000 |

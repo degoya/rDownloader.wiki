@@ -3,7 +3,7 @@
 A plugin repository is how people get your plugins — and every later version of them — without
 downloading files by hand. They add it once under Settings → Plugins → Repositories → **Plugin
 repositories** with its address and your repository public key; from then on your plugins appear
-under *Available plugins* and your new versions under **Updates**, both on the **Updates** tab. This
+in the **Catalogue** tab's *Services and plugins*, and your new versions there as **Update available**. This
 page is for whoever publishes one; how a single package is built and signed is in [Packaging,
 signing and distribution](packaging-signing-and-distribution).
 
@@ -279,10 +279,10 @@ local plain-HTTP server. Publish it at its final address or at a staging copy, t
 1. Settings → Plugins → Repositories → **Plugin repositories** → *Add a repository*: the index
    address and the Base64 public key.
 2. Compare the fingerprint the dialog shows with yours, and approve.
-3. Check that *Available plugins* on the **Updates** tab lists every package, with its release
+3. Check that the **Catalogue** tab lists every package as **Repository**, with its release
    notes, and that *Index valid until* shows the expected date.
 4. Install one plugin, restart, and check that it runs.
-5. Publish a newer version, click *Check now*, and check that it appears under **Updates**.
+5. Publish a newer version, click *Check now*, and check that it appears under **Updates** in the **Catalogue**.
 
 ## Troubleshooting
 

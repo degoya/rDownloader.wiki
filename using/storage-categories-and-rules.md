@@ -14,7 +14,7 @@ their own.
 
 ## Storage roots
 
-![Settings → Storage & rules on its Storage roots tab, beside Categories and Rules: the form for a new root, its minimum free space in GiB left empty for the global default, and two roots, Downloads (the default) and Media library, which keeps 5.0 GiB free](images/screenshots/26-settings-routing-roots.png)
+![Settings → Storage & rules on its Storage roots tab, beside Categories and Rules: the form for a new root, its minimum free space left empty for the global default, and the roots Downloads (the default) and Media library, which keeps space free](images/screenshots/26-settings-routing-roots.png)
 
 A storage root is an allowlisted base directory. You can have several — one on a fast disk, one on
 a big one, one on a network share.
@@ -70,7 +70,7 @@ flagged. `tmpfs` and `ramfs` count anywhere.
 
 ## Categories
 
-![The Categories tab: the form for a new category and the categories grouped by storage root, each with folder, colour and post-processing defaults](images/screenshots/27-settings-routing-categories.png)
+![The Categories tab: the form for a new category and the categories grouped by storage root, each with folder, colour and post-processing defaults, a category kept out of the selection marked Hidden](images/screenshots/27-settings-routing-categories.png)
 
 A category has a **name**, a **colour** and a **relative destination structure** inside a storage
 root. The colour comes from the picker or is typed as an exact `#rrggbb`. A category whose storage
@@ -82,6 +82,14 @@ fold open and shut.
 
 **Duplicate** on a category makes a copy with every setting under a free name and opens it in the
 form. The default mark stays with the original, and so do the rules that point at it.
+
+**Show in the selection**, on by default, decides whether you can pick the category by hand.
+Switched off, the category no longer appears in the pickers that assign a category: the
+LinkGrabber's package and NZB rows, its file import and selection bar, and the Downloads' package
+rows, add dialog and selection bar. Rules, subscriptions, watched folders, the compatibility
+interfaces, the REST API, the MCP server and the list filters keep using it, and a package that
+already has it still shows it as its value. The default category is always offered: it cannot be
+switched off, and a category that becomes the default is switched back on.
 
 A category can also carry defaults that override the global ones:
 
@@ -116,7 +124,7 @@ A category can also carry defaults that override the global ones:
 
 See [Post-processing](post-processing) for what each of those does.
 
-![The category editor for Podcasts at its end: Download window switched on with one time span, every day from 10:00 PM to 6:00 AM, Ignore the schedule's pause switched off, and Save](images/screenshots/63-settings-routing-category-window.png)
+![The category editor for Podcasts at its end: Download window switched on with a night-time span on every day, Ignore the schedule's pause switched off, and Save](images/screenshots/63-settings-routing-category-window.png)
 
 ### Moving a package to another category
 
@@ -132,7 +140,7 @@ Changing a package's category **moves its data** into the new
 
 ## Routing rules
 
-![The Rules tab: the form for a new rule and seven category rules in priority order, matched by file extension or domain](images/screenshots/28-settings-routing-rules.png)
+![The Rules tab: the form for a new rule and the category rules in priority order, matched by file extension or domain](images/screenshots/28-settings-routing-rules.png)
 
 Rules assign a category automatically. They are **prioritised and first-match**: the first rule
 that matches wins, and the rest are not consulted.

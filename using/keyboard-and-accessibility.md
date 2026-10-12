@@ -5,7 +5,7 @@ pointer, including the two things list interfaces usually get wrong: reordering 
 
 ## Global shortcuts
 
-![The keyboard shortcuts dialog: the number keys 1 to 0 and H to go to the views, the history and Settings, then the actions B, N, P and K, F for the indexer search from any page, A for links in the LinkGrabber or a direct job in Downloads, and E](images/screenshots/21-shortcuts-help.png)
+![The keyboard shortcuts dialog: the number keys and H to go to the views, the history and Settings, then the actions B, N, P and K, F for the indexer search from any page, A for links in the LinkGrabber or a direct job in Downloads, and E](images/screenshots/21-shortcuts-help.png)
 
 Press <kbd>?</kbd> anywhere for the list.
 
@@ -58,12 +58,13 @@ Downloads has no key; click into it. <kbd>Ctrl</kbd>+<kbd>F</kbd> stays your bro
 <kbd>Shift</kbd>+<kbd>F</kbd> does nothing. See [Usenet and NZB](usenet#searching-indexers-from-the-linkgrabber).
 
 <kbd>a</kbd>, <kbd>e</kbd>, <kbd>w</kbd> and <kbd>r</kbd> are the LinkGrabber's buttons **Add
-links**, **Enqueue all**, **Add paused** and **Delete all**; each button shows its key, and a key
+links**, **Enqueue all**, **Add paused** and **Delete all**; each button's tooltip names its key —
+*Enqueue all (E)* — and a key
 does nothing while its button is disabled or outside the LinkGrabber. When one of them asks first
 — **Delete all** always, the two enqueue buttons when duplicates would be taken along — the same
 key a second time answers the question. See [The LinkGrabber](linkgrabber#queueing). On
-Downloads <kbd>a</kbd> opens the **Direct job** dialog instead, the button beside the page title
-that shows the key; the address field has the keyboard. See
+Downloads <kbd>a</kbd> opens the **Direct job** dialog instead, the icon button beside the page
+title whose tooltip reads *Direct job (A)*; the address field has the keyboard. See
 [The download queue](download-queue#controls).
 
 **The key that asks a question answers it; <kbd>x</kbd> closes every dialog.** <kbd>x</kbd> works

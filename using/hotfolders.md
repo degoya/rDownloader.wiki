@@ -21,7 +21,7 @@ drop: a folder full of `.txt` files is also somewhere people keep notes.
 
 ## Configuring one
 
-![Settings → Hotfolders: the form for a new hotfolder, the poll interval of 30 seconds with Save interval, and one NZB drop folder that sends its files to the LinkGrabber for review](images/screenshots/30-settings-hotfolders.png)
+![Settings → Hotfolders: the form for a new hotfolder, the poll interval with Save interval, and an NZB drop folder that sends its files to the LinkGrabber for review](images/screenshots/30-settings-hotfolders.png)
 
 | Field | Notes |
 | --- | --- |

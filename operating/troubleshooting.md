@@ -32,8 +32,6 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | An update is refused with `update.backup_failed` | The backup before the update could not be written and checked; the message names the step and the cause, usually free space or the backup passphrase. Nothing changed. See [Updates](updates#the-backup-before-an-update). |
 | After **Install and restart** the old version runs again | The new version did not start properly, so rDownloader went back to the previous one with the database from before the update. The dialog names why; report it with a [diagnostic bundle](diagnostics-and-maintenance). |
 | An update through the Windows installer ends with `update.msi_rollback_unavailable` | The first update after installing by hand has no previous installer to go back to, so the new version stays. Install the previous version from its release page if you need it. See [Updates](updates#when-the-new-version-does-not-start). |
-| On Windows, after an update to 1.8.0, console windows keep opening (titled with the `vendor` folder) | The service started by the update has no console of its own, so every tool it runs opens a window. Stop it once with `stop-rdownloader.bat` and start it with `start-rdownloader.bat`. Fixed in 1.8.1. |
-| On Windows, an update from 1.8.0 fails at once with `update.unpack_failed` — "remove …\.previous: access denied" | A capture agent started before an earlier update still runs from the `.previous` folder, which Windows cannot delete. End `rdownloader-capture.exe` in Task Manager (every one listed), click **Install and restart** again, then start the capture agent. Fixed in 1.8.1: the agent restarts itself as the new version, and leftovers in use no longer stop an update. |
 | On macOS, after `brew upgrade`, the service does not answer and its log says `keychain_interaction_refused` | The keychain item with the secret store's key trusts only the build that created it, and a background service cannot ask you. Start the service once in a terminal and choose **Always Allow**, or allow the new program for the item `rDownloader` in **Keychain Access**; then start it again. Nothing in the secret store is changed meanwhile. See [Installation](installation#homebrew-scoop-and-winget). |
 | Every other `update.…` code | See the table on [Updates](updates#troubleshooting). |
 
@@ -164,8 +162,8 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 
 | Symptom | Cause and fix |
 | --- | --- |
-| The log viewer says records were dropped | The store could not keep up; logging drops records rather than hold up a download. Lower `RUST_LOG` if it keeps happening. |
-| A log line you expected is missing | The store sees exactly what stderr sees, and `trace` is never stored. Raise `RUST_LOG` and reproduce. |
+| The log viewer says records were dropped | The store could not keep up; logging drops records rather than hold up a download. Lower the [log level](diagnostics-and-maintenance#the-log-level) if it keeps happening. |
+| A log line you expected is missing | The store sees exactly what stderr sees, and `trace` is never stored. Raise the [log level](diagnostics-and-maintenance#the-log-level), or use **Debug for a while** for one area, and reproduce. A plugin's lines beyond 50 in one call are summed up in one warning. |
 | Creating a diagnostic bundle is refused as stale | The inventory changed between the preview and the approval. Draw the preview again and approve that one. |
 | A bundle cannot be written | No data directory is configured; there is nowhere to put it. |
 | An entry disappeared from the audit log | Only retention removes records, oldest first and whole. Nothing else deletes one. |
@@ -177,7 +175,8 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 
 1. `rdownloader doctor` — see [Diagnostics and maintenance](diagnostics-and-maintenance).
 2. Read the [log viewer](diagnostics-and-maintenance), filtered to the correlation id of the work
-   that failed, or raise the log level with `RUST_LOG`.
+   that failed, or raise the [log level](diagnostics-and-maintenance#the-log-level) — for one
+   area, **Debug for a while**.
 3. Check [Defaults and limits](defaults-and-limits) — the behaviour may be a documented default.
 4. Read the [FAQ](faq).
 5. Create a [diagnostic bundle](diagnostics-and-maintenance) before asking someone else to look.

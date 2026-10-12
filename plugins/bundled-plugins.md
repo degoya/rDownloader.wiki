@@ -13,11 +13,15 @@ assistant's [Your services](first-run#step-5--your-services) step, and
 - **Your services** in the setup assistant installs the ones you tick and removes an installed one
   you untick; a service you removed is not installed again at a later start. A service is every
   plugin that belongs to it: MEGA is its downloads, its sign-in, its folders and its login check.
-- **Settings → Plugins → Add → Available services** lists every bundled service that is not
-  installed, by category and with a search; **Install** adds it with one click. A plugin you removed
+- **Settings → Plugins → Catalogue** lists every bundled service, installed or not, by category and
+  with a search; **Install** adds one with one click. A plugin you removed
   shows up here again rather than coming back on its own.
 - **An update never installs something new.** It brings newer versions of what is installed; a
   plugin that is new in the release is listed as available.
+- **The repository comes first.** Both install each plugin of a service from the plugin repository
+  when it offers the bundle's version or a newer one, signed with the same key and asking for no
+  more permissions, and from the bundle beside the program otherwise — without a network, for
+  example. See [Installing and trust](installing-and-trust#where-plugins-come-from).
 - To install every bundled plugin, start the service with `--install-all-bundled-plugins`
   (Docker: `RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS=true`).
 

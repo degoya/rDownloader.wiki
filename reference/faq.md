@@ -71,7 +71,7 @@ Yes. rDownloader answers as SABnzbd for Usenet and as qBittorrent for torrents. 
 step people miss, creating the tool's category on this side.
 
 **What can an AI assistant control?**
-Through the built-in MCP server, 259 tools — everything the interface can do, from the queue,
+Through the built-in MCP server, 263 tools — everything the interface can do, from the queue,
 the LinkGrabber and remote jobs to categories, rules, accounts, subscriptions, automations,
 plugins, the settings, the log and the diagnostic bundle's preview. What is left out, and why, is
 listed on the [MCP server](mcp-server#what-is-deliberately-not-a-tool) page.
@@ -90,7 +90,7 @@ administration implicitly.
 **Which plugin types are available?**
 Twelve: resolvers, folder crawlers, OAuth providers, auth providers, notification destinations,
 post-processing steps, intake parsers, metadata enrichers, stream transforms, remote jobs,
-transfer backends and upload destinations. Sixty-nine signed components ship with the release. See
+transfer backends and upload destinations. Seventy-two signed components ship with the release. See
 [Plugin overview](overview).
 
 **Is there an API?**
@@ -166,7 +166,7 @@ rDownloader badges such a root **NOT PERSISTENT** in the routing view. See
 
 **Is there an in-app updater or a plugin repository?** For plugins, yes: Settings → Plugins checks
 the official plugin repository — and any repository you add — for updates and offers them on its
-**Updates** tab after a review of publisher, key and permissions; per plugin they can also install
+**Catalogue** tab after a review of publisher, key and permissions; per plugin they can also install
 automatically. See [Installing and trust](installing-and-trust). The application checks
 for new versions too, and the portable archive and the Windows installer install them on one click;
 see [Updates](updates).

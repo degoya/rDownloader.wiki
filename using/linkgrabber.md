@@ -8,13 +8,14 @@ Open it from the sidebar or with <kbd>2</kbd>.
 
 ## What arrives here
 
-![The LinkGrabber: the icon bar at the top, the hoster filter, and the row above the list with 5 selected, the state filter and Filters; below it the one-line selection bar with category, priority and post-processing and its actions as icons; then a ticked package of five online links with sizes, hosts, category, priority and its actions, and further packages below; the status bar at the bottom counts the 5 selected links and their size](images/screenshots/08-linkgrabber.png)
+![The LinkGrabber: the icon bar at the top, the hoster filter, and the row above the list with the selection counted in packages and links, the state filter and Filters; below it the one-line selection bar with the same count, category, priority and post-processing and its actions as icons; then a ticked package of online links with sizes, hosts, category, priority and its actions, and further packages below; the status bar at the bottom counts the selected links and their size](images/screenshots/08-linkgrabber.png)
 
 | Route | Notes |
 | --- | --- |
 | **Add links** in the interface | One link, many links, or any text with links embedded in it |
-| Clipboard and Click'n'Load 2 | Via the [desktop capture agent](capture-agent) |
-| The [browser extension](browser-extension) | Context menu, popup, intercepted browser downloads, and NZB, torrent and ZIP files from a site you allowed |
+| Clipboard and Click'n'Load 2 | Via the [desktop capture agent](capture-agent); Click'n'Load also via the browser extension on a site you allowed, when no agent runs |
+| The [browser extension](browser-extension) | Context menu, popup, intercepted browser downloads, NZB, torrent, ZIP and link-container files from a site you allowed, and local files through **Send file to rDownloader…** |
+| The [desktop capture agent](capture-agent)'s file hand-over | A link container or torrent opened with the agent, dropped on its desktop shortcut or sent with *Send to* |
 | [Watched folders](hotfolders) | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`, `.rdlinks` |
 | Drag and drop | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`, `.txt`, `.rdlinks` and `.crawljob`, dropped anywhere in the app |
 | [Subscriptions](subscriptions) | Channels, playlists, galleries, feeds, indexers and release pages |
@@ -27,7 +28,7 @@ nothing.
 
 ## Adding links by hand
 
-![The Add links dialog: three example addresses pasted in with surrounding text, a package name and an empty archive password field](images/screenshots/09-linkgrabber-add-links.png)
+![The Add links dialog: example addresses pasted in with surrounding text, a package name and an empty archive password field](images/screenshots/09-linkgrabber-add-links.png)
 
 **Add links** (or <kbd>a</kbd>) opens a dialog:
 
@@ -83,16 +84,19 @@ links and whole packages can be renamed.
 To select several rows at once, tick one checkbox, hold <kbd>Shift</kbd> and tick a later one:
 every package or link between them is selected too, as in a file manager (<kbd>Shift</kbd>+<kbd>Space</kbd>
 on a focused checkbox does the same).
-The status bar at the bottom then shows how much is selected, for example "3 selected · 5.4 GiB"
-("≥" when some sizes are not known yet).
+The status bar at the bottom then shows how much is selected, packages and links apart, for example
+"2 packages · 5 links selected · 5.4 GiB" ("≥" when some sizes are not known yet), or "3 links in 1
+package selected" while one package holds them all. A package counts as soon as one of its links
+is ticked; NZB imports are counted after them. In a narrow window the status bar shows the link
+count alone and names both numbers when you point at it.
 
 ## The row above the list and the selection bar
 
 Directly above the list sits one row, built the same way as the one in
 [Downloads](download-queue#the-row-above-the-list), from left to right:
 
-- **Select all** — once something is ticked, its label is the count, *N selected*; point at it
-  for what that is (*5 links in 2 packages*, and any NZB imports).
+- **Select all** — once something is ticked, its label names what is selected, packages and links
+  apart — *2 packages · 5 links selected*, and any NZB imports after them.
 - **Open all packages** / **Close all packages** — one button, opening or closing every package
   the filters show.
 - The **state filter**, and **Filters**: a button that opens **Prefer a quality**, **Prefer a
@@ -101,7 +105,8 @@ Directly above the list sits one row, built the same way as the one in
 - **Export all packages**, the **Show metadata** switch, and the figures — packages and links, or
   how many links the filters leave of all of them.
 
-Tick a row and the **selection bar** appears below that row, in one line: the badge *N selected*,
+Tick a row and the **selection bar** appears below that row, in one line: the badge with the same
+count (*2 packages · 5 links selected*; in a narrow bar the link count, both numbers in its tooltip),
 category, priority and post-processing level, then icon buttons — **Download**, **Download
 paused**, **Show in list**, **Export**, **To new package**, **Hand to provider** where an account takes NZB
 files, and **Remove** last. Every icon names itself when you point at it or reach it with the
@@ -374,6 +379,10 @@ download list.**
 
 ## Queueing
 
+The LinkGrabber's actions sit in the bar at the top as icon buttons; point at one, or reach it with
+the keyboard, and its tooltip names it with its key — *Add links (A)*, *Enqueue all (E)*. **Enqueue
+all** keeps its colour.
+
 - **Enqueue** — this package: the arrow icon on its row; the pause icon beside it adds it paused.
 - **Enqueue all** (<kbd>e</kbd>) — everything in the list.
 - **Add paused** (<kbd>w</kbd>) — adds to the download list without starting anything.
@@ -420,8 +429,11 @@ See [Security and privacy](security-and-privacy).
 
 ## Link containers
 
-Six container formats are imported through one endpoint, by upload, drag and drop, or a watched
-folder. Each becomes a reviewable package carrying the names, sizes, package name and archive
+Six container formats are imported through one endpoint, by upload, drag and drop anywhere in the
+app, a watched folder, the [browser extension](browser-extension) (from a site you
+allowed, or with **Send file to rDownloader…**) or the
+[desktop capture agent](capture-agent#files-handed-to-the-agent) — a container
+opened with it, dropped on its desktop shortcut or sent with *Send to*. Each becomes a reviewable package carrying the names, sizes, package name and archive
 password the container declares.
 
 | Format | Key handling | On by default? |

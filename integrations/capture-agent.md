@@ -1,8 +1,8 @@
 # Desktop capture agent
 
 `rdownloader-capture` is a separate, per-user desktop program. It catches links where they appear
-— Click'n'Load buttons, the clipboard, a double-clicked `.nzb` file — and hands them to the
-service's LinkGrabber.
+— Click'n'Load buttons, the clipboard, a double-clicked `.nzb`, link container or torrent, a file
+dropped on its desktop shortcut — and hands them to the service's LinkGrabber.
 
 It is optional. The service works fine without it; you just paste links yourself.
 
@@ -231,25 +231,46 @@ watching is paused — for the one link you do want. It is in the tray menu, has
 and on any desktop `rdownloader-capture send-clipboard` does the same. A notification says how
 many links were handed over, or *No link found on the clipboard*.
 
-### `.nzb` files
+### Files handed to the agent
 
 ```bash
 rdownloader-capture association install
 ```
 
-Double-clicking an `.nzb` file then imports it. The command also adds an **"Import into
-rDownloader"** entry to the right-click menu, regardless of which application is the default
-handler:
+Double-clicking an `.nzb` file then imports it. The link containers `.dlc`, `.ccf`, `.rsdf`,
+`.rdlinks` and `.crawljob` and `.torrent` files are offered too, **without taking another
+program's default**: each gets an **"Import into rDownloader"** entry in its right-click menu, and
+the agent appears in its **Open with** list. The NZB gets the same entry, whichever application is
+its default handler:
 
-- **Windows 11** — it appears under **Show more options** (<kbd>Shift</kbd> + <kbd>F10</kbd>),
+- **Windows 11** — the entry appears under **Show more options** (<kbd>Shift</kbd> + <kbd>F10</kbd>),
   not at the top level.
-- **Linux** — the `.nzb` MIME handler is installed through the freedesktop tools and appears in
-  file managers' **Open With** list.
+- **Linux** — the agent's desktop entry names all seven types, so it appears in file managers'
+  **Open With** list for each.
 - **macOS** — there is no Finder context-menu item. Use **Open With** and pick
   `rDownloader Capture.app`, which ships in the macOS archive and must stay next to
-  `rdownloader-capture`.
+  `rdownloader-capture`; it never becomes the default for these types.
 
-`association remove` undoes it.
+`association remove` takes all of it back.
+
+**Windows: a drop shortcut and Send to.**
+
+```powershell
+rdownloader-capture drop-shortcut install   # "Add to rDownloader" on the desktop
+rdownloader-capture send-to install         # "rDownloader" under Send to
+```
+
+Files dropped on **Add to rDownloader**, or sent with right-click → **Send to → rDownloader**, are
+handed over like a double-clicked one; `remove` takes either back. The Windows installer runs all
+three commands for you when you pass `ASSOCIATION=1`, `DROPSHORTCUT=1` or `SENDTO=1`, and removes
+all three when it uninstalls; see [Installation](installation).
+
+However they arrive — a double-click, a drop, Send to — several files at once end in one
+notification with the count: an NZB lands as an NZB import, a container goes through the
+LinkGrabber's [container import](linkgrabber#link-containers), a torrent becomes a
+LinkGrabber package. A file of any other type is refused and named in that notification. Metalink
+files (`.metalink`, `.meta4`) are not taken this way; paste their content into **Add links**
+instead.
 
 ## `rdownloader://` links
 
@@ -287,11 +308,16 @@ through the [browser extension](browser-extension#widget-captchas).
 
 ## Tray icon and notifications
 
-On **Windows and macOS**, `run` shows a tray or menu-bar icon with the paired service, two status
-lines, **Open rDownloader** and **Quit**. The icon carries a badge while work is going on, and
+On **Windows and macOS**, `run` shows a tray or menu-bar icon with the paired service, a title
+line, two status lines, **Open rDownloader**, **About rDownloader** and **Quit**. The icon carries a badge while work is going on, and
 "Open" is enabled only when there is something to open. On macOS the agent stays out of the Dock.
 
-The menu opens on two status lines: the first names the agent's version and address with what the
+The menu opens on a title line — the rDownloader mark and *rDownloader v…* with the agent's
+version — that cannot be chosen, with a separator below it. **About rDownloader**, beside **Open
+rDownloader**, opens **Settings → About rDownloader** of the paired rDownloader in the browser;
+like **Open**, it is greyed out while the server does not answer.
+
+Two status lines follow: the first names the agent's version and address with what the
 queue is doing, the second the server — *Server v1.24.0 — running*, or *Server — not reachable*
 without a version while it does not answer. The server's version is shown only when the address
 answers as rDownloader. The tooltip keeps one line naming the agent and the server's state.
@@ -368,9 +394,10 @@ the right does not show the entry; its shortcut only says to pair again.
 ### Keyboard shortcuts
 
 Every entry of the tray menu that you can choose can have a system-wide keyboard shortcut, so
-you can pause, resume or hand the clipboard over without opening the menu. Fifteen commands, seven
+you can pause, resume or hand the clipboard over without opening the menu. Sixteen commands, seven
 with a shortcut by default; the others have none until you give them one. The menu shows each
-shortcut beside its entry. Only the status lines have none, since there is nothing to choose.
+shortcut beside its entry. Only the title and status lines have none, since there is nothing to
+choose.
 
 | Command | Windows and Linux | macOS |
 | --- | --- | --- |
@@ -389,6 +416,7 @@ shortcut beside its entry. Only the status lines have none, since there is nothi
 | Add all from LinkGrabber paused | none | none |
 | Install update (the agent's own) | none | none |
 | Restart server | none | none |
+| About rDownloader | none | none |
 
 The commands without a default can be given a shortcut like the others; **Quit** has none by
 default so that a stray key press does not end the agent. A shortcut does what the menu entry
@@ -426,7 +454,9 @@ shortcut settings.
 The agent raises a native desktop notification when links arrive in the LinkGrabber, one per
 import — so a handoff is visible without a browser tab open. The event stream it reads carries
 only intake events and a bare captcha count, so the token cannot see download paths or credential
-changes. After a reconnect, imports that arrived meanwhile are still announced.
+changes. After a reconnect, imports that arrived meanwhile are still announced. While the agent
+is connected, an open rDownloader tab leaves this notice to it, so links that arrive are announced
+once. During [quiet hours](notifications#delivery-and-retries) the agent raises none.
 
 Linux uses the freedesktop D-Bus interface. On Windows, run `association install` so the
 notification is attributed to rDownloader rather than PowerShell. A desktop with no notification
@@ -470,10 +500,12 @@ mode.**
 | --- | --- |
 | `run` | Run the agent |
 | `configure --service URL --token-stdin` | Pair with a service |
-| `open <PATH>` | Import an NZB via the file association |
+| `open <PATH>...` | Hand one or several files over — NZBs, link containers and torrents; what the file association, the drop shortcut and Send to run |
 | `handle <URL>` | Handle one `rdownloader://` address |
 | `scheme install` / `remove` | URL-scheme handler registration |
-| `association install` / `remove` | `.nzb` file association |
+| `association install` / `remove` | File association for `.nzb`, the link containers and `.torrent` |
+| `drop-shortcut install` / `remove` | The **Add to rDownloader** shortcut on the desktop (Windows) |
+| `send-to install` / `remove` | **rDownloader** under Send to (Windows) |
 | `autostart install` / `remove` | Start at login |
 | `pause` / `resume` | Pause or resume clipboard watching |
 | `status` | Whether clipboard watching is paused, and the shortcuts |

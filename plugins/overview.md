@@ -1,7 +1,7 @@
 # Plugin overview
 
 Almost everything provider-specific in rDownloader is a **plugin**: a signed WebAssembly
-component that runs in a sandbox and reaches exactly what its manifest declares. Sixty-nine
+component that runs in a sandbox and reaches exactly what its manifest declares. Seventy-two
 ship with the release, covering eleven of the twelve plugin types (the transfer type has only an
 example).
 

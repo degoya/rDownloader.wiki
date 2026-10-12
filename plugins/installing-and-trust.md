@@ -1,11 +1,12 @@
 # Installing plugins and trust
 
-Plugins are managed under **Settings → Plugins**, in five tabs:
+Plugins are managed under **Settings → Plugins**, in four tabs:
 
 - **Installed** groups installed plugins by the types actually present, with a count each, and
   shows per plugin which version runs and which one the next start runs.
-- **Add** takes a `.rdplug` package file and lists the bundle's **Available services**.
-- **Updates** lists what the repositories offer; the tab carries the number of waiting updates.
+- **Catalogue** takes a `.rdplug` package file and holds **Services and plugins**: every service
+  the release ships and every plugin the repositories offer — installed, available or with an
+  update waiting. The tab carries the number of waiting updates.
 - **Repositories** lists the plugin repositories.
 - **Trust** holds the packages this machine refuses and the confirmed publishers.
 
@@ -13,22 +14,36 @@ The tab is part of the address — `/settings/plugins?tab=trust` opens **Trust**
 
 ## Where plugins come from
 
-![Settings → Plugins on its Installed tab, beside Add, Updates, Repositories and Trust: the inventory of 69 installed plugins with a row of type filters, and each plugin's version, permissions, hosts, collapsed release notes and update setting](images/screenshots/42-settings-plugins.png)
+![Settings → Plugins on its Catalogue tab, beside Installed, Repositories and Trust: the card Services and plugins with the switch to install updates of all plugins automatically, filters by state and by kind, a search, and the services as cards with their state and Install where a service is still available](images/screenshots/42-settings-plugins.png)
 
-**Bundled.** Sixty-nine ship in the release, next to the executable under `plugins/`. Only the
-services you chose are installed — in the setup assistant, or with one click under **Add → Available
-services** on this page — and `serve` updates the installed ones automatically at startup. An update
-never installs a plugin you did not choose; see [Bundled
+**Bundled and from the repository.** Seventy-two ship in the release, next to the executable under
+`plugins/`. Only the services you chose are installed — in the setup assistant, or with one click
+on **Install** in the **Catalogue** — and `serve` updates the installed ones automatically at
+startup. An update never installs a plugin you did not choose; see [Bundled
 plugins](bundled-plugins#choosing-what-is-installed).
+
+**The repository comes first, the bundle is the fallback.** Installing a service takes each of its
+plugins from the plugin repository when the repository offers the bundle's version or a newer one
+of the same plugin, signed with the same key, asking for no more permissions, and its host
+answers; otherwise the plugin comes from the bundle. Without a loaded index rDownloader fetches
+one first; a repository host that did not answer is skipped for five minutes. Without a network
+everything comes from the bundle beside the program. The **Catalogue** names each plugin's origin
+— **Bundled**, **Repository** or **Uploaded**: for an installed service where the installed
+version came from, otherwise where an install would take it from now.
 
 > A build that shipped **without** bundled plugins says so at startup. In Docker the log line is
 > `no bundled plugin packages found`.
 
-**From a repository.** Updates and further plugins come from the [plugin
-repositories](#plugin-repositories) — the official one is built in.
+**Further plugins and updates** come from the [plugin repositories](#plugin-repositories) — the
+official one is built in.
 
-**Manually.** Install a `.rdplug` package through the web interface — under **Add**, pick the file
-or drop it onto the upload field — or from the command line:
+**Before an application update.** When an update of rDownloader needs a newer plugin contract,
+preparing the update fetches the matching plugin packages from the repository. The new version
+installs them at its first start, before it falls back to the bundle; nothing prepared is left
+behind after that start.
+
+**Manually.** Install a `.rdplug` package through the web interface — at the top of the
+**Catalogue**, pick the file or drop it onto the upload field — or from the command line:
 
 ```bash
 rdownloader plugin install myhoster.rdplug --root data/plugins
@@ -143,17 +158,21 @@ refused whole. Offline, only a stored index that still verifies is used.
 Switching a repository off stops its checks, updates and offers; **Remove repository** removes a
 third-party one. Either way, **plugins installed from it stay installed**.
 
-### Updates
+### The catalogue and updates
 
-The **Updates** tab lists, per installed plugin, a newer version from an enabled repository: newer
-than every installed version and **signed with the key the installed version is signed with**. A
-newer version under another key comes from a different publisher and shows only as an offer.
-**Available plugins**, on the same tab, lists what the repositories offer that is not installed
-here, marked when it needs another plugin contract, a newer rDownloader, or was withdrawn.
+**Services and plugins** on the **Catalogue** tab lists every bundled service and every plugin the
+repositories offer, filtered by **All**, **Installed**, **Available** and **Updates**, each with its
+count. Each entry shows whether it is installed, its origin, and **Update available** when a newer
+version waits: newer than every installed version and **signed with the key the installed version
+is signed with**. A newer version under another key comes from a different publisher and shows
+only as an offer. A bundled service installs on **Install**; a plugin only a repository offers
+opens the install preview through **Review**, so you see its publisher, permissions and release
+notes before anything is written.
 
 **Review update** opens the install preview. An update that asks for a capability, a web address
 or a stream host the installed version does not have is marked **New permissions** and waits for
-your review in every case; hovering the mark names exactly what is new.
+your review in every case; hovering the mark names exactly what is new. An update set to install
+by itself is marked **Automatic**.
 
 Each plugin's **Versions** panel has **Install updates automatically**. Switched on, the next
 repository check installs an update on its own — only under a plugin key that is already trusted,
@@ -161,7 +180,7 @@ and never one marked **New permissions**. Either way, the update becomes active 
 restart.
 
 To do this for every plugin at once, switch on **Install updates of all plugins automatically** at
-the top of the **Updates** tab. It covers every installed plugin and every plugin you install
+the top of **Services and plugins**. It covers every installed plugin and every plugin you install
 later. While it is on, each plugin's own switch shows on and cannot be changed; switch the one for
 all plugins off and every plugin goes back to the choice you made for it. The same rules hold: an
 update marked **New permissions** waits for your review, a plugin you rolled back or are testing

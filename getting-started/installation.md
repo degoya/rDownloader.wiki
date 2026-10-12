@@ -76,6 +76,11 @@ msiexec /i rdownloader-windows-x86_64.msi /qn AUTOSTART=1 # and start the servic
 msiexec /x rdownloader-windows-x86_64.msi /qn             # uninstall; your data stays
 ```
 
+Three more switches set up the [capture agent](capture-agent#files-handed-to-the-agent)'s
+desktop integration for the installing user: `ASSOCIATION=1` the file association for `.nzb`, the
+link containers and `.torrent`, `DROPSHORTCUT=1` the **Add to rDownloader** shortcut on the desktop,
+`SENDTO=1` **rDownloader** under *Send to*. Uninstalling removes all three.
+
 The exit codes are msiexec's own: `0` done, `1602` cancelled, `1603` failed, `1638` another version
 is installed, `3010` done but Windows wants a restart.
 
@@ -483,7 +488,7 @@ newer installer, or `apt upgrade`, `dnf upgrade`, `brew upgrade`, `scoop update`
 ([above](#homebrew-scoop-and-winget)) — and start it again. The database migrates itself on the
 first start, and a bundled plugin **strictly newer** than the installed one is installed
 automatically; the older version stays and can be removed from the plugin list once nothing is
-bound to it. Plugins update from their [repositories](installing-and-trust#updates).
+bound to it. Plugins update from their [repositories](installing-and-trust#the-catalogue-and-updates).
 
 > **When a release raises the plugin contract**, plugins built against the previous contract no
 > longer load. The bundled ones are replaced by the upgrade, and queued downloads re-resolve by

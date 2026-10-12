@@ -135,7 +135,7 @@ written.
 ### 7. Publish it
 
 Publish the `.rdplug` together with your key's fingerprint, or — so that people get your new
-versions under **Updates** — in a plugin repository of your own: a signed index built with
+versions in the **Catalogue** — in a plugin repository of your own: a signed index built with
 `rdownloader plugin index build` and a `repository`-role key. A repository only delivers: every
 package in it still needs your plugin key, approved by the person installing it. See
 [A repository index](packaging-signing-and-distribution#a-repository-index) and

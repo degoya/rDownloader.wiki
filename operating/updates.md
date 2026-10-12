@@ -7,7 +7,7 @@ update themselves** on one click, or by themselves once you
 automatically if the new one does not start — while a package manager or a container keeps that
 job, and rDownloader shows you its command.
 
-Plugins update separately, from their [repositories](installing-and-trust#updates).
+Plugins update separately, from their [repositories](installing-and-trust#the-catalogue-and-updates).
 
 ## The update check
 
@@ -87,7 +87,10 @@ Then, step by step, each shown in the dialog and in the sidebar:
 
 1. **Downloading** the new version, checked against the signed list — skipped when **Download**
    already fetched it; that file is checked once more instead.
-2. **Writing the backup before the update** — [below](#the-backup-before-an-update).
+2. **Writing the backup before the update** — [below](#the-backup-before-an-update). When the new
+   version needs a newer plugin contract, this step also fetches the plugin packages it needs from
+   the plugin repository; the new version installs them at its first start, before it falls back
+   to the plugins bundled with it.
 3. **Stopping** rDownloader, the clean way that saves the queue. Open browser tabs and the
    capture agent do not hold it up, and it takes a minute at most; a service that still runs after
    two minutes is ended by the updater.
@@ -232,7 +235,7 @@ completely — is anything left to you:
 
 Some changes take effect only at the next start of rDownloader, so that a running download never
 changes plugin half-way: a plugin installed or updated — by hand or by the
-[automatic plugin update](installing-and-trust#updates) — a plugin version chosen,
+[automatic plugin update](installing-and-trust#the-catalogue-and-updates) — a plugin version chosen,
 rolled back or put under test, a plugin switched on, off or removed, a signing key revoked or a
 package withdrawn. rDownloader then counts a restart as **pending** and says so:
 
@@ -279,7 +282,7 @@ request and announced as the notification event `service_restarting`
 tab, lets rDownloader carry out a pending restart by itself. It is **off by default**, and offered on
 every installation. It waits for the same quiet as the automatic install — nothing downloaded,
 post-processed or recorded for five minutes — and, with **Install and restart only within a time
-window**, for that window. With [automatic plugin updates](installing-and-trust#updates)
+window**, for that window. With [automatic plugin updates](installing-and-trust#the-catalogue-and-updates)
 on, this switch is what brings an updated plugin into service without you.
 
 ### From the capture agent and an assistant

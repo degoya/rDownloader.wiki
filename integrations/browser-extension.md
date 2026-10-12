@@ -5,7 +5,9 @@ companion for NAS and Docker setups, where no [desktop capture agent](capture-ag
 installed next to the browser.
 
 It does two things the agent cannot: it **intercepts regular browser downloads**, and it is the
-way a **widget captcha** gets answered.
+way a **widget captcha** gets answered. Without the agent it also answers **Click'n'Load** and
+takes **local files** — NZBs, torrents and link containers — so an rDownloader on a NAS needs
+nothing else on the computer.
 
 It carries the same version number as the service; the popup shows it.
 
@@ -29,7 +31,9 @@ agent uses; the pairing card offers the raw token. Enter it in the
 extension's options page along with the server address, press **Test connection**, then **Save**.
 
 **Which addresses need a permission.** The manifest holds `http://127.0.0.1:8710/*` and
-`http://localhost:8710/*` from the moment the extension is installed, and nothing else. Every
+`http://localhost:8710/*` from the moment the extension is installed — and, for
+[Click'n'Load](#clicknload-without-the-desktop-agent), `http://127.0.0.1:9666/*` and
+`http://localhost:9666/*` — and nothing else. Every
 other address — *including a loopback one on a different port* — is asked for when you press
 **Save**, so you approve exactly the address you configured. An address the browser cannot parse,
 such as an unbracketed `::1`, is named as invalid rather than failing silently.
@@ -60,8 +64,12 @@ extension is tested: [Support matrix](support-matrix#browser-extension-and-web-i
   browser**.
 - **Answer a widget captcha** on the hoster's own page.
 - **Intercept regular browser downloads.**
-- **Hand over NZB, torrent and ZIP files** from a site you allow, which only the browser could
-  load.
+- **Hand over NZB, torrent, ZIP and link-container files** from a site you allow, which only the
+  browser could load.
+- **Answer Click'n'Load** on a site you allow when no desktop agent runs; see
+  [Click'n'Load without the desktop agent](#clicknload-without-the-desktop-agent).
+- **Send local files** with **Send file to rDownloader…**; see
+  [Sending a local file](#sending-a-local-file).
 
 Localised in German, English, French and Spanish. A browser notification and a badge report
 success or failure, and **nothing it does fails silently**.
@@ -73,7 +81,8 @@ rendered inside rDownloader. Either a configured solver answers it, or you do �
 is how.
 
 1. Once paired, the extension asks rDownloader every 30 seconds whether a widget is waiting. A new
-   one is announced with a notification and a badge, and listed in the popup.
+   one is announced with a notification and a badge, and listed in the popup. Once no captcha
+   waits any more, the notification goes away.
 2. **Answer on the hoster's page** asks the browser for permission for *that page's origin* only
    and opens the hoster's own page in a new tab. The extension reads the widget's answer and
    changes nothing on the page.
@@ -130,10 +139,13 @@ The handoff carries the **address, not the file**: rDownloader fetches it again,
 browser's cookies or session. Some downloads only the browser can fetch, so unless you
 [allow the site](#files-from-a-site-you-allow), the extension leaves them alone:
 
-- **NZB, torrent and ZIP files are never intercepted**, and nothing is said about it. They are
-  recognised by the type the browser reports (`application/x-nzb`, `application/x-bittorrent`,
-  `application/zip`, `application/x-zip-compressed`) or by a `.nzb`, `.torrent` or `.zip` ending on
-  the file name, the address or an observed `Content-Disposition`. A Newznab indexer's cart
+- **NZB, torrent and ZIP files and link containers are never intercepted**, and nothing is said
+  about it. They are recognised by the type the browser reports (`application/x-nzb`,
+  `application/x-bittorrent`, `application/zip`, `application/x-zip-compressed`, and for containers
+  `application/dlc`, `application/x-dlc`, `application/x-ccf`, `application/x-rsdf`) or by a `.nzb`,
+  `.torrent`, `.zip`, `.dlc`, `.ccf`, `.rsdf`, `.rdlinks` or `.crawljob` ending on the file name,
+  the address or an observed `Content-Disposition`. Fetched again by rDownloader, a container
+  would only be downloaded, not imported. A Newznab indexer's cart
   (NNTmux's `/getnzb/…`) answers only the signed-in session, and a one-time link is already spent
   by the time the extension hears of the download.
 - **A download the extension observed as a `POST`** (below).
@@ -157,8 +169,9 @@ Everything else is handed over.
 
 ### Files from a site you allow
 
-For a site you allow, its NZB, torrent and ZIP downloads go to rDownloader after all — an
-indexer's cart, a one-time link, a download behind a session.
+For a site you allow, its NZB, torrent, ZIP and link-container downloads go to rDownloader after
+all — an indexer's cart, a one-time link, a download behind a session. The same consent lets the
+extension answer [Click'n'Load](#clicknload-without-the-desktop-agent) on that site.
 
 1. Open the popup **on that site** and press **Hand NZB, torrent and ZIP files from <site> to
    rDownloader**. The browser asks for access to that one host and for `cookies`.
@@ -186,9 +199,13 @@ rDownloader takes the file in one of two ways, and **never fetches it a second t
 **Known limit in Firefox:** Firefox may drop the copy of a response it turns into a download
 (Mozilla bug 1787119). The address hand-over then takes its place.
 
-rDownloader accepts an **NZB**, a **`.torrent`**, or a **ZIP of NZBs**, as NNTmux's cart hands one
-out — one import per NZB inside, and the whole ZIP refused if one NZB in it is broken. An NZB lands
-as an import in the [LinkGrabber](linkgrabber), a torrent as a LinkGrabber package.
+rDownloader accepts an **NZB**, a **`.torrent`**, a **ZIP of NZBs**, as NNTmux's cart hands one
+out — one import per NZB inside, and the whole ZIP refused if one NZB in it is broken — or a **link
+container** (`.dlc`, `.ccf`, `.rsdf`, `.rdlinks`, `.crawljob`). An NZB lands as an import in the
+[LinkGrabber](linkgrabber), a torrent as a LinkGrabber package, a container through the
+LinkGrabber's [container import](linkgrabber#link-containers). A container only its
+content type announced is handed over with the matching ending added. A DLC or CCF needs DLC
+import switched on in the settings; otherwise the browser keeps it and the notice says why.
 Anything else — a ZIP of photos, an expired session's login page — is refused and stays in the
 browser without a notice; any other failure says why and leaves the browser its copy. The
 browser's copy is removed only after rDownloader took the file. An NZB that also reaches a watched
@@ -213,6 +230,36 @@ browser through the notification's action.
 Where the extension *does* hold host access for the address but finds no matching request among
 the last fifty it observed, the download is kept by the browser and says so: it may have been a
 form request that must not be repeated as a `GET`.
+
+## Click'n'Load without the desktop agent
+
+A hoster page with a Click'n'Load button asks `http://127.0.0.1:9666/` whether a downloader
+listens, and shows its button only if one answers. Without the [desktop agent](capture-agent) —
+rDownloader on a NAS, a computer without the agent — nothing does. The extension answers in its
+place:
+
+- **Only on the sites you allowed** under [Files from a site you allow](#files-from-a-site-you-allow);
+  every other page is left alone.
+- **The agent first.** The extension checks the port whenever a page looks for it and once a
+  minute. While anything answers there — the desktop agent or another Click'n'Load program — the
+  extension answers nothing and hands nothing over.
+- The page sees its button as usual. Its links go to the LinkGrabber with the package name and the
+  first password, and a notification says how many arrived, or why rDownloader refused them. **The
+  page's key (`jk`) is never run in the browser**: rDownloader reads or evaluates it in its own
+  sandbox. The page hears *success* either way.
+- **Accept Click'n'Load without the desktop agent** in the options switches it off; it is on by
+  default and needs the pairing. A page that posts with a header of its own still needs the agent.
+
+## Sending a local file
+
+**Send file to rDownloader…** — in the popup, in a page's context menu and in the toolbar button's
+own menu — opens a page of the extension with **Drop files here** and **or choose files…**. Drop
+or choose one or several NZBs, torrents, ZIPs of NZBs and link containers (`.dlc`, `.ccf`,
+`.rsdf`, `.rdlinks`, `.crawljob`); each goes to rDownloader like a file from an allowed site, and
+the whole selection ends in one notice: how many went over, which were refused and why. A file of
+another type is refused before it is sent and named in that notice. A sealed `.rdlinks` cannot be
+opened this way, since the page asks for no passphrase; import it in the LinkGrabber. Nothing here
+needs the desktop agent.
 
 ## Sharing a site's session
 
@@ -272,8 +319,14 @@ Asked for only when you use the feature, and revocable at any time:
 | `cookies` | Sharing a site's session for **one** origin you pick, or handing a hoster session to an account for the one site its provider declares; never for all sites, and given back after a handover. Kept while a site is allowed to hand files over, which reads the cookies for one download address at a time |
 | Host permissions | Reaching a server the manifest does not already cover; per captcha, for one hoster origin, released again once answered — opening that page to answer a widget; and each site you allow to hand files over, until you revoke it |
 
+Granted on installation as well: the host permissions `http://127.0.0.1:9666/*` and
+`http://localhost:9666/*`, so the extension can ask whether something answers the Click'n'Load
+port and see a page's requests to it.
+
 The Firefox build additionally carries `webRequestBlocking` and `webRequestFilterResponse`, which
-copying a response takes; neither reaches a site without the host grant above.
+copying a response and answering Click'n'Load take; neither reaches a site without the host grant
+above. The Chrome build carries `declarativeNetRequestWithHostAccess`, which answers Click'n'Load
+there — again only for an allowed site.
 
 The manifest declares `http://*/*` and `https://*/*` as *optional* host permissions only so that a
 single origin can be requested; neither is granted at install time, and every grant is for one

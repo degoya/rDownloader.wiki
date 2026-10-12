@@ -54,8 +54,8 @@ application would actually run the package — the check to pass before publishi
 rdownloader plugin install myhoster.rdplug --root data/plugins
 ```
 
-Or through the web interface under **Settings → Plugins** — as an upload on the **Add** tab, or from
-a plugin repository on the **Updates** tab — either way after the install preview.
+Or through the web interface under **Settings → Plugins** — as an upload or from
+a plugin repository, both on the **Catalogue** tab — either way after the install preview.
 
 ## Key management
 
