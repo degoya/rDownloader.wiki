@@ -364,7 +364,8 @@ to be undone.
 **Settings → About rDownloader**, under *Administration*, names on the tab **About** the running
 build — **Version**, **Commit**, **Built**, **Plugin contract** and **Platform** — the build a bug
 report should quote. Below it are the project's addresses (source code, website, the handbook, the
-changelog and private vulnerability reporting) and the author. The tab **Licenses** lists the
+changelog and private vulnerability reporting), the author, and the thanks to the projects
+rDownloader is built on, with a link to the tab **Licenses**. That tab lists the
 licenses of everything the packages ship —
 rDownloader itself, the bundled helper tools and every shipped library — summarised by license and
 listed in full with **Show all**, filterable by name or license. An address that is not public yet

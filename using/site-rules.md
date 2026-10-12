@@ -162,7 +162,9 @@ Every field is a field, not a line of JSON:
 
 - **Identifier** — lowercase letters, digits and hyphens; it cannot be changed later and never
   repeats another rule's. **Name**, **Description** (shown below the name in the list), **Group**
-  (one of the existing groups or a new one) and **Revision** (raise it when you change the rule).
+  (one of the existing groups or a new one — a new name is written in lowercase letters, digits
+  and hyphens, so *Link Protector* becomes `link-protector`) and **Revision** (raise it when you
+  change the rule).
 - **Hosts** — one per line; `*.example.org` covers everything below the host, the first entry
   must be a concrete host. **Path patterns** — one regular expression per line; empty claims every
   path. **Former hosts** — addresses on them are rewritten to the first host.
