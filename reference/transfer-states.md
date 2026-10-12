@@ -51,9 +51,10 @@ explains how one is started, chosen from and ended, and this table is the state 
 | Reason | Fix |
 | --- | --- |
 | The transfer service is switched off | **Settings → Services** — switching it back on returns the entry to the queue |
-| `storage.capacity_blocked` — the storage root is below its free-space threshold | Free space, then release the root. The block is persisted and survives a restart |
+| `storage.capacity_blocked` — the storage root is below its free-space threshold | Free space, then release the root — or, with automatic resume on, wait until a waiting download fits again ([Free space](storage-categories-and-rules#free-space)). Every kind of download blocked this way comes back with the release. The block is persisted and survives a restart |
 | An IP block at the hoster | It clears when the hoster says so, or after 15 minutes when it names none |
 | A tool version blocks the capability — `media.tool_incompatible` | Update the tool, or use a managed version |
+| A media site refuses `yt-dlp` without its cookies — `media.ytdlp_cookies_required` | Hand over the site's cookies, then resume — see [When a site wants its cookies](media-downloads#when-a-site-wants-its-cookies) |
 | A signed address could not be renewed | The partial file is kept; nothing can renew the address |
 | A `POST` the server will not resume | Restart it from the beginning as an explicit action |
 | The plugin version the download was pinned to was withdrawn — `plugin.pinned_version_withdrawn` | Resume it; it continues with the plugin's current version |

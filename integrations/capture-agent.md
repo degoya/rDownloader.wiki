@@ -456,7 +456,10 @@ import — so a handoff is visible without a browser tab open. The event stream 
 only intake events and a bare captcha count, so the token cannot see download paths or credential
 changes. After a reconnect, imports that arrived meanwhile are still announced. While the agent
 is connected, an open rDownloader tab leaves this notice to it, so links that arrive are announced
-once. During [quiet hours](notifications#delivery-and-retries) the agent raises none.
+once. Links the [browser extension](browser-extension) hands over are announced by the extension,
+so the agent raises nothing for them; its own Click'n'Load and the files you open with it keep
+their notification. During [quiet hours](notifications#delivery-and-retries) the agent
+raises none; what arrived meanwhile is announced together once they end.
 
 Linux uses the freedesktop D-Bus interface. On Windows, run `association install` so the
 notification is attributed to rDownloader rather than PowerShell. A desktop with no notification
@@ -464,8 +467,10 @@ daemon is a log warning and nothing more.
 
 `--no-notifications` (or `RDOWNLOADER_NO_NOTIFICATIONS=1`) turns it off.
 
-The agent's text — tray menu and notifications — is **English only**; it carries no translation
-catalogue.
+The notification about links arriving in the LinkGrabber speaks the desktop's language when it is
+German, English, French or Spanish, and English otherwise: the language your session sets, or, when
+it sets none — as on Windows and for an agent macOS starts at login — the system's preferred
+language. The tray menu and the agent's other notifications are **English only**.
 
 ## Game mode
 

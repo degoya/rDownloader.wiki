@@ -139,6 +139,27 @@ An approved browser session can be attached per link, before it is queued. The s
 
 See [Security and privacy](security-and-privacy).
 
+### When a site wants its cookies
+
+Some sites refuse `yt-dlp` unless it brings the cookies a browser collects on a visit — Bilibili's
+bot check, for instance, answers *HTTP 412 Precondition Failed* without them. Retrying would only
+provoke the check further, so rDownloader does not: the download goes to *Blocked* with **The site
+refuses yt-dlp without its cookies (HTTP 412)**, followed by yt-dlp's own error line.
+
+Give rDownloader the site's cookies in one of two ways:
+
+- **An authentication profile** — add the site's browser cookies as a browser-session profile
+  under **Settings → Accounts → Site logins** (*Authentication profiles*). See
+  [Authentication profiles](security-and-privacy#authentication-profiles).
+- **The browser extension** — on the site, **Share session for this site with rDownloader** in the
+  page's context menu sends the cookies your browser holds for it; the profile arrives disabled and
+  is approved in the web interface. See
+  [Sharing a site's session](browser-extension#sharing-a-sites-session).
+
+Then resume the download. With **Authentication** in the download's details left at **Automatic
+(by domain)**, it uses the approved profile for the site on its own; set to another profile or to
+**None**, switch it first.
+
 ## HLS and DASH manifests
 
 Direct `.m3u8` (HLS) and `.mpd` (MPEG-DASH) addresses are media sources too, recognised **from the

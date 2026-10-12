@@ -49,8 +49,22 @@ global one for that root.
 - A transfer whose size no runner can state may start while a configurable **multiple** of the
   threshold is free.
 
-The same check applies to every kind of transfer before it starts. A filesystem that cannot
-preallocate a file is not an error; actually running out of space is.
+The same check applies to every kind of transfer before it starts — HTTP, Usenet, torrents, media,
+galleries, streams, FTP/SFTP, buckets and plugin transfers alike — and a download it stops is
+*Blocked* with the same reason whatever its kind, so releasing the root brings every one of them
+back. A package's folder is usually created only when its download starts; until it exists, the
+check measures the free space of the nearest folder above it that does exist, which is the disk the
+folder will be created on. A filesystem that cannot preallocate a file is not an error; actually
+running out of space is.
+
+**Released only when a download can start.** With **Resume automatically** on, a blocked root is
+released once at least one download waiting on it — held back by the block, queued, or waiting for
+a retry — would pass the start check: the threshold plus that download's remaining size must be
+free, or, for a download of unknown size, the threshold times the headroom. Free space just above
+the threshold is not enough while every waiting download needs more, so the root stays blocked
+instead of being released and blocked again every few seconds, and no notification or automation
+fires for a release that would start nothing. A root nothing waits on is released as soon as its
+free space is back at the threshold.
 
 ### When a path will not work
 

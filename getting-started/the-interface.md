@@ -192,7 +192,7 @@ usable, and the tab bar stays in reach.
 | **Accounts** | Tabs *Accounts* (hoster, multihoster and cloud-drive logins) and *Site logins* (the sign-ins for protected sites) | [Hosters and accounts](hosters-and-accounts) |
 | **Captcha & solver** | Whether a captcha goes to a solver service or is asked of you, and how long it waits | [Hosters and accounts](hosters-and-accounts) |
 | **Site rules** | Which release pages are recognised and by which rule: the switched-off bundled rules, exporting and importing rules with their switches, the rule editor, duplicating a rule, deleting all rules | [Site rules](site-rules) |
-| **Usenet** | Tabs *Servers* (the NNTP server chain with its quotas, NNTP connections per file and Usenet files at once) and *Indexers* | [Usenet and NZB](usenet) |
+| **Usenet** | Tabs *Servers* (the NNTP server chain with its quotas, NNTP connections per server and Usenet files at once) and *Indexers* | [Usenet and NZB](usenet) |
 | **BitTorrent** | Listen port and port test, sharing and seeding, active download and seed limits, interface binding and kill switch, blocklist, peer proxy | [BitTorrent](torrents) |
 | **Media** | Tabs *Media* (yt-dlp), *Galleries* (gallery-dl) and *Streams* (streamlink) — host lists, parallelism, output template and pauses between requests | [Video and audio downloads](media-downloads) |
 | **FTP, SFTP, WebDAV & S3** | Tabs *FTP, SFTP & WebDAV* (stored logins, confirmed SSH host keys, transfer limits) and *S3* (object storage profiles) | [FTP, SFTP and WebDAV](remote-transfers), [Object storage](object-storage) |

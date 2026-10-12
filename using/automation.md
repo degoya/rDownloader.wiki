@@ -16,15 +16,38 @@ Fourteen: thirteen covering the whole lifecycle, and one for a time.
 | Download started | |
 | Download finished | |
 | Download failed | |
-| Package finished | |
-| Package failed | |
+| Package finished | A package's state changed to finished — [once per outcome](#package-triggers-run-once-per-outcome) |
+| Package failed | A package's state changed to failed — [once per outcome](#package-triggers-run-once-per-outcome) |
 | Unpacking finished | |
 | Script finished | |
 | Upload finished | |
-| Storage threshold | A storage root crossed its free-space threshold |
+| Storage threshold | A storage root fell below its free-space reserve — or, [named in the condition](#storage-threshold-blocked-and-released), had room again |
 | Subscription item | A subscription accepted an item |
 | Usenet download beyond repair | A Usenet download was stopped because more PAR2 blocks are missing than its volumes can repair ([Usenet](usenet#a-download-that-cannot-be-repaired-stops-early)) |
 | At a time | The [schedule](#at-a-time) says so |
+
+### Package triggers run once per outcome
+
+**Package finished** and **Package failed** run once for each real change of the package's state.
+Reordering a package, renaming it, a post-processing stage or the same state saved again runs
+nothing. An outcome still runs when the package was restarted or removed by the time the rule is
+evaluated.
+
+### Storage threshold: blocked and released
+
+![The automation editor for a storage rule: the trigger Storage threshold with its note on blocked and released, the conditions Storage change equals released and Storage target equals Media library, and the action that notifies Home Assistant](images/screenshots/74-automation-storage-threshold.png)
+
+A storage root is **blocked** when its free space falls below its reserve, and **released** once
+there is room again. The condition field **Storage change** tells the two apart — `blocked` or
+`released`. **A storage rule whose condition does not name it runs only when storage is
+blocked**; to act when there is room again, add the condition **Storage change** equals
+`released`. The editor says so under the trigger.
+
+Each block and each release concerns **one storage root**: two roots running out in the same moment
+are two runs. To act for one root only, add the condition **Storage target** equals that root. The
+editor offers your storage roots by name, and the download directory as **Download directory**; it
+keeps the root itself, not its name, so a root you happen to call *Downloads* never stands in for
+the download directory.
 
 ### At a time
 
@@ -48,7 +71,8 @@ care — it lets downloads that cannot resume finish, and lets single packages t
 ## Conditions
 
 Conditions reuse the **routing-rule vocabulary**: source, domain, extension, name, category,
-state, failure code, size, kind — combined with `all`, `any` and `not`, nested as deeply as you
+state, failure code, size, kind, and for the storage threshold the storage change and the storage
+target — combined with `all`, `any` and `not`, nested as deeply as you
 need.
 
 An invalid condition is **refused while you write it**, not at trigger time. The operator list

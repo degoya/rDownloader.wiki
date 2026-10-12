@@ -23,8 +23,8 @@ Each package downloads into its own directory:
 
 Click the destination on the package header to copy the path to the clipboard.
 
-A package header shows `{finished} of {total} files finished`, the number of active transfers, the
-error count, its own speed and its own estimated time remaining. It has start, pause, extract,
+A package header shows `{finished} of {total} files finished`, the number of active transfers — for
+a Usenet package the [connections at work](usenet#connections-at-work) instead — the error count, its own speed and its own estimated time remaining. It has start, pause, extract,
 edit and delete actions, and expands to show the individual files. When unpacking or
 post-processing failed, its *Extraction failed* or *Post-processing failed* badge opens the
 package's [post-processing](post-processing) steps with the failed step's reason in full.
@@ -255,7 +255,7 @@ wait is over.
 | Simultaneous downloads | 3 | Settings → General, or *max* on the transfer rail |
 | Chunks per file | 4 | Settings → General |
 | Connections per host | 6 | Settings → General |
-| NNTP connections per file | 0 = as many as the servers allow | Settings → Usenet |
+| NNTP connections per server | 0 = as many as the servers allow | Settings → Usenet |
 | Usenet files at once | 0 = automatic (2–8); all of them take one *Simultaneous downloads* slot | Settings → Usenet |
 | Parallel media jobs | 2 (1–8) | Settings → Media → Media |
 | Parallel gallery jobs | 2 (1–8) | Settings → Media → Galleries |

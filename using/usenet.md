@@ -9,7 +9,7 @@ You need at least one NNTP server before anything can download. Configure server
 
 ## Setting up servers
 
-![Settings → Usenet on its Servers tab, beside Indexers: the form for a new NNTP server, its provider connections a number field with minus and plus, beside a server chain of demo servers in fallback order](images/screenshots/37-settings-usenet.png)
+![Settings → Usenet on its Servers tab, beside Indexers: the form for a new NNTP server, its provider connections a number field with minus and plus, beside a server chain of demo servers in fallback order, the first one switched on and showing how many of its connections are busy while a Usenet download runs](images/screenshots/37-settings-usenet.png)
 
 **Settings → Usenet** holds a server chain. Per server:
 
@@ -18,13 +18,16 @@ You need at least one NNTP server before anything can download. Configure server
 | Host and port | |
 | TLS | |
 | Username and password | Stored in the encrypted vault |
-| Provider connections | The maximum this provider allows you, across all requests. One file uses all of them unless *NNTP connections per file* caps it |
+| Provider connections | The maximum this provider allows you, across all requests. The Usenet files running at once share them, unless *NNTP connections per server* lowers the number per server |
 | Proxy | An existing SOCKS5 proxy profile |
 
 Servers are ordered by priority — move a row up or down — and each one can be enabled or disabled
 without deleting it. **Duplicate** copies a server under a free name and opens the copy in the
 form; the password is not copied and has to be entered again. The chain is a fallback order: an
 article missing on the first server is asked of the next.
+
+While something downloads, each server card shows **N busy** beside its provider connections: the
+connections fetching an article from that server right now, shared by every running file.
 
 **Test** checks the whole path: proxy, TCP, TLS and login. Do that before queueing anything. A
 certificate authority you configured under **Settings → Network → Proxies & TLS** applies to NNTP as
@@ -181,10 +184,15 @@ no longer recognised as a duplicate.
 
 ## How the download works
 
-- **Every connection the enabled servers allow is used per file by default.** The setting is
-  *NNTP connections per file* under **Settings → Usenet**, below the servers; its default `0` means exactly that,
-  and a number caps one file at that many connections per server. The page tells you whether the
-  value binds and what the largest enabled server allows.
+![Settings → Usenet below the server chain: NNTP connections per server left at using every connection the servers allow, the hint how the files running right now share them, and Usenet files at once](images/screenshots/73-settings-usenet-nntp-connections.png)
+
+- **The Usenet files running at once share the providers' connections.** By default they use
+  every connection the enabled servers allow. The setting is *NNTP connections per server* under
+  **Settings → Usenet**, below the servers; its default `0` means exactly that, and a lower number
+  lowers the connections per server that all running Usenet files share together. The hint under
+  the setting says whether the value binds and what the largest enabled server allows — and while
+  files run, how they split the connections at this moment, for example *Right now 2 files with 5
+  of 10 connections each*.
 - **Several Usenet files download at once, so every connection stays busy across file
   boundaries.** The setting is *Usenet files at once* under **Settings → Usenet**. The default
   `0` is automatic — between two and eight files, fewer when they are large; a fixed value from 1
@@ -273,6 +281,24 @@ on [Post-processing](post-processing).
 Usenet packages sit in the same **Downloads** view as everything else, with the same priorities,
 the same global speed limit, the same bulk actions and the same statistics. A package carrying an
 NZB is marked **Usenet**, and its segments can be inspected from the package header.
+
+### Connections at work
+
+![A Usenet package opened in the download queue while it downloads: in its header the connections icon with the connections busy for its files instead of the active files, each running file with its own connections, and the next file of the package waiting in the queue](images/screenshots/72-downloads-usenet-connections.png)
+
+A Usenet package does not count its running files the way other packages do. Its header shows a
+**connections** icon with the number of connections busy for its files, because those connections
+are what the files share — two files at once that hold all ten connections of your server, five
+each, are using everything there is. Hover the number for the split, for example *10 connections:
+2 files at once, 5 each*, or the shares in brackets when the split is uneven, followed by whether
+the servers' limit is reached: *All 10 connections the servers allow are busy*, or how many of
+them are. While no connection is busy — the package is verifying or repairing — the header falls
+back to the number of active files.
+
+Expand the package and each running Usenet file shows its own connections the same way. A
+connection two files share counts half for each, so the files never add up to more than the
+servers have busy. Each server card under **Settings → Usenet** shows its **N busy** at the same
+time.
 
 ## Switching Usenet off
 

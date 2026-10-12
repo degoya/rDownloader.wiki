@@ -213,7 +213,7 @@ by it: `sudo chown 65534 prometheus/rdownloader.token && chmod 600 prometheus/rd
 Add a volume on `/prometheus` if the collected history should survive a new container. Under
 **Status → Target health** the job shows up once the first scrape went through:
 
-![Prometheus's target health page: the rdownloader scrape pool with its endpoint, /api/v1/metrics, its instance and job labels, the last scrape a moment ago and the state UP](images/screenshots/51-prometheus-targets.png)
+![Prometheus's target health page: the rdownloader scrape pool with its metrics endpoint, its instance and job labels, the last scrape a moment ago and the state UP](images/screenshots/51-prometheus-targets.png)
 
 For Grafana, add this Prometheus as a data source (`http://prometheus:9090` from a container in the
 same project) and import the ready dashboard described under

@@ -38,10 +38,10 @@ other address — *including a loopback one on a different port* — is asked fo
 **Save**, so you approve exactly the address you configured. An address the browser cannot parse,
 such as an unbracketed `::1`, is named as invalid rather than failing silently.
 
-**What Firefox shows at installation.** The add-on declares what it sends: the addresses of links
-and downloads you hand over and of the downloads it takes over, and — only with the optional
-cookie permission — the cookies and headers of a session handover. All of it goes only to the
-rDownloader you configured.
+**What Firefox shows at installation.** The add-on declares what it sends: *browsing activity*,
+*website activity* and *website content* as required, *authentication information* as optional —
+asked for only when a site's cookies are to be handed over. All of it goes only to the rDownloader
+you configured; [What the extension sends](#what-the-extension-sends) lists it.
 
 Over plain HTTP the token is visible on the network. For a remote server, put a
 [TLS reverse proxy](reverse-proxy) in front.
@@ -73,6 +73,14 @@ extension is tested: [Support matrix](support-matrix#browser-extension-and-web-i
 
 Localised in German, English, French and Spanish. A browser notification and a badge report
 success or failure, and **nothing it does fails silently**.
+
+**Every hand-over is announced once, by the extension.** The context menu, an intercepted
+download, a file and Click'n'Load each end in one notification; what you send from the popup is
+reported in the popup's own status line instead. rDownloader recognises these hand-overs, so
+neither an open rDownloader tab nor the [desktop agent](capture-agent) announces the same links a
+second time. The popup reports what really happened: how many links went to the LinkGrabber, that
+a page lists releases for you to choose in the LinkGrabber, or *Sending failed* with the reason —
+a failure never reads as success.
 
 ## Widget captchas
 
@@ -174,7 +182,8 @@ all — an indexer's cart, a one-time link, a download behind a session. The sam
 extension answer [Click'n'Load](#clicknload-without-the-desktop-agent) on that site.
 
 1. Open the popup **on that site** and press **Hand NZB, torrent and ZIP files from <site> to
-   rDownloader**. The browser asks for access to that one host and for `cookies`.
+   rDownloader**. The browser asks for access to that one host and for `cookies` — Firefox also
+   for sharing authentication information.
 2. From then on such a download from that site is taken by rDownloader. **Take over browser
    downloads** has to be on.
 
@@ -264,7 +273,8 @@ needs the desktop agent.
 ## Sharing a site's session
 
 **Share session for this site with rDownloader**, in the page's context menu only, asks the browser
-for the `cookies` permission together with a host permission for that one site, reads the cookies
+for the `cookies` permission together with a host permission for that one site — in Firefox, in
+the same prompt, also for sharing authentication information — reads the cookies
 the browser would send to the page you are looking at, and posts them to rDownloader.
 
 The profile **arrives disabled** and has to be approved in the web interface. No cookie value is
@@ -287,7 +297,8 @@ DDownload, KatFile and FileJoker — a provider account offers **Take over from 
 2. The extension announces the request with a notification, and its popup lists it under
    **Requested sessions**, naming the site and the account.
 3. **Hand over this session** is your consent. The browser then asks for the `cookies` permission
-   and that one site; both are released again after the read. **Decline** tells rDownloader the
+   and that one site — Firefox also for sharing authentication information; both are released
+   again after the read. **Decline** tells rDownloader the
    session will not come.
 4. The cookies arrive, are stored encrypted with the account, and **the account is checked at
    once**.
@@ -305,6 +316,30 @@ Intercepted browser downloads count as **their own intake source** in the
 [routing rules](storage-categories-and-rules), so they can be sent to a different
 category from links you send through the context menu.
 
+## What the extension sends
+
+Everything the extension sends goes only to the rDownloader you paired it with — never to us or
+anyone else — and only when you or a page you allowed hands something over:
+
+- **Addresses** — the links, pages and selected links you send from the context menu, the popup
+  or the clipboard, and the downloads it takes over, with the download's referrer and the
+  browser's user agent.
+- **Page content handed over** — text you select and send, whose links rDownloader extracts; on a
+  site you allowed, a Click'n'Load request's fields: the encrypted links, the key, the package name
+  and the archive passwords; NZB, torrent and container files from an allowed site or chosen
+  under [Sending a local file](#sending-a-local-file).
+- **Cookies of one site** — only for [a session share](#sharing-a-sites-session),
+  [a session handover to an account](#handing-a-session-to-an-account) or a file hand-over from
+  [a site you allowed](#files-from-a-site-you-allow), each after the browser's permission prompt
+  for that site.
+
+**In Firefox, no cookie leaves the browser without your consent to share authentication
+information.** It is asked for in the same prompt as the site's cookies, checked again before
+every cookie read, and given back together with the `cookies` permission. Declined or taken back —
+in `about:addons` → *Permissions and data* — a session share and a handover end as refused, and a
+file hand-over says its consent is incomplete. Chrome has no such category; there the permission
+prompt for the site is the consent.
+
 ## Permissions
 
 Granted on installation: `activeTab`, `contextMenus`, `storage`, `notifications`, `clipboardRead`,
@@ -316,7 +351,7 @@ Asked for only when you use the feature, and revocable at any time:
 
 | Optional | Why |
 | --- | --- |
-| `cookies` | Sharing a site's session for **one** origin you pick, or handing a hoster session to an account for the one site its provider declares; never for all sites, and given back after a handover. Kept while a site is allowed to hand files over, which reads the cookies for one download address at a time |
+| `cookies` | Sharing a site's session for **one** origin you pick, or handing a hoster session to an account for the one site its provider declares; never for all sites, and given back after a handover. Kept while a site is allowed to hand files over, which reads the cookies for one download address at a time. Firefox asks for the optional consent to share authentication information with it |
 | Host permissions | Reaching a server the manifest does not already cover; per captcha, for one hoster origin, released again once answered — opening that page to answer a widget; and each site you allow to hand files over, until you revoke it |
 
 Granted on installation as well: the host permissions `http://127.0.0.1:9666/*` and

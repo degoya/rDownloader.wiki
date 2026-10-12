@@ -43,7 +43,9 @@ The navigation keys follow the sidebar from top to bottom: <kbd>1</kbd> through 
 <kbd>b</kbd> does what the switch in the sidebar header does; on the collapsed rail that switch
 shows the rDownloader mark and is named *Expand sidebar*. Your keyboard focus stays on it.
 
-<kbd>p</kbd> announces what it did, e.g. *3 transfers were paused*.
+<kbd>p</kbd> announces what it did, e.g. *3 transfers were paused*. The **Start all** / **Pause all**
+button, and **Resume now** while a timed pause holds, tell a screen reader their key, as every
+button in the top bar with a shortcut does.
 
 <kbd>k</kbd> works on the Downloads page only. It is the menu's *Remove completed packages*: the
 same question first, then every package whose files have all finished leaves the list. Press

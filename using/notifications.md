@@ -11,6 +11,9 @@ arrived, queue finished, download failed); those need only a permission under
 browser, so each of these appears once. What [Push to this device](#push-to-this-device) already
 sends to this browser is not raised a second time by a tab, and links handed over while the
 [capture agent](capture-agent) is connected are announced by the agent alone.
+What the [browser extension](browser-extension) hands over — from its context menu,
+its popup, Click'n'Load or a file — is announced by the extension alone: neither a tab nor the agent
+repeats it.
 Failed downloads arrive once per package with the number of failed files, and *queue finished*
 only when nothing waits any more — a pause is no end — and at most once in ten minutes. To get rDownloader's server-side notifications as push messages on a
 phone or desktop with no tab open, see [Push to this device](#push-to-this-device).
@@ -479,7 +482,8 @@ for the same moment:
 - **Package finished** comes once, when the package finishes — not again when it is written
   again, moves on to a later step or is reordered. A package whose files all failed ends failed
   and raises `package_failed` with the number of failed files.
-- A storage root that is released again does not report *out of space*.
+- A storage root that is released again does not report *out of space*. The *out of space*
+  notification names the root and its folder.
 - *A captcha is waiting* comes when the first captcha starts waiting, not for every answer or
   expiry; *Captcha not answered in time* when the last one runs out.
 - A standby or shutdown countdown is one event when it starts and one when it is cancelled.
