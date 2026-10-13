@@ -124,6 +124,44 @@ claims links on hosts it does not declare, and checks that each German, Spanish 
 catalogue you ship carries every code your English one does — a language you do not ship falls
 back to English.
 
+Every other type answers **one question of its own**, without a network: the run has none, and
+every request your plugin makes is refused. Each question is a check with a stable `id` in the
+`--json` report, so a CI job can act on the one that failed. A crash (a trap) never counts as a
+refusal.
+
+| Type | Check `id` | What is asked |
+| --- | --- | --- |
+| notifier | `notifier_empty_destination` | A delivery to an empty destination is refused, not reported as delivered |
+| auth | `auth_no_credentials` | A sign-in begun without credentials authorizes no account |
+| intake | `intake_unknown_input` | Text in no format the parser reads yields no candidate |
+| transfer | `transfer_undeclared_scheme` | An address in a scheme the manifest does not declare is refused |
+| storage | `storage_unreached_verify` | `verify` never confirms an upload it could not reach |
+| remote-job | `remote_job_containers` | A `.torrent` and an `.nzb` are claimed exactly when `[extension] containers` declares them |
+| enricher | `enricher_empty_input` | An empty link gets no fields, and no failure |
+| postprocess | `postprocess_empty_input` | A package without files finishes or is skipped, with no failure and no warning |
+| stream-transform | `stream_transform_empty_input` | The empty address is not claimed, and asking does not fail |
+
+An OAuth plugin is instantiated against its world; it has no question of its own yet.
+
+## Limits
+
+`[limits]` in your manifest names only what you change. Each field you leave out, or the whole
+table, is the host's default:
+
+| Field | Default | Most a manifest may declare |
+| --- | --- | --- |
+| `memory_bytes` | 64 MiB | 512 MiB |
+| `fuel` | 2 000 000 000 | 40 000 000 000 |
+| `timeout_milliseconds` | 15 000 (15 s) | 1 800 000 (30 min) |
+| `max_response_bytes` | 8 MiB | 64 MiB |
+| `wait_budget_milliseconds` | 600 000 (10 min) | 1 800 000 (30 min) |
+
+A value above the last column is refused when the plugin is packaged.
+
+Every other field of your manifest stays yours to state: the identity, the signing key and
+`[metadata]`. The bundled plugins share theirs through a file of their own repository, which
+`plugin package --defaults` writes into the packaged copy; a plugin of your own needs no such file.
+
 ## Errors and user-facing text
 
 **User-facing text never lives in the plugin as prose.** It lives as a stable code, translated in

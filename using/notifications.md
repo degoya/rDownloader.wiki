@@ -491,6 +491,90 @@ for the same moment:
 Under **Events**, nothing selected means every event **except** *Download started* and *Links
 added*: a rule gets those two only when you select them (see [Activity events](#activity-events)).
 
+### Own wording
+
+A rule can send its notifications in **your own words**: **Own title** and **Own text** in the
+rule's form, with placeholders in braces that rDownloader fills, for example
+
+```text
+{package} finished at {time}
+```
+
+arrives in ntfy or Telegram as *Holiday photos finished at 14:32*. Leave a field empty and the
+built-in title or text is sent, as before.
+
+- **Placeholders the chosen events fill** are listed under the fields; a click adds one to the
+  field you were in last. The **preview** below shows the result with sample data.
+- **A placeholder an event does not fill comes out empty**, `{error}` on a finished package for
+  instance. A part that comes out empty altogether is sent in the built-in wording.
+- **A name that is no placeholder is refused** when you save (`{pakage}` is a typo the form points
+  out right away). To write a brace itself, double it: `{{` and `}}`. A
+  [plugin destination](#braces-in-notification-text) then shows it as `❴`, like every brace.
+- **No conditions, no loops**, and no placeholder carries a secret: an account is named by its
+  label and provider, never by its user name.
+- **Time and date** are the service's: `HH:MM` and `YYYY-MM-DD` in the time zone rDownloader runs
+  in, when the event happened.
+- **Filled once, when the notification is queued**, so a retry sends the same words. Line breaks
+  in a package or file name become spaces, and the result is cut to what every destination takes:
+  250 characters of title, 2000 characters (and 4000 bytes) of text.
+- **The webhook JSON keeps its fields**: your wording fills `title` and `body`, nothing else.
+- A burst of *Download started* or *Links added* arrives as one summary and **keeps its own
+  text**; so does the summary at the end of quiet hours, which lists the titles it held.
+
+The title holds at most 200 characters, the text 2000. API and MCP: `title_template` and
+`body_template` on the rule, the table under `GET /api/v1/notifications/placeholders` and the
+tool `list_notification_placeholders`.
+
+**Which placeholder holds what** (generated from rDownloader's own table):
+
+| Placeholder | Holds | Example |
+| --- | --- | --- |
+| `{event}` | The event's code, such as package_completed | package_completed |
+| `{severity}` | info, warning or error | info |
+| `{time}` | When it happened, HH:MM in the service's time zone | 14:32 |
+| `{date}` | The day it happened, YYYY-MM-DD in the service's time zone | 2026-10-13 |
+| `{title}` | The built-in title | Package finished: Holiday photos |
+| `{message}` | The built-in text | Holiday photos (completed) |
+| `{package}` | The package's name | Holiday photos |
+| `{file}` | The file's name | IMG_2048.jpg |
+| `{category}` | The category's name | Pictures |
+| `{state}` | The package's state, such as completed or failed | completed |
+| `{size}` | The size, such as 1.4 GiB | 1.4 GiB |
+| `{path}` | The folder on disk | /downloads/Pictures/Holiday photos |
+| `{error}` | What went wrong | The server refused the request (403) |
+| `{storage_target}` | The storage root or backup destination | Downloads |
+| `{version}` | The version | 1.28.0 |
+| `{plugin}` | The plugin's name | Example Hoster |
+| `{account}` | The account's label and provider, never its user name | Main (example.com) |
+
+Every event fills `{event}`, `{severity}`, `{time}`, `{date}`, `{title}`, `{message}`.
+
+| Event | Also fills |
+| --- | --- |
+| `package_completed` | `{package}`, `{category}`, `{state}`, `{size}`, `{path}` |
+| `package_failed` | `{package}`, `{category}`, `{state}`, `{size}`, `{error}` |
+| `storage_blocked` | `{storage_target}`, `{path}` |
+| `budget_exhausted` | (nothing more) |
+| `captcha_waiting` | (nothing more) |
+| `power_pending` | (nothing more) |
+| `backup_failed` | `{error}` |
+| `backup_verify_failed` | `{storage_target}`, `{error}` |
+| `update_available` | `{version}` |
+| `plugin_update_available` | `{plugin}`, `{version}` |
+| `plugin_update_failed` | `{plugin}`, `{version}`, `{error}` |
+| `update_installed` | `{version}` |
+| `update_failed` | `{version}`, `{error}` |
+| `service_restarting` | (nothing more) |
+| `account_expiring` | `{account}` |
+| `account_invalid` | `{account}`, `{error}` |
+| `usenet_job_hopeless` | `{package}`, `{category}` |
+| `usenet_quota_reached` | (nothing more) |
+| `stop_mark_reached` | `{package}`, `{file}`, `{category}` |
+| `download_started` | (own wording does not apply: a burst arrives as one summary) |
+| `links_added` | (own wording does not apply: a burst arrives as one summary) |
+| `stream_recorded` | `{file}`, `{package}`, `{category}`, `{size}` |
+| `subscription_matched` | `{category}` |
+
 ### The `budget_exhausted` event
 
 Raised when the active [bandwidth profile](bandwidth-and-power#traffic-budgets) uses up its daily

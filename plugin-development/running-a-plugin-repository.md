@@ -174,7 +174,11 @@ Nothing else is needed:
 note is at most 2,000 characters of plain text; newlines and tabs are kept, other control
 characters refuse the index, and nothing is rendered as markup. The notes appear in the install
 preview, beside an update and in the plugin's version history, where a note longer than three
-lines is folded behind **More**. The SDK workflow passes `notes/` when it exists. Each scaffold
+lines is folded behind **More**. A file that says nothing but *Maintenance release: internal
+changes only, no change in behaviour.* gives its package no notes, and rDownloader shows no
+notes that say only that, so the plugin card never reads "Maintenance release"; notes several
+versions repeat word for word show once, at the newest. The SDK workflow passes `notes/` when it
+exists. Each scaffold
 carries a `CHANGES.md` with a `## <version>` section per version: one to three sentences on what
 someone who installs the plugin notices is what the official plugins publish, and it reads best.
 

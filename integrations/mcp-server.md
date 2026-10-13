@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **263 tools**.
+It exposes **265 tools**.
 
 ## Setting it up
 
@@ -255,7 +255,7 @@ the folder it gets) ·
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
 
-### Settings, plugins and automations (25)
+### Settings, plugins and automations (26)
 
 `get_settings` · `update_settings` · `get_capture_agent_settings` ·
 `update_capture_agent_settings` (the desktop capture agent's clipboard pause, the system-wide
@@ -263,7 +263,10 @@ shortcuts of its tray commands — one for every tray entry — and its game mod
 `game_mode.enabled` included) · `list_configuration` · `list_automations` ·
 `toggle_automation` · `create_automation` (actions include `pause_queue` and `start_queue`) ·
 `update_automation` · `delete_automation` ·
-`list_automation_runs` · `list_automation_versions` · `get_automation_vocabulary` ·
+`list_automation_runs` · `list_automation_versions` · `reset_automation_versions` (keeps only the
+version in force, as version 1, and deletes the older versions with their runs; like the clearing
+tools it asks first and acts only on a second call with `confirmed: true` and its code) ·
+`get_automation_vocabulary` ·
 `dry_run_automations` (evaluates triggers and conditions, also of an unsaved `draft`, runs nothing) · `set_plugin_enabled` ·
 `uninstall_plugin_version` · `remove_superseded_plugin_versions` (every version another version
 of the same plugin replaced, at once; one a download is still bound to stays) ·
@@ -339,11 +342,14 @@ is moved or deleted)
 `list_backup_verifications`. The passphrase is set up in the interface only; no tool reads or sets
 it, and restoring is not a tool. See [Backup and restore](backup-and-restore).
 
-### Notifications (12)
+### Notifications (13)
 
 Create, update, delete and list for **notification targets** and **notification rules**, plus
 `list_notification_deliveries` (the delivery history) and `list_notification_destinations` (the
-kinds of destination there are). A rule takes the activity events too — `download_started` and
+kinds of destination there are). A rule may word its notifications itself:
+`create_notification_rule` and `update_notification_rule` take and clear its title and body
+templates, and `list_notification_placeholders` lists the placeholders each event fills — see
+[Own wording](notifications#own-wording). A rule takes the activity events too — `download_started` and
 `links_added` only when it lists them. `list_web_push_subscriptions` lists the browsers that
 receive [push messages](notifications#push-to-this-device) and
 `delete_web_push_subscription` stops one, for a lost device; turning push on is not a tool, since

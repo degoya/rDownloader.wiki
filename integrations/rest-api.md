@@ -101,6 +101,8 @@ A few worth knowing by name:
 | `GET /api/v1/history` | The download history, newest first; `q`, `outcome`, `kind`, `from`, `to` filter it, `limit`/`offset` page it with `X-Total-Count` |
 | `POST /api/v1/history/{id}/readd` | Put an entry's sources back into the LinkGrabber |
 | `POST /api/v1/history/clear` | Empty the download history; refused without `"confirmed": true` |
+| `POST /api/v1/automations/{id}/versions/reset` | Keep only the automation's version in force, renumbered to 1, and delete the older versions with their runs; refused with `automation.version_reset_run_active` while a run of an older version is queued, running or retrying |
+| `GET /api/v1/notifications/placeholders` | The placeholders each event fills in a notification rule's `title_template` and `body_template` (`api:config`); a rule's save refuses a template with `notification.template_syntax`, `notification.template_unknown_placeholder` or `notification.template_too_long` |
 | `POST /api/v1/capture/file` | The browser extension hands over a file it received, or its address with that host's cookies (capture scope) — see [Browser extension](browser-extension) |
 | `GET /api/v1/remote-jobs/providers` | Which providers have a remote-job plugin installed; `?container=nzb` names only those that take NZB files |
 | `POST`, `GET`, `DELETE /api/v1/accounts/{id}/browser-session` | Ask the browser extension for the account's hoster session, read the request's state, withdraw it |

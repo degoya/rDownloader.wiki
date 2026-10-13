@@ -31,9 +31,22 @@ WebAssembly components built separately (see *Plugin components* below).
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| Rust | 1.99 (stable), Edition 2024 | `rust-toolchain.toml` installs Rustfmt, Clippy, `llvm-tools` and the targets `wasm32-unknown-unknown`, `wasm32-wasip1`, `wasm32-wasip2` and `x86_64-pc-windows-msvc` automatically on the first `cargo` invocation. |
+| Rust | 1.99.0 (pinned), Edition 2024 | `rust-toolchain.toml` installs Rustfmt, Clippy, `llvm-tools` and the targets `wasm32-unknown-unknown` (the plugins, without WASI) and `x86_64-pc-windows-msvc` automatically on the first `cargo` invocation. |
 | Node / pnpm | 24 / 12 | Only needed for the web frontend; the web tests need Node 24.15 or later. `web/package.json` pins the pnpm version (`packageManager`), and `corepack enable` provides exactly that one. |
 | C toolchain | platform-specific | See the platform sections below. |
+| cargo-nextest | 0.9.146 | The test runner of `scripts/check.sh` and CI: `cargo install cargo-nextest --version 0.9.146 --locked`. |
+| sqlx-cli | 0.9.0 | `cargo sqlx prepare --check`, the offline query data: `cargo install sqlx-cli --version 0.9.0 --locked --no-default-features --features sqlite-unbundled`. |
+| wasm-tools | 1.261.0 | Makes the plugin components and reads their imports; `scripts/build-plugins.sh` insists on exactly this one, because it decides the components' bytes: `cargo install wasm-tools --version 1.261.0 --locked`. |
+| cargo-xwin | 0.23.1 | The Windows cross-build and `scripts/check.sh --windows`: `cargo install cargo-xwin --version 0.23.1 --locked`. |
+| shellcheck | 0.11.0 | The script lint of `scripts/check.sh` and CI: `uv tool install shellcheck-py==0.11.0.1`, or the distribution's package. |
+| actionlint | 1.7.12 | The workflow lint beside it: the [release](https://github.com/rhysd/actionlint/releases) binary on `PATH`. |
+
+Only Rust, Node and a C toolchain are needed to build and run rDownloader; the other tools are
+for the plugin components, the cross-build and the checks. Each version has one source the
+scripts read: Rust is `channel` in `rust-toolchain.toml`, wasm-tools `WASM_TOOLS_VERSION` in
+`scripts/lib/plugin-stamp.sh`, the others `scripts/lib/tool-versions.sh`.
+`scripts/tool-versions.sh --check` holds every copy in the workflows, the actions, the SDK's CI
+template and the Dockerfile to those sources, and the checks run it.
 
 **Build the web frontend before the first `cargo build`.** The interface is embedded into the
 binary at compile time from `web/dist`, so without it the build of `rd-api` fails:
@@ -149,8 +162,12 @@ from Windows they are reachable via
 
 | Target | Binary | Used by |
 | --- | --- | --- |
-| `runtime` (default) | compiled in the image: the frontend in `node:24-bookworm-slim`, the binary in `rust:1.99.0-bookworm` | `scripts/docker.sh build`, a plain `docker build` |
-| `prebuilt` | copied from `dist/docker/linux-<arch>/rdownloader` in the build context | CI and the release workflow |
+| `runtime` (default) | compiled in the image: the frontend in `node:24-bookworm-slim`, the binary in `rust:1.99.0-bookworm` | `scripts/docker.sh build` only |
+| `prebuilt` | copied from `dist/docker/linux-<arch>/rdownloader` in the build context | CI, the release workflow, a `docker build` of your own |
+
+Both targets take the bundled plugins from `dist/plugins`, which only `scripts/build-plugins.sh`
+fills: run it before either, or the image ships no bundled plugins at all. `scripts/docker.sh`
+warns before it builds, and the service logs `no bundled plugin packages found` at startup.
 
 Beside `rdownloader` the runtime carries the external tools the service calls — ffmpeg, yt-dlp,
 streamlink, gallery-dl, apprise, 7-Zip with its RAR codec and par2. The desktop capture agent is
@@ -158,7 +175,7 @@ not included.
 
 ```bash
 scripts/build-plugins.sh     # otherwise the image ships no bundled plugins
-scripts/docker.sh build      # caps cargo, works around the Docker Desktop credential helper
+scripts/docker.sh build      # the runtime target; caps cargo, names the build, works around the Docker Desktop credential helper
 ```
 
 To use the `prebuilt` target yourself, put a Linux binary built on a system with glibc 2.41 or
@@ -166,10 +183,18 @@ older where it expects one. A missing binary, one for the wrong architecture or 
 a newer glibc fails the image build:
 
 ```bash
+scripts/build-plugins.sh
 mkdir -p dist/docker/linux-amd64
 cp target/release/rdownloader dist/docker/linux-amd64/
 docker build --file docker/Dockerfile --target prebuilt --tag rdownloader:local .
 scripts/docker-smoke.sh rdownloader:local
+```
+
+For a multi-arch image, put the arm64 binary into `dist/docker/linux-arm64/` as well:
+
+```bash
+docker buildx build --file docker/Dockerfile --target prebuilt \
+  --platform linux/amd64,linux/arm64 --tag rdownloader:local .
 ```
 
 Running the image is described in [Docker and NAS](docker-and-nas).
@@ -212,19 +237,25 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo nextest run --workspace
 SQLX_OFFLINE=true cargo sqlx prepare --check --workspace
-pnpm --dir web run typecheck          # incremental; typecheck:full is the CI one
+pnpm --dir web run typecheck          # incremental; typecheck:full is the CI one, oxlint included
+pnpm --dir web run lint               # oxlint alone
 pnpm --dir web run test
 pnpm --dir web run build              # does not type-check; see typecheck:full
 scripts/build-extension.sh
 ```
 
+**The web interface is linted with oxlint**, pinned as a development dependency in
+`web/package.json` and configured in `web/.oxlintrc.json`. It runs its default rule set over
+`web/src` with `--deny-warnings` as the last step of `typecheck:full`, so `scripts/check.sh` and
+CI fail on any finding. A rule is switched off in the configuration only with its reason; a single
+justified exception is an `oxlint-disable-next-line <rule> -- <reason>` comment on the line before.
+The browser extension is not linted.
+
 What they need:
 
-- `cargo sqlx prepare --check`: the SQLx CLI,
-  `cargo install sqlx-cli --version 0.9.0 --locked --no-default-features --features sqlite-unbundled`.
-- `cargo nextest`: the Nextest CLI,
-  `cargo install cargo-nextest --version 0.9.146 --locked`. The supply-chain check is
-  `cargo deny check` against `deny.toml`.
+- `cargo sqlx prepare --check` the SQLx CLI and `cargo nextest` the Nextest CLI, each at the
+  version in [Prerequisites](#prerequisites). The supply-chain check is `cargo deny check` against
+  `deny.toml`.
 - `scripts/build-extension.sh`: `zip` and `unzip`, because the two archives are the extension's
   release artefact.
 - `cargo nextest run --workspace` needs the bundled plugin components to exist, since `cargo test`

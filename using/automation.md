@@ -127,6 +127,11 @@ a schedule, when it runs next. Use it before saving a rule or switching it on.
   what it changed against the version before. **Restore** puts an older version's trigger,
   condition and actions back in force by saving them as a new version — name and on/off switch
   stay as they are, and the versions in between stay in the history.
+- **Reset versions**, at the foot of the version history, empties it: every version but the
+  current one is deleted together with its runs, and the current one becomes version 1 with its
+  own runs. The confirmation says how many versions and runs go; it cannot be undone. While a run
+  of an older version is still queued, running or waiting for a retry, the reset is refused —
+  wait until it has finished.
 - The same event starts the same automation **at most once**.
 - A run interrupted by a restart is **picked up again**.
 - Failures back off and end as a recorded failure, visible in the run history.

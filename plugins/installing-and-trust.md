@@ -54,8 +54,8 @@ rdownloader plugin install myhoster.rdplug --root data/plugins
 Every install from the web interface — an upload or a package from a repository, signed with a
 trusted key or not — first opens **Review before installing**: the package's name and version,
 the versions already installed here, the publisher (author and signing key), every permission it
-asks for — capabilities, **Web addresses**, **Direct connections to** — its release notes and its
-package digest. For an update, **New compared with v…** comes first: the permissions the newest
+asks for — capabilities, **Web addresses**, **Direct connections to** — its release notes (none
+when they only say it is a maintenance release) and its package digest. For an update, **New compared with v…** comes first: the permissions the newest
 installed version does not have yet, each as a red badge, or a line saying it asks for nothing
 new. The publisher box shows the author and a line saying where the key stands; click it to see
 the key id and the fingerprint. For a key this installation has not seen yet it is open from the
@@ -200,9 +200,11 @@ it started with. Each plugin card has a **Versions** row:
 - **Test** puts a version **Under test** beside the running one. **Only downloads started with
   this version on purpose run it**, until you activate it; **Discard** ends the test.
 - **Release notes** — what the repositories say about each version, as plain text, newest first.
-  For the official plugins these are one to three sentences per version on what you notice, or
-  that nothing changes for you. Longer notes, from older indexes, are folded after three lines;
-  **More** shows them whole.
+  For the official plugins these are one to three sentences per version on what you notice. A
+  version that changes nothing you notice carries the newest notes that did, introduced with
+  *In <version>:*. Notes that only say a version is a maintenance release are left out, and notes
+  several versions repeat word for word stand once, at the newest of them. Longer notes, from
+  older indexes, are folded after three lines; **More** shows them whole.
 - **Superseded versions (N)** — the installed versions that no longer load, collapsed; each can
   be withdrawn or removed from there, and **Remove all** removes all of them at once.
 

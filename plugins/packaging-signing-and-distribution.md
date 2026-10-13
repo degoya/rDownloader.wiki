@@ -127,7 +127,9 @@ rdownloader plugin index build ./packages --out rdownloader-plugin-index.json \
 - `--base-url` makes the package addresses absolute. Without it they are relative to the index's
   own address and cannot leave its directory.
 - `--notes <dir>` takes `<package file stem>.txt` release notes, at most 2,000 characters of plain
-  text each. `--revocations <file>` takes the withdrawal list.
+  text each; a file holding only the maintenance sentence (*Maintenance release: internal changes
+  only, no change in behaviour.*) gives its package no notes. `--revocations <file>` takes the
+  withdrawal list.
 - `rdownloader plugin index verify <index> --packages <dir>` checks an index against the
   official repository key compiled into the application, and each listed package against its
   digest and size. A third-party index is checked by adding the repository to a test

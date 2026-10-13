@@ -69,12 +69,12 @@ reference = "fastshare_api_key"
 domains = ["api.fastshare.example"]
 mode = "api_key"
 
-[limits]
-memory_bytes = 67108864
-fuel = 2000000000
-timeout_milliseconds = 15000
-max_response_bytes = 8388608
-wait_budget_milliseconds = 600000              # optional; waiting only, not compute time
+[limits]                                       # each field optional; the values are the defaults
+memory_bytes = 67108864                        # at most 512 MiB
+fuel = 2000000000                              # at most 20 x the default
+timeout_milliseconds = 15000                   # at most 30 min
+max_response_bytes = 8388608                   # at most 64 MiB
+wait_budget_milliseconds = 600000              # waiting only, not compute time; at most 30 min
 ```
 
 `manifest_version = 3` is the only revision the application accepts, and `api_version` has to be
@@ -85,8 +85,18 @@ the contract version it supports — see [Compatibility](#compatibility).
 `[capabilities.net_http]`, TOML makes them keys of that table instead, where they are silently
 ignored.
 
-The `fuel` value above is the default budget. A manifest may declare more when its work needs it,
-up to twenty times that default (40 000 000 000).
+**`[limits]` names only what you change.** Every field defaults to the value shown above, so a
+manifest states only the limits it raises or lowers, and one without `[limits]` runs on all five
+defaults. A value above its ceiling — twenty times the default fuel (40 000 000 000), 512 MiB of
+memory, 30 minutes of run time or of waiting, 64 MiB per response — is refused when the plugin is
+packaged.
+
+Every other required field stays yours to state. The bundled plugins keep their shared fields —
+`manifest_version`, `api_version`, `key_id`, `public_key` and `[metadata]` `author`, `homepage`,
+`license` and `min_app_version` — in one file of their repository, and `plugin package --defaults
+<file>` writes each field a manifest leaves out into the packaged copy, so every package still
+carries a complete manifest. A field the manifest states wins over the file. A plugin of your own
+needs no such file.
 
 ### The provider row
 
@@ -493,6 +503,9 @@ A resolver exports `match-url`, `check-account`, `resolve`, `check` and `hosters
 `host` plus whichever of `http`, `cookies` and `captcha` its manifest grants. `resolve` answers
 with exactly one file: an address, a name, a size and headers.
 
+One resolver may serve many hosts: the bundled `xfs-generic` claims the stock XFileSharing
+installations of every domain in its `match_domains` and needs no account.
+
 A link check answers `online`, `offline`, `unknown` — or `cached`. `online` says the file
 exists. `cached` says the provider holds it in its own cache **right now** and can hand it over
 at once, which is stronger and expires without notice. The host stores the answer with the time
@@ -623,6 +636,12 @@ Whatever the next poll needs — a device code, a PIN check value — goes back 
 a sign-in survives a closed browser and a service restart.
 
 The waiting is the host's: a plugin answers `pending(n)` and the host asks again in `n` seconds.
+
+The five bundled sign-in plugins show the shapes the contract carries: an OAuth device flow
+(`debridlink-auth`, `premiumize-auth`), a PIN flow (`alldebrid-auth`), an e-mail address and
+password through a computed credential (`mega-auth`), and no flow at all — `torbox-auth` takes the
+API key the person pastes from their TorBox settings, `begin` and `poll` each check it with one
+request and answer at once, and the plugin stores nothing.
 
 Start one with `rdownloader plugin new --type auth`; [Writing a sign-in plugin](auth-plugin) walks
 from the scaffold to a published package.
@@ -1201,6 +1220,11 @@ your catalogue, its parameters, an English fallback) for what the person should 
 step passed. The step is shown as completed with the warning on it: a single warning translated, several as their English
 texts in one line.
 
+Three steps are bundled: `sha256-postprocess` and `md5-postprocess` each verify their own sidecar
+format, `.sha256` and `.md5`, and `rename-postprocess` tidies file names. The two checksum steps
+are two plugins so each can be updated and switched off on its own; with both enabled a package
+is read twice.
+
 Start one with `rdownloader plugin new --type postprocess`; [Writing a post-processing step](postprocess-plugin) walks
 from the scaffold to a published package.
 
@@ -1445,7 +1469,9 @@ locale file by name, so translations are exactly as tamper-evident as the code.
 
 `rdownloader plugin package` validates the manifest, the locales and the component (no WASI
 imports, sandbox compilation), checks that `public_key` matches the signing key, and re-verifies
-the finished archive before writing it. `--development` produces an unsigned package that only
+the finished archive before writing it. `--defaults <file>` first completes the manifest from a
+shared file, as described under [The manifest](#the-manifest); the signing key supplies
+`public_key` when neither names it. `--development` produces an unsigned package that only
 `serve --plugin-development-mode` or `verify --development-mode` accepts. The commands are on
 [Packaging, signing and distribution](packaging-signing-and-distribution).
 
@@ -1455,7 +1481,9 @@ the finished archive before writing it. `--development` produces an unsigned pac
 run this package? It verifies archive, manifest and signature exactly as installation does, checks
 the ABI version, instantiates the component against the world its type declares, and — for a
 hoster resolver — asks the component whether it claims links belonging to no hoster it declares.
-It exits non-zero if anything failed.
+Every other type but OAuth answers one behavioural question of its own, without a network, each
+with a stable check id; the table is on [Developing a plugin](developing-a-plugin). It exits
+non-zero if anything failed.
 
 It does not check that a plugin resolves a real link: that needs a hoster, an account and a
 network. A package that passes every check can still be wrong about its provider.

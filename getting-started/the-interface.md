@@ -40,6 +40,12 @@ This page is the map: what each screen is, and which wiki page explains it.
 Dialogs appear for anything destructive or ambiguous: deletions, resets, replaying a captured
 request, and bulk actions name what they will affect and how many.
 
+**An empty list is a dashed box** — the torrent's files, peers and trackers, a backup's runs, the
+profiles in a settings card — with a sentence saying what would be listed there; an empty view
+adds an icon, a title and the button that fills it. A plain line beside a control is a hint
+instead: it says what leaving that list empty means for the form, such as a schedule without a
+time span or a category without a post-processing step.
+
 ### Forms and copies
 
 Every form has the same shape. The field that decides which others exist comes first — the type
