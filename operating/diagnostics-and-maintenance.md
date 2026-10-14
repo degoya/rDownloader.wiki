@@ -257,10 +257,13 @@ It is created in two steps:
 | `system-checks.json` | Tool locations, versions and compatibility verdicts, and the reverse-proxy contract, as structured checks |
 | `doctor.txt` | The same checks rendered exactly as `rdownloader doctor` prints them |
 | `recent-errors.json` | The newest 200 records at warning level and above, how many records the store holds, the log level, a running debug window and whether `RUST_LOG` is set |
+| `notifications.json` | Notification targets and rules, without endpoints or wording; the deliveries of the last 7 days counted per event and state; the newest 50 deliveries |
+| `queue.json` | Packages per state and post-processing stage, the newest 50 package state changes, and downloads per state and error code |
 
 **Never included, whatever the settings hold:** file contents and file names of downloads, full
-URLs with credential-bearing query values, and secrets of any kind — passwords, tokens, API keys,
-cookies, certificates, vault references.
+URLs with credential-bearing query values, secrets of any kind — passwords, tokens, API keys,
+cookies, certificates, vault references —, notification titles, texts, endpoints and topics, and
+package names and folders.
 
 Two bundles from the same installation with the same selection can be compared by diffing their
 manifests.
@@ -377,6 +380,10 @@ one does not start. See [Updates](updates). By hand: stop the service, replace t
 it again. Migrations run on the first start of the new version. Bundled plugins newer than the
 installed ones are installed automatically; plugins update from their
 [repositories](installing-and-trust#the-catalogue-and-updates).
+
+At every start, an installed plugin version that this rDownloader can no longer load is removed
+once a loadable version of the same plugin is installed. A version that cannot be removed — or a
+plugin with no loadable version at all — gets one warning per plugin in the log.
 
 Back up `data/` first — see [Backup and restore](backup-and-restore); migrations are not designed
 to be undone.

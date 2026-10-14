@@ -7,14 +7,14 @@ visual editor under **Automation** (sidebar, or <kbd>6</kbd>).
 
 ## Triggers
 
-Fourteen: thirteen covering the whole lifecycle, and one for a time.
+Seventeen: thirteen covering a download's lifecycle, three for the whole queue, and one for a time.
 
 | Trigger | Fires when |
 | --- | --- |
 | Links arrived | Something reached the LinkGrabber |
 | Download resolved | A link was resolved to a downloadable address |
 | Download started | |
-| Download finished | |
+| Download finished | A file finished downloading — once per file, not again after it was unpacked |
 | Download failed | |
 | Package finished | A package's state changed to finished — [once per outcome](#package-triggers-run-once-per-outcome) |
 | Package failed | A package's state changed to failed — [once per outcome](#package-triggers-run-once-per-outcome) |
@@ -24,6 +24,9 @@ Fourteen: thirteen covering the whole lifecycle, and one for a time.
 | Storage threshold | A storage root fell below its free-space reserve — or, [named in the condition](#storage-threshold-blocked-and-released), had room again |
 | Subscription item | A subscription accepted an item |
 | Usenet download beyond repair | A Usenet download was stopped because more PAR2 blocks are missing than its volumes can repair ([Usenet](usenet#a-download-that-cannot-be-repaired-stops-early)) |
+| Queue paused | The whole [queue paused](#queue-triggers) |
+| Queue resumed | That pause ended |
+| Queue finished | Nothing waits, downloads or is post-processed any more |
 | At a time | The [schedule](#at-a-time) says so |
 
 ### Package triggers run once per outcome
@@ -48,6 +51,17 @@ are two runs. To act for one root only, add the condition **Storage target** equ
 editor offers your storage roots by name, and the download directory as **Download directory**; it
 keeps the root itself, not its name, so a root you happen to call *Downloads* never stands in for
 the download directory.
+
+### Queue triggers
+
+**Queue paused** runs when the whole queue pauses, whatever paused it. The condition field
+**Source** names the cause: `manual` (by hand), `automation`, `schedule`, `stop_mark` or
+`game_mode`; for one cause only, add the condition **Source** equals that cause. **Queue resumed**
+runs when the pause ends, **Queue finished** when the queue has run empty.
+
+Each runs once per change: a second pause on top of the first, or a queue that stays empty, runs
+nothing more. The whole queue names no package, so the package actions are not offered with these
+three.
 
 ### At a time
 
@@ -86,7 +100,7 @@ Up to **ten per automation**:
 | --- | --- |
 | Call webhook | Calls a configured [webhook](notifications) |
 | Run script | Runs a script from the post-processing scripts directory |
-| Move to category | Moves the package to a category |
+| Move to category | Moves the package and its files to a category — [after any unpacking](#move-to-category) |
 | Pause package / Resume package | Pauses or resumes the package |
 | Set priority | Sets the package's priority: Low, Normal or High |
 | Extract package | Unpacks the package |
@@ -96,6 +110,13 @@ Up to **ten per automation**:
 | Add links | Adds **Links, one per line** — to the **LinkGrabber**, where routing rules and the online check apply, or straight to the **Downloads** (HTTP(S) links only, each a package of its own) |
 
 The package actions need a trigger that names a package.
+
+### Move to category
+
+**Move to category** moves the package's files into the category's folder, also for a category
+not shown in the selection. While the package is post-processed or unpacked, or still due to be,
+the move waits and happens once that has ended. A category you change in the downloads list waits
+the same way; see [Moving a package to another category](storage-categories-and-rules#moving-a-package-to-another-category).
 
 **An action cannot name a path or a secret.** It picks from what is already configured; the only
 addresses an automation names are the links of **Add links**, and those go through the ordinary

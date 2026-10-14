@@ -188,7 +188,8 @@ Each delivery is a `POST` with `Content-Type: application/json` and this body:
 The events are `package_completed`, `package_failed`, `storage_blocked`, `budget_exhausted`,
 `captcha_waiting`, `power_pending`, `usenet_job_hopeless` and `stop_mark_reached`, the
 [activity events](#activity-events) `download_started`, `links_added`, `stream_recorded` and
-`subscription_matched`, and the [operational events](#operational-events)
+`subscription_matched`, the [queue events](#queue-events) `queue_paused`, `queue_resumed` and
+`queue_finished`, and the [operational events](#operational-events)
 `backup_failed`, `backup_verify_failed`, `update_available`, `update_installed`, `update_failed`, `service_restarting`, `plugin_update_available`,
 `plugin_update_failed`, `account_expiring`, `account_invalid` and `usenet_quota_reached`. A test sends `"event": "test"` with the title `rDownloader test`.
 
@@ -488,8 +489,8 @@ for the same moment:
   expiry; *Captcha not answered in time* when the last one runs out.
 - A standby or shutdown countdown is one event when it starts and one when it is cancelled.
 
-Under **Events**, nothing selected means every event **except** *Download started* and *Links
-added*: a rule gets those two only when you select them (see [Activity events](#activity-events)).
+Under **Events**, nothing selected means every event **except** *Download started*, *Links
+added* and the three [queue events](#queue-events): a rule gets those only when you select them.
 
 ### Own wording
 
@@ -503,8 +504,9 @@ rule's form, with placeholders in braces that rDownloader fills, for example
 arrives in ntfy or Telegram as *Holiday photos finished at 14:32*. Leave a field empty and the
 built-in title or text is sent, as before.
 
-- **Placeholders the chosen events fill** are listed under the fields; a click adds one to the
-  field you were in last. The **preview** below shows the result with sample data.
+- **Placeholders the chosen events fill** are listed under the fields; a click puts one at the
+  cursor of the field you used last, replacing the text selected there. The **preview** below
+  shows the result with sample data.
 - **A placeholder an event does not fill comes out empty**, `{error}` on a finished package for
   instance. A part that comes out empty altogether is sent in the built-in wording.
 - **A name that is no placeholder is refused** when you save (`{pakage}` is a typo the form points
@@ -514,12 +516,18 @@ built-in title or text is sent, as before.
   label and provider, never by its user name.
 - **Time and date** are the service's: `HH:MM` and `YYYY-MM-DD` in the time zone rDownloader runs
   in, when the event happened.
+- **The traffic budget** of the active [bandwidth profile](bandwidth-and-power#traffic-budgets)
+  fills `{budget_used}`, `{budget_left}`, `{budget_limit}` and `{budget_period}` in every event:
+  of a daily and a monthly budget, the one with less left. Without an active budget they come out
+  empty.
 - **Filled once, when the notification is queued**, so a retry sends the same words. Line breaks
   in a package or file name become spaces, and the result is cut to what every destination takes:
   250 characters of title, 2000 characters (and 4000 bytes) of text.
 - **The webhook JSON keeps its fields**: your wording fills `title` and `body`, nothing else.
-- A burst of *Download started* or *Links added* arrives as one summary and **keeps its own
-  text**; so does the summary at the end of quiet hours, which lists the titles it held.
+- **A burst** of *Download started* or *Links added* is worded once, when it closes:
+  `{count}`, `{items}` and `{names}` describe the whole burst, and a burst of exactly one start
+  also fills `{file}`, `{package}` and `{category}`. The summary at the end of quiet hours keeps
+  its own text, which lists the titles it held.
 
 The title holds at most 200 characters, the text 2000. API and MCP: `title_template` and
 `body_template` on the rule, the table under `GET /api/v1/notifications/placeholders` and the
@@ -535,6 +543,10 @@ tool `list_notification_placeholders`.
 | `{date}` | The day it happened, YYYY-MM-DD in the service's time zone | 2026-10-13 |
 | `{title}` | The built-in title | Package finished: Holiday photos |
 | `{message}` | The built-in text | Holiday photos (completed) |
+| `{budget_used}` | Traffic of the active budget used so far, empty without one | 12.5 GiB |
+| `{budget_left}` | Traffic of the active budget left | 37.5 GiB |
+| `{budget_limit}` | The active budget's limit | 50.0 GiB |
+| `{budget_period}` | The active budget's period, daily or monthly | monthly |
 | `{package}` | The package's name | Holiday photos |
 | `{file}` | The file's name | IMG_2048.jpg |
 | `{category}` | The category's name | Pictures |
@@ -546,8 +558,12 @@ tool `list_notification_placeholders`.
 | `{version}` | The version | 1.28.0 |
 | `{plugin}` | The plugin's name | Example Hoster |
 | `{account}` | The account's label and provider, never its user name | Main (example.com) |
+| `{reason}` | Why the queue paused: manual, automation, schedule, stop_mark or game_mode | schedule |
+| `{count}` | How many times the event happened in the burst: imports or starts | 3 |
+| `{items}` | Links or downloads in the burst altogether | 12 |
+| `{names}` | The burst's first names: the files started, the rest as and N more, or the links' sources | clipboard, browser extension |
 
-Every event fills `{event}`, `{severity}`, `{time}`, `{date}`, `{title}`, `{message}`.
+Every event fills `{event}`, `{severity}`, `{time}`, `{date}`, `{title}`, `{message}`, `{budget_used}`, `{budget_left}`, `{budget_limit}`, `{budget_period}`.
 
 | Event | Also fills |
 | --- | --- |
@@ -570,17 +586,23 @@ Every event fills `{event}`, `{severity}`, `{time}`, `{date}`, `{title}`, `{mess
 | `usenet_job_hopeless` | `{package}`, `{category}` |
 | `usenet_quota_reached` | (nothing more) |
 | `stop_mark_reached` | `{package}`, `{file}`, `{category}` |
-| `download_started` | (own wording does not apply: a burst arrives as one summary) |
-| `links_added` | (own wording does not apply: a burst arrives as one summary) |
+| `download_started` | `{count}`, `{items}`, `{names}`, `{file}`, `{package}`, `{category}` |
+| `links_added` | `{count}`, `{items}`, `{names}` |
 | `stream_recorded` | `{file}`, `{package}`, `{category}`, `{size}` |
 | `subscription_matched` | `{category}` |
+| `queue_paused` | `{reason}` |
+| `queue_resumed` | (nothing more) |
+| `queue_finished` | (nothing more) |
+
+`download_started` and `links_added` arrive in bursts, one notification each, worded when the burst closes. A burst of one start also fills `{file}`, `{package}` and `{category}`; a burst of several leaves them empty.
 
 ### The `budget_exhausted` event
 
 Raised when the active [bandwidth profile](bandwidth-and-power#traffic-budgets) uses up its daily
 or monthly traffic budget — **once per profile and period**. Another profile using up its own
 budget raises it again, and so does the next day or month. After a restart inside a used-up period
-it is raised once more.
+it is raised once more. The budget counts from the first moment, also when a bandwidth profile
+has been active since the service started.
 
 ### The `usenet_job_hopeless` event
 
@@ -611,9 +633,24 @@ without a selected event does not receive them; select them under **Events** to 
 
 **A burst arrives as one notification.** Starts and added links are gathered per event and
 category until ten seconds pass without another, or a minute after the first: a hundred pasted
-links or a fifty-file package starting arrive as one message with the total and the first names.
+links or a fifty-file package starting arrive as one message with the total and the first names,
+in the rule's [own wording](#own-wording) when it has one.
 
 Plugin destinations receive these events like every other one.
+
+### Queue events
+
+Three events report the whole queue, with severity **info** and **no category**:
+
+| Event | Shown as | Raised when |
+| --- | --- | --- |
+| `queue_paused` | *Queue paused* | the queue pauses — `{reason}` says why: `manual`, `automation`, `schedule`, `stop_mark` or `game_mode` |
+| `queue_resumed` | *Queue resumed* | that pause ends, whatever ended it |
+| `queue_finished` | *Queue finished* | nothing waits, downloads or is post-processed any more |
+
+**They are opt-in**: a rule without a selected event does not receive them. Each comes once per
+change — a second pause on top of the first, or a queue that stays empty, raises nothing more. A
+used-up traffic budget raises [`budget_exhausted`](#the-budget_exhausted-event) instead.
 
 ### Operational events
 
