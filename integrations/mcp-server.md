@@ -137,9 +137,10 @@ package takes them too)
 `list_link_filters` (in the order they are asked) · `create_link_filter` (at the end of the order) ·
 `update_link_filter` · `delete_link_filter` (the links it hid are shown again) ·
 `reorder_link_filters` · `apply_link_filters` (decides every link in the LinkGrabber again by the
-rules as they are now; nothing queued is touched, nothing hidden is deleted). The conditions are
-the ones of the settings card — name pattern (wildcard or regex), size in bytes, file types,
-hoster and source — and the action is hide, accept or route. See
+rules as they are now; nothing queued is touched, only a delete rule deletes; `dry_run` counts
+first without changing anything). The conditions are the ones of the settings card — name pattern
+(wildcard or regex), size in bytes, file types, hoster, source and without resolver (after the
+online check only) — and the action is hide, accept, route or delete. See
 [LinkFilter rules](linkgrabber#linkfilter-rules).
 
 ### Indexer search (3)

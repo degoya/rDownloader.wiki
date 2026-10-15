@@ -352,12 +352,14 @@ one left empty matches everything:
 | **File types** | Endings without the dot, such as `nfo` or `part1.rar`; one matching is enough |
 | **Hoster** | A host name without scheme; its subdomains match too |
 | **Source** | How the link arrived — Manual entry, Clipboard, Click'n'Load, API, NZB import, Hotfolder, Browser extension, Browser download or Subscription |
+| **Without resolver** | A link the online check found to be a page with no resolver installed for its host — a GitHub repository copied with the clipboard, say. It holds only after the check; a direct file link without a resolver and a known hoster's page do not count |
 
 | Action | What it does |
 | --- | --- |
 | **Hide** | The link stays in the LinkGrabber but is shown only with **Show hidden**, and queueing its package leaves it behind |
 | **Accept** | The link stays as it is and no later rule is asked — an exception above a broader rule |
 | **Sort into** | The link goes into the package of this name and/or its package gets this category |
+| **Delete** | The link is deleted from the LinkGrabber, and a package it leaves empty with it |
 
 **The first enabled rule in the list that matches decides.** The arrows on a row set the order,
 the switch on a row turns a rule off, and an *Accept* rule placed above a broader *Hide* rule is
@@ -366,15 +368,21 @@ a bundle, like the other per-area bundles (see
 [Backup and restore](backup-and-restore#per-area-bundles)); categories travel by name.
 JDownloader's own filter files cannot be imported.
 
-**Hidden links are kept, never deleted.** In the LinkGrabber, **Filters** has the switch **Show
+**Hidden links are kept; only a *Delete* rule deletes.** In the LinkGrabber, **Filters** has the switch **Show
 hidden (n)**; a hidden link carries a *Hidden* badge, and its menu offers **Show again**. Queueing
 its package leaves a hidden link behind unless you selected it. Deleting a rule shows the links it
 hid again.
 
-Rules work on links as they arrive. To decide the links already in the list again — after you
+Rules work on links as they arrive, and once more on a link when its online check ends — that is
+when *Without resolver* can hold. A *Delete* rule deletes then without asking: the rule is your
+consent. For example, *Without resolver* + *Source: Clipboard* + *Delete* keeps copied text with
+GitHub links out of the LinkGrabber, while a direct file link stays.
+
+To decide the links already in the list again — after you
 changed a rule, or once the online check has learned the sizes a size bound needs — press **Apply
-LinkFilter** under **Filters** (or **Apply to LinkGrabber** on the settings card). A notice counts
-how many links were hidden, shown again and sorted in. **A rule never changes anything in the
+LinkFilter** under **Filters** (or **Apply to LinkGrabber** on the settings card). If a *Delete* rule
+would delete links, you are asked first with their number. A notice counts how many links were
+hidden, shown again, sorted in and deleted. **A rule never changes anything in the
 download list.**
 
 ## Queueing
