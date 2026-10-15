@@ -32,7 +32,7 @@ WebAssembly components built separately (see *Plugin components* below).
 | Tool | Version | Notes |
 | --- | --- | --- |
 | Rust | 1.99.0 (pinned), Edition 2024 | `rust-toolchain.toml` installs Rustfmt, Clippy, `llvm-tools` and the targets `wasm32-unknown-unknown` (the plugins, without WASI) and `x86_64-pc-windows-msvc` automatically on the first `cargo` invocation. |
-| Node / pnpm | 24 / 12 | Only needed for the web frontend; the web tests need Node 24.15 or later. `web/package.json` pins the pnpm version (`packageManager`), and `corepack enable` provides exactly that one. |
+| Node / pnpm | 24.15.0 or later / 12 | Only needed for the web frontend. The floor is jsdom's, the web tests' environment, which declares `^24.15.0` for Node 24; `web/package.json` holds it (`engines`). `web/package.json` pins the pnpm version (`packageManager`), and `corepack enable` provides exactly that one. |
 | C toolchain | platform-specific | See the platform sections below. |
 | cargo-nextest | 0.9.146 | The test runner of `scripts/check.sh` and CI: `cargo install cargo-nextest --version 0.9.146 --locked`. |
 | sqlx-cli | 0.9.0 | `cargo sqlx prepare --check`, the offline query data: `cargo install sqlx-cli --version 0.9.0 --locked --no-default-features --features sqlite-unbundled`. |
@@ -44,8 +44,8 @@ WebAssembly components built separately (see *Plugin components* below).
 Only Rust, Node and a C toolchain are needed to build and run rDownloader; the other tools are
 for the plugin components, the cross-build and the checks. Each version has one source the
 scripts read: Rust is `channel` in `rust-toolchain.toml`, wasm-tools `WASM_TOOLS_VERSION` in
-`scripts/lib/plugin-stamp.sh`, the others `scripts/lib/tool-versions.sh`.
-`scripts/tool-versions.sh --check` holds every copy in the workflows, the actions, the SDK's CI
+`scripts/lib/plugin-stamp.sh`, Node `engines.node` in `web/package.json`, the others
+`scripts/lib/tool-versions.sh`. `scripts/tool-versions.sh --check` holds every copy in the workflows, the actions, the SDK's CI
 template and the Dockerfile to those sources, and the checks run it.
 
 **Build the web frontend before the first `cargo build`.** The interface is embedded into the
