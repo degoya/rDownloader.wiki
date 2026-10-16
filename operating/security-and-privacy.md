@@ -259,13 +259,35 @@ enter it again before saving — or clear the username for a proxy without a log
 edit and delete of a profile is recorded in the audit log, with the proxy's address and the names
 of the changed fields, never the password.
 
+**Proxy resolves names itself**, a switch on each profile, is off by default. Then rDownloader
+itself resolves and checks every address a page, a document or a plugin named — the same rule
+that keeps them away from this machine and your network without a proxy — and asks the proxy for
+a tunnel (`CONNECT`) to the checked address, also for plain HTTP; a name that answers with a
+public address at the check and with an internal one a moment later never reaches the proxy.
+The proxy must allow `CONNECT` to the target's port (Squid allows only 443 by default), and a
+proxy that filters by name sees an address instead. A proxy that refuses the tunnel is reported
+with its status. Turn the switch on only where nothing but the proxy can resolve names; the proxy
+then answers for what it lets through. A `socks5h://` profile is reached like `socks5://` while
+the switch is off.
+
+**Which requests pin the checked address behind a proxy.** Everything that keeps to the address
+rule does: downloads and their mirrors, plugin requests, the LinkGrabber's check, the extension's
+hand-over, site rules and an object storage endpoint you entered — these follow the switch above
+on the profile that gives them the proxy. Webhooks, browser push messages and the reconnect's IP
+check have no proxy profile, and neither has an object storage endpoint you entered while no
+global proxy profile is set; behind the proxy `HTTP_PROXY` or `HTTPS_PROXY` names they always pin,
+with no switch (`NO_PROXY` still sends a host past the proxy). Behind a proxy that is handed only
+checked addresses, a name this machine cannot resolve is reported as such
+(`proxy.name_unresolved`) rather than sent to the proxy unchecked — on a profile, turn the switch
+on where only the proxy can resolve names.
+
 **Which route a request takes.** A download, a site rule's request, a sign-in at your identity
-provider and the command-line client's call to the local service follow the proxy profile that
-applies to them, or go out directly; the proxy variables of the environment never redirect them.
-The service's own requests — tracker scrapes, webhook deliveries, captcha solvers, plugin
-repositories, tool and update downloads, telemetry export, and the one fetch of a download the
-browser extension hands over with its cookies — honour `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`
-like any other program on the machine. **The service names itself** with the user agent
+provider, the command-line client's call to the local service and the one fetch of a download the
+browser extension hands over with its cookies follow the proxy profile that applies to them, or go
+out directly; the proxy variables of the environment never redirect them. The service's own
+requests — tracker scrapes, webhook deliveries, captcha solvers, plugin repositories, tool and
+update downloads, telemetry export — honour `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` like any
+other program on the machine. **The service names itself** with the user agent
 `rDownloader/<version>` on all of these and on downloads, unless a link carries a user agent of
 its own — as one the browser extension hands over carries the browser's.
 
