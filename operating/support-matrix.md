@@ -48,7 +48,7 @@ automatically yet on any system. The agent itself is described on
 
 | Browser | Minimum | Tested |
 | --- | --- | --- |
-| Chrome, Edge and other Chromium browsers | 153 | Every change: the extension's own tests and build. Each release: the Chrome Web Store's review |
+| Chrome, Edge and other Chromium browsers | 153 | Every change: the extension's own tests and build. Each release: the Chrome Web Store's and Edge Add-ons' review |
 | Firefox | 156 | Every change: the same, plus Mozilla's add-on validator. Each release: the Firefox Add-ons review |
 | The web interface | A current browser | Every change: type check, unit tests and build. In a real browser (Chromium): before each release |
 
@@ -63,7 +63,7 @@ hand before each release. See [Browser extension](browser-extension).
 | `yt-dlp` | 2023.01.06 | Every change: reading the tool's version, on every system; the check that refuses a too-old tool, with a stand-in tool on Linux. The real tool: only inside the container image, not tested automatically |
 | `ffmpeg`, `ffprobe` | 4.4 | As for `yt-dlp`. The managed download from its real address has not been run yet |
 | `gallery-dl` | 1.25.0 | As for `yt-dlp` |
-| `streamlink` | 5.5.0 | As for `yt-dlp` |
+| `streamlink` | 8.2.0 | As for `yt-dlp` |
 | `unrar` (and `rar`) | 6.12, for security | Every change: the version rule, on every system; an unpack refusing a too-old tool, with a stand-in tool on Linux. The real tool: not tested yet |
 | `7z` (7-Zip) | 25.00, for security; p7zip is below it | As for `unrar` |
 | `rclone` | None | Not supported: rDownloader runs the `rclone` you install with four plain commands (copy, move, delete, list), tested on every change against a stand-in on Linux; a real `rclone` is never run by the project |

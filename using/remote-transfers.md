@@ -21,7 +21,8 @@ Credentials and SSH host keys are managed under
 `dav://`, you get plain HTTP.
 
 WebDAV files download over the ordinary HTTP engine, so they get parallel chunks, resume,
-authentication profiles, proxy, custom CA and the bandwidth limits like any HTTP download.
+authentication profiles, proxy, custom CA and the bandwidth limits like any HTTP download. The
+online check that lists a WebDAV folder sends a Basic or Bearer profile's credentials as well.
 
 ### A public Nextcloud or ownCloud share
 

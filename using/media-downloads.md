@@ -136,6 +136,10 @@ An approved browser session can be attached per link, before it is queued. The s
   download ends — whether it succeeded, failed or was cancelled.
 - A pinned profile that is disabled, expired or scoped to another site **fails the download**
   instead of silently fetching the public version of the page.
+- The **LinkGrabber's online check** uses the same profile as the download will: the one the link
+  is pinned to, none when it is set to **None**, otherwise the approved profile for the site. A
+  page that only shows itself to a signed-in visitor therefore passes the check once its cookies
+  are there. A disabled or expired profile is never picked on its own.
 
 See [Security and privacy](security-and-privacy).
 
@@ -159,6 +163,18 @@ Give rDownloader the site's cookies in one of two ways:
 Then resume the download. With **Authentication** in the download's details left at **Automatic
 (by domain)**, it uses the approved profile for the site on its own; set to another profile or to
 **None**, switch it first.
+
+### When a site shows a video only when you are signed in
+
+Facebook gives out a reel only to a signed-in visitor; without a session `yt-dlp` reports *Cannot
+parse data* and asks for a bug report, although nothing is broken. rDownloader reads that as what it
+is: the link or download goes to *Blocked* with **This video on facebook is only shown to a
+signed-in session**, without the request to report it, and is not retried every two minutes.
+
+Hand over your Facebook session the same two ways as above — **Share session for this site with
+rDownloader** in the extension, or an authentication profile with the site's browser cookies — and
+check the link again or resume the download. If a profile was already in use, its cookies have
+probably expired: share the session again.
 
 ## HLS and DASH manifests
 

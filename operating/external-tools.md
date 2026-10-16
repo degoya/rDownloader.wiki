@@ -73,7 +73,7 @@ Each floor is the **oldest version rDownloader accepts**: below it a tool lacks 
 | --- | --- | --- | --- |
 | `yt-dlp` | 2023.01.06 | — | `media_download` |
 | `gallery-dl` | 1.25.0 | — | `gallery_download` |
-| `streamlink` | 5.5.0 | — | `stream_recording` |
+| `streamlink` | 8.2.0 | — | `stream_recording` |
 | `ffmpeg` | 4.4 | — | `media_merge`, `audio_extraction` |
 | `ffprobe` | 4.4 | — | `media_merge`, `audio_extraction` |
 

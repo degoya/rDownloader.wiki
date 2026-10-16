@@ -23,7 +23,9 @@ torrent's detail view, which has tabs for **files**, **trackers**, **peers** and
 - Drop `.torrent` files into a [watched folder](hotfolders), in review or direct-queue mode.
 - Paste an ordinary link that turns out to serve a `.torrent`: the online check recognises it
   and names it after the torrent itself — see
-  [Recognising what a file really is](linkgrabber#recognising-what-a-file-really-is).
+  [Recognising what a file really is](linkgrabber#recognising-what-a-file-really-is). The
+  `.torrent` is fetched with the link's authentication profile and through your proxy, and kept
+  for the download.
 
 The complete file tree, the name and the total size appear in the LinkGrabber before you commit
 to anything.

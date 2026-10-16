@@ -24,9 +24,14 @@ Kemono, Fanbox, Redgifs and Imgbox**. The host list is editable under
 
 ## Authenticated galleries
 
-Sites that need a login use `gallery-dl`'s own configuration file. rDownloader does not manage
-those credentials — write a `gallery-dl` config as that tool documents it, and the runner picks it
-up. (For [media downloads](media-downloads), cookie profiles are managed inside rDownloader.)
+A site that needs a login can use an **authentication profile** with the site's browser cookies,
+as [media downloads](media-downloads#private-and-age-restricted-pages) do: with **Authentication**
+left at **Automatic (by domain)**, the approved profile for the gallery's site is handed to
+`gallery-dl` as a private cookie file that holds only that site's cookies and is removed when the
+download ends; a pinned profile is used as pinned, **None** sends none.
+
+`gallery-dl`'s own configuration file still works for everything else it can be told, such as a
+username and password; write it as that tool documents it, and the runner picks it up.
 
 ## Settings
 

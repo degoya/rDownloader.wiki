@@ -13,8 +13,9 @@ It carries the same version number as the service; the popup shows it.
 
 ## Installing and pairing
 
-**From the stores:** Chrome and Edge install it from the
+**From the stores:** Chrome installs it from the
 [Chrome Web Store](https://chromewebstore.google.com/detail/rdownloader/nfdbhbkjnbdnaaekabaochlhgkaafnda),
+Edge from [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/rdownloader/cedhajncmfngiehikgegfpcagbkddjoo),
 Firefox from [Firefox Add-ons](https://addons.mozilla.org/addon/rdownloader/). Updates arrive through
 the store. A store may list an older version for a while after a release, until its review is
 through; an older extension keeps working with a newer service.
@@ -200,7 +201,9 @@ rDownloader takes the file in one of two ways, and **never fetches it a second t
   The extension hands over the cookies the browser would send to the download's address, with the
   address, the referrer and the user agent. rDownloader fetches the file **once**, sends the
   cookies only to that address's own scheme, host and port — a redirect elsewhere goes without
-  them — and **keeps them nowhere**. The browser has usually fetched the file already, so an
+  them — and **keeps them nowhere**. The fetch goes through your global proxy and trusts your
+  custom CA like every other check; a proxy that does not work stops it instead of fetching
+  directly. The browser has usually fetched the file already, so an
   indexer counts this as a second download.
   The address, and every address a redirect leads to, may lie in your own network but never on
   this machine; such a hand-over is refused with `capture.fetch_address_refused`.

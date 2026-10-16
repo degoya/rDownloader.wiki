@@ -31,6 +31,12 @@ the last live detection, and probing backs off after repeated failures.
 
 Package and file names are timestamped.
 
+A channel that only streams to signed-in viewers is watched and recorded with the
+[authentication profile](media-downloads#private-and-age-restricted-pages) approved for its site:
+the probe, the recording and the thumbnail carry the site's cookies, handed to `streamlink` as a
+private file that is removed afterwards, never on its command line. This needs **streamlink 8.2 or
+later**, the oldest version rDownloader records with at all.
+
 ## Scheduling
 
 ![Stream recording: the New schedule form with channel, name, weekdays, the start time as hour and minute fields, time zone, length and how early to start and how long to keep watching, beside a schedule with its next planned dates](images/screenshots/13-streams-channels.png)
