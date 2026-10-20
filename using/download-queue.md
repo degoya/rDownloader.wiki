@@ -248,7 +248,7 @@ wait is over.
 
 ## How many things run at once
 
-![Settings → General, titled Queue & retries: simultaneous downloads, chunks per file and connections per host as number fields with minus and plus, retries per file, then the switches for retrying failed downloads automatically and removing finished packages](images/screenshots/23-settings-general.png)
+![Settings → General, titled Queue & retries: simultaneous downloads, chunks per file and connections per host as number fields with minus and plus, retries per file, the retries after minutes and the long wait between retries, then the switches for retrying failed downloads automatically and removing finished packages](images/screenshots/23-settings-general.png)
 
 | Setting | Default | Where |
 | --- | --- | --- |
@@ -279,11 +279,14 @@ A change takes effect on the next job, without a restart.
 
 ## Retries
 
-A failed transfer is retried automatically. The default is **8 attempts**, configurable from 0 to
-100 under **Settings → General**. The wait between attempts backs off, from seconds up to five
-minutes, and a server's or a hoster's `Retry-After` is honoured rather than overridden, up to one
-day. From the sixth failed attempt in a row a file waits half an hour before the next one; the
-number of attempts still ends it.
+A failed transfer is retried automatically. The default is **11 attempts**, configurable from 0
+to 100 under **Settings → General**. The first five follow within seconds. After them comes
+**Retries after minutes**: three more by default, after one, two and four minutes (0–10). That
+covers a server that is busy for a few minutes, for example a hoster answering HTTP 503 for one
+file. After that comes the **Long wait between retries**, 30 minutes by default (1–1440), before
+each of the remaining attempts. While a file waits minutes or longer, the files after it in the
+list run. A server's or a hoster's `Retry-After` is honoured rather than overridden, up to one
+day, and the number of attempts still ends it.
 
 **A hoster's limit costs no retries.** Waiting out a daily or rate limit or an IP block spends none
 of the attempts; the row shows *Next attempt at* with the time. A rate limit that names no reset

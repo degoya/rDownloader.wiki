@@ -30,7 +30,9 @@ page opens the overview.
 | Connections per host | 6; `0` lifts the limit |
 | NNTP connections per server | `0` = as many as the servers allow |
 | Usenet files at once | `0` = automatic, 2–8; a fixed 1–8; all together take one active-file slot |
-| Retries per file | 8, configurable 0–100; waiting out a hoster's limit or IP block does not count |
+| Retries per file | 11, configurable 0–100; waiting out a hoster's limit or IP block does not count |
+| Retries after minutes | 3 (after 1, 2 and 4 minutes), configurable 0–10; `0` goes straight to the long wait |
+| Long wait between retries | 30 minutes, configurable 1–1440 |
 | Waits for a hoster's limit in a row | 48; one hour each without a stated reset, 15 minutes for an IP block |
 | Automatic retry of failed downloads | Disabled; when on, after 6 hours (1–24), 3 rounds per download (0–100, `0` = no limit) |
 | Global download limit | Unlimited |
