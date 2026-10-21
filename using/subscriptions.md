@@ -41,18 +41,19 @@ Inside, the hits are grouped per subscription with its name and count. Each grou
 there is no action spanning every subscription. Dismissing deletes nothing — it only stops the hit
 being suggested again. **Check all** asks every indexer subscription to check now.
 
-**The drawer holds still while it is open.** New hits from a check, a finished check or the
-reading after a decision do not move the rows under your hand: the hits on screen stay in place,
-and an alert at the top counts what arrived besides — *3 more hits* — with **Show** to bring them
-in. A subscription whose first hit arrives meanwhile waits there too. What you start yourself —
-opening a group, turning a page, **Show**, closing the drawer — brings everything in.
+**An open group holds still.** New hits from a check, a finished check or the reading after a
+decision do not move the rows under your hand: the hits on screen stay in place, also when you
+turn a page, and a small button in the group's header counts what arrived besides — *+3 new* —
+and brings them in. A folded group simply shows its current count, and a subscription whose first
+hit arrives meanwhile joins folded at the bottom. Opening a group, its *+N new* or closing the
+drawer brings everything in.
 
 ![The LinkGrabber's subscription drawer after a check of Creative Commons music: the line with what the check found and accepted, the alert about more hits — The list holds still while you work in it — with Show, and below it the group's hits in the order they had, each with size, Queue and Dismiss](images/screenshots/70-linkgrabber-indexer-drawer-held.png)
 
 **Queue all** and **Dismiss all** decide the whole list as it was last shown to you — every page
-of it, also in a folded group — and the confirmation counts exactly those. Hits behind the alert,
-or found after the list was shown, stay for the next decision; **Show** or opening the drawer
-again takes them into the list. A hit someone decided elsewhere meanwhile is not decided twice.
+of it; for a folded group, what its count says — and the confirmation counts exactly those. Hits
+behind *+N new*, or found after the list was shown, stay for the next decision; *+N new* or
+opening the group again takes them into the list. A hit someone decided elsewhere meanwhile is not decided twice.
 
 ### List or cards
 

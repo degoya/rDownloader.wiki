@@ -58,7 +58,7 @@ extension is tested: [Support matrix](support-matrix#browser-extension-and-web-i
 - **Context menu** — send a link, the current page, or selected text.
 - **Popup** — send the current page, or every link from the clipboard; see and answer waiting
   widget captchas; hand a hoster session to an account that asked for it; allow the site you are
-  on to hand its files over; read the version.
+  on to hand its files over; switch download interception on or off; read the version.
 - **Package name from the page title** when you send the current page.
 - **Share a site's session** for a single domain, so an authenticated page can be fetched.
 - **Hand a hoster session to a provider account** that asked for it with **Take over from
@@ -121,12 +121,15 @@ only way to answer one by hand.
 
 When you start a download in the browser, the extension can hand it to rDownloader instead:
 
-1. The browser download is **paused** first.
-2. It is only **removed** once the server has accepted it.
-3. A failed handoff **resumes it in the browser** — an unreachable server loses nothing.
+1. Everything that would keep it in the browser — an unreachable server, a request the
+   extension should have seen and did not — is decided **before the download is touched**.
+2. The browser download is then **paused** and only **removed** once the server has accepted it.
+3. A failed handoff **gives it back to the browser** — resumed, or started again from its address
+   where the browser cannot resume it, as Firefox cannot for signed addresses. An unreachable
+   server loses nothing.
 
-Interception can be switched off globally, and any single download can be kept in the browser
-through the notification's action.
+Interception can be switched off globally — with **Take over browser downloads** at the top of the popup, or in the
+options — and any single download can be kept in the browser through the notification's action.
 
 **Downloads started by rDownloader itself, or from the server's own web interface, are never
 intercepted.**
