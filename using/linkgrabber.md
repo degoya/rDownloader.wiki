@@ -76,6 +76,10 @@ Links are grouped automatically by:
 - a shared name stem,
 - multi-part archive naming — `.part1.rar`, `.r00`, `.7z.001`.
 
+A link nothing else groups gets a package named after its site — `facebook.com`, `dumpert.nl`. A
+video queued on its own keeps that package, or its playlist's, and its title names the file; any
+other link queued on its own names its package after its file.
+
 You can override all of it: **Regroup** (under **Filters** above the list) re-derives
 automatically named packages, **To new package**
 makes a package from the current selection, and links can be moved between packages. Individual

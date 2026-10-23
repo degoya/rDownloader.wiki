@@ -14,7 +14,9 @@ see [External tools](external-tools). The Docker image already contains them.
 ## Adding a media link
 
 Paste the page address into the [LinkGrabber](linkgrabber). The link is analysed with `yt-dlp`
-and appears with its title, duration, uploader and thumbnail.
+and appears with its title, duration, uploader and thumbnail. Where a site reports only a
+placeholder title — Facebook says "Video" for a signed-in session — the link is named after the
+first line of the post's text, else after its uploader.
 
 **A playlist or channel expands into one link per video**, up to 200 of them. They come from one
 quick listing of the playlist rather than from opening every video, so even a long playlist is

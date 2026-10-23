@@ -45,8 +45,8 @@ being suggested again. **Check all** asks every indexer subscription to check no
 decision do not move the rows under your hand: the hits on screen stay in place, also when you
 turn a page, and a small button in the group's header counts what arrived besides — *+3 new* —
 and brings them in. A folded group simply shows its current count, and a subscription whose first
-hit arrives meanwhile joins folded at the bottom. Opening a group, its *+N new* or closing the
-drawer brings everything in.
+hit arrives meanwhile joins folded at the bottom. Opening a group, its *+N new*, its **queue
+all** or **dismiss all**, or closing the drawer brings everything in.
 
 ![The LinkGrabber's subscription drawer after a check of Creative Commons music: the line with what the check found and accepted, the alert about more hits — The list holds still while you work in it — with Show, and below it the group's hits in the order they had, each with size, Queue and Dismiss](images/screenshots/70-linkgrabber-indexer-drawer-held.png)
 
