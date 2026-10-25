@@ -76,7 +76,8 @@ hit**, loading more as you near the end. Past ten pages the dots give way to a c
 40*. It **stops at the last hit** rather than starting over: the forward arrow is greyed out on
 the last page, the back arrow on the first. Under an open group, **Queue all** and **Dismiss all**
 repeat at its end in both views, with or without pages, so a long group needs no scrolling back to
-its header. The list view pages as described under [How much is fetched](#how-much-is-fetched). **Show
+its header. An open group is framed and tinted in the accent colour, so its buttons are not
+mistaken for the next group's. The list view pages as described under [How much is fetched](#how-much-is-fetched). **Show
 cover images** switched off applies here too.
 
 With **Cards** selected, two more options appear:
