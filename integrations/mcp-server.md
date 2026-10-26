@@ -27,6 +27,18 @@ claude mcp add --transport http rdownloader http://127.0.0.1:8710/mcp \
   --header "Authorization: Bearer <TOKEN>"
 ```
 
+### Clients that only start a local command
+
+A client that cannot reach an HTTP server itself bridges through `mcp-remote`, with the same
+header:
+
+```bash
+npx mcp-remote http://127.0.0.1:8710/mcp --header "Authorization: Bearer <TOKEN>"
+```
+
+Without the header the bridge looks for an OAuth sign-in, which rDownloader does not offer — it
+issues its own tokens — and stops with a `404`.
+
 ### Clients configured through a dialog
 
 Clients that ask for the header value rather than a command line — the ChatGPT desktop app among
