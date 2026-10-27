@@ -8,7 +8,44 @@ It is optional. The service works fine without it; you just paste links yourself
 
 **It is a desktop program.** The Docker image does not contain it. On a NAS or a server, use the
 [browser extension](browser-extension) instead, or run the agent on your desktop pointed at the
-remote service.
+remote service, as the next section describes.
+
+## Capture agent on another computer
+
+When rDownloader runs elsewhere — in Docker, on a NAS, on another PC — your own computer needs only
+the agent, and no command line:
+
+1. **Download** it from the *Capture agent only* section of the download page on
+   [rdownloader.net](https://rdownloader.net/download) or from the release page: the Windows
+   installer `rdownloader-capture-windows-x86_64.msi` (also `-de`, `-es`, `-fr`), the portable
+   `rdownloader-capture-windows-x86_64.zip`, `rdownloader-capture-macos-aarch64.tar.gz` and
+   `-x86_64.tar.gz`, `rdownloader-capture-linux-x86_64.tar.gz` and `-aarch64.tar.gz` — or
+   `brew install degoya/rdownloader/rdownloader-capture` ([With Homebrew](#with-homebrew)).
+2. **Install** it. The [Windows installer](installation#capture-agent-only-windows-installer)
+   asks for no administrator rights; its last page offers **Start the capture agent at login**,
+   ticked, and **Finish** starts the agent.
+3. **Create a token** in rDownloader under **Settings → Clients & API → Desktop**. The pairing card
+   shows the token once, and beside it the server address to copy.
+4. **Link it.** A capture agent that is not linked yet starts all the same, says **Not linked** in
+   its tray and opens its link page in your browser on its first start. Later, choose **Link
+   capture agent** in its tray menu. Enter the **Server address** — the one you open rDownloader
+   at, e.g. `http://192.168.1.10:8710` — and the **Token**, then **Connect**. The agent checks both
+   against the server before it saves anything, says what failed if something does, and switches
+   to the server without a restart.
+
+**`http` in your own network.** An `http` address on another computer carries the token
+unencrypted, so the page asks once: tick **Connect unencrypted – only advisable in your own
+network**, otherwise **Connect** stays disabled. The agent remembers the confirmation for exactly
+that address and asks again when the address changes; the tray's server line then ends in
+**(unencrypted)**. An `https` address needs no confirmation.
+
+**Changing it later.** Once linked, the tray entry reads **Change link…** and opens the same page.
+**Start at login** in the tray menu switches the agent's own login start on and off, the same as
+the installer's checkbox and `rdownloader-capture autostart install|remove`; it is hidden when the
+agent runs beside the service, whose login start decides. On Linux, without a tray,
+`rdownloader-capture link` opens the page of the running agent or prints its address.
+
+The command line still works for scripts: see [Pairing](#pairing).
 
 ## Pairing
 
@@ -76,6 +113,10 @@ rdownloader-capture autostart install
 
 `autostart remove` disables future login starts without stopping the process that is running.
 Linux uses systemd user units, macOS LaunchAgents, Windows a windowless per-user launcher.
+
+An agent that is not linked yet keeps running and waits on its link page instead of ending.
+`rdownloader-capture run --no-link-page` keeps that page from opening by itself, for scripts and
+test machines; `rdownloader-capture link --print` prints the page's address instead of opening it.
 
 The portable launchers (`start-rdownloader.sh`, `.bat`, `.command`) start the agent alongside the
 service; pass `capture` to start only the agent.

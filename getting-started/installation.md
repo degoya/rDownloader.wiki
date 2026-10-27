@@ -37,7 +37,8 @@ repository](installing-and-trust#plugin-repositories) reads by itself.
 
 The container image contains the service only. On a NAS or a server, pair the
 [browser extension](browser-extension) or run the capture agent on your desktop
-against the remote service instead.
+against the remote service instead ([Capture agent on another
+computer](capture-agent#capture-agent-on-another-computer)).
 
 ## Windows installer (MSI)
 
@@ -92,6 +93,43 @@ one installed; uninstall first to go back — your data stays.
 **Uninstalling** (*Settings → Apps* or `msiexec /x`) stops both programs and removes the program,
 the Start menu folder and the login entries. It never touches your data in
 `%LOCALAPPDATA%\rDownloader`.
+
+## Capture agent only (Windows installer)
+
+For a PC whose rDownloader server runs elsewhere — a NAS, Docker, another PC —
+`rdownloader-capture-windows-x86_64.msi` installs only the
+[capture agent](capture-agent), for your user only, without UAC. The agent goes to
+`%LOCALAPPDATA%\Programs\rDownloader Capture`, and your Start menu gets a folder *rDownloader
+Capture* with **rDownloader Capture** (start) and **Stop rDownloader Capture**. It comes in the same
+four languages: `-de.msi`, `-es.msi` and `-fr.msi` beside the English one.
+
+The last page offers **Start the capture agent at login**, checked; **Finish** starts the agent.
+Then link it to your server from its tray, as [Capture agent on another
+computer](capture-agent#capture-agent-on-another-computer) describes.
+
+**Unattended**, from a terminal:
+
+```powershell
+msiexec /i rdownloader-capture-windows-x86_64.msi /qn             # install
+msiexec /i rdownloader-capture-windows-x86_64.msi /qn AUTOSTART=1 # and start the agent at every login
+msiexec /x rdownloader-capture-windows-x86_64.msi /qn             # uninstall
+```
+
+`ASSOCIATION=1`, `DROPSHORTCUT=1` and `SENDTO=1` work as with the full installer above; a silent
+install starts no agent.
+
+**Upgrading** means running the newer capture installer — the agent's update notice points you to
+the download. The checkbox is not offered again: the login start stays as it is, also when you
+switched it off, and **Finish** starts the agent only when it starts at login.
+
+**Uninstalling** stops the agent and removes it, its login start, the three integrations and the
+Start menu folder; its settings stay.
+
+**Beside the full installer:** rDownloader already contains the capture agent, so the capture
+installer refuses to install while it is there (*rDownloader is installed and already contains the
+capture agent.*). Installing the full `rdownloader-windows-x86_64.msi` over the capture installer
+removes the capture installer and keeps the agent's login start and integrations, now for the
+agent in `Programs\rDownloader`.
 
 ## Linux packages (deb and rpm)
 
