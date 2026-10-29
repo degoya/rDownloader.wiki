@@ -337,7 +337,7 @@ A 429 is a limit the provider imposed: waiting it out spends none of the downloa
 
 ## The generic XFileSharing resolver
 
-One resolver claims **140 XFileSharing sites across 211 domains** — independent installations of
+One resolver claims **140 XFileSharing sites across 210 domains** — independent installations of
 the same hosting script. It takes no account, because an account at one site is not an account at
 another, so it stays out of the accounts list. The list holds only sites that still served the
 XFileSharing login form when it was compiled.

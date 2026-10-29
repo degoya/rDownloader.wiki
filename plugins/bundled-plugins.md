@@ -51,7 +51,7 @@ compiled into the application as a fallback.
 | `krakenfiles` | Hoster | KrakenFiles without an account, through the file page's download form and its Cloudflare Turnstile |
 | `mediafire` | Hoster | Public MediaFire file links, through the documented API and the file page |
 | `pixeldrain` | Hoster | Pixeldrain files, without an account or with an optional API key |
-| `xfs-generic` | Hoster | XFileSharing installations across 211 domains — takes no account at all |
+| `xfs-generic` | Hoster | XFileSharing installations across 210 domains — takes no account at all |
 | `dropbox` | Hoster | Dropbox files and shared links, through the official Dropbox API |
 | `google-drive` | Hoster | Google Drive files, shared links and Workspace exports, through the official Drive API |
 | `onedrive` | Hoster | OneDrive and SharePoint files and sharing links, through Microsoft Graph |
