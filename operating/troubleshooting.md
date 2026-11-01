@@ -25,6 +25,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Symptom | Cause and fix |
 | --- | --- |
 | Windows shows *Windows protected your PC* for the installer | The installer is not code-signed yet. Check it against `SHA256SUMS` on the release page, then **More info → Run anyway**. See [Installation](installation#windows-installer-msi). |
+| Microsoft Defender quarantined `rdownloader-capture.exe` or `rdownloader.exe` (for example as `Trojan:Win32/Bearfoos.A!ml`) | A false positive on an unsigned program. Check the file, restore it, add an exclusion and report it: [Windows Defender quarantined rDownloader](faq#windows-defender-quarantined-rdownloader). |
 | `start-rdownloader` is not found after `winget install` | The terminal was open before the install and does not see the changed `PATH`. Open a new one. |
 | The deb or rpm package is installed, but nothing answers at port 8710 | The package starts nothing by itself. `systemctl --user daemon-reload && systemctl --user enable --now rdownloader`. |
 | After moving the data folder to another machine or user account, accounts, Usenet servers, indexers or notification targets fail with `secret.unreadable` | The stored credentials are encrypted with a master key kept in the old system's credential store, which did not move with the folder. Enter those credentials again, or restore a [full backup](backup-and-restore#moving-to-another-machine-or-system) with its passphrase, which carries them. The start logs a warning and `rdownloader doctor` counts how many cannot be read. |

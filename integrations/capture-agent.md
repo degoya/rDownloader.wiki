@@ -112,7 +112,15 @@ rdownloader-capture autostart install
 ```
 
 `autostart remove` disables future login starts without stopping the process that is running.
-Linux uses systemd user units, macOS LaunchAgents, Windows a windowless per-user launcher.
+Linux uses systemd user units, macOS LaunchAgents, Windows an entry under your user's `Run` key
+that starts `rdownloader-capture.exe` itself, with no script in between. The service's login start
+on Windows goes through the agent too (`rdownloader-capture start-service`), so neither opens a
+window.
+
+On Windows the agent is a windowed program, not a console one: typed in `cmd` or PowerShell, its
+commands still print there, but the prompt returns at once and the exit code is not kept.
+`start /wait rdownloader-capture status` (cmd) or `rdownloader-capture status | Out-Host`
+(PowerShell) waits for it.
 
 An agent that is not linked yet keeps running and waits on its link page instead of ending.
 `rdownloader-capture run --no-link-page` keeps that page from opening by itself, for scripts and

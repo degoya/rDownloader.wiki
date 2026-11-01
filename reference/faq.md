@@ -188,6 +188,65 @@ The overview at **Settings** lists every page. The grouping is in
 the readiness card on **Settings → System → Status** name most misconfigurations directly, and the
 log viewer has the detail.
 
+## Windows Defender quarantined rDownloader
+
+Microsoft Defender can report `rdownloader-capture.exe` or `rdownloader.exe` as a threat and move
+it to quarantine — one tester saw `Trojan:Win32/Bearfoos.A!ml`. The program is then simply gone:
+the capture agent does not start at login, and the Start menu entry does nothing.
+
+**What happened.** The `!ml` at the end means a machine-learning verdict, not a match with a known
+piece of malware: Defender judged the file by its traits. rDownloader is not code-signed yet, and
+a program that starts at login, listens on a local port for Click'n'Load and watches the clipboard
+resembles what such a model warns about. It is a false positive. Every release is scanned with
+Microsoft Defender before it is published, and a detection stops the release — but Defender on
+your PC sees the program run, which a scan on a build machine does not. Since 1.40.1 the agent
+starts at login as itself, without a script host or a hidden console, and starts no PowerShell
+helpers, which removes the traits that looked most like malware.
+
+**Check that the file is ours** before you restore it. Download the Windows archive of the same
+version (`rdownloader-windows-x86_64.zip`) together with `SHA256SUMS` and
+`SHA256SUMS.sigstore.json` from the [release page](https://github.com/degoya/rDownloader/releases).
+The installers are built from that archive and hold exactly its programs.
+
+1. If you have [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), check that
+   `SHA256SUMS` comes from this project's release workflow:
+
+   ```powershell
+   cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json `
+     --certificate-identity-regexp 'https://github.com/degoya/rDownloader/.*' `
+     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+   ```
+
+2. Check the archive against `SHA256SUMS` — the two values must be equal (upper or lower case
+   does not matter):
+
+   ```powershell
+   (Get-FileHash rdownloader-windows-x86_64.zip).Hash
+   Select-String rdownloader-windows-x86_64.zip SHA256SUMS
+   ```
+
+3. After restoring (below), compare the restored program with the one in the archive, for
+   example `(Get-FileHash "$env:LOCALAPPDATA\Programs\rDownloader\rdownloader-capture.exe").Hash`
+   against the same command on the extracted `rdownloader-capture.exe`.
+
+**Restore it.** Open *Windows Security → Virus & threat protection → Protection history*, select
+the entry for the file, and choose **Actions → Restore**. Windows asks for administrator rights.
+
+**Keep it from happening again.** Under *Windows Security → Virus & threat protection → Virus &
+threat protection settings → Manage settings → Exclusions → Add or remove exclusions*, choose
+**Add an exclusion → File** and pick the program itself — with the installer
+`%LOCALAPPDATA%\Programs\rDownloader\rdownloader-capture.exe` (or `rdownloader.exe`; the capture
+agent's own installer uses `rDownloader Capture` as the folder), with the archive the file in the
+folder you extracted it to. Exclude the file, not a whole folder, and
+remove the exclusion once Defender no longer flags the program.
+
+**Report the false positive to Microsoft.** Submit the file from the archive at
+<https://www.microsoft.com/en-us/wdsi/filesubmission> as a home customer, choose *Incorrectly
+detected as malware/malicious*, and give the detection name from Protection history. Once Microsoft
+has corrected its definitions, an update of them (*Virus & threat protection updates → Check for
+updates*) clears the verdict. A short note to the project with the version and the detection name
+helps too: [open an issue](https://github.com/degoya/rDownloader/issues).
+
 ## Related pages
 
 - [Glossary](glossary)

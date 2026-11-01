@@ -67,7 +67,8 @@ English again.
 > **Windows SmartScreen may warn about the download.** The installer and the programs are not
 > code-signed yet, so Windows can show *Windows protected your PC* for a file it has not seen
 > often. Check the file against `SHA256SUMS` on the release page, then choose **More info → Run
-> anyway**.
+> anyway**. If Microsoft Defender quarantines one of the programs later, see
+> [Windows Defender quarantined rDownloader](faq#windows-defender-quarantined-rdownloader).
 
 **Unattended**, from a terminal:
 
@@ -350,7 +351,8 @@ Homebrew, Scoop and winget carry stable releases only.
 capture agent, and `stop-capture.bat` stops it. Pair it once — the service's web interface shows the
 command under Settings → Clients & API → Desktop. Until then the start reports that it is not paired yet.
 
-No Visual C++ redistributable is required.
+No Visual C++ redistributable is required. If Microsoft Defender quarantines one of the programs,
+see [Windows Defender quarantined rDownloader](faq#windows-defender-quarantined-rdownloader).
 
 Two messages during startup are **not** failures and need no action: the capture agent has not
 been paired yet, and something already listens on Click'n'Load port `9666` — usually a second
