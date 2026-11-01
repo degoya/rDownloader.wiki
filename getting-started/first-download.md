@@ -84,7 +84,7 @@ after the last file arrives and is shown as its own progress on the package. See
   when the hoster names no reset, a quarter of an hour for an IP block — and the wait costs none of
   the retries; the row shows *Next attempt at* with the time. Only after 48 waits in a row does it
   give up.
-- **You want failed downloads to come back by themselves.** Switch on **Settings → General →
+- **You want failed downloads to come back by themselves.** Switch on **Settings → Queue & retries →
   Retry failed downloads automatically**. A download that failed on a limit, an IP block, an
   unreachable server or a file reported offline goes back into the queue after the interval you
   set (1–24 hours, 6 by default), for a number of rounds (3 by default, `0` for no limit), each

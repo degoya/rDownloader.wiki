@@ -31,7 +31,7 @@ WebAssembly components built separately (see *Plugin components* below).
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| Rust | 1.99.0 (pinned), Edition 2024 | `rust-toolchain.toml` installs Rustfmt, Clippy, `llvm-tools` and the targets `wasm32-unknown-unknown` (the plugins, without WASI) and `x86_64-pc-windows-msvc` automatically on the first `cargo` invocation. |
+| Rust | 1.99.1 (pinned), Edition 2024 | `rust-toolchain.toml` installs Rustfmt, Clippy, `llvm-tools` and the targets `wasm32-unknown-unknown` (the plugins, without WASI) and `x86_64-pc-windows-msvc` automatically on the first `cargo` invocation. |
 | Node / pnpm | 24.15.0 or later / 12 | Only needed for the web frontend. The floor is jsdom's, the web tests' environment, which declares `^24.15.0` for Node 24; `web/package.json` holds it (`engines`). `web/package.json` pins the pnpm version (`packageManager`), and `corepack enable` provides exactly that one. |
 | C toolchain | platform-specific | See the platform sections below. |
 | cargo-nextest | 0.9.146 | The test runner of `scripts/check.sh` and CI: `cargo install cargo-nextest --version 0.9.146 --locked`. |
@@ -162,7 +162,7 @@ from Windows they are reachable via
 
 | Target | Binary | Used by |
 | --- | --- | --- |
-| `runtime` (default) | compiled in the image: the frontend in `node:24-bookworm-slim`, the binary in `rust:1.99.0-bookworm` | `scripts/docker.sh build` only |
+| `runtime` (default) | compiled in the image: the frontend in `node:24-bookworm-slim`, the binary in `rust:1.99.1-bookworm` | `scripts/docker.sh build` only |
 | `prebuilt` | copied from `dist/docker/linux-<arch>/rdownloader` in the build context | CI, the release workflow, a `docker build` of your own |
 
 Both targets take the bundled plugins from `dist/plugins`, which only `scripts/build-plugins.sh`

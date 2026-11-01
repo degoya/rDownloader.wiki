@@ -252,9 +252,9 @@ wait is over.
 
 | Setting | Default | Where |
 | --- | --- | --- |
-| Simultaneous downloads | 3 | Settings → General, or *max* on the transfer rail |
-| Chunks per file | 4 | Settings → General |
-| Connections per host | 6 | Settings → General |
+| Simultaneous downloads | 3 | Settings → Queue & retries, or *max* on the transfer rail |
+| Chunks per file | 4 | Settings → Queue & retries |
+| Connections per host | 6 | Settings → Queue & retries |
 | NNTP connections per server | 0 = as many as the servers allow | Settings → Usenet |
 | Usenet files at once | 0 = automatic (2–8); all of them take one *Simultaneous downloads* slot | Settings → Usenet |
 | Parallel media jobs | 2 (1–8) | Settings → Media → Media |
@@ -280,7 +280,7 @@ A change takes effect on the next job, without a restart.
 ## Retries
 
 A failed transfer is retried automatically. The default is **11 attempts**, configurable from 0
-to 100 under **Settings → General**. The first five follow within seconds. After them comes
+to 100 under **Settings → Queue & retries**. The first five follow within seconds. After them comes
 **Retries after minutes**: three more by default, after one, two and four minutes (0–10). That
 covers a server that is busy for a few minutes, for example a hoster answering HTTP 503 for one
 file. After that comes the **Long wait between retries**, 30 minutes by default (1–1440), before
@@ -298,7 +298,7 @@ row the download fails with *The hoster’s limit was still in place after 48 wa
 **When an account's traffic is used up.** Some hosters give a premium account a traffic quota —
 DDownload, for example, answers *You have reached the download-limit: 200000 Mb for last 1 days*.
 The files that run into it wait as *Retrying* with the hoster's reason; they are not blocked, and
-the account is not called invalid. What else happens is set under **Settings → General → When an
+the account is not called invalid. What else happens is set under **Settings → Queue & retries → When an
 account's traffic is used up**, and can differ per account:
 
 - **Do nothing** — only the files that ran into the limit wait; the account's other files still
@@ -409,6 +409,29 @@ for that package alone. Both ask first and name the files. Cancelled files are l
 stopped those yourself. Over the API the bulk action takes `filter: { states, package_id }`
 instead of ids, and the MCP tool `control_downloads` takes `states` and `package_id`.
 
+### Reset a failed package completely
+
+When a package failed — a file failed or is blocked, or its repair or unpack failed — its menu
+has **Reset the package completely**. It starts the package over as if you had just taken it from
+the LinkGrabber:
+
+- Everything the package put on disk is deleted: partial and finished files, the assembled
+  Usenet files and what its unpack created, then the package folder once it is empty.
+- Every file is queued again from zero, with its errors, attempts and checks cleared, and the
+  package's unpack result and post-processing steps are gone. Hoster links are resolved again.
+- What you chose in the LinkGrabber stays: name, folder, category, priority, password, login,
+  mirrors and the NZB of a Usenet package.
+
+Only what the package demonstrably made is deleted. A file somebody else keeps in the same folder
+stays, and so does a file an unpack only overwrote. The confirmation names the package and how
+many files it has. Running files have to be paused first; a package that is being
+post-processed, or a Usenet package whose NZB is gone, is refused before anything is deleted.
+
+**Settings → Queue & retries → Delete unpacked results on a package reset** (on by
+default) decides whether what the unpack created goes too; off, the unpacked results stay and only
+the downloads are discarded. Over the API it is `POST /api/v1/packages/{id}/reset`, over MCP the
+tool `reset_package`.
+
 ## Re-resolve with the current plugin
 
 A download stays with the plugin version that first resolved it, so an update never changes the
@@ -503,12 +526,17 @@ that survive a restart — see [Statistics](statistics).
 ## Housekeeping
 
 **Finished packages can leave the queue by themselves** after a configurable number of hours
-(**Settings → General**, off by default). Clearing the list by hand — *Remove completed
+(**Settings → Queue & retries**, off by default). Clearing the list by hand — *Remove completed
 packages*, *Remove failed packages + files*, *Remove all stopped packages* — works on **whole
 packages**: a package with a
 member still running, waiting, paused, seeding or being post-processed is kept, and the notice
 says only how many packages were removed. *Remove all stopped packages* takes every package that has
 stopped working, whatever the outcome — finished, failed or cancelled.
+
+*Remove failed packages + files* deletes **every file** of those packages from disk, the finished
+ones too — the single RAR volumes of a corrupt Usenet set, say. Switch off **Delete failed
+packages with their files** (**Settings → Queue & retries**) and only what did not finish is
+deleted.
 
 **Clear the entire list** removes every package, running ones included. Running and waiting
 downloads are cancelled and seeding stops before anything is removed; only a package that is

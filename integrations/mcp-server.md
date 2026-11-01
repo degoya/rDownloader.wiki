@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **265 tools**.
+It exposes **266 tools**.
 
 ## Setting it up
 
@@ -110,10 +110,11 @@ category's, and whether the window or the schedule holds it now) · `set_package
 (weekly spans and *ignore the schedule's pause*; without a window, the package follows its
 category again) · `set_category_download_window` (the window a category's packages follow)
 
-### Queue order, renaming and unpacking (12)
+### Queue order, renaming and unpacking (13)
 
 `reorder_packages` · `reorder_downloads` · `rename_download` · `update_package` ·
-`update_packages` · `rename_package_folder` · `clear_finished_packages` · `extract_downloads` ·
+`update_packages` · `rename_package_folder` · `clear_finished_packages` · `reset_package` (a
+failed package from zero: what it put on disk is deleted, every file queued again) · `extract_downloads` ·
 `extract_packages` (unpack on demand) · `get_package_postprocess` ·
 `set_stop_mark` (pauses the queue once a download or package is done; one mark at most) ·
 `clear_stop_mark`

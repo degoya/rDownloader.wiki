@@ -53,7 +53,8 @@ output beside it as detail.
 
 For Usenet packages. If the main index cannot be parsed, verification uses one of the `.vol`
 volumes of the same set instead before the package is treated as unrepairable (SABnzbd's
-`promote_par2`). PAR2 files are detected by **content**, not only by extension.
+`promote_par2`). PAR2 files are detected by **content**, not only by extension. A recovery block
+whose own checksum does not match is left out of the repair rather than used.
 
 **A PAR2 set repairs only inside its own package.** A set that names an absolute path or a `../`
 outside the package folder is treated as unreadable and writes nothing — as are such ZIP members
