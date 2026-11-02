@@ -28,6 +28,7 @@ page opens the overview.
 | Simultaneous downloads | 3 |
 | HTTP chunks per file | 4 |
 | Connections per host | 6; `0` lifts the limit |
+| Package by package | off |
 | NNTP connections per server | `0` = as many as the servers allow |
 | Usenet files at once | `0` = automatic, 2–8; a fixed 1–8; all together take one active-file slot |
 | Retries per file | 11, configurable 0–100; waiting out a hoster's limit or IP block does not count |

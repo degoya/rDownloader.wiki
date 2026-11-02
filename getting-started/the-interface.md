@@ -176,7 +176,7 @@ usable, and the tab bar stays in reach.
 
 | Page | What it configures | Page here |
 | --- | --- | --- |
-| **General** | *Queue & retries*: simultaneous downloads, chunks per file, connections per host, retries and the automatic retry of failed downloads, auto-removal of finished packages, SHA-256 | [The download queue](download-queue) |
+| **General** | *Queue & retries*: simultaneous downloads, chunks per file, connections per host, package by package, retries and the automatic retry of failed downloads, auto-removal of finished packages, SHA-256 | [The download queue](download-queue) |
 | **Interface** | Tabs *This browser* and *Display*: language, theme, colour theme, browser notifications and push on this device for this browser; byte display, tab-title status, indexer cover images and the NZB hand-over menus for every browser | this page |
 
 ### Downloads

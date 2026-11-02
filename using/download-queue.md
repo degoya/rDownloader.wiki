@@ -246,6 +246,13 @@ packages. A file that has to wait longer — a hoster's limit, a wait the hoster
 backoff — gives its place to the files after it meanwhile, and is ahead of them again once the
 wait is over.
 
+**Package by package** (Settings → Queue & retries, off by default) finishes one package before
+the next begins: a download starts only once no package above it in the list still has a file
+waiting. The price: when the first package waits — for a hoster's limit or used-up traffic — the
+whole list waits with it. Paused, failed and finished files hold nothing back, nor does a package
+whose time window or a scheduled pause keeps it waiting; recordings and Usenet's shared slots run
+as before. Switching it on stops nothing that is already running.
+
 ## How many things run at once
 
 ![Settings → General, titled Queue & retries: simultaneous downloads, chunks per file and connections per host as number fields with minus and plus, retries per file, the retries after minutes and the long wait between retries, then the switches for retrying failed downloads automatically and removing finished packages](images/screenshots/23-settings-general.png)
@@ -255,6 +262,7 @@ wait is over.
 | Simultaneous downloads | 3 | Settings → Queue & retries, or *max* on the transfer rail |
 | Chunks per file | 4 | Settings → Queue & retries |
 | Connections per host | 6 | Settings → Queue & retries |
+| Package by package | off | Settings → Queue & retries |
 | NNTP connections per server | 0 = as many as the servers allow | Settings → Usenet |
 | Usenet files at once | 0 = automatic (2–8); all of them take one *Simultaneous downloads* slot | Settings → Usenet |
 | Parallel media jobs | 2 (1–8) | Settings → Media → Media |
