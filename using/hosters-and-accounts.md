@@ -379,7 +379,7 @@ that talks to somebody outside your machine, and which addresses are asked is co
 
 ## Captchas
 
-![Settings → Captcha & solver: the solver service, its API endpoint and key, whether to ask for image captchas, and the answer timeout](images/screenshots/35-settings-captcha.png)
+![Settings → Captcha & solver: the solver service, its API endpoint, whether plain http is allowed, its API key, whether to ask for image captchas, and the answer timeout](images/screenshots/35-settings-captcha.png)
 
 A captcha a sandboxed resolver cannot answer is handed to the application, which either buys an
 answer from a solver service or asks you. Six kinds are carried:
