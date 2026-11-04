@@ -92,8 +92,9 @@ There is nobody to prove your identity to if you are locked out, so:
 
 - **Enrolment happens in two steps.** The code does not gate sign-in until one code from it has
   been accepted once, so a bad scan cannot lock you out.
-- **Ten single-use recovery codes** are issued at that same moment. They can be re-issued at any
-  time.
+- **Ten single-use recovery codes** are issued at that same moment. **New recovery codes** issues a
+  fresh set at any time against the password, like adding or removing a factor; the old codes stop
+  working and the audit log records the reissue.
 - **The key is shown as text beside the QR code**, for an authenticator without a camera.
 - **The second factor is switched off with the password, not with a code**, so a lost device is
   not permanent.

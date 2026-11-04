@@ -17,6 +17,8 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | The container never becomes healthy | The first start takes about a minute for plugin installation. Wait for `rDownloader listening` in `docker logs`. |
 | The service stops at start: *the stored setting `…` cannot be used* | A value the queue runs with does not read. Stop the service and run the `json_remove` statement the message quotes; the field then reads as its default. See [Diagnostics and maintenance](diagnostics-and-maintenance#when-a-stored-setting-stops-the-start). |
 | The service stops at start: *another rDownloader service already runs on …* | One service per data directory. `rdownloader stop`, or `rdownloader doctor` to see which one runs. |
+| `rdownloader doctor` stops with *the doctor does not migrate beside a running service* | A newer build's `doctor` would change the database under a running older service. Stop the service first, or run the `doctor` of the version that runs. |
+| The service does not stop | A second Ctrl+C or `SIGTERM` during the stop ends it at once, with exit code 130. Interrupted work is recovered at the next start. |
 | A wrong UI port locked me out | It cannot. `--listen` and `RDOWNLOADER_LISTEN` always override the `ui_port` setting. |
 | A settings page is not where you expected it | The settings are grouped into six rubrics, each page with an address of its own; the overview at **Settings** lists all of them. See [Defaults and limits](defaults-and-limits). |
 
@@ -168,6 +170,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | A log line you expected is missing | The store sees exactly what stderr sees, and `trace` is never stored. Raise the [log level](diagnostics-and-maintenance#the-log-level), or use **Debug for a while** for one area, and reproduce. A plugin's lines beyond 50 in one call are summed up in one warning. |
 | Creating a diagnostic bundle is refused as stale | The inventory changed between the preview and the approval. Draw the preview again and approve that one. |
 | A bundle cannot be written | No data directory is configured; there is nowhere to put it. |
+| The health check answers `503` with `status: "unavailable"` | The service can no longer write its database, so nothing it does is stored. Restart it; the log names the reason. See [Health check](diagnostics-and-maintenance#health-check). |
 | An entry disappeared from the audit log | Only retention removes records, oldest first and whole. Nothing else deletes one. |
 | **Clean up now** says the database was not rewritten (`system.cleanup_rewrite_busy`) | A database from before 1.24 is rewritten once to hand its free space back, and never while anything downloads, verifies, unpacks or records. The rest of the clean-up ran; try again once everything is done. See [Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder). |
 | The rewrite is refused with `system.cleanup_rewrite_no_space` | The data folder needs room for a second copy of the database. Free space on that drive, then clean up again. |

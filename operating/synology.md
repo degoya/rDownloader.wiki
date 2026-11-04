@@ -86,6 +86,15 @@ services:
       PGID: "100"
       TZ: "Europe/Berlin"
       RUST_LOG: rdownloader=info,rd_=info
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
 ```
 
 Replace `PUID`, `PGID`, `TZ` and the left-hand paths with your own values.
@@ -99,6 +108,8 @@ Replace `PUID`, `PGID`, `TZ` and the left-hand paths with your own values.
   plugin installed or updated.
 - **`TZ`** decides when schedules, quiet hours and bandwidth windows fire; without it the container
   runs on UTC.
+- **`cap_drop`, `cap_add` and `security_opt`** leave the container only the four capabilities its
+  start needs to adopt `PUID`/`PGID`; the service itself runs without any.
 - The **health check** is built into the image; the compose file needs none.
 
 Leave the optional web portal setting off and finish the wizard: Container Manager pulls the image

@@ -52,7 +52,9 @@ Checks:
 - **SQLite** — that the database opens and migrates.
 - **External tools** — `yt-dlp`, `ffmpeg`, `ffprobe`, `gallery-dl`, `streamlink`, `unrar`, `7z`,
   `rclone`, `apprise`: where each was found, which version it reports, its verdict, and — when there is
-  something to do — the upgrade path.
+  something to do — the upgrade path. An `unrar` or `7z` whose version cannot be read is a warning:
+  its minimum version is not enforced then, so point the setting at the tool's own binary rather
+  than a wrapper.
 - **The reverse-proxy contract** — the resolved external URL, trusted proxies and cookie setting,
   with warnings about half-configured combinations that work at first and misbehave later.
 - **The service** — whether an rDownloader service runs on this data directory (`service: running`
@@ -68,8 +70,12 @@ Checks:
 
 The tool and reverse-proxy sections are the same checks the diagnostic bundle carries.
 
-`doctor` is safe to run while the service runs: it does not touch the queue. Interrupted downloads
-and post-processing steps are recovered by the service itself when it starts.
+`doctor` is safe to run while the service runs: it does not touch the queue. Beside a running
+service it reads the database without changing it; when this build would apply database migrations
+the running service does not have yet, `doctor` and `doctor site-rules` stop with *the doctor does
+not migrate beside a running service* — stop the service first, or run the `doctor` of the version
+that is running. Interrupted downloads and post-processing steps are recovered by the service
+itself when it starts.
 
 Only one service runs per data directory: a second `rdownloader serve` on the same database stops
 at once with "another rDownloader service already runs on …". Stop the first with
@@ -125,8 +131,10 @@ matching nothing. The exit code is 1 as soon as one rule is not `ok`. See
 curl -fsS http://127.0.0.1:8710/api/v1/health
 ```
 
-The container image uses this as its health check, with a start period long enough for the plugin
-installation.
+It answers `200` with `status: "ok"` and the version. Once the service can no longer write its
+database it answers `503` with `status: "unavailable"`: it still serves pages, but nothing it does
+is stored any more — restart it and read the log for the reason. The container image uses this as
+its health check, with a start period long enough for the plugin installation.
 
 ## Logs
 

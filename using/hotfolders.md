@@ -54,7 +54,8 @@ Radarr blackhole directory.
 - **How often every folder is reconciled is one setting**, above the list: 5 to 3600 seconds, 30
   by default, one value for all folders, and each row states the interval in force. A saved value
   reaches every running watcher at once, without restarting it.
-- Paths are validated, and escaping the allowed directories through symlinks is refused. A
+- Paths are validated, and escaping the allowed directories through symlinks is refused; a
+  symbolic link dropped into a watched folder is skipped, never followed. A
   watched folder on this machine may not be or lie inside the data, scripts, vendor, tools or
   plugin folder (`hotfolder.protected_directory`); this is checked before the folder is created.
 - **A file that could not be read leaves a visible trace.** An NZB that will not parse is recorded

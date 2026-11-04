@@ -265,7 +265,8 @@ sort templates, `sorting`, and the package-name rules, `package_name_rules`) ·
 `preview_category_sorting` (what the templates make of example names; nothing is saved or moved) ·
 `preview_package_name` (what the package-name rules, regex pairs included, make of a name, and
 the folder it gets) ·
-`test_malware_scanner` (asks clamd for its version; nothing is scanned) ·
+`test_malware_scanner` (asks clamd for its version; nothing is scanned; an address other than the
+saved one needs `api:admin`) ·
 `list_managed_tools` · `manage_tool` (install, activate, roll back) · `refresh_tool_manifest` ·
 `get_storage_capacity` · `resume_storage_target`
 

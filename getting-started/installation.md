@@ -149,8 +149,10 @@ Fedora); they recommend `ffmpeg`, `yt-dlp` and `7zip`. The program goes to `/usr
 the commands `rdownloader` and `rdownloader-capture` to `/usr/bin`, and two **systemd user units**
 come with it, hardened so that neither the service nor anything it starts — a post-processing
 script included — can gain privileges, `sudo` among them (see
-[Security and privacy](security-and-privacy#file-system)). The package starts nothing
-by itself — the service runs as your user, started by you:
+[Security and privacy](security-and-privacy#file-system)). The units create new
+files for your user alone (`UMask=0077`); if a media server running as another user should read
+the downloads, give the unit a drop-in with `UMask=0022` (`systemctl --user edit rdownloader`).
+The package starts nothing by itself — the service runs as your user, started by you:
 
 ```bash
 systemctl --user daemon-reload
@@ -515,6 +517,9 @@ The other ways to stop it:
   `brew services stop rdownloader` send the service the usual termination signal, which stops it
   just as cleanly.
 - **Docker:** `docker stop`, for the same reason.
+
+A clean stop takes at most 60 seconds. A second Ctrl+C or termination signal while it runs ends
+the service at once, with exit code 130; whatever was not saved yet is recovered at the next start.
 
 ## Upgrading
 

@@ -79,7 +79,7 @@ A few worth knowing by name:
 
 | Endpoint | Does |
 | --- | --- |
-| `GET /api/v1/health` | Is the service answering; names only the version |
+| `GET /api/v1/health` | Is the service answering; names only the version. `503` with `status: "unavailable"` once the database can no longer be written |
 | `GET /api/v1/system/about` | The running build — version, commit, build time, plugin contract, platform — and the licenses, behind the sign-in (`api:read`) |
 | `GET /api/v1/torrents/capabilities` | What the embedded torrent engine can actually do |
 | `GET /api/v1/bandwidth/capabilities` | Which transports a limit can be enforced on |

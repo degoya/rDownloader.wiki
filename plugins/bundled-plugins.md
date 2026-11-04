@@ -23,7 +23,7 @@ assistant's [Your services](first-run#step-5--your-services) step, and
   more permissions, and from the bundle beside the program otherwise — without a network, for
   example. See [Installing and trust](installing-and-trust#where-plugins-come-from).
 - To install every bundled plugin, start the service with `--install-all-bundled-plugins`
-  (Docker: `RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS=true`).
+  (Docker: `RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS=true`; `1`, `yes` and `on` work as well).
 
 When a newly installed plugin starts to run is described in
 [Installing and trust](installing-and-trust#review-before-installing).

@@ -42,7 +42,9 @@ rDownloader checks the host name of every request before it answers. These alway
 - a **name that exists only on the local network** — a single label without a dot (`nas`,
   `syno-xyz`, the Docker Compose service name `rdownloader`), a name ending in `.local`, and names
   under `.home.arpa` or `.internal`. Nobody can register these in public DNS, so no page can
-  rebind to them;
+  rebind to them. Another device on your network can still answer such a name, so **Accept local
+  network names** (on by default) switches them off: then they need an entry under *Allowed host
+  names* like any other;
 - the **host of the external URL**.
 
 Any other name is refused with `403` and the code `request.host_not_allowed` until it is listed

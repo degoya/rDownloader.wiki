@@ -88,13 +88,14 @@ page opens the overview.
 | Upload limit | Unlimited |
 | Active torrent downloads | 4, configurable 1–32 |
 | Active seeds | No limit |
+| Tracker scrape | 8 trackers at a time, at most 30 seconds per scrape |
 
 ## File size limits
 
 | Item | Limit |
 | --- | --- |
 | NZB file | 64 MiB |
-| `.torrent` file | 16 MiB |
+| `.torrent` file | 16 MiB — a larger one is refused before it is read |
 | A file handed in as JSON (REST or MCP) | 48 MiB — its base64 fills the 65 MiB request limit |
 | A `.torrent` or `.nzb` handed to a remote job | 16 MiB |
 | Files from one MEGA folder link | 1,000 — a larger folder is refused, not truncated |

@@ -383,9 +383,15 @@ does not reach them. See [Post-processing](post-processing#what-a-script-inherit
 
 The deb and rpm packages' systemd user units restrict the service and the capture agent further:
 no new privileges (`NoNewPrivileges`), so a user script cannot gain any through `sudo` or a setuid
-program; no setuid or setgid files created; no realtime scheduling; native system calls only; and
-network access only through Unix, IPv4, IPv6 and netlink sockets. Everything they start inherits
-these limits.
+program; no setuid or setgid files created; no realtime scheduling; native system calls only, and
+of those only the set an ordinary system service uses (`SystemCallFilter=@system-service`), any
+other refused with a permission error; and network access only through Unix, IPv4, IPv6 and
+netlink sockets. Everything they start inherits these limits.
+
+The reference compose file holds the container to the same idea: every Linux capability is
+dropped except the four the entrypoint needs while it adopts `PUID`/`PGID` (`CHOWN`,
+`DAC_OVERRIDE`, `SETUID`, `SETGID`), and `no-new-privileges` is set. See
+[Docker and NAS](docker-and-nas).
 
 ## Crash safety
 

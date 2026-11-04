@@ -57,8 +57,9 @@ volumes of the same set instead before the package is treated as unrepairable (S
 whose own checksum does not match is left out of the repair rather than used.
 
 **A PAR2 set repairs only inside its own package.** A set that names an absolute path or a `../`
-outside the package folder is treated as unreadable and writes nothing — as are such ZIP members
-and SFV entries.
+outside the package folder is treated as unreadable and writes nothing — as are such ZIP and
+7-Zip members and SFV entries. On Windows a name with a `:`, a part ending in a dot or a space, or
+a reserved device name such as `CON` or `NUL` is refused the same way.
 
 ### SFV
 
@@ -139,10 +140,20 @@ If an archive opens by hand but not in the service:
 code, so a failure can be read back exactly as it was called. The password appears as `-p***`,
 never in clear.
 
+**`unrar` reads the password from its input**, so no other program on the computer sees it in
+the process list while it runs (the log shows `-p<stdin>`). 7-Zip has no such input and gets the
+password on its command line; the tool choice and `doctor` say so. On Windows a password with
+characters outside ASCII stays on `unrar`'s command line too, which its input would garble.
+
 **An `unrar` older than 6.12 or a 7-Zip older than 25.00 is not started**, because both let a link
 inside the archive write outside the destination. The set fails with `extract.tool_outdated`,
 naming the tool, its version and the minimum. Nothing lifts this floor; replace the tool — see
 [External tools](external-tools#the-archive-tools-security-floor).
+
+A tool whose version cannot be read at all — a renamed or wrapped program — is used with a
+warning. **Refuse archive tools of unknown version** (Settings → Post-processing & delivery →
+Unpacking, off by default) fails such a set with `extract.tool_version_unknown` instead and skips
+the RAR test.
 
 **Every unpacked file must have exactly one name.** An archive that unpacks a hard link to a file
 outside the extraction folder fails before anything is moved into the package folder (Linux and
@@ -377,7 +388,9 @@ ClamAV itself is not part of rDownloader. It talks to a running `clamd`, the Cla
   machine (not on Windows). Empty means `127.0.0.1:3310`. Changing the address takes an
   administrator: every file of every package goes there.
 - **Test clamd** asks it for its version and shows the engine and the signature database's date.
-  Nothing is scanned.
+  Nothing is scanned. Testing an address other than the saved one takes an administrator as well;
+  for anyone else a failed test says only that clamd could not be reached, and the reason goes to
+  the service log.
 - **Largest scanned file** — 25 MiB by default, the same as clamd's own `StreamMaxLength`. A larger
   file is not scanned, and the scan step says how many were left out. To scan larger files, raise
   both: `StreamMaxLength` in `clamd.conf` and this setting.

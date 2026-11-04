@@ -91,6 +91,10 @@ defaults. A value above its ceiling — twenty times the default fuel (40 000 00
 memory, 30 minutes of run time or of waiting, 64 MiB per response — is refused when the plugin is
 packaged.
 
+**Two bounds per call are fixed.** One invocation may hand the host at most 2,000 HTTP requests,
+and the time spent waiting on their answers is credited back to its timeout for at most 30
+minutes in all; past either, the next request is refused with `plugin.host_requests_exhausted`.
+
 Every other required field stays yours to state. The bundled plugins keep their shared fields —
 `manifest_version`, `api_version`, `key_id`, `public_key` and `[metadata]` `author`, `homepage`,
 `license` and `min_app_version` — in one file of their repository, and `plugin package --defaults
@@ -230,7 +234,10 @@ material side by side. Every distinct `{{secret:…}}`/`{{basic:…}}` reference
 own and passes its own gate; one that fails refuses the whole request before anything is sent,
 and a marker whose reference was not loaded is `plugin.secret_missing`, never a neighbour's
 value. The same reference may appear any number of times. At most four distinct references per
-request, above that `plugin.secret_references_exceeded`.
+request, above that `plugin.secret_references_exceeded`. Every reference a marker names must be
+one the manifest lists in `capabilities.secrets`, the same grant `secret-available` and
+`key_derivation` check; any other is refused with `plugin.secret_target_not_allowed`. Only the
+references the host mints itself for a token renewal are the host's to decide.
 
 **`{{basic:<reference>}}` exists for a provider whose whole API is HTTP Basic.** A guest cannot
 base64-encode `{{username}}:{{secret:…}}` itself, because markers substitute on the way *out*.

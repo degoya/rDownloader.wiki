@@ -88,6 +88,11 @@ Plugin-related switches of `serve`:
 - `--plugin-allow-local-targets` lets installed transfer backends dial loopback and private-network
   addresses — a second, separate switch, likewise for local development only.
 
+Each also reads from the environment (`RDOWNLOADER_PLUGIN_DEVELOPMENT_MODE`,
+`RDOWNLOADER_PLUGIN_ALLOW_LOCAL_TARGETS`, and `RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS` for
+`--install-all-bundled-plugins`), as `true`/`false`, `1`/`0`, `yes`/`no` or `on`/`off`; any other
+value stops the start.
+
 On startup the installed signatures are verified again; see
 [Installing and trust](installing-and-trust).
 

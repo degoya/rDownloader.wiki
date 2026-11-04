@@ -99,6 +99,11 @@ lets the agent install rDownloader's own update from its tray (see
 restart is pending (see [Restarting the server](#restarting-the-server)). Without it, the update
 entry only opens the update page in the browser, and **Restart server** is not shown.
 
+Both boxes hand on rights the issuer already holds. In the web interface you are signed in and hold
+them all; a capture token issued through the REST API with an API token gets **May control the
+queue** only if that token holds `api:queue`, and **May install server updates** only with
+`api:admin` — otherwise the pairing is refused with `api.scope_exceeds_grant`.
+
 ## Running it
 
 ```bash

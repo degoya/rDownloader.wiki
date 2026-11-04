@@ -48,7 +48,11 @@ cosign verify ghcr.io/degoya/rdownloader:latest \
 ```
 
 The compose example publishes on the host loopback only, runs as an unprivileged user with
-`no-new-privileges`, and keeps `/config` and `/downloads` as persistent mounts.
+`no-new-privileges`, and keeps `/config` and `/downloads` as persistent mounts. It drops every
+Linux capability except `CHOWN`, `DAC_OVERRIDE`, `SETUID` and `SETGID`, the four the entrypoint
+needs while it adopts `PUID`/`PGID`; the service itself runs without any. To start the published
+image the same way, add `--cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add SETUID
+--cap-add SETGID --security-opt no-new-privileges:true` to `docker run`.
 
 ## Restarting from the interface
 

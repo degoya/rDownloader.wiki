@@ -430,7 +430,10 @@ once with a stated reason instead of waiting out the manual timeout.
 
 **Settings → Captcha & solver.** Any service with a 2captcha-compatible
 `createTask`/`getTaskResult` API works — 2captcha, CapMonster, CapSolver and others. Configure an
-`https` endpoint and an API key; the key lives in the encrypted vault.
+`https` endpoint and an API key; the key lives in the encrypted vault. A plain `http://` endpoint
+is refused (`captcha.endpoint_plain_http`), because the key would travel unencrypted; for a
+solver on this machine or in your own network, switch on **Allow plain http**. The solver's
+answer follows no redirect.
 
 The stored key can be **tested** against the service before any download depends on it. The test
 reports the remaining balance, or a translated reason for the refusal.

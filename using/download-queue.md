@@ -255,7 +255,7 @@ as before. Switching it on stops nothing that is already running.
 
 ## How many things run at once
 
-![Settings → General, titled Queue & retries: simultaneous downloads, chunks per file and connections per host as number fields with minus and plus, retries per file, the retries after minutes and the long wait between retries, then the switches for retrying failed downloads automatically and removing finished packages](images/screenshots/23-settings-general.png)
+![Settings → General, titled Queue & retries: simultaneous downloads as a number field with minus and plus, the Package by package switch below it, then chunks per file, connections per host, retries per file and the retries after minutes](images/screenshots/23-settings-general.png)
 
 | Setting | Default | Where |
 | --- | --- | --- |

@@ -59,6 +59,10 @@ The tracker tab lists the torrent's trackers in BEP 12 tiers. You can view, add,
 reorder them, force a fresh announce (rate limited to once a minute), and refresh scrape counters
 over HTTP (BEP 48) or UDP (BEP 15).
 
+A scrape asks eight trackers at a time and ends after 30 seconds however many there are; a
+tracker that has not answered by then keeps its previous counters and records that it did not
+answer in time. Asking again while a scrape of the same torrent runs returns the stored counters.
+
 Counters carry the time they were fetched and are marked **stale** after fifteen minutes rather
 than being presented as current.
 

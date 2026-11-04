@@ -238,6 +238,9 @@ Every version choice is recorded in the [audit log](diagnostics-and-maintenance)
 rdownloader serve --plugin-development-mode
 ```
 
+The environment can switch it on as well: `RDOWNLOADER_PLUGIN_DEVELOPMENT_MODE` takes `true`/`false`,
+`1`/`0`, `yes`/`no` or `on`/`off`, and any other value stops the start.
+
 Accepts **unsigned** packages. It is for local development only — never for a release, and never
 on an installation reachable from anywhere else.
 
