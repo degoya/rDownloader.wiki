@@ -20,6 +20,8 @@ headers, and the proxy does.
 All under **Settings → Security → Reachability & reverse proxy**; in the settings document they
 are `external_url`, `trusted_proxies`, `cookie_security` and `allowed_hosts`.
 
+![Settings → Security on its Reachability & reverse proxy tab, beside Sign-in and Sessions: the web interface port with its restart note, the external URL, the allowed host names and the switch that accepts local network names](images/screenshots/75-settings-security-reverse-proxy.png)
+
 **`external_url`** — what the outside world calls this installation, scheme and path included:
 `https://rd.example.com`, or `https://home.example.com/downloads`.
 

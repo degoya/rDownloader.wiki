@@ -76,7 +76,10 @@ every request, so pairing over plain HTTP to another machine is refused unless y
 on every start until it is paired again over `https`.
 
 The token is stored in the operating-system keyring, with a user-private `0600` file fallback on
-Unix. The service address goes into `capture.json` in the per-user configuration directory.
+Unix. The service address goes into `capture.json` in the per-user configuration directory:
+`~/.config/rdownloader-capture/` on Linux (or `$XDG_CONFIG_HOME/rdownloader-capture/`),
+`%APPDATA%\rDownloader\Capture\config\` on Windows and
+`~/Library/Application Support/org.rDownloader.Capture/` on macOS.
 
 **A capture token is not an API token.** It may push links into the LinkGrabber, read one
 narrow event stream and read and switch the agent's own settings (the clipboard pause and the

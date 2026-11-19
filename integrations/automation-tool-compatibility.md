@@ -49,7 +49,7 @@ Failures answer **`HTTP 200` with `{"status": false, "error": …}`**, as SABnzb
 | `pause`, `resume` | Supported | Everything not finished |
 | `history` | Supported | Completed and failed packages, with `storage` — also those that already left the queue, from the [download history](download-history) |
 | `history&name=delete` | Supported | Comma-separated ids or `all`; the item leaves the tool's history, the native download history keeps it |
-| `addfile` | Supported | Multipart NZB; queued immediately, not held for review |
+| `addfile` | Supported | Multipart NZB in the part `nzbfile`, `file` or `name` (Sonarr and Radarr send `name`); queued immediately, not held for review |
 | `addurl` | **Refused** | See *Deliberate departures* |
 | `addlocalfile` | **Refused** | Answered like `addurl`; the message points at `mode=addfile` |
 | `del_files=1` | **Ignored** | See *Deliberate departures* |
@@ -68,11 +68,11 @@ qBittorrent. An unauthenticated call answers `403`, which clients read as "log i
 | `auth/login`, `auth/logout` | Supported | Username ignored; password is the API token |
 | `app/version`, `app/webapiVersion` | Supported | |
 | `app/preferences` | Supported | `save_path`, plus fixed values for the temp-path, subfolder, preallocation, queueing, DHT, PeX, LSD and listen-port fields |
-| `torrents/info` | Supported | `category` and `filter=completed\|downloading` narrowing; the category is reported and matched the way qBittorrent does it |
-| `torrents/properties` | Supported | |
+| `torrents/info` | Supported | `category` and `filter=completed\|downloading` narrowing; the category is reported and matched the way qBittorrent does it. `save_path` is the folder the content lies in, never the content itself, so Sonarr and Radarr import the finished torrent |
+| `torrents/properties` | Supported | `save_path` as in `torrents/info` |
 | `torrents/files` | Supported | Resolved through the same evaluator as the interface |
 | `torrents/filePrio` | Partial | Priority `0` deselects, anything else selects |
-| `torrents/add` | Supported | `.torrent` upload and magnets; queued immediately |
+| `torrents/add` | Supported | Magnets as a multipart or a plain form (Sonarr's and Radarr's magnet add), a `.torrent` upload as multipart; queued immediately |
 | `torrents/delete` | Supported | `deleteFiles=true` does not delete finished files |
 | `torrents/pause`, `stop` | Supported | A call that matched torrents but changed none reports failure; a partial one reports success and logs the rest |
 | `torrents/resume`, `start` | Supported | Same |

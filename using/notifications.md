@@ -504,6 +504,8 @@ rule's form, with placeholders in braces that rDownloader fills, for example
 arrives in ntfy or Telegram as *Holiday photos finished at 14:32*. Leave a field empty and the
 built-in title or text is sent, as before.
 
+![A notification rule in its own words: the events above, Own title filled with the package and time placeholders, Own text left empty, the placeholders the chosen events fill, and the preview with sample data above Save](images/screenshots/76-settings-notifications-rule-wording.png)
+
 - **Placeholders the chosen events fill** are listed under the fields; a click puts one at the
   cursor of the field you used last, replacing the text selected there. The **preview** below
   shows the result with sample data.

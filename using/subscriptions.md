@@ -277,7 +277,7 @@ A release usually carries one file per system. Choose which of them you want:
 | Field | What it does |
 | --- | --- |
 | **Platforms** | Linux, Windows, macOS — read from the file name (`linux`, `win64`, `darwin`, …) or a telling extension (`.exe`, `.msi`, `.dmg`, `.deb`, `.rpm`, `.AppImage`). A file that names no platform, and every checksum file, is left out once a platform is chosen. |
-| **Architectures** | `x86_64` (also `amd64`, `x64`), `aarch64` (also `arm64`), `x86` (`i686`, `win32`), `arm` (`armv7`, `armhf`). A file that names **no** architecture — a universal macOS image, an installer — always counts. |
+| **Architectures** | `x86_64` (also `amd64`, `x64`), `aarch64` (also `arm64`), `x86` (`i686`, `win32`), `arm` (`armv7`, `armhf`), `s390x`, `ppc64le` (`ppc64el`, `powerpc64le`), `riscv64` (`riscv64gc`). A file that names **no** architecture — a universal macOS image, an installer — always counts. |
 | **File name patterns** | Comma-separated, `*` and `?` as wildcards, case-insensitive: `*.AppImage`, `tool-*-linux-*`. |
 | **Download pre-releases** | Off by default. On GitLab, which has no such flag, a tag like `v2.0-rc1` or `v2.0-beta` marks one. |
 | **Download source archives** | The `.zip` and `.tar.gz` of the source every release carries; off by default. |
