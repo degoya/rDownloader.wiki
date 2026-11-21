@@ -95,9 +95,16 @@ TorBox* badge that leads here, so it is not queued twice by accident; queueing i
 possible and then downloads it on this machine as well. Removing the job from this list removes
 the badge. See [The LinkGrabber](linkgrabber#nzb-and-torrent-imports).
 
-An ordinary web link — for the providers that take one — is handed over through the
-[REST API](rest-api) or the [MCP server](mcp-server); the form
-takes a magnet or files.
+**A whole LinkGrabber package goes over from its menu**: **Hand over to remote provider** lists
+your accounts whose provider takes one of the package's sources, and every magnet, web address
+and imported `.torrent` in it becomes one job. A toast counts what went; what could not go stays
+in the LinkGrabber with its reason. Whether the links handed over leave the LinkGrabber or stay
+there marked *Handed to …* is a setting under **Settings → LinkGrabber → General**. See
+[The LinkGrabber](linkgrabber#handing-a-package-to-a-remote-provider).
+
+An ordinary web link — for the providers that take one — is handed over from a LinkGrabber
+package, through the [REST API](rest-api) or the
+[MCP server](mcp-server); the form takes a magnet or files.
 
 > **The same content twice is one job, not two.** rDownloader recognises the magnet or file
 > locally and refuses a second job for the same content on the same account: *This account is

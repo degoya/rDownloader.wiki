@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **266 tools**.
+It exposes **267 tools**.
 
 ## Setting it up
 
@@ -183,11 +183,12 @@ same request size as the upload — and a larger one is refused with `container.
 `get_torrent_engine` · `list_network_interfaces` · `test_torrent_port` (the incoming port tested
 from this machine alone: reachable, listening, not listening or unavailable)
 
-### Remote jobs (8)
+### Remote jobs (9)
 
 `list_remote_job_providers` (which providers can take a job; `container: nzb` names those that take NZB files) · `list_remote_jobs` · `submit_remote_job` (a magnet, an address, or a `.torrent`/`.nzb` as base64
 in `container`, at most 16 MiB) · `submit_nzb_import_remote_job` (an NZB import of the LinkGrabber) · `submit_package_remote_job` (the NZB behind a
-queued package) · `choose_remote_job_entries` · `forget_remote_job` (removes the
+queued package) · `hand_over_collector_package` (every link of a LinkGrabber package, one job each; what
+could not go is named with its reason) · `choose_remote_job_entries` · `forget_remote_job` (removes the
 entry from this installation's list only) · `clear_remote_jobs` (removes all of them, or those of
 one provider and state, from this list only; nothing is deleted at the provider). **Deleting a job at the provider is deliberately not a
 tool** — see below. See [Remote jobs](remote-jobs).

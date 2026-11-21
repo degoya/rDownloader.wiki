@@ -64,7 +64,7 @@ extension is tested: [Support matrix](support-matrix#browser-extension-and-web-i
 - **Hand a hoster session to a provider account** that asked for it with **Take over from
   browser**.
 - **Answer a widget captcha** on the hoster's own page.
-- **Intercept regular browser downloads.**
+- **Intercept regular browser downloads** — all of them, or only the file types you list.
 - **Hand over NZB, torrent, ZIP and link-container files** from a site you allow, which only the
   browser could load.
 - **Answer Click'n'Load** on a site you allow when no desktop agent runs; see
@@ -130,6 +130,27 @@ When you start a download in the browser, the extension can hand it to rDownload
 
 Interception can be switched off globally — with **Take over browser downloads** at the top of the popup, or in the
 options — and any single download can be kept in the browser through the notification's action.
+
+### Which downloads are taken over
+
+The options decide under **Which downloads**:
+
+- **All downloads** — the default.
+- **Only these file types** — only a download of a listed type goes to rDownloader. An empty list
+  takes none, and the options page says so.
+- **All except these file types** — every download but the listed types.
+
+**File types** is a list of file extensions separated by spaces or commas, such as `.mkv .iso`;
+`.dlc`, `dlc` and `*.dlc` mean the same, capitals do not matter, and a repeated entry counts once.
+The list keeps up to 64 entries; an entry that is not a file extension is named and ignored. A
+download's type is read from its file name, its address, the name the site gives it and the type
+the browser reports.
+
+The list is asked first; a download it leaves out stays in the browser. One it lets through goes
+on as described below — including the types only the browser can fetch: **an NZB, torrent, ZIP or
+link container such as `.dlc` reaches rDownloader as a file only from a
+[site you allowed](#files-from-a-site-you-allow)**; from any other site the browser downloads it,
+and the options page says so next to the list.
 
 **Downloads started by rDownloader itself, or from the server's own web interface, are never
 intercepted.**

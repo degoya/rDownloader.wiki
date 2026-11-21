@@ -108,6 +108,7 @@ A few worth knowing by name:
 | `POST`, `GET`, `DELETE /api/v1/accounts/{id}/browser-session` | Ask the browser extension for the account's hoster session, read the request's state, withdraw it |
 | `POST /api/v1/accounts/{id}/remote-jobs` | Hand a job to an account: exactly one of `magnet`, `address` or `container` (base64, at most 16 MiB) |
 | `POST /api/v1/nzb/imports/{id}/remote-job`, `POST /api/v1/packages/{id}/remote-job` | Hand the NZB of a LinkGrabber import or of a queued package to an account whose provider takes NZB files; only the account is sent |
+| `POST /api/v1/collector/packages/{id}/remote-job` | Hand every magnet, address and imported `.torrent` of a LinkGrabber package to an account as one job each; answers what was handed over and what stayed, each with its code |
 | `GET`, `PUT /api/v1/plugins/updates/settings` | Whether every installed plugin installs its updates by itself |
 | `POST /api/v1/downloads` | Add a direct link; `"paused": true` creates it paused instead of queued |
 

@@ -416,6 +416,36 @@ own, outside any shown group, stays behind.
 
 Links whose state is queueable — which includes *not checkable* — go through.
 
+## Handing a package to a remote provider
+
+A package can go to a provider account instead of the queue. Its menu — the **⋯** on the package
+row, or a right-click on it — offers **Hand over to remote provider**, with one entry per account
+whose provider runs [remote jobs](remote-jobs) and takes one of the package's sources (Real-Debrid,
+TorBox, Premiumize.me and the others listed there). The entry appears only while such an account
+exists.
+
+- **Every magnet, web address and imported `.torrent` of the package becomes one remote job.** The
+  provider fetches the content on its side; the finished files come back into the LinkGrabber as
+  links, like every remote job.
+- **A toast counts what went and what stayed** — *“Holiday”: 3 of 5 links handed to TorBox, 2 stay
+  in the LinkGrabber* — and names the reason for what stayed.
+- **What could not go always stays in the LinkGrabber**: a link the provider refused or no plugin
+  claims, a source the provider does not take, a link a LinkFilter rule hides, a mirror that is not
+  the chosen copy of its group, or a link being queued at that moment.
+- **The same content is never sent twice.** A link the account already runs as a job counts as
+  handed over, and nothing goes to the provider again.
+
+What becomes of the links handed over is a setting, **Remove links from the LinkGrabber after the
+hand-over** (on by default):
+
+- **On** — they leave the LinkGrabber, and a package left empty is deleted.
+- **Off** — they stay, marked *Handed to TorBox*; handing the package over again sends nothing for
+  them a second time.
+
+Both switches — that one and **Show the hand-over in the package menu** (on by default) — are under
+**Settings → LinkGrabber → General**. An NZB import goes to a provider its own way, see
+[NZB and torrent imports](#nzb-and-torrent-imports).
+
 ## Captured browser downloads
 
 A link that came from an intercepted browser download keeps its request metadata: effective URL,
@@ -541,11 +571,13 @@ An indexer hit keeps the title its feed gave it, falling back to `Content-Dispos
 
 ## The domain blocklist
 
-![Settings → LinkGrabber on its General tab, beside Blocklist, Containers and LinkFilter: Recognise mirrors switched on and Look for duplicates in the history too switched off, with Factory settings and Save configuration](images/screenshots/29-settings-linkgrabber.png)
+![Settings → LinkGrabber on its General tab, beside Blocklist, Containers and LinkFilter: Recognise mirrors switched on and Look for duplicates in the history too switched off, below them Hand packages to a provider with Show the hand-over in the package menu and Remove links from the LinkGrabber after the hand-over both switched on, with Factory settings and Save configuration](images/screenshots/29-settings-linkgrabber.png)
 
 A text file of domains that are never accepted at intake, with comment support and subdomain
 matching. Configure it under **Settings → LinkGrabber → Blocklist**; the same page holds the container
-formats above (tab *Containers*) and mirror recognition (tab *General*) ([Mirror groups](#mirror-groups--one-release-not-five)). The
+formats above (tab *Containers*), mirror recognition and the package hand-over (tab *General*;
+[Mirror groups](#mirror-groups--one-release-not-five),
+[Handing a package to a remote provider](#handing-a-package-to-a-remote-provider)). The
 two display switches — cover images of indexer hits and the *Hand to provider* menu — are under
 **Settings → Interface → Display**.
 
