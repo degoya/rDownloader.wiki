@@ -32,7 +32,7 @@ WebAssembly components built separately (see *Plugin components* below).
 | Tool | Version | Notes |
 | --- | --- | --- |
 | Rust | 1.100.0 (pinned), Edition 2024 | `rust-toolchain.toml` installs Rustfmt, Clippy, `llvm-tools` and the targets `wasm32-unknown-unknown` (the plugins, without WASI) and `x86_64-pc-windows-msvc` automatically on the first `cargo` invocation. |
-| Node / pnpm | 24.15.0 or later / 12 | Only needed for the web frontend. The floor is jsdom's, the web tests' environment, which declares `^24.15.0` for Node 24; `web/package.json` holds it (`engines`). `web/package.json` pins the pnpm version (`packageManager`), and `corepack enable` provides exactly that one. |
+| Node / pnpm | 26.0.0 or later / 12 | Only needed for the web frontend. Node 26 is the LTS line; jsdom, the web tests' environment, accepts it from `26.0.0`, and `web/package.json` holds the floor (`engines`). `web/package.json` pins the pnpm version (`packageManager`), and `corepack enable` provides exactly that one. |
 | C toolchain | platform-specific | See the platform sections below. |
 | cargo-nextest | 0.9.146 | The test runner of `scripts/check.sh` and CI: `cargo install cargo-nextest --version 0.9.146 --locked`. |
 | sqlx-cli | 0.9.0 | `cargo sqlx prepare --check`, the offline query data: `cargo install sqlx-cli --version 0.9.0 --locked --no-default-features --features sqlite-unbundled`. |
