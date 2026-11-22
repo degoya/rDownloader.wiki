@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **267 tools**.
+It exposes **268 tools**.
 
 ## Setting it up
 

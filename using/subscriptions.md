@@ -39,7 +39,17 @@ appears only when there is an indexer subscription and something to review.
 Inside, the hits are grouped per subscription with its name and count. Each group has its own
 **queue all** and **dismiss all**, both behind a confirmation naming the search and the number;
 there is no action spanning every subscription. Dismissing deletes nothing — it only stops the hit
-being suggested again. **Check all** asks every indexer subscription to check now.
+being suggested again. **Check all** asks every switched-on indexer subscription to check now; a
+switched-off one is left out, and with all of them off the button is greyed out.
+
+**An NZB hit can go straight to a provider.** Where one of your accounts belongs to a provider that
+takes NZB files — TorBox, Premiumize.me — every NZB hit waiting for your decision has a **Hand to
+provider** menu listing those accounts, in the list and in the card view. rDownloader fetches the
+NZB from the indexer and hands the document itself to the provider, never the indexer's address
+with your key; the provider downloads from Usenet, and the finished files come back as a
+[remote job](remote-jobs). The hit then counts as queued. If the indexer or the provider refuses,
+the hit stays and a message names the reason. Don't want the offer? Switch off **Show the
+hand-over on indexer hits** under **Settings → Interface → Display**.
 
 **An open group holds still.** New hits from a check, a finished check or the reading after a
 decision do not move the rows under your hand: the hits on screen stay in place, also when you

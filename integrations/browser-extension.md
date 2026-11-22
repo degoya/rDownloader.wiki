@@ -206,9 +206,9 @@ For a site you allow, its NZB, torrent, ZIP and link-container downloads go to r
 all — an indexer's cart, a one-time link, a download behind a session. The same consent lets the
 extension answer [Click'n'Load](#clicknload-without-the-desktop-agent) on that site.
 
-1. Open the popup **on that site** and press **Hand NZB, torrent and ZIP files from <site> to
-   rDownloader**. The browser asks for access to that one host and for `cookies` — Firefox also
-   for sharing authentication information.
+1. Open the popup **on that site** and press **Hand NZB, torrent, ZIP and container files (DLC)
+   from <site> to rDownloader**. The browser asks for access to that one host and for `cookies` —
+   Firefox also for sharing authentication information. This works in Chrome, Edge and Firefox.
 2. From then on such a download from that site is taken by rDownloader. **Take over browser
    downloads** has to be on.
 
@@ -231,6 +231,13 @@ rDownloader takes the file in one of two ways, and **never fetches it a second t
   indexer counts this as a second download.
   The address, and every address a redirect leads to, may lie in your own network but never on
   this machine; such a hand-over is refused with `capture.fetch_address_refused`.
+
+- **The file a page builds itself.** Some sites never serve a container from an address: the
+  page assembles the DLC in the browser and saves it from a temporary in-page address. On a site
+  you allowed, the extension catches that save, hands the file's content to rDownloader, and the
+  browser's download window does not open. If rDownloader does not take it — the same rules as
+  above: paired, **Take over browser downloads** on, a type your list lets through — the browser
+  saves the file as usual.
 
 **Known limit in Firefox:** Firefox may drop the copy of a response it turns into a download
 (Mozilla bug 1787119). The address hand-over then takes its place.

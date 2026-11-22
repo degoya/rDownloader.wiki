@@ -95,6 +95,10 @@ TorBox* badge that leads here, so it is not queued twice by accident; queueing i
 possible and then downloads it on this machine as well. Removing the job from this list removes
 the badge. See [The LinkGrabber](linkgrabber#nzb-and-torrent-imports).
 
+**An NZB hit of an indexer subscription goes over before it reaches the LinkGrabber**: its
+**Hand to provider** menu in the subscription drawer works the same way, see
+[Subscriptions](subscriptions).
+
 **A whole LinkGrabber package goes over from its menu**: **Hand over to remote provider** lists
 your accounts whose provider takes one of the package's sources, and every magnet, web address
 and imported `.torrent` in it becomes one job. A toast counts what went; what could not go stays
