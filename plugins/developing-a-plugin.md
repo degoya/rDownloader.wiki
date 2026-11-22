@@ -7,7 +7,7 @@ you change a line of it** — so the first failure you see is about your code, n
 
 | Tool | Version |
 | --- | --- |
-| Rust | 1.99, Edition 2024 |
+| Rust | 1.100, Edition 2024 |
 | Target | `wasm32-unknown-unknown` (`rustup target add`) |
 | `wasm-tools` | 1.261.0 — the version the bundled plugins are made with; it makes the component and checks its imports |
 
