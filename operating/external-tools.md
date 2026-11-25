@@ -24,11 +24,13 @@ version it reports and its verdict.
 > other is the most common half-working setup.
 
 > **On Windows, `7z.exe` needs `7z.dll` beside it.** It loads every archive format from that DLL
-> and opens no archive without it. The Windows package ships both, from the same official 7-Zip
-> installer; a `7z.exe` you drop into the vendor folder yourself needs its `7z.dll` next to it.
+> and opens no archive without it, so a `7z.exe` you drop into the vendor folder needs the `7z.dll`
+> of the same 7-Zip version next to it.
 
-The Linux and Windows packages carry the license texts of the tools they ship under
-`vendor/licenses/`; **Settings → About rDownloader → Licenses** lists them too.
+**The packages ship no `vendor/` folder and no tools**; only the Docker image brings some. The licence
+texts of the third-party components rDownloader itself contains are in `THIRD-PARTY-NOTICES.txt`, in
+every package and under **Settings → About rDownloader → Licenses**; in the Docker image they are under
+`/usr/share/doc`.
 
 The Docker image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip with its RAR codec, par2 and
 Apprise at pinned versions, so RAR and RAR5 archives unpack there too. `unrar` stays out: 7-Zip

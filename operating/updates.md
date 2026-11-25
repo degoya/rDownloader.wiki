@@ -15,7 +15,7 @@ The **Updates** tab of **Settings → System** holds the check:
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| **Check automatically** | Fetches a public, signed file from the project's GitHub releases and sends nothing about your installation | On |
+| **Check automatically** | Fetches a public, signed file from the project's GitHub releases. GitHub sees the request's IP address and the user agent `rDownloader/<version>`; nothing else about your installation is sent | On |
 | **Channel** | **Stable** gets releases only; **Beta** also gets pre-releases (`vX.Y.Z-beta.N`) and then the release that follows them | Stable |
 | **Check every** | Hours between two automatic checks, 1 to 168 | 24 |
 

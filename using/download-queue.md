@@ -95,8 +95,8 @@ data, so post-processing starts once every file has settled.
 ## Controls
 
 **Globally**, from the Downloads toolbar. Every action there is an icon button: point at it, or
-reach it with the keyboard, and its tooltip names it with its key in parentheses — *Direct job (A)*,
-*Start all (P)*. The keys come from the shortcut list, so a key you change changes the tooltips and
+reach it with the keyboard, and its tooltip names it with its key in parentheses while the shortcuts
+are on — *Direct job (A)*, *Start all (P)*. The keys come from the shortcut list, so a key you change changes the tooltips and
 the menus' key hints with it. Only the file count and the time a timed pause holds stay text, and
 **Start all** keeps its colour.
 

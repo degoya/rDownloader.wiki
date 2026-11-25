@@ -101,8 +101,10 @@ the badge. See [The LinkGrabber](linkgrabber#nzb-and-torrent-imports).
 
 **A whole LinkGrabber package goes over from its menu**: **Hand over to remote provider** lists
 your accounts whose provider takes one of the package's sources, and every magnet, web address
-and imported `.torrent` in it becomes one job. A toast counts what went; what could not go stays
-in the LinkGrabber with its reason. Whether the links handed over leave the LinkGrabber or stay
+and imported `.torrent` in it becomes one job. An NZB link goes over
+as its NZB file, so the indexer's key stays on this machine; another address with a login or a secret
+query parameter stays. A toast counts what went; what could not go stays in the LinkGrabber with its
+reason. Whether the links handed over leave the LinkGrabber or stay
 there marked *Handed to …* is a setting under **Settings → LinkGrabber → General**. See
 [The LinkGrabber](linkgrabber#handing-a-package-to-a-remote-provider).
 

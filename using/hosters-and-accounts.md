@@ -347,9 +347,10 @@ Video and image hosts among them still go to the media and gallery downloaders f
 ## Downloading without an account
 
 Every named hoster that has a free flow, and the XFileSharing sites, follow the hoster's own: wait
-out the countdown, answer the captcha, post the download form. Nothing is bypassed and nothing is
-faked — where a site asks for a Cloudflare Turnstile answer, that answer comes from a solver
-service or from you, in your own browser.
+out the countdown, answer the captcha, post the download form. No wait is skipped and no browser is
+imitated. A captcha — a Cloudflare Turnstile included — is answered by you, in your own browser, or
+by a solver service if you set one up with its API key; without one, nothing is bought. Whether a
+hoster's terms allow a solver service is yours to check.
 
 Three rules govern it:
 

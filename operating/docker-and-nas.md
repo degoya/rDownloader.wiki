@@ -156,8 +156,10 @@ A newer binary can be dropped into `/config/vendor`, which is searched before `P
 | RAR codec for `7z` (Debian non-free `7zip-rar`) | unRAR licence |
 | `par2` | GPL-2.0-or-later |
 
-The full licence texts are in the image: `/usr/share/doc/<package>/copyright` for the Debian
-packages, the `*.dist-info` folders under `/opt/venv/lib/` for the pip ones.
+The full licence texts are in the image under `/usr/share/doc`: `<package>/copyright` for the Debian
+packages, `rdownloader/python/<package>/` for the Python ones, `rdownloader/LICENSE` for rDownloader and
+`rdownloader/THIRD-PARTY-NOTICES.txt` for what it contains of others.
+`rdownloader/SOURCES.txt` says where the source code of exactly the installed versions is offered.
 
 **RAR and RAR5 archives unpack; RAR is extract only.** The image adds Debian's non-free `7zip-rar`
 codec to `7z`; its unRAR licence allows extracting RAR archives and forbids creating them.

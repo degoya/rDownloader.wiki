@@ -5,7 +5,12 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **268 tools**.
+It exposes **268 tools**. `tools/list` names only the tools the token's permissions allow.
+
+**What a tool answers goes to the assistant that called it, and from there to that assistant's
+provider**: links, file and package names, log lines. Credentials in addresses are masked before the
+answer leaves rDownloader, names and texts are not, so give the token only the permission areas the
+assistant needs. See [What an assistant passes on](#what-an-assistant-passes-on).
 
 ## Setting it up
 
@@ -468,6 +473,27 @@ address turns up in an answer, that path is replaced as well.
 
 This is what makes it safe to give an assistant the configuration without giving it your hoster
 passwords.
+
+## What an assistant passes on
+
+The server runs on your machine and sends nothing to a model by itself. **The assistant you connect
+does**: whatever a tool answers becomes part of its conversation, and with a hosted model that
+conversation goes to the provider of the model. That covers the links, file, package and release
+names, log lines, audit records, statistics and settings the assistant asks for, and the addresses,
+names and NZB contents you give it for a download.
+
+What never goes along is a credential: no tool returns one, and the key values in addresses are
+masked ([above](#no-tool-takes-or-returns-a-credential)). File names and log lines, though, can say
+who downloaded what, or name machines in your network. So:
+
+- **Give the token only the areas the task needs** — a [read-only token](#a-read-only-assistant)
+  reaches the queue and the download history, not the logs, the audit log or the configuration.
+- **Read the provider's terms** on storage, training and where the data is processed before you
+  connect a hosted assistant, especially where other people's data is in the queue. A model running
+  on your own machine keeps the conversation there.
+- **Set an expiry on the token** and revoke it when the assistant is no longer used.
+
+rDownloader has no contract with any such provider and does not choose one for you.
 
 ## Text from other websites is marked
 

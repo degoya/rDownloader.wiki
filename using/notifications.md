@@ -181,9 +181,20 @@ Each delivery is a `POST` with `Content-Type: application/json` and this body:
   "event": "package_completed",
   "title": "Package finished: Holiday 2026",
   "body": "Holiday 2026 (completed)",
-  "idempotency_key": "<rule id>:<event id>"
+  "idempotency_key": "<rule id>:<event id>",
+  "version": 1,
+  "occurred_at": "2026-11-25T14:32:07Z",
+  "package_id": "<package id>",
+  "download_id": null
 }
 ```
+
+`version` is the version of this body: it is raised when a field goes or changes its meaning, not when
+one is added. `occurred_at` says when the event happened and stays the same on a retry; a summary
+names the time of its first notification. **In an automation's message it is the moment of sending**,
+so it differs on a repeat. `package_id` and `download_id` are what the
+[REST API](rest-api) knows the package and the download by, `null` where the event has
+none.
 
 The events are `package_completed`, `package_failed`, `storage_blocked`, `budget_exhausted`,
 `captcha_waiting`, `power_pending`, `usenet_job_hopeless` and `stop_mark_reached`, the
@@ -193,10 +204,15 @@ The events are `package_completed`, `package_failed`, `storage_blocked`, `budget
 `backup_failed`, `backup_verify_failed`, `update_available`, `update_installed`, `update_failed`, `service_restarting`, `plugin_update_available`,
 `plugin_update_failed`, `account_expiring`, `account_invalid` and `usenet_quota_reached`. A test sends `"event": "test"` with the title `rDownloader test`.
 
-Two headers come with it:
+Up to four headers come with it:
 
+- `X-RDownloader-Timestamp: <seconds>` — always: the moment of this attempt, in seconds since the Unix
+  epoch.
+- `X-RDownloader-Timed-Signature: t=<seconds>,v1=<hex>` — only with a signing secret: HMAC-SHA256 over
+  `<seconds>.<body>`, so the moment cannot be changed. A receiver that refuses an old `t` is safe from
+  a recorded call being sent again.
 - `X-RDownloader-Signature: sha256=<hex>` — HMAC-SHA256 over **the exact bytes of the body**,
-  keyed with the signing secret. The secret itself never travels.
+  keyed with the signing secret; only with one. The secret itself never travels.
 - `X-RDownloader-Idempotency-Key` — the same for every attempt of one delivery, so a receiver can
   drop a repeat.
 
@@ -210,6 +226,22 @@ def is_genuine(raw_body: bytes, header: str, secret: str) -> bool:
     expected = "sha256=" + hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, header)
 ```
+
+To refuse a replay as well, check the timed signature and how old it is — five minutes leave room for
+clocks that differ:
+
+```python
+import hashlib, hmac, time
+
+def is_fresh(raw_body: bytes, header: str, secret: str, tolerance: int = 300) -> bool:
+    parts = dict(part.split("=", 1) for part in header.split(","))
+    signed = parts["t"].encode() + b"." + raw_body
+    expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, parts["v1"]) and abs(time.time() - int(parts["t"])) <= tolerance
+```
+
+The time is that of the attempt, not of the event: a retry half an hour later carries a new one and is
+not refused.
 
 Any 2xx answer counts as delivered. 5xx, 408, 429 and a connection that fails are retried; any
 other 4xx means the request itself is wrong and fails at once.
@@ -491,6 +523,15 @@ for the same moment:
 
 Under **Events**, nothing selected means every event **except** *Download started*, *Links
 added* and the three [queue events](#queue-events): a rule gets those only when you select them.
+
+### Language of the notifications
+
+**Settings → Notifications → Targets & rules → Language of the notifications** chooses the language
+rDownloader writes its own texts in — **English** unless you choose German, Spanish or French. One
+choice for the installation, for push, e-mail, Telegram, webhook and the other targets, the test
+message and the summary after quiet hours. It applies from the next notification on; one already
+queued keeps its words. What you [word yourself](#own-wording) in a rule stays as you wrote it, and
+error codes and the words of an error are not translated.
 
 ### Own wording
 

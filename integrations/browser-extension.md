@@ -39,6 +39,11 @@ other address — *including a loopback one on a different port* — is asked fo
 **Save**, so you approve exactly the address you configured. An address the browser cannot parse,
 such as an unbracketed `::1`, is named as invalid rather than failing silently.
 
+In Firefox a host permission names no port: it has no match patterns with one. The add-on holds
+`http://127.0.0.1/*` and `http://localhost/*`, and the address of your server is asked for without
+its port; which port a request goes to is checked per request. Firefox asks inside the click, so a
+declined prompt is answered with a notice and nothing is saved.
+
 **What Firefox shows at installation.** The add-on declares what it sends: *browsing activity*,
 *website activity* and *website content* as required, *authentication information* as optional —
 asked for only when a site's cookies are to be handed over. All of it goes only to the rDownloader
@@ -391,7 +396,7 @@ Asked for only when you use the feature, and revocable at any time:
 
 Granted on installation as well: the host permissions `http://127.0.0.1:9666/*` and
 `http://localhost:9666/*`, so the extension can ask whether something answers the Click'n'Load
-port and see a page's requests to it.
+port and see a page's requests to it. In Firefox the same two hosts without a port.
 
 The Firefox build additionally carries `webRequestBlocking` and `webRequestFilterResponse`, which
 copying a response and answering Click'n'Load take; neither reaches a site without the host grant

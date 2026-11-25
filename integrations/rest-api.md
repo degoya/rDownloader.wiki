@@ -3,7 +3,8 @@
 Everything the web interface does, it does over a documented REST API under `/api/v1`, plus a
 Server-Sent Events stream for live updates. The interface has no private back channel.
 
-Every operation declares the permission area it costs.
+Every operation in the OpenAPI document declares the permission area it costs, in `security` and as
+`x-required-scope`, and the refusals it can answer with.
 
 ## The OpenAPI document
 
@@ -122,6 +123,25 @@ the `X-Total-Count` header names the length of the whole list; an offset past th
 page. A `limit` out of range or a value that is no number is refused with `request.page_limit`
 rather than shortened, so a short page always means the end of the list.
 
+## One resource, and repeating a create
+
+Most collections answer `GET <collection>/{id}` with one row as the list shows it, at the same
+permission area; an unknown id is a `404` with a code. A create on such a collection names the new
+row in `Location`.
+
+`POST /api/v1/downloads` takes an `Idempotency-Key` header (any text of your own). For an hour the
+same key with the same body answers the download it created instead of creating it again; with
+another body it answers `422 request.idempotency_key_reused`. The keys are kept in memory, per token
+or session, so a restart forgets them.
+
+## Changing settings
+
+`PATCH /api/v1/settings` changes the settings it names and leaves the rest; `null` empties a setting
+that can be empty. Nested values are replaced whole. `GET /api/v1/settings` answers an `ETag`; sent
+back as `If-Match` with a `PATCH` or `PUT`, a change made in between is refused with
+`412 settings.document_changed`. `PUT` replaces the whole document: a setting it leaves out goes back
+to its default.
+
 ## Handing in a file as JSON
 
 The four import routes — `/api/v1/containers/import`, `/api/v1/dlc/import`,
@@ -152,18 +172,69 @@ changes.
 The capture stream carries only the intake event and the captcha signal stripped to a bare count,
 so a capture token given to a desktop agent does not expose download paths.
 
+### What arrives
+
+Every event has an `id`, its name as `event` and an envelope in `data`: `id`, `kind`, `occurred_at`
+and `payload`. An event says what changed; the routes say how it stands, so read the lists again
+rather than rebuilding them from payloads. Fields may be missing and more may come.
+
+| Event | Permission area | `payload` |
+| --- | --- | --- |
+| `download.progress` | `api:read` | `download_id`; `recording` about a stream recording |
+| `download.state` | `api:read` | `download_id`, `previous`, `state`, `failure`; about many files `count` and the first 100 `download_ids`; `true` under the name of another change, `renamed` for one |
+| `package.state` | `api:read` | `package_id`, `previous`, `state`, `stage`, `percent`, `current`, `files`, `failed_files`; `created`, `removed`, `reset` or `reordered_downloads` |
+| `collector.changed` | `api:queue` | `batch_id` and `candidate_count`, or `candidate_id`, or what else changed |
+| `collector.intake` | `api:queue` | `batch_id` or `nzb_import_id`, `candidate_count` or `file_count`, `package_count`, `source`, `extension_notice`, `agent_toast`; `quiet_until` on the capture stream |
+| `category.changed` | `api:config` | `resource` (`category`, `category_rule`, `storage_root`) and `id` |
+| `hotfolder.changed` | `api:config` | `resource` and `id` |
+| `capture.changed` | `api:secrets` | `capture_token_id` with `issued`, `revoked`, `scopes_changed` or `limits_changed`, or `resource` |
+| `account.changed` | `api:secrets` | `resource` and `id`, or `entity` (`auth_flow`), `account_id` and `state` |
+| `auth_profile.changed` | `api:secrets` | `resource` |
+| `remote_credential.changed` | `api:secrets` | `resource` |
+| `proxy.changed` | `api:secrets` | `resource` and `id` |
+| `usenet.changed` | `api:secrets` | `nzb_import_id`, `nzb_segment_id` or `package_id` with `state` or `removed`, or `resource` |
+| `plugin.changed` | `api:admin` | `resource` (`plugin`, `plugin_repository`, `plugin_updates`), `plugin_id` or `repository_id`, `action` |
+| `plugin_trust.changed` | `api:secrets` | `resource` with `key_id` or `digest` |
+| `plugin_catalog.changed` | `api:config` | `resource`, `plugin_id`, `action` |
+| `postprocess_catalog.changed` | `api:queue` | `resource`, `plugin_id`, `action` |
+| `managed_tool.changed` | `api:config` | `resource` (`tool`, `tool_manifest`) with `name` and `version`, or `sequence` |
+| `stream.changed` | `api:config` | `resource` |
+| `subscription.changed` | `api:config` | `resource`; after a poll `poll`, `subscription_id`, `found`, `accepted`, `skipped` |
+| `postprocess.progress` | `api:read` | `owner_id`, `kind`, `source_path`, with `stage`, `percent` and `current`, or `state` |
+| `captcha.changed` | `api:queue` | `pending` and `change`; on the capture stream only `widgets`, how many wait |
+| `torrent.stats` | `api:read` | `download_id`, `stats` |
+| `storage.capacity` | `api:read` | `blocked`, `change`, `target`, `name`, `path` |
+| `bandwidth.changed` | `api:config` | `entity` (`active`, `manual`, `profile`, `schedule`, `budget`) and what it names |
+| `power.changed` | `api:read` | `state` (`pending`, `running`, `cancelled`) with `pending` and `runs_at`, or `action` and `reason` |
+| `notification.changed` | `api:config` | `entity` and `id` |
+| `automation.changed` | `api:config` | `automation_id` |
+| `reconnect.changed` | `api:config` | `success`, `old_address`, `new_address`, `error` |
+| `remote_job.changed` | `api:read` | `entity`, `id`, `account_id`, with `state` or `removed` |
+| `site_rule.changed` | `api:config` | `resource` with `rule_id`, `removed`, `rules` or `key` |
+| `settings.changed` | `api:config` | `fields`: the names of the changed settings, empty when unknown |
+| `queue.stop_mark` | `api:read` | `action`, `download_id`, `package_id` |
+| `queue.state` | `api:read` | `state` (`paused`, `resumed`, `finished`); `reason` when paused |
+| `system` | `api:config` | not sent by this version |
+
+Two markers name nothing that happened, carry no `id` and say that your view is stale:
+`stream.lagged` (`dropped`, how many events you were too slow for) and `stream.expired`
+(`last_event_id`, the id the buffer no longer reaches back to). Read the lists again after either.
+
 ### Both streams resume
 
 A client that names the last id it saw in `Last-Event-ID` is handed what the service buffered
 after it, through the same permission filter as the live stream. When the buffer no longer reaches
-back that far, the client is told with a marker. Every stream opens with the `retry:` interval
+back that far, the client is told with `stream.expired`. Every stream opens with the `retry:` interval
 clients should reconnect at. The buffer is in memory, so a resume does not survive a restart of
 the service.
 
 ## Errors
 
 Errors carry a **stable `code`** with parameters, not free text. The web interface translates
-them into four languages; your own client can switch on the code.
+them into four languages; your own client can switch on the code. A malformed body, path or query string is refused the same
+way (`request.body_invalid`, `request.invalid_id`, `request.query_invalid`), and an unknown address
+below `/api/` is a JSON `404` with `web.route_not_found`. A `429` that knows its wait names it in
+`Retry-After` and as the `seconds` parameter.
 
 Signed query parameters, `Authorization`, `Cookie` and secret-vault references are removed from
 stored failures, REST error bodies and logs; parameter **names** are kept.

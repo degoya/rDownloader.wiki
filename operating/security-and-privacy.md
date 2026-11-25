@@ -1,7 +1,9 @@
 # Security and privacy
 
-rDownloader is local-first: it binds to `127.0.0.1:8710`, stores credentials encrypted, and sends
-nothing anywhere you did not configure. This page collects the guarantees.
+rDownloader is local-first: it binds to `127.0.0.1:8710` and stores credentials encrypted. It sends
+no usage data, and it opens only two kinds of connection on its own — the update check and the
+plugin index, [both listed below](#connections-a-new-installation-makes) and both switchable. This
+page collects the guarantees.
 
 Signing in, sessions, tokens and permissions have their own page:
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
@@ -192,8 +194,36 @@ whole; a password inside an `ftp://user:password@host/` address goes with the us
 
 ## What leaves this machine, and when
 
-Nothing, unless you sent it.
+There is no telemetry and no account with the project. Beyond the connections in the table below,
+something leaves this machine only because you added, configured or sent it.
 
+### Connections a new installation makes
+
+What a new installation contacts on its own, before anything is configured:
+
+| What | Where | When | What is sent | Switch |
+| --- | --- | --- | --- | --- |
+| Update check | The project's releases on GitHub | A few minutes after the start, then every 24 hours | A request for a public, signed file | **Settings → System → Updates → Check automatically** |
+| Plugin index | The official plugin repository, also on GitHub | Two minutes after the start, then every 24 hours | A request for a public, signed file | **Settings → Plugins → Repositories → Use Official** |
+| Update check of a capture agent installed without rDownloader | The project's releases on GitHub | A minute after the agent starts, then once a day | A request for a public, signed file | `rdownloader-capture update --auto-check off` |
+
+Like every request, each carries the **IP address** it comes from and a **user agent** — the service
+names itself `rDownloader/<version>`. No identifier of the installation, no settings and nothing
+about your downloads goes with it. GitHub's own privacy terms apply to what GitHub does with such a
+request. Installing a plugin or an update the official repository or the release offers downloads it
+from GitHub as well.
+
+### Everything else
+
+- **What you download and connect** — hosters, trackers, peers, Usenet servers, feeds, indexers,
+  storage destinations — is contacted because you added it. The BitTorrent engine is not started
+  before there is a torrent.
+- **The external tools** (`yt-dlp`, `gallery-dl`, `streamlink`) contact the sites of the links you
+  give them. The managed tool store, which fetches tools by itself, is off by default.
+- **The public-address check of a reconnect** asks services outside this machine, and only with a
+  reconnect configured; it is off by default.
+- **An AI assistant connected over MCP** passes what it reads to the service it runs on. See
+  [What an assistant passes on](mcp-server#what-an-assistant-passes-on).
 - **The diagnostic bundle is written to disk, never uploaded**, and only after you have seen an
   inventory of what it would hold and approved it. What it never contains, whatever the settings
   say: download file names and contents, credential-bearing URLs, and secrets of any kind.
@@ -205,6 +235,23 @@ Nothing, unless you sent it.
 - **The interface fetches nothing from the internet** — every icon is bundled.
 
 See [Diagnostics and maintenance](diagnostics-and-maintenance).
+
+## Use in an organisation
+
+rDownloader has one administrator and is built for a person's own machines. Somebody who runs it for
+colleagues or employees should know that it records information that can be **personal data of
+employees**:
+
+- **Sessions** keep the address a sign-in came from and the browser's user agent.
+- **The audit log** keeps sign-ins, token use, settings changes and destructive actions with time and
+  client address — 365 days unless changed (30 to 3,650).
+- **The download history, the statistics and the service log** show what was downloaded and when.
+
+All of it stays on this machine, the retention periods are set under **Settings → System →
+Logs & retention** ([Defaults and limits](defaults-and-limits)), and none of it is sent to the project. Whether you may
+record it, for how long, and whom you have to inform or involve — a data protection officer, a works
+council — is for you as the operator to settle before you open the service to others. This paragraph
+is a pointer, not legal advice.
 
 ## Links a document or a page proposes
 

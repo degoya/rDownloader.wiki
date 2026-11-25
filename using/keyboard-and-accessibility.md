@@ -7,7 +7,10 @@ pointer, including the two things list interfaces usually get wrong: reordering 
 
 ![The keyboard shortcuts dialog: the number keys and H to go to the views, the history and Settings, then the actions B, N, P and K, F for the indexer search from any page, A for links in the LinkGrabber or a direct job in Downloads, and E](images/screenshots/21-shortcuts-help.png)
 
-Press <kbd>?</kbd> anywhere for the list.
+Single-key shortcuts are **off** until you switch them on in this browser: **Settings → Interface →
+This browser → Keyboard shortcuts**. While they are off, no key does anything and no tooltip or menu
+names one; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> and normal keyboard operation (Tab, arrows,
+Enter, Esc) always work. Switched on, press <kbd>?</kbd> anywhere for the list.
 
 | Key | Action |
 | --- | --- |

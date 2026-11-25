@@ -388,6 +388,10 @@ The capture agent on Linux has no tray icon; its status comes from the systemd u
 
 ## macOS
 
+> **Homebrew is the recommended way on macOS.** The binaries are ad-hoc signed, not notarized. An
+> archive fetched with a browser carries macOS's quarantine flag, so Gatekeeper stops the programs in
+> it; a [Homebrew](#homebrew-scoop-and-winget) download carries none.
+
 Extract the archive and use the `.command` launchers:
 
 ```bash

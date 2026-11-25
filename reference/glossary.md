@@ -25,7 +25,7 @@ separate from an API token.
 post-processing. Decides where a package's files land. See
 [Storage, categories and rules](storage-categories-and-rules).
 
-**Click'n'Load (CNL2)** — a JDownloader convention where a web page posts links to a local port.
+**Click'n'Load (CNL2)** — a convention where a web page posts links to a local port.
 The capture agent serves it on `127.0.0.1:9666`.
 
 **Compacted subscription entry** — a skipped or dismissed subscription item older than 30 days

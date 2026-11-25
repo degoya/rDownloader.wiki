@@ -18,7 +18,7 @@ This page is the map: what each screen is, and which wiki page explains it.
   and the bar at the top names the page — *Bandwidth*, *Tools*.
 - **Bar at the top** — on Downloads and in the LinkGrabber it holds the view's actions as icon
   buttons. Point at one, or reach it with the keyboard, and its tooltip names it with its key in
-  parentheses, *Direct job (A)*; a key you change in the shortcut list changes the tooltip too.
+  parentheses while the shortcuts are on, *Direct job (A)*; a key you change in the shortcut list changes the tooltip too.
 - **Transfer rail** — a compact strip showing what is currently moving, visible from every view,
   so you do not have to switch back to Downloads to see progress. Beside *N running* it sets how
   many downloads may run at once (*max*, 1–32; *Apply* or <kbd>Enter</kbd>), and beside that the
@@ -80,6 +80,8 @@ exists* — and nothing is saved.
 
 ## The nine views
 
+The keys work while the shortcuts are on ([Keyboard shortcuts](#keyboard-shortcuts)).
+
 | View | Shortcut | What it is for | Page |
 | --- | --- | --- | --- |
 | **Downloads** | <kbd>1</kbd> | The queue: packages, files, states, progress, speed limit, post-processing | [The download queue](download-queue) |
@@ -94,7 +96,8 @@ exists* — and nothing is saved.
 
 ## Keyboard shortcuts
 
-Press <kbd>?</kbd> anywhere for the list. Shortcuts are suppressed while a dialog is open or a
+They are off until you switch them on in this browser: **Settings → Interface → This browser →
+Keyboard shortcuts**. Then press <kbd>?</kbd> anywhere for the list. Shortcuts are suppressed while a dialog is open or a
 text field has focus — all but <kbd>Ctrl</kbd>+<kbd>K</kbd>, which opens the search from
 anywhere, and <kbd>x</kbd>, which closes the open dialog.
 
@@ -165,6 +168,10 @@ that page for another settings page asks too. Pages that save each entry on its 
 Usenet servers, watched folders, plugins — have no save bar and never ask. Outside the settings,
 a subscription being typed and an open automation draft ask the same question before a leave
 drops them.
+
+**A change made elsewhere stays.** Saving sends only the fields you changed. When another window, a
+tool or an assistant changed the settings meanwhile, their changes appear under yours; a field
+changed on both sides is named, and you choose which value stays.
 
 **Nothing is saved over settings that did not load.** While the settings are still loading, or when
 loading failed — the service restarting with the page open, say — the fields bound to them,

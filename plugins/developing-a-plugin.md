@@ -11,6 +11,8 @@ you change a line of it** — so the first failure you see is about your code, n
 | Target | `wasm32-unknown-unknown` (`rustup target add`) |
 | `wasm-tools` | 1.261.0 — the version the bundled plugins are made with; it makes the component and checks its imports |
 
+**Licences.** Templates and contract are MIT; bundled plugins are GPL-3.0-or-later.
+
 ## Scaffolding
 
 ```bash

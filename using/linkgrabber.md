@@ -370,7 +370,6 @@ the switch on a row turns a rule off, and an *Accept* rule placed above a broade
 the exception to it. **Duplicate** copies a rule. **Export** and **Import** carry the rules to another installation as
 a bundle, like the other per-area bundles (see
 [Backup and restore](backup-and-restore#per-area-bundles)); categories travel by name.
-JDownloader's own filter files cannot be imported.
 
 **Hidden links are kept; only a *Delete* rule deletes.** In the LinkGrabber, **Filters** has the switch **Show
 hidden (n)**; a hidden link carries a *Hidden* badge, and its menu offers **Show again**. Queueing
@@ -427,6 +426,10 @@ exists.
 - **Every magnet, web address and imported `.torrent` of the package becomes one remote job.** The
   provider fetches the content on its side; the finished files come back into the LinkGrabber as
   links, like every remote job.
+- **No credential in an address goes along.** An **NZB link** is fetched from the indexer by this
+  machine and handed over as the NZB file, so the indexer's address and its key stay here. Any other
+  address with a login or a secret query parameter — an access key, a token, a signed address — is not
+  handed over and stays in the LinkGrabber with that reason.
 - **A toast counts what went and what stayed** — *“Holiday”: 3 of 5 links handed to TorBox, 2 stay
   in the LinkGrabber* — and names the reason for what stayed.
 - **What could not go always stays in the LinkGrabber**: a link the provider refused or no plugin

@@ -144,7 +144,7 @@ over, together with a search term of its own.
 
 Any of these work:
 
-- **Import** in the LinkGrabber, or the <kbd>n</kbd> shortcut.
+- **Import** in the LinkGrabber, or the <kbd>n</kbd> shortcut while the shortcuts are on.
 - Drag the file anywhere into the application.
 - Double-click the `.nzb` file, once the [capture agent](capture-agent) has
   installed the file association.

@@ -14,7 +14,7 @@ The reconnect script is neither: it lives under **Settings → Network → Recon
 
 ## Bandwidth profiles
 
-![Settings → Bandwidth & budgets on its Status & limits tab, beside Profiles and Schedule: no profile active at this hour, the profile select at No limits beside Holds and Switch, the strictest limit set by hand, the next switch of the schedule, what a limit cannot fully reach, and below it the download and upload limits set by hand](images/screenshots/31-settings-bandwidth.png)
+![Settings → Bandwidth on its Status & limits tab, beside Profiles and Schedule: no profile active at this hour, the profile select at No limits beside Holds and Switch, the strictest limit set by hand, the next switch of the schedule, what a limit cannot fully reach, and below it the download and upload limits set by hand](images/screenshots/31-settings-bandwidth.png)
 
 A profile bundles:
 
