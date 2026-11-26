@@ -145,7 +145,7 @@ While it holds, the Downloads toolbar and the transfer rail read *Paused by sche
 Pointing at it names the profile, and **Switch profile** leads to the card on *Status & limits*,
 which says the same.
 
-![Settings → Bandwidth & budgets on its Status & limits tab while the schedule pauses downloads: the active profile Daytime — downloads paused, chosen by the schedule, its next switch, and the notice that downloads are paused until then, with how to download now anyway](images/screenshots/66-settings-bandwidth-paused.png)
+![Settings → Bandwidth on its Status & limits tab while the schedule pauses downloads: the active profile Daytime — downloads paused, chosen by the schedule, its next switch, and the notice that downloads are paused until then, with how to download now anyway](images/screenshots/66-settings-bandwidth-paused.png)
 
 **Downloading now anyway.** [Switch by hand](#switching-a-profile-by-hand) to a profile that does
 not pause downloads, or to **No limits** — for an hour, say, or until the schedule's next change.

@@ -34,6 +34,8 @@ Provider specifics:
 - **Put.io and Seedr** take a `.torrent` as the magnet it is equivalent to — same info hash, name
   and trackers — because their API takes one address. A torrent with no trackers and no peers
   reachable over DHT cannot start that way.
+- **A link to a `.torrent` goes as its address.** On a private tracker that address can carry your
+  passkey, and the provider sees it; so does the announce address inside the file.
 - **A `.torrent` reaches the provider up to 8 MiB.** Premiumize.me takes a file of up to 4 MiB; a
   larger one is not offered to a Premiumize.me account at all.
 - **Seedr's API is a premium feature** by Seedr's own terms. A plan without it is refused with its
