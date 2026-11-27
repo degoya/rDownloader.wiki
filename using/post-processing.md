@@ -24,6 +24,10 @@ Four levels, each including the previous one:
 The level is resolved by inheritance: **package → category → global default**. The global default
 is `+Unpack`.
 
+**A torrent package keeps its archives and files for seeding**: it never goes beyond `+Unpack`, so
+its archives stay, inner archives are not unpacked, its files are not sorted, and an upload copies
+them instead of moving them.
+
 ## The pipeline, in order
 
 1. **PAR2 repair** — see [Usenet and NZB](usenet); recovery volumes are fetched only when a repair
@@ -364,7 +368,7 @@ fills it in. See [Object storage](object-storage).
 **Every route uploads the whole package, folders included**, under its path relative to the
 package: `Film/film.mkv` arrives as `<prefix>/<package>/Film/film.mkv`. Symbolic links are not
 followed. Under **Move**, each file is deleted only once the destination has confirmed it, and a
-folder once it is empty; the package folder itself stays.
+folder once it is empty; the package folder itself stays. A torrent package is always copied.
 
 Every route keeps the [upload limit](bandwidth-and-power#uploads). Storage plugins and object
 storage follow a bandwidth profile switch while they upload; rclone keeps the rate in force when it

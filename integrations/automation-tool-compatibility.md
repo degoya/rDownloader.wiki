@@ -6,6 +6,10 @@ used as their download client without a plugin on either side. For front ends bu
 **aria2** — AriaNg, Motrix-style front ends, browser extensions and Android remotes — it answers
 aria2's JSON-RPC as well.
 
+Each adapter shows **only its own kind**: the SABnzbd adapter lists and acts on Usenet packages,
+the qBittorrent adapter on torrents. A tool that uses one category on both clients therefore sees
+each job once, in the client that added it.
+
 **No adapter can reach anything the native API does not already expose.**
 
 ## Setting it up
@@ -43,13 +47,13 @@ Failures answer **`HTTP 200` with `{"status": false, "error": …}`**, as SABnzb
 | `get_config` | Supported | `complete_dir` and the category list only |
 | `get_cats` | Supported | `*` plus the configured categories |
 | `fullstatus`, `status` | Supported | Reachability probe |
-| `queue` | Supported | Packages that have not reached an end state |
-| `queue&name=delete` | Supported | Single id or `value=all`; cancels and cleans up part files |
-| `queue&name=pause`, `name=resume` | Supported | Applies to every download of the package |
-| `pause`, `resume` | Supported | Everything not finished |
-| `history` | Supported | Completed and failed packages, with `storage` — also those that already left the queue, from the [download history](download-history) |
+| `queue` | Supported | Usenet packages that have not reached an end state; a job with nothing left to start shows `Paused` |
+| `queue&name=delete` | Supported | Single id or `value=all`; cancels and cleans up part files. The id of a torrent answers `nzo_id not found` |
+| `queue&name=pause`, `name=resume` | Supported | Applies to every download of the Usenet package |
+| `pause`, `resume` | Supported | Every Usenet package not finished; torrents and links are left alone |
+| `history` | Supported | Completed and failed Usenet packages, with `storage` — also those that already left the queue, from the [download history](download-history) |
 | `history&name=delete` | Supported | Comma-separated ids or `all`; the item leaves the tool's history, the native download history keeps it |
-| `addfile` | Supported | Multipart NZB in the part `nzbfile`, `file` or `name` (Sonarr and Radarr send `name`); queued immediately, not held for review |
+| `addfile` | Supported | Multipart NZB in the part `nzbfile`, `file` or `name` (Sonarr and Radarr send `name`); queued immediately, not held for review. `priority=-2` queues the job paused, `-1` low, `1` and `2` high |
 | `addurl` | **Refused** | See *Deliberate departures* |
 | `addlocalfile` | **Refused** | Answered like `addurl`; the message points at `mode=addfile` |
 | `del_files=1` | **Ignored** | See *Deliberate departures* |

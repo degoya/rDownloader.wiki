@@ -42,6 +42,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 
 | Symptom | Cause and fix |
 | --- | --- |
+| Every HTTPS download fails with a certificate error | The system has no CA certificates, as in a container image without `ca-certificates`. `rdownloader doctor` names it under *TLS / CA certificates*; install the package. See [Diagnostics and maintenance](diagnostics-and-maintenance#rdownloader-doctor). |
 | Everything sits in *Queued* | Check the global **Start all / Pause all** state, and the active-files limit (default 3). |
 | Entries are *Blocked* with a service reason | That transfer service is switched off under **Settings → Services**; the service's own settings page says so at its top and leads to the switch. Switching it back on returns them to the queue. |
 | A storage root is refused with `storage_root.protected_directory` | The path is, contains or lies inside rDownloader's data, scripts, vendor, tool or plugin folder. Choose a folder of its own. See [Storage, categories and rules](storage-categories-and-rules#storage-roots). |

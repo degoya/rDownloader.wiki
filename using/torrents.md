@@ -30,7 +30,8 @@ torrent's detail view, which has tabs for **files**, **trackers**, **peers** and
 The complete file tree, the name and the total size appear in the LinkGrabber before you commit
 to anything.
 
-Each torrent gets its own package directory.
+Each torrent gets its own package directory. A one-file torrent's folder is named without the
+file's extension: `movie`, not `movie.mkv`.
 
 ## Choosing files
 

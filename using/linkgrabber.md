@@ -121,7 +121,9 @@ keyboard. The **×** at the end clears the selection.
 An online check runs automatically after intake; **Check links** repeats it on demand. How a link
 is checked depends on what it is:
 
-- **Direct links** — `HEAD` or a range request.
+- **Direct links** — `HEAD`, or a range request when the server refuses `HEAD` or leaves it
+  unanswered for eight seconds. A host that does not answer is not asked a second time, and a
+  direct link's check ends after two minutes at the latest.
 - **Hoster and multihoster links** — the provider's own check, through its resolver.
 - **Media pages** — analysed with `yt-dlp`.
 
@@ -129,6 +131,9 @@ Each link ends up in one of these states, spelled in the interface as: *online*,
 *checking…*, *check failed*, *not checked*, *already in the list*, *not resolvable*, *being added*
 or *added*. The package header counts them: `{count} online`, `{count} checking`,
 `{count} offline`, `{count} not checkable`.
+
+Four links are checked at a time, and each shows its result as soon as its own check ends: a slow
+or silent host holds only its own link, never the links added after it.
 
 **A failed check is not the same as an offline file.** A check that never reached a conclusion —
 for example because a hoster account's sign-in is broken — says nothing about the file. Such links
@@ -565,9 +570,11 @@ and its folder — rather than after the download token the address ended in, an
 be reviewed like an uploaded `.torrent`. If the file cannot be read during the check, the link
 keeps a `Content-Disposition` name or the host name.
 
-**Such a torrent is fetched once**, which matters at an indexer that counts or limits grabs: the
-copy the check read is what the download starts from. It is kept for a day and until its link
-leaves the LinkGrabber, across restarts; without it the download fetches the address again.
+**An indexer link is fetched once**, which matters at an indexer such as Prowlarr that counts
+every request as a grab: the check asks the address once, and the copy it read is what the
+download starts from. A torrent is kept for a day and until its link leaves the LinkGrabber,
+across restarts; an NZB is kept in memory for a day and until a restart. Without the copy the
+download fetches the address again.
 
 An indexer hit keeps the title its feed gave it, falling back to `Content-Disposition` and
 `X-DNZB-Name`.

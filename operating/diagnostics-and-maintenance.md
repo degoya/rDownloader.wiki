@@ -55,6 +55,10 @@ Checks:
   something to do — the upgrade path. An `unrar` or `7z` whose version cannot be read is a warning:
   its minimum version is not enforced then, so point the setting at the tool's own binary rather
   than a wrapper.
+- **TLS / CA certificates** — whether the system's certificate store can verify a server. Without
+  it (a container built without the `ca-certificates` package, say) the service still starts, but
+  every HTTPS and TLS connection fails with a certificate error until the package is installed; a
+  custom CA under **Settings → Network → Proxies & TLS** is trusted on its own.
 - **The reverse-proxy contract** — the resolved external URL, trusted proxies and cookie setting,
   with warnings about half-configured combinations that work at first and misbehave later.
 - **The service** — whether an rDownloader service runs on this data directory (`service: running`

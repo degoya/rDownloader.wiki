@@ -243,7 +243,8 @@ rDownloader takes the file in one of two ways, and **never fetches it a second t
   browser's download window does not open. If rDownloader does not take it — the same rules as
   above: paired, **Take over browser downloads** on, a type your list lets through — the browser
   saves the file as usual, and the extension's console (in Firefox: `about:debugging` →
-  **Inspect**) says why. This works in Chrome, Edge and Firefox.
+  **Inspect**) says why. This works in Chrome, Edge and Firefox, on an `https://` site and on a
+  plain `http://` one alike.
 
 **Known limit in Firefox:** Firefox may drop the copy of a response it turns into a download
 (Mozilla bug 1787119). The address hand-over then takes its place.

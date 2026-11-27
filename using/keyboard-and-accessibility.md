@@ -115,6 +115,8 @@ rows currently drawn.
 Several row controls are icons so the file name keeps its width on a narrow screen. Each keeps its
 word as its accessible name: *Complete* and *Extracted* still read as those words, the priority
 arrow announces *Priority: High*, and a subscription row's kind and mode icons carry theirs.
+The rate and time left in a queue row, the lock, key and yes/no icons and a torrent's piece bar
+are read out by name as well.
 
 ## Answering a click captcha without a pointer
 
@@ -133,7 +135,8 @@ address naming no page lands on the overview.
 Light, dark or system, chosen under **Settings → Interface → This browser** or from the footer. Beside it, a
 **Colour theme** on the same tab changes the accent and the greys for this browser —
 Signal (default), Ocean, Violet, Forest, Rose or Amber; every one keeps its accent at a contrast
-of at least 4.5:1 in light and in dark, and warnings and errors keep their colours. Nothing depends on
+of at least 4.5:1 in light and in dark, and warnings and errors keep their colours. A field's
+border keeps at least 3:1 and its placeholder at least 4.5:1, in both modes and every theme. Nothing depends on
 colour alone: a state carries a label, not just a hue.
 
 ## Language
