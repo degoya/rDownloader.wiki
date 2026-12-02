@@ -213,6 +213,9 @@ instead; a very large pattern says it is too large to draw. A wide diagram scrol
 the editor, and a screen reader reads it as a list of steps (*Starts with, then Text "http", then
 Text "s" (optional), …*).
 
+A name regex that is too large once compiled — more than 1 MiB — is refused when you save the
+rule, and the tester says so as well.
+
 ## Name collisions and duplicates
 
 Two different questions, answered apart: *is this file name already taken at the destination?*

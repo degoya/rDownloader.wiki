@@ -363,6 +363,9 @@ one left empty matches everything:
 | **Source** | How the link arrived — Manual entry, Clipboard, Click'n'Load, API, NZB import, Hotfolder, Browser extension, Browser download or Subscription |
 | **Without resolver** | A link the online check found to be a page with no resolver installed for its host — a GitHub repository copied with the clipboard, say. It holds only after the check; a direct file link without a resolver and a known hoster's page do not count |
 
+A file-name pattern that is too large once compiled — more than 1 MiB, as a long Unicode class
+repeated many times can be — is refused when you save the rule.
+
 | Action | What it does |
 | --- | --- |
 | **Hide** | The link stays in the LinkGrabber but is shown only with **Show hidden**, and queueing its package leaves it behind |

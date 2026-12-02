@@ -167,7 +167,10 @@ again.
 **The SOCKS5 proxy covers peer connections only** — tracker and metadata traffic is not routed
 through it, and the setting says so.
 
-A failed UPnP mapping never blocks outgoing downloads.
+A failed UPnP mapping never blocks outgoing downloads. **On a system without CA certificates** — a
+container without its certificate package, say — rDownloader does not ask the router for a
+mapping, and the port test says that forwarding was skipped and why. The torrent engine needs
+those certificates to start as well, so install them.
 
 ### Testing the port
 
