@@ -46,7 +46,8 @@ protocol, the host or the port, the form says so and asks for it again before sa
 create, edit and delete of a login is recorded in the audit log, never with a password or key.
 
 SFTP authenticates with a password, a private key (with an optional passphrase), or an SSH agent.
-For a key, Ed25519 is the recommended kind (`ssh-keygen -t ed25519`); RSA keys work as well.
+For a key, Ed25519 is the recommended kind (`ssh-keygen -t ed25519`); RSA keys work as well and
+are signed with SHA-2 (`rsa-sha2-512` or `rsa-sha2-256`), which current OpenSSH servers require.
 An SFTP login always names its user; one without a user name is refused (`sftp.no_username`)
 rather than tried as `root`.
 
