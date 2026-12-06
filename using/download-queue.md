@@ -533,6 +533,13 @@ that survive a restart — see [Statistics](statistics).
 
 ## Housekeeping
 
+**Deleting packages** — *Delete 1 package* in the selection bar, or the row's menu — removes them
+from the list: active downloads are cancelled and incomplete files deleted, and the question says
+that finished files stay in the destination folder. Tick **Also delete finished files from disk**
+(off) and every file of the packages goes from disk, finished and seeding ones included; that
+cannot be undone. Extracted contents stay either way. The MCP tool `delete_packages` does the
+same with `delete_files`, and asks for confirmation before it deletes any file.
+
 **Finished packages can leave the queue by themselves** after a configurable number of hours
 (**Settings → Queue & retries**, off by default). Clearing the list by hand — *Remove completed
 packages*, *Remove failed packages + files*, *Remove all stopped packages* — works on **whole
