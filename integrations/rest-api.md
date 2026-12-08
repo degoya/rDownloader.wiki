@@ -112,6 +112,8 @@ A few worth knowing by name:
 | `POST /api/v1/collector/packages/{id}/remote-job` | Hand every magnet, address and imported `.torrent` of a LinkGrabber package to an account as one job each; answers what was handed over and what stayed, each with its code |
 | `GET`, `PUT /api/v1/plugins/updates/settings` | Whether every installed plugin installs its updates by itself |
 | `POST /api/v1/downloads` | Add a direct link; `"paused": true` creates it paused instead of queued |
+| `POST /api/v1/collector/batches`, `POST /api/v1/capture/batches` | Hand links to the LinkGrabber; with `"enqueue": true` (and `start_paused`) the hand-over's online links are queued once checked and the rest stays for review. Over the capture route `enqueue` needs `capture:queue`, else `auth.scope_insufficient` and nothing is stored |
+| `PUT /api/v1/accounts/order` | The order of the accounts list, every account id once (`account.order_unknown`, `account.order_incomplete`); it decides [which multihoster gets a link first](hosters-and-accounts#which-account-a-link-goes-to) |
 
 ## Long lists in pages
 

@@ -31,6 +31,12 @@ Pairing uses a **capture token** from **Settings → Clients & API → Browser**
 agent uses; the pairing card offers the raw token. Enter it in the
 extension's options page along with the server address, press **Test connection**, then **Save**.
 
+**May download directly**, a box on the same pairing card, off unless you tick it, lets the
+extension's hand-overs go straight to the queue: the **Download with rDownloader** entries below
+and, where you switch it on, taken-over downloads. Without it they wait in the LinkGrabber, and
+the notification says why. To give an extension that is already paired the right, pair it again
+with the box ticked.
+
 **Which addresses need a permission.** The manifest holds `http://127.0.0.1:8710/*` and
 `http://localhost:8710/*` from the moment the extension is installed — and, for
 [Click'n'Load](#clicknload-without-the-desktop-agent), `http://127.0.0.1:9666/*` and
@@ -60,7 +66,12 @@ extension is tested: [Support matrix](support-matrix#browser-extension-and-web-i
 
 ## What it can do
 
-- **Context menu** — send a link, the current page, or selected text.
+- **Context menu** — two entries each for a link, the current page and selected links. **Send
+  link to rDownloader**, **Send this page to rDownloader** and **Send selected links to
+  rDownloader** put the links into the LinkGrabber for review. **Download with rDownloader**,
+  **Download this page with rDownloader** and **Download selected links with rDownloader** download
+  them: the links are checked as usual, the online ones are queued, and what needs a look stays in
+  the [LinkGrabber](linkgrabber#queueing).
 - **Popup** — send the current page, or every link from the clipboard; see and answer waiting
   widget captchas; hand a hoster session to an account that asked for it; allow the site you are
   on to hand its files over; switch download interception on or off; read the version.
@@ -135,6 +146,10 @@ When you start a download in the browser, the extension can hand it to rDownload
 
 Interception can be switched off globally — with **Take over browser downloads** at the top of the popup, or in the
 options — and any single download can be kept in the browser through the notification's action.
+
+A taken-over download lands in the LinkGrabber. With **Download taken-over downloads straight
+away** in the options (off by default) and a pairing with **May download directly**, it goes to the
+queue once checked instead.
 
 ### Which downloads are taken over
 

@@ -163,7 +163,7 @@ import a DLC file you downloaded by hand.
 
 ## Adding an account
 
-![Settings → Accounts on its Accounts tab, beside Site logins: the form for a new account with provider, display name, username, connection route, API key and cookie session, beside the account list, each account on a single line with its switch, name, key icon, Test, edit and delete, and under the name what only some accounts have — Take over from browser, Connect — and Supported hosters](images/screenshots/34-settings-accounts.png)
+![Settings → Accounts on its Accounts tab, beside Site logins: the form for a new account with provider, display name, username, connection route, API key and cookie session, beside the account list, each account on a single line with its switch, name, key icon, up and down to set the order, Test, edit and delete, and under the name what only some accounts have — Take over from browser, Connect — and Supported hosters](images/screenshots/34-settings-accounts.png)
 
 1. **Settings → Accounts → Add**.
 2. Pick the provider. If it offers more than one way to hold an account, pick the **Sign-in
@@ -183,7 +183,9 @@ icon, then **Test**, **Edit** and **Delete**. **Connect**, **Take over from brow
 — where the provider reports it, account status, premium status, label and remaining traffic — go
 on a second line under the name, shown only when there is something on it. In a narrow list
 **Test** becomes an icon that names itself when you point at it. A multihoster's **Supported
-hosters** opens from the chevron below the row, with a filter.
+hosters** opens from the chevron below the row, with a filter. The arrows **Move up** and **Move
+down** on each row set the order of the list, which decides which multihoster gets a link first —
+see [Which account a link goes to](#which-account-a-link-goes-to).
 
 ### What a green test means
 
@@ -310,6 +312,33 @@ the captcha broker. Premium accounts, password-protected files and folder links 
 rDownloader picks the provider and the account from the URL and, for a multihoster, from that
 service's hoster catalogue. The account and resolver route actually used are recorded on every
 download.
+
+### Which account a link goes to
+
+When several accounts cover a hoster, the account is chosen each time a file starts:
+
+1. **The hoster's own account** always comes first.
+2. **Then the multihosters, in the order of the accounts list** under **Settings → Accounts** —
+   set with **Move up** and **Move down** on each row. A new account goes to the end.
+3. **Order per hoster**, a card on the same page, sets a different order for one hoster: choose a
+   hoster that at least two active accounts cover, **Add row**, and arrange its accounts — Rapidgator
+   through one multihoster, Nitroflare through another. Accounts a row leaves out follow the order
+   of the list, and an alias such as `rg.to` follows its hoster's row. A change is saved at once.
+
+An account you chose by hand for a download stays that download's account.
+
+**When a multihoster reaches its limit for a hoster** — or reports that hoster as unavailable or
+unsupported — the account is held **for that hoster only**, for as long as the service says or
+otherwise an hour; its other hosters keep running on it. The file moves to the next account that
+covers the hoster at once, **without spending a retry**; a part-loaded file continues there, or
+starts over when that account's file has a different size. An account whose traffic is used up is
+passed over the same way. Only when every covering account is held does the file wait, and its row
+says for which hoster and until when: *Every account for rapidgator.net is at its limit, continues
+from 14:05*. The holds are kept in memory and end with a restart.
+
+The LinkGrabber's [online check](linkgrabber#the-online-check) follows the same order and the same
+holds: a link whose first account is held is checked through the next one, and with every account
+held it is **not checkable** — never *offline*.
 
 **A provider exists exactly while its plugin does.** The list follows installing, removing and
 switching off plugins at once, so the accounts list offers exactly what this installation can

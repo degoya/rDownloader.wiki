@@ -88,11 +88,11 @@ reach the MCP endpoint, and it cannot be minted as an API token. See
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
 **May control the queue.** Tick this box on the pairing card to let the agent pause and start the
-whole queue from its tray, add everything from the LinkGrabber, and step aside for games (all
-below). It is off unless you tick it, it is offered for the desktop agent only, and it adds
+whole queue from its tray, add everything from the LinkGrabber, hand the clipboard over for
+download, and step aside for games (all below). It is off unless you tick it, and it adds
 exactly that: pausing everything, for a while or until resumed, resuming it, sending the
-LinkGrabber's contents to the downloads, and the game-mode hold — no single download, no
-reordering, no reading the queue. To give an agent that is
+LinkGrabber's contents to the downloads, queueing the online links of its own hand-over, and the
+game-mode hold — no single download, no reordering, no reading the queue. To give an agent that is
 already paired the right, pair it again with the box ticked; the list of paired connections shows
 `capture:queue` beside the ones that have it.
 
@@ -288,6 +288,12 @@ watching is paused — for the one link you do want. It is in the tray menu, has
 and on any desktop `rdownloader-capture send-clipboard` does the same. A notification says how
 many links were handed over, or *No link found on the clipboard*.
 
+**Hand over clipboard and download**, right below it, does the same and asks for the queue: the
+links go through the LinkGrabber as usual, and once checked, the online ones are queued and start;
+whatever needs a look stays in the [LinkGrabber](linkgrabber#queueing). It needs an agent
+paired with **May control the queue**; without it the agent says to pair again. The watched
+clipboard and Click'n'Load always go to the LinkGrabber.
+
 ### Files handed to the agent
 
 ```bash
@@ -451,7 +457,7 @@ the right does not show the entry; its shortcut only says to pair again.
 ### Keyboard shortcuts
 
 Every entry of the tray menu that you can choose can have a system-wide keyboard shortcut, so
-you can pause, resume or hand the clipboard over without opening the menu. Sixteen commands, seven
+you can pause, resume or hand the clipboard over without opening the menu. Nineteen commands, seven
 with a shortcut by default; the others have none until you give them one. The menu shows each
 shortcut beside its entry. Only the title and status lines have none, since there is nothing to
 choose.
@@ -474,12 +480,15 @@ choose.
 | Install update (the agent's own) | none | none |
 | Restart server | none | none |
 | About rDownloader | none | none |
+| Link capture agent / Change link… | none | none |
+| Start at login | none | none |
+| Hand over clipboard and download | none | none |
 
 The commands without a default can be given a shortcut like the others; **Quit** has none by
 default so that a stray key press does not end the agent. A shortcut does what the menu entry
 would, under the same rules: where the entry would be greyed out or refused, the shortcut does
-nothing and says why. The two LinkGrabber shortcuts of an agent paired without **May control the
-queue**, and **Install update** while the agent has no update of its own to install — beside the
+nothing and says why. The two LinkGrabber shortcuts and **Hand over clipboard and download** of
+an agent paired without **May control the queue**, and **Install update** while the agent has no update of its own to install — beside the
 service, or with nothing offered — tell you so in a desktop notification.
 
 A tray entry added in a later version comes with its command as well, so it can always have a

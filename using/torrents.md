@@ -204,7 +204,10 @@ and the MCP server — also stops the engine from running it; it does not come b
 start.
 
 Removing never deletes what a download already wrote: its files stay in the package folder, as
-for every other kind of download.
+for every other kind of download — unless you delete the package with **Also delete finished files
+from disk** ticked ([Housekeeping](download-queue#housekeeping)). A seeding torrent then leaves the
+engine first, and its files go by the torrent's file list, with the subfolders they emptied; a file
+the torrent's metadata would place outside the package folder is not touched.
 
 ## Housekeeping
 

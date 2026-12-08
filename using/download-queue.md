@@ -303,6 +303,12 @@ wait 60 seconds after an HTTP 429 (see
 [When a provider is busy](hosters-and-accounts#when-a-provider-is-busy)). After 48 such waits in a
 row the download fails with *The hoster’s limit was still in place after 48 waits*.
 
+**A multihoster at its limit hands the file on.** When a multihoster reports its limit for a
+hoster, the next account that covers that hoster takes the file over at once, without spending a
+retry. Only when every one is at its limit does the file wait, with *Every account for
+&lt;host&gt; is at its limit, continues from …* under its row — see
+[Which account a link goes to](hosters-and-accounts#which-account-a-link-goes-to).
+
 **When an account's traffic is used up.** Some hosters give a premium account a traffic quota —
 DDownload, for example, answers *You have reached the download-limit: 200000 Mb for last 1 days*.
 The files that run into it wait as *Retrying* with the hoster's reason; they are not blocked, and
@@ -537,8 +543,11 @@ that survive a restart — see [Statistics](statistics).
 from the list: active downloads are cancelled and incomplete files deleted, and the question says
 that finished files stay in the destination folder. Tick **Also delete finished files from disk**
 (off) and every file of the packages goes from disk, finished and seeding ones included; that
-cannot be undone. Extracted contents stay either way. The MCP tool `delete_packages` does the
-same with `delete_files`, and asks for confirmation before it deletes any file.
+cannot be undone. Extracted contents stay either way. Only the package's own files go, and only
+from inside its folder: a file the collision rule skipped leaves the existing file of that name
+alone, and a finished torrent's files go by its file list, with the subfolders they emptied. The
+MCP tool `delete_packages` does the same with `delete_files`, and asks for confirmation before it
+deletes any file.
 
 **Finished packages can leave the queue by themselves** after a configurable number of hours
 (**Settings → Queue & retries**, off by default). Clearing the list by hand — *Remove completed

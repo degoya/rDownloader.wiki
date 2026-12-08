@@ -5,7 +5,7 @@ rDownloader carries a built-in [Model Context Protocol](https://modelcontextprot
 Code, Claude Desktop, ChatGPT Desktop, any MCP client — can drive the queue and the configuration
 through it.
 
-It exposes **268 tools**. `tools/list` names only the tools the token's permissions allow.
+It exposes **271 tools**. `tools/list` names only the tools the token's permissions allow.
 
 **What a tool answers goes to the assistant that called it, and from there to that assistant's
 provider**: links, file and package names, log lines. Credentials in addresses are masked before the
@@ -130,6 +130,10 @@ failed package from zero: what it put on disk is deleted, every file queued agai
 
 > **Hoster links go through the LinkGrabber flow** — `collect_links` → `check_links` →
 > `enqueue_collector`. Direct HTTP(S) and magnet links go through `add_downloads`.
+
+`collect_links` with `enqueue` (and `start_paused`) does the three steps in one: once the
+hand-over is checked, its online links are queued and the rest stays in the LinkGrabber for
+review.
 
 ### LinkGrabber, link by link (15)
 
@@ -323,11 +327,14 @@ it — the same version comes back, and this MCP session ends with the process; 
 refuse it unless `allow_active` is set); both cost `api:admin`. See
 [Restarting when needed](updates#restarting-when-needed).
 
-### Credentials (12)
+### Credentials (13)
 
 Create, update and delete for **accounts**, **proxy profiles** and **Usenet servers**, plus
 `list_usenet_servers`, `set_usenet_server_quota` (a server's traffic quota and what happens when it
-is used up) and `list_account_hosters` (the hosters an account covers, costs `api:secrets`). Metadata only — see below.
+is used up), `list_account_hosters` (the hosters an account covers, costs `api:secrets`) and
+`set_account_order` (the order of the accounts list, every account once, which decides
+[which multihoster gets a link first](hosters-and-accounts#which-account-a-link-goes-to);
+the order per hoster is the setting `multihoster_host_order`). Metadata only — see below.
 
 ### Routing (8)
 
@@ -409,6 +416,30 @@ carries the indexer's key, so every address in these answers comes back masked.
 
 `list_stream_schedules` · `create_stream_schedule` · `update_stream_schedule` ·
 `delete_stream_schedule` · `list_stream_runs` · `record_stream_now`
+
+### Code Mode (2)
+
+`describe_tools` · `run_code`
+
+Instead of many tool calls in a row, an assistant can write one short JavaScript program that
+calls tools, filters and joins their answers, and returns only the result — the long lists in
+between never enter the conversation. `describe_tools` finds tools by keyword or name and answers
+their signatures as TypeScript, so the whole list need not be loaded. `run_code` runs the body of
+an `async` function in which `await rd.call(name, args)` calls a tool, and answers the result with
+the calls it made.
+
+- **Reading only.** A program reaches only tools that read; any other throws
+  `mcp.code_mode_read_only` inside it, so Code Mode needs no setting. Changes stay direct tool
+  calls.
+- **Same rules as a direct call.** Every call inside pays its own tool's permission, addresses
+  are masked, and the answer carries the `[untrusted content]` notice once a call read text from
+  other websites.
+- **A closed sandbox.** The program has no network, files, environment, timers or modules. A run
+  ends after 10 seconds, 64 MiB of memory, 500 calls (8 at once) or a 1 MiB result, with
+  `mcp.code_mode_limit` naming the limit; an error answers `mcp.code_mode_error` with its line.
+  At most four programs run at once.
+- **Audited.** Each run and each call inside it is an audit record — tool, duration, outcome,
+  never the arguments.
 
 ## What is deliberately not a tool
 

@@ -287,6 +287,7 @@ They are **strictly separated and cannot be used interchangeably**:
 | Can push links into the LinkGrabber | Yes | With `api:intake` |
 | Can read the capture event stream | Yes | — |
 | Can pause and resume the whole queue | Only if paired with **May control the queue** (`capture:queue`), which also lets the tray add everything from the LinkGrabber and game mode hold a pause | With `api:queue` |
+| Can have its hand-over queued once checked | Only with `capture:queue` — the agent's **May control the queue**, the extension's **May download directly** | — |
 | Can install rDownloader's offered update | Only if paired with **May install server updates** (`capture:server_update`) | With `api:admin` |
 | Can reach `/api/v1` | No | Yes, within its areas |
 | Can reach `/mcp` | **No** | Yes, with any API area |

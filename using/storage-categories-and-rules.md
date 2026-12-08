@@ -148,6 +148,8 @@ Changing a package's category **moves its data** into the new
 - Files still transferring keep their partial file and are promoted into the new folder when they
   finish, so the move never interrupts a running download.
 - While a package is being post-processed or unpacked, the move waits and runs once that has ended.
+- Only the package's own finished files move. Two packages of one name share a folder; while
+  another package still uses it, what else lies in the folder stays.
 - A directory is only removed while it is empty.
 - A destination on another disk gets a **verified move**: the original is removed only after the
   copy's SHA-256 matches. A move stopped by a crash is finished at the next start.

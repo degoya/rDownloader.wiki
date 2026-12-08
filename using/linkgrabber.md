@@ -14,7 +14,7 @@ Open it from the sidebar or with <kbd>2</kbd>.
 | --- | --- |
 | **Add links** in the interface | One link, many links, or any text with links embedded in it |
 | Clipboard and Click'n'Load 2 | Via the [desktop capture agent](capture-agent); Click'n'Load also via the browser extension on a site you allowed, when no agent runs |
-| The [browser extension](browser-extension) | Context menu, popup, intercepted browser downloads, NZB, torrent, ZIP and link-container files from a site you allowed, and local files through **Send file to rDownloader…** |
+| The [browser extension](browser-extension) | Context menu, popup, intercepted browser downloads, NZB, torrent, ZIP and link-container files from a site you allowed, and local files through **Send file to rDownloader…**; **Download with rDownloader** queues the online links once checked ([below](#queueing)) |
 | The [desktop capture agent](capture-agent)'s file hand-over | A link container or torrent opened with the agent, dropped on its desktop shortcut or sent with *Send to* |
 | [Watched folders](hotfolders) | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`, `.rdlinks` |
 | Drag and drop | `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`, `.txt`, `.rdlinks` and `.crawljob`, dropped anywhere in the app |
@@ -139,7 +139,10 @@ or silent host holds only its own link, never the links added after it.
 for example because a hoster account's sign-in is broken — says nothing about the file. Such links
 are labelled **not checkable**, each with its own reason, and the package can still be enqueued.
 One reason worth knowing: a hoster whose *check* needs an account this installation does not have
-says exactly that — the *download* may still work without one.
+says exactly that — the *download* may still work without one. Another: *Every account for this
+hoster is at its limit for it* — a multihoster link is checked through the next account that
+covers its hoster, and only when every one of them is
+[held at its limit](hosters-and-accounts#which-account-a-link-goes-to) does it stay unchecked.
 
 **Cached: when a provider says it holds the file.** A neutral chip beside the link reads
 **cached**; its tooltip names the provider and when it answered: *TorBox reported on … that it
@@ -148,8 +151,8 @@ notice. Two ways lead to the chip:
 
 - **The account that checks a hoster link says so.** Premiumize does this when it is the account
   that checks the link: a hoster link on Premiumize's hoster list, for which you have **no account
-  of that hoster's own** and **no multihoster account that sorts alphabetically before
-  Premiumize** and covers it.
+  of that hoster's own** and **no multihoster account ahead of Premiumize** in the
+  [account order](hosters-and-accounts#which-account-a-link-goes-to) that covers it.
 - **A provider you run [remote jobs](remote-jobs) on is asked before the online check** — one
   account per provider — about a **magnet**, a stored **`.torrent`**, an indexer's **NZB link**,
   or a **hoster link** another plugin resolves. TorBox answers for torrents, Usenet and web
@@ -415,6 +418,15 @@ the two enqueue buttons when duplicates would be taken along; the same key again
 **Enqueue all** and **Add paused** — on a selection too — take only the links the list shows: with
 the hoster filter on one hoster, the other hosters' links of the same packages remain in the
 LinkGrabber, in their package, for later.
+
+**Hand-overs that download straight away.** Some routes can ask for the queue themselves: the
+browser extension's **Download with rDownloader** entries and its option for taken-over
+downloads, the capture agent's **Hand over clipboard and download**, `collect_links` over MCP and
+`enqueue` on the intake API. Their links still take the whole LinkGrabber way — packaging,
+LinkFilter rules, the online check — and once that hand-over's check is done, **only its online
+links** are queued with their package. Offline, failed, unsupported and duplicate links, links a
+filter hid, media links without a chosen format, and whatever was in the LinkGrabber before stay
+here for review.
 
 **A mirror group reaches the queue whole.** A shown or selected link takes its mirrors along as
 fallbacks, even a mirror the state filter or a hidden hoster keeps out of sight, so the queued
