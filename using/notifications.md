@@ -36,8 +36,9 @@ A target is a destination. The **New target** form asks for:
 **Plugin destination** is offered only while at least one notifier plugin is installed. Six are
 bundled — Discord, Telegram, ntfy, and Plex, Jellyfin and Emby for media libraries — but a fresh
 installation lists them as available, not installed: choose them in the setup assistant's *Your
-services* step or install them under **Settings → Plugins → Catalogue**. A notifier
-installed while the service runs may need a restart of the service before a target can use it.
+services* step or install them under **Settings → Plugins → Catalogue**. Like every plugin, a
+notifier becomes active after the next restart of the service; the Plugins page says *Restart to
+apply* until then.
 **Browser push** needs no address and no secret; the first browser that turns push on creates it
 by itself.
 
@@ -321,8 +322,8 @@ for the usual setup.
 The three plugins ship with rDownloader but are not installed until you choose them — in the setup
 assistant's *Your services* step, or under **Settings → Plugins → Catalogue**
 (*Plex notifications*, *Jellyfin notifications*, *Emby notifications*). **Plugin destination**
-appears under **Kind** once one is installed; a notifier installed while the service runs may need a
-restart of the service before a target can use it.
+appears under **Kind** once one is installed and the service has restarted, as after every plugin
+change.
 
 ### Get the credential
 

@@ -34,6 +34,9 @@ page opens the overview.
 | Retries per file | 11, configurable 0–100; waiting out a hoster's limit or IP block does not count |
 | Retries after minutes | 3 (after 1, 2 and 4 minutes), configurable 0–10; `0` goes straight to the long wait |
 | Long wait between retries | 30 minutes, configurable 1–1440 |
+| A silent HTTP(S) server | Two minutes for the answer and for each next piece of the file, then a retry |
+| A silent Usenet server | 30 seconds to connect, greet and log in, then the next connection or server |
+| A free-space measurement | One second; a disk that does not answer counts as not measurable |
 | Waits for a hoster's limit in a row | 48; one hour each without a stated reset, 15 minutes for an IP block |
 | Automatic retry of failed downloads | Disabled; when on, after 6 hours (1–24), 3 rounds per download (0–100, `0` = no limit) |
 | Global download limit | Unlimited |
@@ -97,6 +100,11 @@ page opens the overview.
 | NZB file | 64 MiB |
 | `.torrent` file | 16 MiB — a larger one is refused before it is read |
 | A file handed in as JSON (REST or MCP) | 48 MiB — its base64 fills the 65 MiB request limit |
+| A request body | 2 MiB; 65 MiB on the routes that take a file, a little over 8 MiB where a browser's cookies are stored |
+| Links in one pasted text | 10,000 |
+| Ids named in one bulk request (online check, re-resolve, export) | 500 |
+| Calls in one aria2 JSON-RPC request | 100 |
+| `.sfv` index | 4 MiB — a larger one is refused before it is read |
 | A `.torrent` or `.nzb` handed to a remote job | 16 MiB |
 | Files from one MEGA folder link | 1,000 — a larger folder is refused, not truncated |
 | Links per capture batch | 100 |

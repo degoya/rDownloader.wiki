@@ -153,10 +153,30 @@ has (`file_name`, `name`, `category_id`, `priority`, and `format` for the contai
 script gets exactly the result and the error codes a browser upload gets, at the same `api:intake`
 price.
 
-The request limit is 65 MiB and base64 grows a file by a third, so **a JSON body carries a file of
-at most 48 MiB**. A larger file is refused with `container.too_large` before it is decoded, a body
-over the service-wide limit with `request.body_too_large`, and invalid base64 with
+The request limit of these routes is 65 MiB and base64 grows a file by a third, so **a JSON body
+carries a file of at most 48 MiB**. A larger file is refused with `container.too_large` before it is
+decoded, a body over the route's limit with `request.body_too_large`, and invalid base64 with
 `container.base64_invalid` — nothing is truncated. A larger NZB still goes in as an upload.
+
+## Request limits
+
+**A request body is at most 2 MiB**, except where a file arrives. The 65 MiB limit belongs to the
+routes that take a file: the four imports above, a remote job's container, the capture agent's
+file and NZB hand-over, installing and previewing a plugin, the chunks of a restore, the
+document imports (settings, routing, automations, subscriptions, streams, site rules, link
+filters), and the SABnzbd and qBittorrent adds. The routes that store a browser's cookies take a
+little over 8 MiB. A larger body is refused with `request.body_too_large`, which names the route's
+own limit (`max_mib`, `max_bytes`).
+
+Beside the size, a few routes count:
+
+| What | Limit |
+| --- | --- |
+| Links in one pasted text (`POST /api/v1/collector/batches`) | 10,000 (`collector.too_many_links`) |
+| Named ids in an online check (`POST /api/v1/collector/candidates/check`), in `POST /api/v1/downloads/reresolve`, and `package_ids` and `download_ids` of `POST /api/v1/packages/export` | 500 each (`request.bulk_range`) |
+
+Package names and archive passwords are checked the same way when a package is created as when it
+is renamed.
 
 ## Events
 

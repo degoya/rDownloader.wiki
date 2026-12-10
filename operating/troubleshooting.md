@@ -19,6 +19,8 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | The service stops at start: *another rDownloader service already runs on …* | One service per data directory. `rdownloader stop`, or `rdownloader doctor` to see which one runs. |
 | `rdownloader doctor` stops with *the doctor does not migrate beside a running service* | A newer build's `doctor` would change the database under a running older service. Stop the service first, or run the `doctor` of the version that runs. |
 | The service does not stop | A second Ctrl+C or `SIGTERM` during the stop ends it at once, with exit code 130. Interrupted work is recovered at the next start. |
+| The service stops at start: *listen on …; is another program using this port?* | Another program — or a second rDownloader with its own data directory — holds the port. The port is taken first, so nothing has started yet. Stop the other program, or start with another port (`--listen`, `RDOWNLOADER_LISTEN`). |
+| The service stops at start with `secret.master_key_unreadable` | The vault's key file is there but cannot be read, usually because the service runs as another account than the one that owns the file. Give that account read access, or restore the file from a backup, and start again; no new key was made and the stored credentials are untouched. See [Security and privacy](security-and-privacy#the-secret-vault). |
 | A wrong UI port locked me out | It cannot. `--listen` and `RDOWNLOADER_LISTEN` always override the `ui_port` setting. |
 | A settings page is not where you expected it | The settings are grouped into six rubrics, each page with an address of its own; the overview at **Settings** lists all of them. See [Defaults and limits](defaults-and-limits). |
 

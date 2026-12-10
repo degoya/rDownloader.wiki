@@ -102,6 +102,15 @@ Every other required field stays yours to state. The bundled plugins keep their 
 carries a complete manifest. A field the manifest states wins over the file. A plugin of your own
 needs no such file.
 
+**Hosts written once (1.56.0).** A resolver for many sites that fetches from each claimed host and
+its subdomains, and from nothing else, can leave both grant lists to the packager: leave
+`download_domains` out and write `[capabilities.net_http]` without `domains`. `plugin package`
+then writes both into the packaged copy — every `match_domains` host followed by `*.<host>`, in
+that order — so the signed manifest lists them in full, and the plugin manager shows them as
+before. A table that names its `domains` keeps them, a `download_domains` you state is kept, and
+`match_domains` has to hold plain host names: an empty table without it, or a wildcard in it, is
+refused at packaging.
+
 ### The provider row
 
 `[provider]` is what makes a provider. Every installed manifest contributes a row to the provider
@@ -510,6 +519,11 @@ A resolver exports `match-url`, `check-account`, `resolve`, `check` and `hosters
 `host` plus whichever of `http`, `cookies` and `captcha` its manifest grants. `resolve` answers
 with exactly one file: an address, a name, a size and headers.
 
+**What a plugin hands back is bounded.** A resolved download carries at most 64 headers of 8 KiB
+each (`plugin.headers_too_large`), a link check at most one result per link it was asked about
+(`plugin.check_results_too_many`); a file name is cut to 1 KiB, and any plugin's failure
+message to 2 KiB.
+
 One resolver may serve many hosts: the bundled `xfs-generic` claims the stock XFileSharing
 installations of every domain in its `match_domains` and needs no account.
 
@@ -581,9 +595,15 @@ The contract is deliberately lopsided:
   by the transfer's bandwidth limiter before the bytes reach the plugin.
 - **The host decides what "finished" means.** It checks the length against the probe and
   performs the promotion into the package folder itself, so a backend that reports success on a
-  short file produces a failed attempt, not a truncated file presented as complete.
-- **The checkpoint is opaque.** `stopped` and `complete` may carry any bytes the backend wants;
-  the host stores them and hands them back verbatim. It also stores which version wrote them,
+  short file produces a failed attempt, not a truncated file presented as complete. A file on
+  disk longer than the transfer accepted or the probe announced is dropped
+  (`plugin.transfer_length_mismatch`).
+- **A write stays inside the file.** A write past the committed length or past the probed total
+  is refused (`plugin.sink_write_out_of_range`), and a restart the backend cannot resume empties
+  the file first, so no old tail and no gap is left behind. A later progress report does not move
+  a probed total.
+- **The checkpoint is opaque.** `stopped` and `complete` may carry any bytes the backend wants, up
+  to 64 KiB (`plugin.checkpoint_too_large`); the host stores them and hands them back verbatim. It also stores which version wrote them,
   and resumes on exactly that version — a build whose checkpoint format differs is never handed
   somebody else's state. An upgrade takes effect the next time a job starts.
 - **Resume is validated, not assumed.** Size and modification time are recorded on the first
@@ -1689,8 +1709,9 @@ repository, refreshing, previewing and installing stay in the interface.
 
 ## Diagnostics
 
-Every plugin invocation is recorded: which plugin, which version, which entry point, how it ended
-and how long it took. Settings → Plugins → Installed shows the newest entries per plugin, and
+Every plugin invocation of every plugin type is recorded — resolvers, transfer backends,
+notifiers, enrichers, sign-in and remote-job plugins alike: which plugin, which version, which
+entry point, how it ended and how long it took. Settings → Plugins → Installed shows the newest entries per plugin, and
 `GET /api/v1/plugins/{id}/executions` returns the same list.
 
 The outcome separates the things a user acts on differently — `ok`, `failed` (the plugin worked,

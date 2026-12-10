@@ -216,6 +216,11 @@ that breaks mid-article — is retried on a fresh connection, three times, with 
 no server delivers, the file goes back into the queue as a retryable failure with its partial data
 intact, rather than being called complete while full of zeros.
 
+**A server that accepts the connection and then stays silent is given up after 30 seconds.** The
+connection, the proxy, TLS, the greeting and the login share that one deadline; the silence counts
+as the server's fault and the next connection or server is tried. **Test** answers *NNTP connection
+timed out* in the same case.
+
 What a server sends is checked against the NZB: an article whose yEnc header announces a file size
 outside what the NZB counts for that file is refused (`usenet.declared_size_implausible`), and the holes of
 articles every server refused are filled only while the disk keeps its free-space reserve —

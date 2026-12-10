@@ -131,9 +131,10 @@ Copy it into `.github/workflows/` of the repository that publishes your packages
 4. Set Settings → Pages → Source to *GitHub Actions*.
 
 It runs when a release is published, when `packages/`, `notes/` or `revocations.json` change on
-`main`, once a month, and by hand. Each run downloads the rDownloader release named in
-`RDOWNLOADER_VERSION` and checks it against that release's `SHA256SUMS`, builds and signs the
-index with relative addresses, and deploys the
+`main`, once a month, and by hand. Each run downloads `rd-pack` — the publishing commands of
+`rdownloader` with the same arguments, without the service — from the rDownloader release named in
+`RDOWNLOADER_VERSION` (a release file from 1.56.0 on) and checks it against that release's
+`SHA256SUMS`, builds and signs the index with relative addresses, and deploys the
 packages and the index to Pages. The index address is then
 `https://<owner>.github.io/<repository>/rdownloader-plugin-index.json`. The key reaches the
 build step only through the secret; it never appears in the log.

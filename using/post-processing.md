@@ -72,7 +72,8 @@ kind, not only Usenet. Enabled by default, switchable globally and inheritable o
 category.
 
 A differing checksum or a missing listed file fails the step, skips extraction and cleanup, and
-fails the package. The step history names the affected files.
+fails the package. The step history names the affected files. An index larger than 4 MiB is
+refused unread and fails the step the same way.
 
 ### RAR integrity test
 
@@ -343,7 +344,7 @@ restrictions: it cannot gain privileges, so `sudo` and setuid programs do not wo
 ### Timeout, output and exit status
 
 - The timeout is configurable; the default is **3,600 seconds**. A script that exceeds it is
-  terminated.
+  terminated together with every program it started.
 - `stdout` and `stderr` are captured and stored in the package's step history.
 - A non-zero exit status marks the script step as failed, but the package still completes —
   unless an earlier repair or unpack step already failed.

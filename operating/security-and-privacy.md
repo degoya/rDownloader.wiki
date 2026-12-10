@@ -41,6 +41,12 @@ local vault encrypted with **XChaCha20-Poly1305**; the master key comes from the
 keyring, with a private `0600` fallback file on Unix. Each entry is sealed together with its
 reference, so an entry file moved or copied to another reference does not decrypt.
 
+**A key file that cannot be read stops the start.** Only a missing fallback file means "no key
+yet". One that is there but cannot be read — no permission, a disk error — ends the start with
+`secret.master_key_unreadable`, naming the file, before any new key is made; nothing in the vault
+changes, and once the file is readable again every credential opens as before. `rdownloader
+doctor` reports the same error.
+
 A settings row holds only a **reference** into the vault. What is in the vault is never returned by
 the API, never written to a log or an event, and never placed in a backup exported without
 secrets.

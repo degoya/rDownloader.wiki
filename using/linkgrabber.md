@@ -32,7 +32,8 @@ nothing.
 
 **Add links** (or <kbd>a</kbd>) opens a dialog:
 
-- **Links** — several HTTP(S) links, or text with links in it. Multi-part archives are grouped
+- **Links** — several HTTP(S) links, or text with links in it, up to **10,000 links** at once; a
+  longer paste is refused with *Paste at most 10000 links at once*. Multi-part archives are grouped
   into one package automatically.
 - **Package name (optional)** — empty means the name is derived from the file names.
 - **Archive password (optional)** — stored with the package and used later when unpacking.

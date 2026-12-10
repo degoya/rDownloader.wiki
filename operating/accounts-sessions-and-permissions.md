@@ -183,12 +183,13 @@ See [Reverse proxy](reverse-proxy).
 ## Everything here leaves a record
 
 Sign-ins, refused sign-ins, sign-outs, password changes, a password reset on the host, a token
-being used for the first time,
-and every token created, revoked or rescoped are written to the **audit log** — *Audit log* in the sidebar — with
-the actor, the address and the outcome.
+being used for the first time, every token created, revoked or rescoped — a capture agent's
+pairing and its removal included — and every session ended from the session list, one or all
+others at once (*Session ended*), are written to the **audit log** — *Audit log* in the sidebar —
+with the actor, the address and the outcome.
 
-A refused sign-in records **the stage that refused** — "password", "password and code", "locked
-out" — never the value that was wrong. See
+A refused sign-in records **the stage that refused** — "password", "password and code", "passkey",
+"locked out" — never the value that was wrong. See
 [Diagnostics and maintenance](diagnostics-and-maintenance).
 
 ## Permission areas
@@ -251,6 +252,12 @@ is replaced by issuing a new one.
 REST, MCP and the SABnzbd/qBittorrent APIs together. A call above it is answered `429` with
 `api.token_rate_limited` and a `Retry-After`, and the next minute admits again. Change it with the
 pencil in the token list; the change is recorded in the audit log as *Token limits changed*.
+
+**Only a signed-in session raises a limit.** A token may tighten a call limit or an expiry — its
+own or another token's — but never raise or lift one; that is refused with
+`api.token_limit_needs_session`. A token that issues another token hands on at most its own call
+limit and its own expiry (`api.token_rate_exceeds_grant`, `api.token_expiry_exceeds_grant`), just
+as it hands on no area it does not hold.
 
 Clients that want the header ready to paste — a desktop assistant asking for an environment
 variable, for instance — are offered the complete `Bearer <TOKEN>` form.

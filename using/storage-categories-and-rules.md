@@ -66,6 +66,11 @@ instead of being released and blocked again every few seconds, and no notificati
 fires for a release that would start nothing. A root nothing waits on is released as soon as its
 free space is back at the threshold.
 
+**A share that does not answer does not hold the queue.** Each measurement of free space gets one
+second. A root whose disk does not answer in time — a network share that hangs, say — counts as
+not measurable and is not asked again until the late answer arrives, while every other root is
+measured as usual. A root is released only once the downloads it held back are back in the queue.
+
 ### When a path will not work
 
 A destination that cannot be used says **which part** is wrong, with the path attached: the path

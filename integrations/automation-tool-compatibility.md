@@ -76,7 +76,7 @@ qBittorrent. An unauthenticated call answers `403`, which clients read as "log i
 | `torrents/properties` | Supported | `save_path` as in `torrents/info` |
 | `torrents/files` | Supported | Resolved through the same evaluator as the interface |
 | `torrents/filePrio` | Partial | Priority `0` deselects, anything else selects |
-| `torrents/add` | Supported | Magnets as a multipart or a plain form (Sonarr's and Radarr's magnet add), a `.torrent` upload as multipart; queued immediately |
+| `torrents/add` | Supported | Magnets as a multipart or a plain form (Sonarr's and Radarr's magnet add), a `.torrent` upload as multipart; queued immediately. `paused` or `stopped` holds a magnet paused just like a file. Every link is checked before the first is queued, so a refused one queues nothing |
 | `torrents/delete` | Supported | `deleteFiles=true` does not delete finished files |
 | `torrents/pause`, `stop` | Supported | A call that matched torrents but changed none reports failure; a partial one reports success and logs the rest |
 | `torrents/resume`, `start` | Supported | Same |
@@ -114,14 +114,25 @@ Setting up **AriaNg** (or another aria2 front end):
 | `aria2.tellStopped` | Supported | Completed, failed and cancelled |
 | `aria2.pause`, `forcePause`, `aria2.unpause` | Supported | |
 | `aria2.remove`, `forceRemove` | Supported | The download leaves the list with its part data; a finished file stays |
+| `aria2.removeDownloadResult` | Supported | A completed, failed or cancelled download leaves the stopped list; a finished file stays. A download still active or waiting is refused — `remove` is the call for it |
+| `aria2.purgeDownloadResult` | Supported | Every download of the stopped list leaves it; one that cannot be removed is reported |
+| `aria2.getFiles`, `aria2.getUris` | Supported | The download's one file and its link |
+| `aria2.getPeers`, `aria2.getServers` | Supported | Always an empty list |
+| `aria2.getOption` | Supported | `dir` and `out`: where the download lands and under which name |
+| `aria2.getGlobalOption` | Supported | rDownloader's own settings under aria2's names: the download folder, simultaneous downloads, connections per host, chunks per file, the download and upload limits |
+| `aria2.changeOption`, `aria2.changeGlobalOption` | Accepted, no effect | Answered `OK`; these values are rDownloader's own settings and are changed there |
+| `aria2.saveSession` | Accepted, no effect | Every change is stored the moment it is made |
 | `aria2.getGlobalStat`, `aria2.getVersion` | Supported | The version reported is aria2 1.37.0 |
 | `system.listMethods`, `system.multicall` | Supported | `listMethods` needs the secret too |
-| Everything else | Refused | `No such method` |
+| Everything else | Refused | JSON-RPC's `Method not found` (`-32601`) |
+
+One request carries at most **100 calls**, each call of a batch and of a `system.multicall`
+counted on its own; a longer one is refused as a whole with an error object (`-32600`) before
+any of it runs.
 
 Each download has a 16-digit GID, the form aria2 uses, which stays valid across restarts. Not
-available: the WebSocket transport and its notifications, `addTorrent`, `addMetalink`, the option
-methods (`getOption`, `changeGlobalOption` …), `removeDownloadResult` and `purgeDownloadResult`.
-Upload figures are always zero.
+available: the WebSocket transport and its notifications, `addTorrent` and `addMetalink`. Upload
+figures are always zero.
 
 ## Deliberate departures
 

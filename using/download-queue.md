@@ -296,6 +296,12 @@ each of the remaining attempts. While a file waits minutes or longer, the files 
 list run. A server's or a hoster's `Retry-After` is honoured rather than overridden, up to one
 day, and the number of attempts still ends it.
 
+**A server that falls silent does not hold a download.** An HTTP(S) server gets two minutes for its
+answer and two minutes for every next piece of the file; after that the attempt ends as a network
+failure, what arrived is kept, and the retry continues from there. A pause ends the wait for an
+answer at once. A file the server labels as gzip-compressed — a `.gz` archive, say — arrives
+exactly as stored, never unpacked on the way.
+
 **A hoster's limit costs no retries.** Waiting out a daily or rate limit or an IP block spends none
 of the attempts; the row shows *Next attempt at* with the time. A rate limit that names no reset
 waits an hour, unless the provider's plugin sets its own pause — most debrid and hoster API plugins

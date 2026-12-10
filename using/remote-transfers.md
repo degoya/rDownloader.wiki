@@ -85,6 +85,10 @@ transfer is **refused** rather than corrupted.
 - An FTP server that refuses `REST`, or a WebDAV server without `Accept-Ranges`, reports that a
   restart would be needed instead of silently appending to what is already on disk.
 - A transfer that ends early **fails** instead of promoting a truncated file into the destination.
+- **A resume continues from what was confirmed on disk.** After a crash or a power cut it takes the
+  smaller of the part file's length and the last recorded checkpoint, cuts the part file back to
+  it and fetches the rest again, so an unwritten tail never ends up in the file as zeros. The same
+  holds for object storage downloads.
 - Weak `ETag` validators (`W/"…"`) are ignored; the resume check falls back to size and
   `Last-Modified`.
 

@@ -88,7 +88,11 @@ nothing has run for five minutes. See
 ## Trust
 
 Every `.rdplug` carries an **Ed25519 signature**. Verification happens when it is installed, and
-again at every startup.
+again at every startup and after every change to the installed plugins or to the trusted keys.
+
+**The check is strict.** Every signature — of a package, a repository index, a trust document —
+goes through Ed25519's strict verification, and a degenerate public key that would let one fixed
+signature pass for any package is refused when it is read or when you would trust it.
 
 **Compiled code is cached, never trusted blindly.** A compiled plugin is kept in `plugin-cache/` in
 the data directory; a damaged, copied-in or unrecorded entry is deleted and compiled again, never
@@ -283,7 +287,7 @@ reasons: it was built for an older contract, or it asks for a permission this ve
 
 ## Diagnostics
 
-Each plugin carries a **sanitised execution history**: which version, which entry point, which
+Each plugin, whatever its type, carries a **sanitised execution history**: which version, which entry point, which
 failure class, with a quotable correlation id and **no credentials**. It is shown in the plugin
 manager (once there is something to show) and served by `GET /api/v1/plugins/{id}/executions`.
 A log line about a plugin carries its **name** beside its id.

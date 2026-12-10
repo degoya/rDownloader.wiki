@@ -562,8 +562,9 @@ The agent holds the pause or the profile for **15 minutes at a time** and renews
 program runs, so an agent that crashed or a machine that went to sleep leaves nothing behind for
 longer. It **lifts only what it set itself**: it does not take over a pause or a profile somebody
 else switched on, and a pause of its own that you resume in between stays resumed until the game
-is over. Game mode needs the agent paired with **May control the queue**. **Linux has no game
-mode.**
+is over. Signing out of Windows or shutting it down ends the agent the way **Quit** does: a pause
+or a profile it set is lifted before it ends, rather than left to the 15 minutes. Game mode needs
+the agent paired with **May control the queue**. **Linux has no game mode.**
 
 ## Commands and flags
 

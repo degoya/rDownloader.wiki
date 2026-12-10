@@ -135,6 +135,11 @@ failed package from zero: what it put on disk is deleted, every file queued agai
 hand-over is checked, its online links are queued and the rest stays in the LinkGrabber for
 review.
 
+`collect_links` takes at most 10,000 links in one call (`collector.too_many_links`), `check_links`
+at most 500 named ids. `enqueue_collector` answers as the LinkGrabber's own enqueue does: with
+the free-download files among what it queued and, for each package that failed, that package's
+own error code.
+
 ### LinkGrabber, link by link (15)
 
 `list_candidates` first, for the ids every other tool here takes. Then: `update_candidate`

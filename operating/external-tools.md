@@ -167,6 +167,14 @@ takes the tools whose verdict should be reported but not enforced. The warning a
 only the block goes, and every skipped block is written to the log. A tool with no rule behind it
 is refused when the settings are saved.
 
+## When a tool is stopped
+
+**Stopping a tool ends every program it started, too.** A cancelled or paused download, a time
+limit or the service's stop ends the tool together with its children — the `ffmpeg` that `yt-dlp`
+and `streamlink` start to merge or record, and whatever a user script starts. On Linux and macOS
+each tool runs in a process group of its own, on Windows in a job object, so nothing is left
+running in the background.
+
 ## Checking what you have
 
 ```bash

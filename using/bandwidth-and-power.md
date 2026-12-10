@@ -220,6 +220,10 @@ A completion script reuses the [post-processing sandbox](post-processing) unchan
 **Settings → Unattended operation.** Battery and metered operation **can hold the queue**, with a
 visible reason. What a platform cannot report is shown as unavailable rather than guessed.
 
+The battery and the metered state are asked only while **Pause on battery** or **Pause on metered
+connections** is on, and at most every 30 seconds; with both off — the default — rDownloader asks
+the system nothing and starts no helper program for it.
+
 **The machine can be kept awake while it is actually working.** Standby is held off while a
 download, a repair or an unpack is running — **not** while the queue is merely waiting on a
 schedule or an IP block. The display is a separate switch. The machine is released even if the
