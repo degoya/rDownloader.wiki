@@ -163,6 +163,17 @@ says so and offers **Choose services** to go back.
 
 Credentials entered here go straight into the encrypted vault.
 
+**Take over from another program?** Above the tabs a hint offers three imports: accounts from
+another download manager's account file, **Usenet servers from SABnzbd or NZBGet** and
+**Categories from SABnzbd or NZBGet**. Each uploads the file and opens the same preview as in the
+settings, where you choose what is taken over — see
+[Hosters and accounts](hosters-and-accounts#taking-accounts-over-from-another-download-manager),
+[Usenet and NZB](usenet#taking-servers-over-from-sabnzbd-or-nzbget) and
+[Storage, categories and rules](storage-categories-and-rules#taking-categories-over-from-sabnzbd-or-nzbget).
+After a takeover the tab concerned is shown with what was added; taken-over categories are
+counted in a line of their own. Closing the hint saves nothing, and running the assistant again
+shows it again.
+
 ## Finishing
 
 The last step offers **Finish** or **Finish & take the tour**. The tour is an eight-step

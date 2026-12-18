@@ -112,6 +112,9 @@ switched off, and a category that becomes the default is switched back on.
 
 A category can also carry defaults that override the global ones:
 
+- **Default priority** — the priority of a new package of this category that brings no priority
+  of its own; a package whose priority was chosen keeps it (see
+  [Priorities and ordering](download-queue#priorities-and-ordering)),
 - post-processing level,
 - user script,
 - cleanup extension list,
@@ -145,6 +148,31 @@ See [Post-processing](post-processing) for what each of those does.
 
 ![The category editor for Podcasts at its end: Download window switched on with a night-time span on every day, Ignore the schedule's pause switched off, and Save](images/screenshots/63-settings-routing-category-window.png)
 
+### Taking categories over from SABnzbd or NZBGet
+
+**Import categories…** on the *Categories* tab reads an uploaded `sabnzbd.ini`, a SABnzbd backup
+(`.zip`) or an `nzbget.conf`. The file is only read; the server passwords it also holds are never
+read on this path.
+
+The preview shows each category with:
+
+- **its folder**, worked out from the file and placed on the storage root it lies on. A folder
+  outside every root gets the default root and the category's name as a suggestion, which you can
+  change before taking it over. Two categories on one folder get a hint.
+- **post-processing** — SABnzbd's four levels become `None`, `+Repair`, `+Unpack` or `+Delete`
+  (see [Levels](post-processing#levels)); NZBGet's unpack setting becomes `+Unpack` when on and
+  `+Repair` when off,
+- **default priority** — low, normal or high, or none where the file's value has no counterpart,
+- **a script**, named only: it is never taken over, set it up yourself,
+- **a status** — *Ready*, *Folder outside the storage roots*, *Name taken*, *Suggestion for the
+  default* or *Cannot be taken over*.
+
+A category whose name is taken here (ignoring case) is skipped by default; you can instead
+**Merge** it into the existing category, which takes over only what the file sets. SABnzbd's `*`
+category is offered as a suggestion for the default category. Press **Take over** to create the
+chosen ones; the summary counts what was created and what was merged. The setup assistant offers
+the same import (see [First run](first-run#step-6--accounts)).
+
 ### Moving a package to another category
 
 Changing a package's category **moves its data** into the new
@@ -153,6 +181,8 @@ Changing a package's category **moves its data** into the new
 - Files still transferring keep their partial file and are promoted into the new folder when they
   finish, so the move never interrupts a running download.
 - While a package is being post-processed or unpacked, the move waits and runs once that has ended.
+- Changing the category again while a move is still running is carried out too: the data ends up
+  in the folder of the category the package names last.
 - Only the package's own finished files move. Two packages of one name share a folder; while
   another package still uses it, what else lies in the folder stays.
 - A directory is only removed while it is empty.

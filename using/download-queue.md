@@ -229,7 +229,13 @@ whether the window or the schedule holds the package right now), the MCP server
 
 ## Priorities and ordering
 
-Three priorities: **High**, **Normal**, **Low**. Within a priority you set the order yourself —
+Three priorities: **High**, **Normal**, **Low**. A package you give no priority takes its
+category's **Default priority** (*Normal* without one) and follows it into another category; the
+row's priority control then says *from the category*. A priority you choose — when adding, in the
+LinkGrabber, in an NZB import or later on the package — stays, whatever category the package is
+moved to.
+
+Within a priority you set the order yourself —
 drag a row's handle, or focus the handle and use <kbd>↑</kbd> / <kbd>↓</kbd>, so ordering works
 without a pointer.
 

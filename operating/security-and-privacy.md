@@ -446,6 +446,10 @@ dropped except the four the entrypoint needs while it adopts `PUID`/`PGID` (`CHO
 `DAC_OVERRIDE`, `SETUID`, `SETGID`), and `no-new-privileges` is set. See
 [Docker and NAS](docker-and-nas).
 
+On Windows, rDownloader and the capture agent load system libraries only from the Windows system
+folder, and start PowerShell and other system programs by their full path there, so a library or
+program placed next to rDownloader or in the current folder is never run in their place.
+
 ## Crash safety
 
 Being interrupted mid-write costs time, not data: no byte is counted as confirmed without having

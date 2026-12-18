@@ -33,6 +33,24 @@ connections fetching an article from that server right now, shared by every runn
 certificate authority you configured under **Settings → Network → Proxies & TLS** applies to NNTP as
 well as to web and FTP downloads, including to this test.
 
+### Taking servers over from SABnzbd or NZBGet
+
+**Import servers…** under **Settings → Usenet** reads an uploaded `sabnzbd.ini`, a SABnzbd backup
+(`.zip`, of which only its `sabnzbd.ini` is read) or an `nzbget.conf`. The file is only read.
+
+1. The preview lists every server in the file without its password: its rank (kept, with gaps
+   closed), whether it comes *with password*, a quota, and a status — *Ready*, *Already here* (same
+   host, port and user), *Incomplete, no host* or *Refused* with its reason. Settings that have
+   no counterpart here are named under *Not taken over*.
+2. Tick the servers you want, optionally **Test the new servers afterwards**, and press **Take
+   over selected**. The same file is uploaded again for this step; nothing is kept in between.
+3. The chosen servers are created like a server you add by hand, the password in the encrypted
+   vault. A quota is taken over with the action **Pause the server**. The certificate check stays
+   on, even where the other program had relaxed it.
+
+The setup assistant offers the same import (see
+[First run](first-run#step-6--accounts)).
+
 ### Traffic and quota per server
 
 Every server row shows what that server delivered **today** (since midnight UTC), over the **last 30

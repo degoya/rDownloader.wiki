@@ -99,6 +99,12 @@ worked around**. The allowance is checked before a download is queued, so it doe
 the middle of a transfer. To lift the limits, add a Pixeldrain account and paste the **API key**
 from your Pixeldrain settings, with no user name. The key goes to `pixeldrain.com` only.
 
+### FileJoker, KatFile, DDownload and XFileSharing sites
+
+A link whose path starts with `/file/` before the file code downloads just like one without it.
+The link is fetched exactly as you pasted it, never rewritten into the other form, because the
+hoster answers "not found" for a form it did not hand out.
+
 ### Box, pCloud and Put.io
 
 Three more drives you sign in to with an application of your own (see
@@ -186,6 +192,25 @@ on a second line under the name, shown only when there is something on it. In a 
 hosters** opens from the chevron below the row, with a filter. The arrows **Move up** and **Move
 down** on each row set the order of the list, which decides which multihoster gets a link first —
 see [Which account a link goes to](#which-account-a-link-goes-to).
+
+### Taking accounts over from another download manager
+
+**Import accounts…** under **Settings → Accounts** reads another download manager's encrypted
+account file, a backup of it or its folder (**Choose a file** or **Choose a folder**). The file is
+only read, and nothing changes in the other program.
+
+1. The preview lists every account in the file with its provider, user and status — *can be taken
+   over*, *already here*, *no matching provider*, *needs a new sign-in* or *no account needed*. It
+   never shows a password.
+2. Tick the accounts you want, optionally **Check the accounts right after taking them over**,
+   and press **Take over**. The same file is uploaded again for this step; nothing decrypted is
+   kept between the preview and the takeover.
+3. The chosen accounts are created with their passwords in the encrypted vault. An account with
+   the same provider and user as one already here is not created twice.
+
+Turbobit, HitFile, MEGA, DDownload, Premiumize.me, Nitroflare, KatFile and FileJoker accounts show
+*needs a new sign-in*: add them by hand as above. The setup assistant offers the same import (see
+[First run](first-run#step-6--accounts)).
 
 ### What a green test means
 

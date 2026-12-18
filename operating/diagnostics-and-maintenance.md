@@ -256,10 +256,11 @@ through the log. An archive for a support request, written **on this machine onl
 It is created in two steps:
 
 1. **Preview contents** shows the inventory: every file the archive would hold, what it contains,
-   how many items are in it right now, what was redacted in it, and what no bundle ever contains.
-   Untick what the recipient should not get.
-2. **Create bundle** approves exactly that preview. If the inventory has changed since, it is
-   refused and you look at it again.
+   how many items are in it right now, what was redacted or removed in it — per file, how many
+   values of which kind — and what no bundle ever contains. Untick what the recipient should not
+   get.
+2. **Create bundle**, below the preview, approves exactly that preview; with nothing ticked it
+   stays disabled. If the inventory has changed since, it is refused and you look at it again.
 
 | File | Contents |
 | --- | --- |
@@ -268,11 +269,12 @@ It is created in two steps:
 | `configuration.json` | The settings document with every credential-named field replaced, certificate material replaced by a marker, and every string passed through the URL and header redaction |
 | `system-checks.json` | Tool locations, versions and compatibility verdicts, and the reverse-proxy contract, as structured checks |
 | `doctor.txt` | The same checks rendered exactly as `rdownloader doctor` prints them |
-| `recent-errors.json` | The newest 200 records at warning level and above, how many records the store holds, the log level, a running debug window and whether `RUST_LOG` is set |
+| `recent-errors.json` | The newest 200 records at warning level and above, how many records the store holds, the log level, a running debug window and whether `RUST_LOG` is set. Of each record only ids, codes, states and numbers keep their value; every other field reads `[removed]`, and the message is cleaned of file and host names, paths, addresses and message ids. A title written as plain words can remain |
 | `notifications.json` | Notification targets and rules, without endpoints or wording; the deliveries of the last 7 days counted per event and state; the newest 50 deliveries |
 | `queue.json` | Packages per state and post-processing stage, the newest 50 package state changes, and downloads per state and error code |
 
-**Never included, whatever the settings hold:** file contents and file names of downloads, full
+**Never included, whatever the settings hold:** file contents and file names of downloads,
+subscription and news server names, Usenet message ids, full
 URLs with credential-bearing query values, secrets of any kind — passwords, tokens, API keys,
 cookies, certificates, vault references —, notification titles, texts, endpoints and topics, and
 package names and folders.

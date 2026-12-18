@@ -165,7 +165,8 @@ link to Premiumize's own download servers shows no chip.
 
 *Already in the list* means the address is in the LinkGrabber or in the download list, finished
 or not; a deleted download does not count. A duplicate can deliberately be added again after a
-confirmation.
+confirmation. An NZB that is already in the download list is not queued a second time: adding it
+says so and offers **Show in Downloads**, which opens its package.
 
 *Not resolvable* is the one state that **cannot** be queued: the address answered with a page
 rather than with a file. The reason stands in the badge's title.
