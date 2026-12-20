@@ -269,7 +269,7 @@ It is created in two steps:
 | `configuration.json` | The settings document with every credential-named field replaced, certificate material replaced by a marker, and every string passed through the URL and header redaction |
 | `system-checks.json` | Tool locations, versions and compatibility verdicts, and the reverse-proxy contract, as structured checks |
 | `doctor.txt` | The same checks rendered exactly as `rdownloader doctor` prints them |
-| `recent-errors.json` | The newest 200 records at warning level and above, how many records the store holds, the log level, a running debug window and whether `RUST_LOG` is set. Of each record only ids, codes, states and numbers keep their value; every other field reads `[removed]`, and the message is cleaned of file and host names, paths, addresses and message ids. A title written as plain words can remain |
+| `recent-errors.json` | The newest 200 records at warning level and above, and beside them the newest 100 records of an account's remaining traffic at the start and end of a package (account id, package id, the stage and the bytes left), how many records the store holds, the log level, a running debug window and whether `RUST_LOG` is set. Of each record only ids, codes, states and numbers keep their value; every other field reads `[removed]`, and the message is cleaned of file and host names, paths, addresses and message ids. A title written as plain words can remain |
 | `notifications.json` | Notification targets and rules, without endpoints or wording; the deliveries of the last 7 days counted per event and state; the newest 50 deliveries |
 | `queue.json` | Packages per state and post-processing stage, the newest 50 package state changes, and downloads per state and error code |
 

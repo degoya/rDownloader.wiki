@@ -68,6 +68,7 @@ mode = "login"
 reference = "fastshare_api_key"
 domains = ["api.fastshare.example"]
 mode = "api_key"
+requests_per_second = 3                        # optional, 1 to 20: the host spaces this key's requests
 
 [limits]                                       # each field optional; the values are the defaults
 memory_bytes = 67108864                        # at most 512 MiB
@@ -153,6 +154,14 @@ The rules the application enforces on it:
 
 A slot may also carry `filled_by = "flow"`: see [Two
 slots](#two-slots-what-the-person-typed-and-what-the-sign-in-obtained).
+
+**`requests_per_second` belongs to the key, not to one invocation.** A slot may name how many
+requests a second one account may send with its credential. The host books each request's moment
+for the whole process, per account and slot, before it sends it, so ten files resolving together
+with one key go out at that pace instead of all in the same second, which an API with a rate
+limit answers with errors. The wait counts against the invocation's `timeout_milliseconds`.
+Requests that carry no marker of that slot, such as a cookie session's pages, are not spaced.
+The bundled DDownload and KatFile plugins declare 3.
 
 ## Capabilities
 

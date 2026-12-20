@@ -248,6 +248,19 @@ tools: see [Taking a session over from the browser](#taking-a-session-over-from-
 The sign-in answers the Cloudflare Turnstile widget on the login form through the captcha broker,
 like the free flow. It lasts until the service restarts.
 
+Each download attempt asks DDownload for one premium link, and a link is never asked for twice
+in one attempt: the account signs in again and repeats the request only when DDownload answered
+as if nobody were signed in. A page that is neither the file, nor a used-up traffic quota, nor a
+signed-out page is reported as *a page this version does not recognize*, with the page's title:
+the download stops there and waits for you instead of asking for further links, and the account
+stays usable. An API key's requests go out at most three a second, DDownload's own limit, however
+many files start at once. KatFile's API key is spaced the same way.
+
+**What a package cost.** A hoster may count traffic per link it makes rather than per byte you
+receive. When the first file of a package starts on an account and when its last one ends, the
+log records the account's remaining traffic (code `scheduler.account_traffic`, at the default log
+level), and the diagnostic bundle carries those lines; the difference is what the package used.
+
 ### Taking a session over from the browser
 
 Where a provider accepts a cookie session — DDownload, KatFile and FileJoker — its account row
