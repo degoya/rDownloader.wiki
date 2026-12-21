@@ -6,7 +6,7 @@ ship with the release, covering eleven of the twelve plugin types (the transfer 
 example).
 
 Plugins are `.rdplug` packages: a manifest, a WebAssembly component, optional translations, and an
-**Ed25519 signature**. The contract is the versioned WIT interface `rdownloader:plugin@0.11.0`,
+**Ed25519 signature**. The contract is the versioned WIT interface `rdownloader:plugin@0.12.0`,
 manifest version 3. A package built against another contract version is refused, stays listed in
 the plugin manager with the reason, and has to be rebuilt.
 

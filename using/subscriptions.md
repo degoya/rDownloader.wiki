@@ -27,7 +27,10 @@ on a subscription makes a copy and opens it in the form to be changed.
 
 ![A subscription opened to its items: releases waiting for review, each in a card of its own with cover, IMDb rating, genre, language and size and the Queue and Dismiss actions, under the filter Waiting for review and Clear completed history](images/screenshots/15-subscriptions-hits.png)
 
-Per subscription, with its own destination category and priority:
+Per subscription, with its own destination category and priority. The priority may be left on
+**Category default**, the choice for a new subscription: its packages then take their category's
+priority and follow it when the category changes. A priority chosen here stays with its packages,
+also when their category changes later.
 
 - **Review first** — hits wait in the LinkGrabber for you to decide.
 - **Queue automatically** — accepted hits go straight into the download list.

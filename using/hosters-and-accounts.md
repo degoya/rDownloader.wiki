@@ -186,7 +186,8 @@ captcha); the result appears on the row.
 Accounts can be enabled, disabled, tested and deleted from the list. Each account's first line
 looks the same on every account: the switch, the name, a place each for the key and the cookie
 icon, then **Test**, **Edit** and **Delete**. **Connect**, **Take over from browser** and the badges
-— where the provider reports it, account status, premium status, label and remaining traffic — go
+— where the provider reports it, account status, premium status, label, remaining traffic
+("Unlimited traffic" for an account without a cap) and the traffic used — go
 on a second line under the name, shown only when there is something on it. In a narrow list
 **Test** becomes an icon that names itself when you point at it. A multihoster's **Supported
 hosters** opens from the chevron below the row, with a filter. The arrows **Move up** and **Move
@@ -256,10 +257,20 @@ the download stops there and waits for you instead of asking for further links, 
 stays usable. An API key's requests go out at most three a second, DDownload's own limit, however
 many files start at once. KatFile's API key is spaced the same way.
 
+**When a hoster limits an account's connections.** Every chunk of a download is a connection of
+its account. A hoster such as DDownload refuses a further one once the account's files hold every
+connection it allows. rDownloader learns that limit from the refusal: further files of the
+account wait for a free connection instead of failing, without using up a retry, and the files
+that start share the free connections between them. A file alone still uses as many chunks as
+**Chunks per file** allows. The learned limit is kept for an hour, or until a download beyond it
+succeeds; a file waits for a connection at most a quarter of an hour.
+
 **What a package cost.** A hoster may count traffic per link it makes rather than per byte you
 receive. When the first file of a package starts on an account and when its last one ends, the
 log records the account's remaining traffic (code `scheduler.account_traffic`, at the default log
-level), and the diagnostic bundle carries those lines; the difference is what the package used.
+level), and beside it the traffic used where the hoster reports it (DDownload, KatFile); the
+diagnostic bundle carries those lines. The difference is what the package used; the used figure
+also shows traffic that grew back meanwhile.
 
 ### Taking a session over from the browser
 
