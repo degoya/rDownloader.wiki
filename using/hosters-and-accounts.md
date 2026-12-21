@@ -263,7 +263,9 @@ connection it allows. rDownloader learns that limit from the refusal: further fi
 account wait for a free connection instead of failing, without using up a retry, and the files
 that start share the free connections between them. A file alone still uses as many chunks as
 **Chunks per file** allows. The learned limit is kept for an hour, or until a download beyond it
-succeeds; a file waits for a connection at most a quarter of an hour.
+succeeds; a file waits for a connection at most a quarter of an hour. A download link the hoster
+already made for a waiting file is kept for its next try, so a hoster that counts traffic per
+link counts each file once.
 
 **What a package cost.** A hoster may count traffic per link it makes rather than per byte you
 receive. When the first file of a package starts on an account and when its last one ends, the

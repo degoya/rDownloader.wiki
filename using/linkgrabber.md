@@ -501,7 +501,8 @@ app, a watched folder, the [browser extension](browser-extension) (from a site y
 allowed, or with **Send file to rDownloader…**) or the
 [desktop capture agent](capture-agent#files-handed-to-the-agent) — a container
 opened with it, dropped on its desktop shortcut or sent with *Send to*. Each becomes a reviewable package carrying the names, sizes, package name and archive
-password the container declares.
+password the container declares. One container holds up to 2,000 links, in every format; a larger
+one is refused whole, with a message saying so.
 
 | Format | Key handling | On by default? |
 | --- | --- | --- |
