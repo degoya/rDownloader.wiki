@@ -11,6 +11,9 @@ torrent's detail view, which has tabs for **files**, **trackers**, **peers** and
 > even while a torrent is still downloading. Downloading without ever uploading is unfair to the
 > swarm and gets clients banned from some private trackers, so decide for yourself whether to turn
 > it on. Category and per-torrent overrides cannot re-enable sharing that is globally off.
+>
+> Until 1.61 the switch ended seeding only: while a torrent was downloading, finished pieces were
+> still uploaded. Since 1.62 *off* uploads nothing at all, as described here.
 
 ![Settings → BitTorrent: the network status card with the bound interface, kill switch and peer proxy, then sharing with other peers switched off, the empty upload limit in MiB/s and seeding switched off](images/screenshots/38-settings-torrent.png)
 
@@ -66,6 +69,14 @@ answer in time. Asking again while a scrape of the same torrent runs returns the
 
 Counters carry the time they were fetched and are marked **stale** after fifteen minutes rather
 than being presented as current.
+
+### Trackers on your own network
+
+A torrent or magnet names its trackers itself. Those on this machine or in your local network are
+**not contacted** unless you allow it; the tracker list marks them with the reason, and the other
+trackers of the torrent work as usual. If you run a tracker of your own, switch on **Allow
+trackers on your own network** under **Settings → BitTorrent**; torrents take their trackers up
+again by themselves. The switch is new in 1.62 and off for existing installations too.
 
 ## Peers and statistics
 

@@ -47,9 +47,17 @@ them instead of moving them.
     [below](#sorting-series-and-films))
 
 Every step keeps its own history, and an interrupted pipeline resumes after a restart rather than
-starting over: a package whose upload or plugin step was cut off by a service stop stays in
+starting over: a finished package that was still waiting for its turn gets it after the restart, and
+a package whose upload or plugin step was cut off by a service stop stays in
 post-processing, and a script or upload that had already finished does not run again. What went wrong is shown in the language of the interface, with the tool's own
 output beside it as detail.
+
+A package whose post-processing was cut off **three times in a row** together with the service — a
+crash or a power cut, not a stop or restart you asked for — is marked failed instead of being
+started a fourth time, and the step it was in says so. Start it by hand to try again.
+
+> **Updating to 1.62:** older versions forgot packages that were waiting at a restart. The first
+> start after the update finds them and unpacks them, also ones from long ago.
 
 ## Verification
 

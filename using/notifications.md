@@ -645,8 +645,7 @@ Every event fills `{event}`, `{severity}`, `{time}`, `{date}`, `{title}`, `{mess
 Raised when the active [bandwidth profile](bandwidth-and-power#traffic-budgets) uses up its daily
 or monthly traffic budget — **once per profile and period**. Another profile using up its own
 budget raises it again, and so does the next day or month. After a restart inside a used-up period
-it is raised once more. The budget counts from the first moment, also when a bandwidth profile
-has been active since the service started.
+it is raised once more. The budget counts from the moment its profile is switched on.
 
 ### The `usenet_job_hopeless` event
 

@@ -229,7 +229,9 @@ one has ended — and then says the agent is already running and exits with code
 - Each route has its own size limit, enforced before the body is decoded.
 - At most **30 hand-overs a minute** are accepted; past that a page gets `429` with the code
   `cnl_rate_limited` and nothing reaches the LinkGrabber. A package name is cut to 200
-  characters, and a password longer than 1024 characters is refused.
+  characters, and a password longer than 1024 characters is refused. A page's script that puts its
+  key together is evaluated for a quarter of a second at most, in a process of its own, and at most
+  30 such scripts a minute.
 - The preflight answer names the headers `Content-Type` and `X-Referer` — some hoster pages send
   their address in `X-Referer` and the browser drops the request otherwise; the agent never reads
   it — and says `Access-Control-Allow-Private-Network: true`, which Chrome asks for before a

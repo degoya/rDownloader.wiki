@@ -92,6 +92,7 @@ page opens the overview.
 | Active torrent downloads | 4, configurable 1–32 |
 | Active seeds | No limit |
 | Tracker scrape | 8 trackers at a time, at most 30 seconds per scrape |
+| Trackers on your own network | Not contacted |
 
 ## File size limits
 

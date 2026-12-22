@@ -442,7 +442,8 @@ the calls it made.
 - **A closed sandbox.** The program has no network, files, environment, timers or modules. A run
   ends after 10 seconds, 64 MiB of memory, 500 calls (8 at once) or a 1 MiB result, with
   `mcp.code_mode_limit` naming the limit; an error answers `mcp.code_mode_error` with its line.
-  At most four programs run at once.
+  At most four programs run at once; one that finds no place for 30 seconds is answered
+  `mcp.code_mode_busy`.
 - **Audited.** Each run and each call inside it is an audit record — tool, duration, outcome,
   never the arguments.
 

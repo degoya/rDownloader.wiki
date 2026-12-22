@@ -277,8 +277,22 @@ global setting*), and globally in the **Storage capacity** card under **Settings
 roots**. The package dialog shows which one
 is in effect and at which level.
 
+The policy holds for HTTP, FTP, SFTP, object storage, plugin transfers and Usenet. Torrents and
+media downloads name and place their own files.
+
+> **Changed in 1.62.** Until 1.61 FTP, SFTP, object storage and plugin downloads replaced an
+> existing file of the same name, and Usenet downloads were always filed as `name (1)`. Choose
+> **Overwrite** if you relied on the replacement. A policy chosen in the category form was not
+> saved until 1.61; please check your categories.
+
+For **Usenet** the question is asked once, when a file is complete, because only its articles say
+what it is called. **Skip** leaves no file out of a Usenet package, since the package could not be
+unpacked without it: an identical file is kept, a different one lands beside it as `name (1)`.
+Files of one Usenet package never replace each other, and post-processing waits while one of them
+waits for your answer.
+
 With **Ask**, the downloads view shows a prompt — *"name" already exists* — saying whether the
-name was taken before anything was downloaded or while the transfer ran (the verified file then
+name was taken before anything was downloaded or when the transfer ended (the verified file then
 waits in the staging folder), and offers **Rename**, **Skip** or **Overwrite**. The rest of the
 queue keeps running. The same question can be answered over the REST API or MCP.
 

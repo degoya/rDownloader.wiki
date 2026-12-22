@@ -75,7 +75,8 @@ A recording is a **sequence of segments**, not one long file:
 
 - A dropped connection ends one segment; the recording continues in the next. Nothing already
   written is discarded.
-- After a crash the recording still knows where its gaps are.
+- After a crash the recording goes on in a new segment behind the earlier ones, and still knows
+  where its gaps are.
 - Reconnects are **bounded**: a stream that has ended looks exactly like one that dropped, so
   rDownloader eventually stops trying.
 

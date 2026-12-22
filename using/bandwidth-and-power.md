@@ -175,7 +175,7 @@ can bypass the schedule's pause, never the speed ceiling, which protects the lin
 ## Traffic budgets
 
 **Daily** and **monthly** budgets, counted per local calendar period; a restart continues the
-same period.
+same period. A budget counts from the moment its profile is switched on.
 
 An exhausted budget **holds back new starts only**. Transfers already running finish.
 
