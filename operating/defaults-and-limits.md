@@ -69,6 +69,7 @@ page opens the overview.
 | Parallel media jobs | 2, configurable 1–8 |
 | Media probe timeout | 60 seconds, configurable 5–600 |
 | Media pause between requests / before each download | 0 seconds (off), configurable 0–600 |
+| Videos taken from one playlist or channel | 200 — a longer one is cut, and its package says so |
 | Parallel gallery jobs | 2, configurable 1–8 |
 | Stream check interval | 120 seconds, configurable 60–3,600 |
 | Parallel recordings | 2, configurable 1–8 |
@@ -108,6 +109,7 @@ page opens the overview.
 | `.sfv` index | 4 MiB — a larger one is refused before it is read |
 | A `.torrent` or `.nzb` handed to a remote job | 16 MiB |
 | Files from one MEGA folder link | 1,000 — a larger folder is refused, not truncated |
+| Entries in the review of an FTP or SFTP folder | 5,000 — a larger folder is cut, and the review says so |
 | Links per capture batch | 100 |
 | Stored request headers | 32 per link, from a fixed allowlist |
 | Captured header and text fields | 4,096 characters |

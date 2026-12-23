@@ -131,7 +131,8 @@ you save it. Each package goes into a folder of its own under the prefix.
   archive](post-processing#a-folder-per-archive) keeps its path, so `Film/film.mkv` becomes
   `<prefix>/<package>/Film/film.mkv`. Symbolic links are not followed.
 - Files above 16 MiB go up in parts. Every confirmed part is recorded, so an upload that was
-  stopped or killed continues at the first missing part after a restart.
+  stopped or killed continues at the first missing part after a restart. When Azure has discarded
+  the uploaded parts in the meantime, the upload of that file begins again by itself.
 - A local file that changed since its upload began gets the old upload aborted rather than
   continued. Uploads nobody continued within a week are aborted when the service starts.
 - Nothing local is deleted before the service reports the whole size of the file. Under **Move**,

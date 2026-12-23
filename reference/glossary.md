@@ -47,8 +47,8 @@ Not to be confused with a Docker container or a media container.
 job; pasting it into the log viewer's filter shows that work end to end.
 
 **Debrid / multihoster** — a service that resolves other hosters' links using its own
-subscription. Premiumize.me, AllDebrid, Debrid-Link, LinkSnappy, Real-Debrid and Offcloud are
-bundled, and the debrid service TorBox. They need an account by design.
+subscription. Premiumize.me, AllDebrid, Debrid-Link, LinkSnappy, Real-Debrid, Offcloud and
+Premium.to are bundled, and the debrid service TorBox. They need an account by design.
 
 **Diagnostic bundle** — an archive for a support request, written on this machine and never
 uploaded: versions, redacted configuration, the system checks, `doctor` output and the most recent

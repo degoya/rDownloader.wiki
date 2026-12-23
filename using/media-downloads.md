@@ -27,6 +27,9 @@ playlist has no title — tidied by the [package-name rules](post-processing#tid
 package named after the site. Channel and playlist [subscriptions](subscriptions) read them the
 same way.
 
+A playlist with more entries than that says so: its package carries the badge **first 200 only**.
+The limit cannot be raised; paste the addresses of the missing videos themselves.
+
 When a check fails, the row says why — yt-dlp's own error message, or its exit code when it gave
 none — in the language of the interface, with yt-dlp's detail quoted in it.
 

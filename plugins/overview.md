@@ -1,7 +1,7 @@
 # Plugin overview
 
 Almost everything provider-specific in rDownloader is a **plugin**: a signed WebAssembly
-component that runs in a sandbox and reaches exactly what its manifest declares. Seventy-two
+component that runs in a sandbox and reaches exactly what its manifest declares. Seventy-three
 ship with the release, covering eleven of the twelve plugin types (the transfer type has only an
 example).
 
@@ -31,7 +31,7 @@ the plugin manager with the reason, and has to be rebuilt.
 
 | Type | What it does | Bundled |
 | --- | --- | --- |
-| **Resolver** | Turns a hoster page address into a downloadable link | 27 |
+| **Resolver** | Turns a hoster page address into a downloadable link | 28 |
 | **Folder crawler** | Turns one address that stands for many files into those files | 12 |
 | **OAuth provider** | Authorization-code with PKCE, or device code, with automatic renewal | 7 |
 | **Auth provider** | Signs an account in through the provider itself, instead of pasting an API key | 5 |

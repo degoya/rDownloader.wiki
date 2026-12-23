@@ -53,6 +53,8 @@ username_required = true
 secret_reference = "fastshare_password"       # must appear in capabilities.secrets
 secret_domains = ["api.fastshare.example"]    # hosts the credential may reach
 transfer_auth = "basic"         # optional; the engine sends Basic username:secret to secret_domains on the transfer
+# transfer_auth = "query"       # or: the engine adds both to the transfer's address, under these parameter names
+# transfer_query = { username = "userid", secret = "apikey" }
 cookie_scope = "https://fastshare.example/"   # optional, https; needs the cookies capability
 host_aliases = [["fs.example", "fastshare.example"]]
 
@@ -132,6 +134,9 @@ The rules the application enforces on it:
 - `transfer_auth = "basic"` needs `credentials = "api_key"` or `"username_password"` and exactly
   one secret slot with domains: the engine sends that one credential to those hosts and nowhere
   else.
+- `transfer_auth = "query"` needs `transfer_query` beside it, which names the two parameters, a
+  user name, and exactly one secret slot whose domains are exact hosts. `transfer_query` without it
+  is refused.
 - `credentials = "login_or_api_key"` offers the user a choice between signing in with a username
   and password and pasting a ready-made API key. Such a row describes both in
   `[[provider.secrets]]`, one entry per mode, instead of the singular
@@ -202,6 +207,8 @@ too, and each hop is checked **before** it is followed: a hop outside the list �
 one host an invocation was narrowed to — is never requested, and the call fails with
 `plugin.redirect_outside_domains`. A redirect to a CDN therefore needs that CDN's domain in the
 list.
+A request that began on HTTPS and carries a credential takes no redirect to HTTP, on the same host
+either: the call fails with `plugin.redirect_not_allowed`.
 
 **Names, not addresses.** A domain is a name with at least two labels, and — beside the bare `*` of a
 crawler [for a service nobody hosts centrally](#a-crawler-for-a-service-nobody-hosts-centrally) —
@@ -277,7 +284,7 @@ Where a request came from travels to third parties, so no marker is expanded int
 ### The credential on the transfer
 
 A resolver states download headers as *values*, and it never holds a credential to put in one.
-Two provider-row declarations let the download engine attach the account's credential to the
+Three provider-row declarations let the download engine attach the account's credential to the
 transfer itself instead:
 
 - **`credentials = "oauth"` puts the account's token on the transfer.** For every other
@@ -295,8 +302,21 @@ transfer itself instead:
   the exact hosts of that slot's `secret_domains`, over TLS, and never otherwise. It needs
   `credentials = "api_key"` or `"username_password"` and exactly one secret slot with domains;
   anything else is refused when the manifest is read.
+- **`transfer_auth = "query"` adds the credential to the address.** It is for a provider whose
+  file addresses take the account as query parameters and nothing else.
+  `transfer_query = { username = "userid", secret = "apikey" }` names the parameters for the user
+  name and the secret. The engine adds them to each request of the transfer itself, over HTTPS on
+  its default port and only to the exact hosts of `secret_domains`, never to another host a
+  redirect leads to, nor to an address another host chose. When one of those hosts redirects to an
+  HTTPS address it wrote the credential into itself, that address is requested as written, with
+  nothing added, and is never stored or shown; over HTTP, or from any other host, such a redirect
+  ends the download. Such transfers use no cookies. Resolve
+  to the address **without** them. From such a host an answer declared as JSON counts as the
+  provider's error and is never stored as the file, also under status 200; so does an answer of up
+  to 16 KiB that is a whole JSON object or array under another type or none. Versions before
+  1.63.0 do not know this value, so state `min_app_version = "1.63.0"`.
 
-In both cases **the address checked is the one each request goes to.** The engine probes the
+In each case **the address checked is the one each request goes to.** The engine probes the
 source, drops `Authorization` at any change of host on the way, fetches the chunks from where
 the probe ended, and decides the credential again for that address.
 

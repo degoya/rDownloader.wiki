@@ -27,7 +27,8 @@ A channel is a persistent entry with:
 
 An enabled channel is monitored automatically and recording starts as soon as it goes live. At
 most one recording per channel runs at a time. The row shows the error status and the timestamp of
-the last live detection, and probing backs off after repeated failures.
+the last live detection, and probing backs off after repeated failures. An address no `streamlink`
+plugin takes is reported there as *Last probe failed* instead of being watched as offline.
 
 Package and file names are timestamped.
 
@@ -79,6 +80,15 @@ A recording is a **sequence of segments**, not one long file:
   where its gaps are.
 - Reconnects are **bounded**: a stream that has ended looks exactly like one that dropped, so
   rDownloader eventually stops trying.
+
+### When a recording does not begin
+
+The download names the reason `streamlink` gives:
+
+- **The channel is not live** — it is tried again every few minutes.
+- **streamlink has no plugin for this URL** — the address cannot be recorded; check it.
+- Anything else is quoted as `streamlink` wrote it, behind *streamlink failed*, with addresses
+  struck out.
 
 ### Splitting
 

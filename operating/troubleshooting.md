@@ -50,6 +50,7 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Entries are *Blocked* with a service reason | That transfer service is switched off under **Settings → Services**; the service's own settings page says so at its top and leads to the switch. Switching it back on returns them to the queue. |
 | A storage root is refused with `storage_root.protected_directory` | The path is, contains or lies inside rDownloader's data, scripts, vendor, tool or plugin folder. Choose a folder of its own. See [Storage, categories and rules](storage-categories-and-rules#storage-roots). |
 | Entries are *Blocked* with `storage.capacity_blocked` | The storage root is below its free-space threshold. Free space, then release it — the block is persisted and survives a restart. See [Storage, categories and rules](storage-categories-and-rules). |
+| Entries wait in *Retrying* with `download.drive_missing` | The drive they go to is not mounted. Mount it again; the downloads go on by themselves within about a minute, however long it was gone. If you moved the folder off its drive on purpose, restart the service. See [When a drive disappears](storage-categories-and-rules#when-a-drive-disappears). |
 | Downloads never start after a certain hour | A [bandwidth profile](bandwidth-and-power) or an exhausted traffic budget. The status names which limit applies. |
 | The queue is held with a battery or metered reason | [Power settings](bandwidth-and-power) are holding it deliberately. |
 
@@ -80,6 +81,8 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | A media link is refused when queued: "no format selected that can be downloaded" | The page offered nothing to choose from — no downloadable format, or video without a single audio track. Check the link again or remove it. A page that merely names no codecs is not this case; it offers **Best**. |
 | A YouTube playlist stays one link "playlist" with *check failed* | Versions before 1.24 opened every video of the playlist first, which took too long or failed on one private video. Update; a playlist then expands into one link per video, up to 200. See [Video and audio downloads](media-downloads#adding-a-media-link). |
 | A format selection matches nothing | The selector shows how many formats each criterion would keep on its own, which tells you which one is the problem. |
+| A playlist's package says **first 200 only** | The playlist is longer than the 200 videos taken from one. Paste the missing videos' own addresses. |
+| A channel shows *Last probe failed* with *streamlink has no plugin for this URL* | `streamlink` cannot record from that address. Correct it, or remove the channel. |
 | A stream is refused as DRM-protected | It is. Ordinary AES-128 encryption is not DRM and works. |
 | A subtitle or chat sidecar is missing | Recorded with the reason. Subtitles and live chat are unsupported for recordings: streamlink passes the muxed stream through. |
 | A private page downloads the public version | It should not — a pinned cookie profile that is disabled, expired or scoped elsewhere fails the download instead. Check the profile. |
@@ -114,7 +117,8 @@ most misconfigurations directly, and `rdownloader doctor` names the rest.
 | Symptom | Cause and fix |
 | --- | --- |
 | An SFTP server is blocked with a fingerprint | Unknown host key. Compare the `SHA256:` fingerprint and confirm it once. |
-| An SFTP server is blocked with **two** fingerprints | The key changed. This is never accepted automatically — a rebuilt server and an interception look identical from here. |
+| An SFTP server is blocked with **two** fingerprints | The key changed, or the server offers a key of another type than the one you confirmed. This is never accepted automatically — a rebuilt server and an interception look identical from here. |
+| An SFTP folder is refused with `sftp.listing_too_large` | It holds too many entries to review. Link to a subfolder. |
 | A resume is refused and the partial file kept | Size or modification time moved. That is the safe outcome; restart the transfer. |
 | An FTP transfer says a restart is needed | The server refuses `REST`, or a WebDAV server has no `Accept-Ranges`. |
 

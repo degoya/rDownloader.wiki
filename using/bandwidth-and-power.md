@@ -241,6 +241,8 @@ Behaviour:
   download, which is not subject to it.
 - It keeps its distance from the previous attempt.
 - By default it waits until nothing is transferring, rather than interrupting a live transfer.
+  With **Interrupt running transfers** on, they are paused before the attempt and resumed after it.
+  A file you pause meanwhile stays paused, and **Pause all** keeps all of them paused.
 - It runs only inside the times you allow.
 - Afterwards the address limits are forgotten and the waiting downloads are queued again.
 

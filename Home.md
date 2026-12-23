@@ -57,7 +57,7 @@ and the [plugin pages](overview).
 | Capture agent port | `9666`, loopback only |
 | Interface languages | English, German, French, Spanish |
 | API | REST under `/api/v1`, OpenAPI document, Server-Sent Events, Prometheus metrics, MCP under `/mcp` |
-| Bundled plugins | 72 signed WebAssembly components across eleven plugin types |
+| Bundled plugins | 73 signed WebAssembly components across eleven plugin types |
 
 ## All pages
 

@@ -77,6 +77,33 @@ A destination that cannot be used says **which part** is wrong, with the path at
 is a file, no permission, a read-only filesystem, not creatable, not writable, not absolute. The
 check writes a probe file and removes it again.
 
+### When a drive disappears
+
+An external disk or a network share that is unmounted leaves its mount point behind as an empty
+folder on the disk below. rDownloader remembers the drives your downloads went to, and **while one
+of them is missing it writes nothing there**: the download waits in *Retrying* with
+`download.drive_missing`, naming the path, and rDownloader looks for the drive again every
+minute, for as long as it takes. Waiting spends none of the file's
+[retries](download-queue#retries), and it waits with retries set to 0 as well. Files that go to
+another drive keep loading meanwhile. You can pause or remove a waiting file, and starting it by
+hand looks at once.
+
+When the drive is back, the download goes on by itself, within about a minute. The same goes for a
+package that was to be moved while a drive was missing: the move follows without a restart. A
+partial file that is not the one the download was writing is not continued; the file is fetched
+again. If the drive goes or comes back in the middle of a transfer, the file is not reported as
+finished with a part missing.
+
+What this check cannot do:
+
+- **It remembers drives only since the service started.** After a restart an empty mount point is
+  taken for an ordinary folder, and downloads go to the disk below. Mount the drive before you
+  start rDownloader.
+- **It does not exist on Windows.** There a missing drive takes its letter with it, and the
+  download fails because its destination cannot be written.
+- A folder you moved off its drive on purpose looks like a missing drive until you restart the
+  service.
+
 ### Containers
 
 A storage root whose path will not survive the container is badged in the routing view, flagged in
@@ -188,6 +215,8 @@ Changing a package's category **moves its data** into the new
 - A directory is only removed while it is empty.
 - A destination on another disk gets a **verified move**: the original is removed only after the
   copy's SHA-256 matches. A move stopped by a crash is finished at the next start.
+- A file never lands on one that a download or `yt-dlp` puts into the new folder meanwhile: the
+  second one gets a free name.
 - Every move is kept in the storage history — see [Moves, links and reuse](#moves-links-and-reuse).
 
 ## Routing rules
@@ -265,7 +294,7 @@ A finished file that meets a name already taken at its destination follows one v
 
 | Policy | What happens |
 | --- | --- |
-| **Rename** | The new file lands beside the existing one as `name (1)`; nothing is lost. |
+| **Rename** | The new file lands beside the existing one as `name (1)`; nothing is lost. A Usenet package of several files gets a folder of its own instead, see below. |
 | **Skip** | The new file is not written; the existing one stays and the download ends with a note. |
 | **Overwrite** | The new file replaces the existing one. Recorded in the audit log, and never done over a file that is being transferred or seeded. |
 | **Compare** | The contents are compared: identical bytes adopt the existing file, different ones are renamed. |
@@ -278,7 +307,9 @@ roots**. The package dialog shows which one
 is in effect and at which level.
 
 The policy holds for HTTP, FTP, SFTP, object storage, plugin transfers and Usenet. Torrents and
-media downloads name and place their own files.
+media downloads name and place their own files. A name `yt-dlp` is still writing a video to counts
+as taken, so a file that finishes in the same folder does not replace the video, nor the video the
+file.
 
 > **Changed in 1.62.** Until 1.61 FTP, SFTP, object storage and plugin downloads replaced an
 > existing file of the same name, and Usenet downloads were always filed as `name (1)`. Choose
@@ -287,7 +318,14 @@ media downloads name and place their own files.
 
 For **Usenet** the question is asked once, when a file is complete, because only its articles say
 what it is called. **Skip** leaves no file out of a Usenet package, since the package could not be
-unpacked without it: an identical file is kept, a different one lands beside it as `name (1)`.
+unpacked without it: an identical file is kept, a different one is filed as under **Rename**.
+
+**A Usenet package of several files stays together.** Its archive volumes and PAR2 files are found
+by their names, so when one name is taken under **Rename**, the whole package goes to a folder of
+its own beside the first — `Package (1)` — and every file keeps its name there. A package of a
+single file gets `name (1)`, and so does one that cannot have a folder of its own: while it is being
+moved or post-processed, or when it lies directly in the download folder.
+
 Files of one Usenet package never replace each other, and post-processing waits while one of them
 waits for your answer.
 

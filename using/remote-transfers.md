@@ -67,14 +67,24 @@ An SSH host key is confirmed once by a person and stored per server, port and al
 - An **unknown** server is blocked, showing its `SHA256:` fingerprint so you can compare it.
 - A server whose key **later changes** is blocked, showing both fingerprints, and is **never**
   accepted automatically: a rebuilt server and an intercepted connection look the same.
+- A confirmed server that offers a key of **another type** — RSA instead of Ed25519, say — counts as
+  changed too, never as new. rDownloader asks for the types you confirmed first, so a server with
+  several keys answers with the one you know.
+
+A key you confirm for a changed type is kept beside the earlier one, and both are accepted. Remove
+the old one with **Forget** under *Trusted SSH host keys*.
 
 Optional **first-use trust** exists for unattended setups. It is off by default and covers only a
-first sighting — it never accepts a changed key.
+first sighting — it never accepts a changed key, nor one of another type from a server you know.
 
 ## Browsing and queueing
 
 A directory listing is presented as a file tree with folder **tri-state selection**. Pick what you
 want; each selected file becomes its own queue row.
+
+A review holds at most **5,000 entries**. A larger folder is cut there, and the review says so;
+link to a subfolder to see the rest. An SFTP folder so large that reading it ends before it names
+anything usable is refused with `sftp.listing_too_large`.
 
 ## Resume
 

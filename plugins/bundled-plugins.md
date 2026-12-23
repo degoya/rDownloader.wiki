@@ -32,7 +32,7 @@ When a newly installed plugin starts to run is described in
 > plugins are built with changes, every one of them gets a new patch version with no change of its
 > own. It is installed at the next start; nothing needs to be done.
 
-## Resolvers (27)
+## Resolvers (28)
 
 Hoster, cloud-storage and multihoster resolvers. Each exists only as a plugin — nothing is
 compiled into the application as a fallback.
@@ -66,6 +66,7 @@ compiled into the application as a fallback.
 | `linksnappy` | Multihoster | Resolves other hosters' links through LinkSnappy |
 | `realdebrid` | Multihoster | Resolves other hosters' links through Real-Debrid |
 | `offcloud` | Multihoster | Resolves other hosters' links through Offcloud |
+| `premium-to` | Multihoster | Resolves other hosters' links through Premium.to; built from the published API description, not checked against a real account |
 
 The cloud-storage resolvers sign in through their provider's own OAuth plugin, listed below.
 See [Hosters and accounts](hosters-and-accounts) for credentials and the free flow.

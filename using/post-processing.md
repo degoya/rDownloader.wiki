@@ -384,7 +384,8 @@ storage follow a bandwidth profile switch while they upload; rclone keeps the ra
 starts for the whole run.
 
 A failed upload fails the package. The upload's progress names its destination as the current
-item. An rclone upload that moves no byte for 30 minutes is stopped and fails; rclone also stops
+item. The list of post-processing steps shows an rclone target without its connection parameters.
+An rclone upload that moves no byte for 30 minutes is stopped and fails; rclone also stops
 together with the service.
 
 ## Malware scan

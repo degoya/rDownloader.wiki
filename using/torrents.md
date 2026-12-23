@@ -21,7 +21,8 @@ torrent's detail view, which has tabs for **files**, **trackers**, **peers** and
 
 - Paste a **magnet link** — into the Downloads input for a direct add, or into the LinkGrabber for
   review. A magnet resolves its metadata on demand, without starting a transfer, and is then
-  reviewed exactly like an uploaded file.
+  reviewed exactly like an uploaded file. A queued magnet that is still looking for its metadata
+  can be stopped at any time; it does not wait for a peer first.
 - Upload or drop a **`.torrent` file** — limit **16 MiB**. Metadata is validated before queueing.
 - Drop `.torrent` files into a [watched folder](hotfolders), in review or direct-queue mode.
 - Paste an ordinary link that turns out to serve a `.torrent`: the online check recognises it
@@ -63,6 +64,11 @@ The tracker tab lists the torrent's trackers in BEP 12 tiers. You can view, add,
 reorder them, force a fresh announce (rate limited to once a minute), and refresh scrape counters
 over HTTP (BEP 48) or UDP (BEP 15).
 
+**Your list replaces the one the torrent or magnet names.** A tracker you remove is not asked again,
+not after a restart either. A running torrent and a seed take a change up within moments, a paused
+torrent when you resume it, each with the pieces it already has. The list can be changed once the
+torrent's metadata is known.
+
 A scrape asks eight trackers at a time and ends after 30 seconds however many there are; a
 tracker that has not answered by then keeps its previous counters and records that it did not
 answer in time. Asking again while a scrape of the same torrent runs returns the stored counters.
@@ -76,7 +82,8 @@ A torrent or magnet names its trackers itself. Those on this machine or in your 
 **not contacted** unless you allow it; the tracker list marks them with the reason, and the other
 trackers of the torrent work as usual. If you run a tracker of your own, switch on **Allow
 trackers on your own network** under **Settings → BitTorrent**; torrents take their trackers up
-again by themselves. The switch is new in 1.62 and off for existing installations too.
+again by themselves. The rule holds for trackers you add by hand too. The switch is new in 1.62 and
+off for existing installations too.
 
 ## Peers and statistics
 

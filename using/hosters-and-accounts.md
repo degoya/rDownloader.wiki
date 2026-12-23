@@ -40,6 +40,7 @@ Configure accounts under **Settings → Accounts**.
 | LinkSnappy | Multihoster | Username and password | No, by design |
 | Real-Debrid | Multihoster | Connect with a code, **or** private API token | No, by design |
 | Offcloud | Multihoster | API key | No, by design |
+| Premium.to | Multihoster | User ID and API key | No, by design |
 | TorBox | Debrid service | API key | No, by design |
 
 A bundled plugin that no longer verifies — a withdrawn key, a damaged package — is missing from
@@ -56,10 +57,10 @@ and the PeepLink / AlfaLink link containers. A crawler that turns out not to own
 so, and the search carries on to the next one rather than the link becoming an error.
 
 > **Built against published APIs, not yet run against live accounts.** Box, pCloud, Put.io,
-> Offcloud, TorBox, Seedr, Pixeldrain and MEGA accounts each follow their
-> provider's documented API and are tested against recorded answers; none has yet been confirmed
-> against a real account or the live service. Premiumize.me's remote jobs have been — see
-> [Remote jobs](remote-jobs).
+> Offcloud, Premium.to, TorBox, Seedr, Pixeldrain and MEGA accounts each follow their
+> provider's documented API and are tested against recorded answers or a rebuilt server;
+> none has yet been confirmed against a real account or the live service. Premiumize.me's remote
+> jobs have been — see [Remote jobs](remote-jobs).
 
 ### MEGA
 
@@ -144,6 +145,28 @@ machine is needed for the sign-in. The redirect address to register is
 - **Seedr** takes the **e-mail address and password** you sign in to Seedr with; its API knows no
   other credential and is available only on a premium plan. Magnets and `.torrent` files run as
   remote jobs. The pair is sent to `www.seedr.cc` only, never to another host a redirect leads to.
+
+### Premium.to
+
+Premium.to resolves other hosters' links like any multihoster. To set it up:
+
+1. Sign in at premium.to and open the **Account** menu. It shows your **user ID** and your **API
+   key**.
+2. Under **Settings → Accounts → Add**, pick *Premium.to*. Enter the user ID as the user name and
+   the API key as the key — not the password you sign in to the website with.
+3. Save. The account's row then shows the remaining traffic, and **Supported hosters** what the
+   account can download from.
+
+**It has not been checked against a real account.** The plugin is built from the API description
+Premium.to publishes and tested against a server rebuilt from it. If something behaves differently
+with your account, please report it.
+
+That description names only `http` addresses. rDownloader uses **HTTPS for every request** and adds
+the user ID and the API key to requests to `api.premium.to` only. Premium.to may redirect a download
+to a file server of its own and write both into that address itself; rDownloader then uses the
+address as it is, over HTTPS only, and never stores or shows it. The remaining traffic is read as
+bytes, a unit the description does not name. The service has no way to check a link without downloading it, so whether a file is
+still there shows when the download starts. The plugin needs rDownloader 1.63.0 or newer.
 
 ### Where a hoster deliberately has no resolver
 

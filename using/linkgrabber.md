@@ -86,6 +86,14 @@ automatically named packages, **To new package**
 makes a package from the current selection, and links can be moved between packages. Individual
 links and whole packages can be renamed.
 
+A regroup — by the button or after the online check — leaves alone what was decided: packages you
+named, links you moved by hand, and links a [LinkFilter rule](#linkfilter-rules) sorted into a
+package. When the online check gives the other links of a package a new name together, the package
+takes that name and keeps the links you moved into it.
+
+A playlist longer than [200 videos](media-downloads#adding-a-media-link) is cut, and its package
+carries the badge **first 200 only**.
+
 To select several rows at once, tick one checkbox, hold <kbd>Shift</kbd> and tick a later one:
 every package or link between them is selected too, as in a file manager (<kbd>Shift</kbd>+<kbd>Space</kbd>
 on a focused checkbox does the same).
@@ -375,7 +383,7 @@ repeated many times can be — is refused when you save the rule.
 | --- | --- |
 | **Hide** | The link stays in the LinkGrabber but is shown only with **Show hidden**, and queueing its package leaves it behind |
 | **Accept** | The link stays as it is and no later rule is asked — an exception above a broader rule |
-| **Sort into** | The link goes into the package of this name and/or its package gets this category |
+| **Sort into** | The link goes into the package of this name and/or its package gets this category. A regroup leaves it in that package |
 | **Delete** | The link is deleted from the LinkGrabber, and a package it leaves empty with it |
 
 **The first enabled rule in the list that matches decides.** The arrows on a row set the order,

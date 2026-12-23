@@ -217,6 +217,9 @@ no longer recognised as a duplicate.
   to 8 is possible too. However many run, **all Usenet files together take one slot of
   *Simultaneous downloads***, because they share the server connections.
 - Segments are yEnc-decoded and **CRC-checked**, both per segment and for the complete file.
+- A file name that is already taken at the destination sends the whole package to a folder of its
+  own, `Package (1)`, so its volumes keep their names — see
+  [When a file name is taken](storage-categories-and-rules#when-a-file-name-is-taken).
 - File names are reconstructed from the yEnc header and the Subject line, which is what makes
   obfuscated posts usable.
 
