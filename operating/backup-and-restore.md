@@ -2,8 +2,9 @@
 
 Three different things are called "backup" here, and they solve different problems:
 
-1. **The scheduled full backup** — the whole installation, encrypted, on a schedule, to a folder or
-   NAS share, a cloud bucket or an rclone remote.
+1. **The scheduled full backup** — the database with the queue and the configuration, credentials and
+   torrents, encrypted, on a schedule, to a folder or NAS share, a cloud bucket or an rclone remote. A
+   few things [are not in it](#what-it-does-not-contain), your scripts among them.
 2. **The settings bundle** — everything you configured, exported as one versioned JSON file, with
    or without your credentials.
 3. **Per-area bundles** — subscriptions, stream channels or automations on their own, portable
@@ -21,7 +22,9 @@ One archive (`rdownloader-backup-<installation>-<time>.rdbackup`) with:
 
 - a consistent copy of the **database** — the queue and its history, the LinkGrabber,
   post-processing, packages, configuration;
-- the **settings bundle** with your credentials, sealed under the same passphrase;
+- the **settings bundle**, and sealed under the same passphrase the credentials of your accounts,
+  proxies, Usenet servers, indexers, subscriptions and authentication profiles, and the archive
+  passwords set on single packages;
 - the **torrent session** and the stored `.torrent` files;
 - the **plugin trust**: confirmed signing keys, withdrawn versions, plugin repositories with their
   withdrawn keys and installs, and which plugin version runs;
@@ -31,6 +34,24 @@ A manifest inside names every part with its size and SHA-256.
 
 **Downloads keep running while it is written**, and the archive is still one consistent point in
 time.
+
+### What it does not contain
+
+Keep a copy of these yourself:
+
+- **your own scripts** (`data/scripts/`, or the folder you set) — for post-processing, automations and
+  script subscriptions;
+- **the archive password list** (`data/passwords.txt`, or the file you set);
+- **plugins you installed from a file** — the archive knows which plugin versions ran, but does not
+  hold the plugins themselves;
+- **helper programs** you placed in `data/vendor/`, and rclone's own configuration;
+- **downloaded files**, finished and unfinished: of an unfinished one the archive only knows how far it
+  got.
+
+**These credentials are not in it either**: notification targets, FTP, SFTP and WebDAV logins, object
+storage profiles, sign-ins at a provider, and the second factor of your login. A restore on the same
+machine finds them again as long as its secret store (`data/secrets/`) is intact. On another machine you
+enter them again.
 
 ### The passphrase
 
@@ -137,9 +158,10 @@ removed.
 
 **Settings → Backup & restore → Restore → Restore from a backup …**
 
-A restore replaces the **whole installation** — database, configuration, credentials, torrent
-session, plugin trust — with the state in the archive. It never touches downloaded files, and it
-never happens while the service runs: it is prepared now and switched at the next start.
+A restore replaces the database with the queue and the configuration, credentials, torrent session and
+plugin trust with the state in the archive. It never touches downloaded files, scripts, the archive
+password list or installed plugins, and it never happens while the service runs: it is prepared now
+and switched at the next start.
 
 **You need the passphrase the archive was made with** — every step asks for it, and an archive
 made before you changed the passphrase needs the old one. A wrong passphrase is refused and
@@ -212,6 +234,10 @@ macOS, or into Docker):
 5. Afterwards: move or copy the **downloaded files** into the mapped folders yourself, re-enter
    what the notes named, and check the watched folders — a watched folder outside every storage
    root keeps its old path and must be edited.
+6. Copy **your scripts** and **the archive password list** from the old `data` folder, and install the
+   plugins the new machine does not have yet — see [What it does not
+   contain](#what-it-does-not-contain). **Keep the old machine's `data` folder until all of this is
+   done**: it is the only place they are.
 
 Credentials in the settings bundle travel with the archive and land in the new machine's secret
 store; the backup schedule keeps its key when the archive was made with it, otherwise it is

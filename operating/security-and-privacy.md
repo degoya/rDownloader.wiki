@@ -77,6 +77,9 @@ export never contains them.
 A provider account's credential is attached to a download only for the hosts that provider
 declares, and only over TLS:
 
+- **Only the provider's own plugin opens the way for it.** An address that plugin did not resolve, such
+  as a direct link or a mirror from a Metalink document, is fetched without the credential, on the
+  provider's own host too.
 - **A credential does not follow a redirect to a foreign host** — neither the cloud drives'
   sign-in tokens nor the HTTP Basic pair Seedr and Pixeldrain accounts send.
 - **A client secret is never sent as a token.** An account whose sign-in has not produced a token
@@ -224,6 +227,10 @@ from GitHub as well.
 - **What you download and connect** — hosters, trackers, peers, Usenet servers, feeds, indexers,
   storage destinations — is contacted because you added it. The BitTorrent engine is not started
   before there is a torrent.
+- **The link check asks a hoster directly** when none of your accounts can check a link. The hoster sees
+  your IP address, but no account. It is on by default; the switch is **Settings → LinkGrabber → General →
+  Check links at the hoster without an account**. See
+  [Who checks a hoster link](linkgrabber#who-checks-a-hoster-link).
 - **The external tools** (`yt-dlp`, `gallery-dl`, `streamlink`) contact the sites of the links you
   give them. The managed tool store, which fetches tools by itself, is off by default.
 - **The public-address check of a reconnect** asks services outside this machine, and only with a
@@ -233,7 +240,7 @@ from GitHub as well.
 - **The diagnostic bundle is written to disk, never uploaded**, and only after you have seen an
   inventory of what it would hold and approved it. What it never contains, whatever the settings
   say: download file names and contents, credential-bearing URLs, and secrets of any kind.
-- **The audit log is append-only** and is not exported anywhere by itself. You can export what a
+- **No single audit record can be changed or deleted**; the log as a whole can be emptied, which it records. It is not exported anywhere by itself. You can export what a
   filter matched, deliberately.
 - **Trace export over OpenTelemetry is off by default** and needs an endpoint you name.
 - **Metadata enrichers are off by default**, because an enricher reaches a service outside this

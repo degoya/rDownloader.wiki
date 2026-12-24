@@ -443,8 +443,9 @@ are.
 
 ## Resetting
 
-The header of **Settings → System** offers a global settings reset. It clears the configuration; it
-does not delete downloaded files, and it does not clear the audit log.
+The header of **Settings → System** offers a global settings reset. It puts every
+setting back to its default. Accounts, servers, storage roots, categories, rules, subscriptions, the
+queue and its history, downloaded files and the audit log stay as they are.
 
 To start completely fresh, stop the service and remove the data directory — that destroys the
 queue, the history, the credentials and the installed plugins.

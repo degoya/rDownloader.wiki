@@ -39,7 +39,7 @@ and the [plugin pages](overview).
 - **Post-processing that finishes the job.** PAR2 repair, checksum verification, unpacking,
   cleanup, user scripts and upload to a remote destination.
 - **It says what it did.** A statistics page that survives a restart, a searchable log, an
-  append-only audit log and a diagnostic bundle you can hand to a support request.
+  audit log whose entries cannot be edited, and a diagnostic bundle you can hand to a support request.
 - **Local by default.** The service binds to `127.0.0.1:8710`, credentials live in an encrypted
   vault, and nothing is sent anywhere you did not configure.
 
@@ -78,6 +78,7 @@ and the [plugin pages](overview).
 [Bandwidth and power](bandwidth-and-power) · [Notifications](notifications) ·
 [Automation](automation) · [Statistics](statistics) ·
 [Download history](download-history) ·
+[Site rules](site-rules) ·
 [Keyboard and accessibility](keyboard-and-accessibility)
 
 **Integrations** — [Browser extension](browser-extension) ·
@@ -89,6 +90,7 @@ and the [plugin pages](overview).
 **Operating** — [Docker and NAS](docker-and-nas) ·
 [Synology NAS](synology) · [Reverse proxy](reverse-proxy) ·
 [Accounts, sessions and permissions](accounts-sessions-and-permissions) ·
+[Sign in with an identity provider](sign-in-with-an-identity-provider) ·
 [External tools](external-tools) · [Backup and restore](backup-and-restore) ·
 [Updates](updates) ·
 [Security and privacy](security-and-privacy) ·

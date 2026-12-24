@@ -167,7 +167,7 @@ from Windows they are reachable via
 
 | Target | Binary | Used by |
 | --- | --- | --- |
-| `runtime` (default) | compiled in the image: the frontend in `node:24-bookworm-slim`, the binary in `rust:1.100.0-bookworm` | `scripts/docker.sh build` only |
+| `runtime` (default) | compiled in the image: the frontend in `node:26-bookworm-slim`, the binary in `rust:1.100.1-bookworm` | `scripts/docker.sh build` only |
 | `prebuilt` | copied from `dist/docker/linux-<arch>/rdownloader` in the build context | CI, the release workflow, a `docker build` of your own |
 
 Both targets take the bundled plugins from `dist/plugins`, which only `scripts/build-plugins.sh`

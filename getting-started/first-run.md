@@ -44,7 +44,7 @@ download paths, change settings or reach the MCP endpoint.
 Copy the token and hand it to whichever client you use:
 
 ```bash
-rdownloader-capture configure --token <TOKEN>
+printf %s '<TOKEN>' | rdownloader-capture configure --token-stdin
 ```
 
 The browser extension takes the same token in its options page.

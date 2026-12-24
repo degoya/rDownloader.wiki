@@ -17,6 +17,10 @@ Raspberry Pi with a 64-bit OS as well (`linux/arm64`).
 
 ## Quick start
 
+This builds the image from a checkout of the
+[repository](https://github.com/degoya/rDownloader). To use the ready-made image, start with
+[Running the published image](#running-the-published-image).
+
 ```bash
 docker compose -f docker/compose.yml up -d
 ```
@@ -30,10 +34,16 @@ Then open <http://127.0.0.1:8710> and work through the
 
 ## Running the published image
 
+> **Mount every folder first.** Files at a path without a mount are gone when the container is
+> recreated, which every image update does. Mount `/downloads` too, even if you do not plan to use
+> it: downloads without a category land there. Without a mount of yours, Docker gives each new
+> container an empty volume, and rDownloader cannot warn you.
+
 ```bash
 docker run -d --name rdownloader --restart unless-stopped \
   -p 127.0.0.1:8710:8710 \
   -v rdownloader-config:/config \
+  -v /srv/downloads:/downloads \
   -v /srv/media/movies:/media/movies \
   -e PUID=1000 -e PGID=1000 -e TZ=Europe/Berlin \
   ghcr.io/degoya/rdownloader:latest
@@ -65,6 +75,9 @@ above. A container started without a restart policy stays stopped after such a r
 with `docker start rdownloader`. Exit code 75 is only ever this restart: a stop you ask for
 (`docker stop`) ends with 0 and stays stopped.
 
+**Stop it with `docker stop -t 60 rdownloader`.** A clean stop takes up to 60 seconds; without
+`-t 60`, Docker ends the container by force after 10.
+
 ## Volumes
 
 | Path | Holds | Back up |
@@ -94,6 +107,7 @@ So: for every storage root you intend to configure, add a volume **first**.
 ```yaml
 volumes:
   - ./config:/config
+  - /srv/downloads:/downloads
   - /srv/media/movies:/media/movies
   - /srv/media/series:/media/series
 ```
@@ -129,13 +143,19 @@ set.
 
 ## Time zone
 
-`TZ` defaults to **UTC**. Schedules, quiet hours, bandwidth windows and queue-completion actions
-all run on the container's clock, so set it or everything fires at the wrong time:
+`TZ` is the clock of the service itself and defaults to **UTC**. Automations that run at a time,
+subscriptions with a cron schedule, and the time and date in notifications follow it:
 
 ```yaml
 environment:
   TZ: "Europe/Berlin"
 ```
+
+**Bandwidth windows, quiet hours, the reconnect window, the time spans of a package and the window for
+automatic updates do not follow `TZ`.** They are read in the time zone set under **Settings →
+Bandwidth**, which is `Europe/Berlin` until you change it — see
+[The schedule](bandwidth-and-power#the-schedule). The full backup and each stream schedule
+have a time zone of their own.
 
 ## External tools in the image
 
@@ -264,7 +284,7 @@ The three things that decide whether it works:
 
 1. Every storage root has a volume.
 2. `PUID`/`PGID` match the folder owner on the host.
-3. `TZ` is set.
+3. `TZ` is set, and the time zone under **Settings → Bandwidth** is yours.
 
 ## Remote access
 
@@ -295,7 +315,7 @@ required.
 | Downloads fail with permission errors | `PUID`/`PGID` do not match the folder owner on the host |
 | A storage root is badged NOT PERSISTENT | The path is not mounted — add a volume for it |
 | Media downloads fail | **Settings → Tools → Status**; try a newer yt-dlp in `/config/vendor` |
-| Schedules fire at the wrong time | `TZ` is unset, so the container runs on UTC |
+| Schedules fire at the wrong time | Bandwidth windows, quiet hours and the update window use the time zone under **Settings → Bandwidth** (`Europe/Berlin` until you change it); automations and subscriptions use `TZ`, which is UTC when it is not set. See [Time zone](#time-zone). |
 
 ## Related pages
 

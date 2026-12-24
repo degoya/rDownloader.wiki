@@ -6,9 +6,9 @@ Terms as rDownloader uses them.
 shared password list. Set in the LinkGrabber, the import dialog, or announced with an indexer hit.
 See [Post-processing](post-processing).
 
-**Audit log** — the append-only record of who did what, from where, and how it ended: sign-ins,
-tokens, settings changes, plugins installed or withdrawn, deletions and restores. Records cannot
-be edited or deleted; only retention removes them, oldest first. *Audit log* in the sidebar.
+**Audit log** — the record of who did what, from where, and how it ended: sign-ins,
+tokens, settings changes, plugins installed or withdrawn, deletions and restores. No single
+record can be edited or deleted: retention removes the oldest, and the log can be emptied as a whole. *Audit log* in the sidebar.
 
 **Automation** — a rule of the form "when this happens, if this holds, do that", configured in the
 application. See [Automation](automation).
@@ -18,8 +18,9 @@ parallelism cap and traffic budgets, activated by a weekly schedule; a profile c
 downloads while it is in force. See [Bandwidth and power](bandwidth-and-power).
 
 **Capture token** — the credential a desktop capture agent or the browser extension uses. It may
-push links into the LinkGrabber and read one narrow event stream, and nothing else. Strictly
-separate from an API token.
+push links into the LinkGrabber and read one narrow event stream. When you pair a capture agent, you
+can also allow it to pause and resume the queue or to install the service's update; both only if
+you choose so. Strictly separate from an API token.
 
 **Category** — a name, a colour, a relative destination structure, and a set of defaults for
 post-processing. Decides where a package's files land. See
@@ -202,7 +203,7 @@ with it on purpose, beside the active one, until it is activated or discarded.
 `vendor/` beside the executable, `vendor/` in the data directory.
 
 **Watched folder (hotfolder)** — a directory rDownloader monitors for `.nzb`, `.torrent`, `.dlc`,
-`.ccf` and `.rsdf` files. See [Watched folders](hotfolders).
+`.ccf`, `.rsdf` and `.rdlinks` files. See [Watched folders](hotfolders).
 
 **WIT** — the WebAssembly Interface Type definition that is the plugin contract:
 `rdownloader:plugin@0.12.0`, with thirteen plugin worlds (the intake type has two).

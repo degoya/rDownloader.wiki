@@ -1,6 +1,6 @@
 # The interface
 
-rDownloader's web interface is a single application with ten main views and a settings area. It
+rDownloader's web interface is a single application with nine main views and a settings area. It
 is responsive, works in English, German, French and Spanish, and follows the system theme unless
 you tell it otherwise.
 
@@ -92,7 +92,7 @@ The keys work while the shortcuts are on ([Keyboard shortcuts](#keyboard-shortcu
 | **Automation** | <kbd>6</kbd> | Event-triggered rules: when X happens, do Y | [Automation](automation) |
 | **Statistics & history** | <kbd>7</kbd>, <kbd>h</kbd> for the history tab | Two tabs. *Statistics*: six figures, bytes per hour or day, and the range by kind and by provider; the figures survive a restart. *History*: every package that completed or failed, searchable after it left the queue, and added again with one click | [Statistics](statistics), [Download history](download-history) |
 | **Logs** | <kbd>8</kbd> | The service's own records, filtered by level, component, code, correlation id and text — and the place a diagnostic bundle is built | [Diagnostics and maintenance](diagnostics-and-maintenance) |
-| **Audit log** | <kbd>9</kbd> | Who signed in, which token did what, what was deleted. Append-only | [Accounts, sessions and permissions](accounts-sessions-and-permissions) |
+| **Audit log** | <kbd>9</kbd> | Who signed in, which token did what, what was deleted. No single entry can be changed or removed | [Accounts, sessions and permissions](accounts-sessions-and-permissions) |
 
 ## Keyboard shortcuts
 
@@ -126,7 +126,8 @@ Package and file ordering is reachable without a pointer too: focus a drag handl
 ## Search
 
 The search finds every view, every settings page and the cards and fields on them, so you do
-not need to know on which page a setting lives. Open it with <kbd>Ctrl</kbd>+<kbd>K</kbd>
+not need to know on which page a setting lives. From two characters on, it also finds the packages
+and files in the queue. Open it with <kbd>Ctrl</kbd>+<kbd>K</kbd>
 (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) — that works even while you are typing in a field — with
 <kbd>/</kbd> anywhere else, or with **Search** at the top of the sidebar (a magnifier on the
 collapsed rail).
@@ -134,7 +135,7 @@ collapsed rail).
 - Type a few letters in the interface language: *proxy*, *passphrase*, *allowed host names*,
   *hotfolder*. Synonyms work too (*dark mode*, *watch folder*, *quota*), and so do names that are
   the same in every language: *ntfy*, *rclone*, *7-Zip*, *S3*, *SFTP*, *TOTP*.
-- Results come in three groups: **Go to** (the main views, with their number key), **Settings
+- Results come in groups: **Go to** (the main views, with their number key), **Settings
   pages** and **Settings** — cards and single fields, with the page they are on beside them.
 - <kbd>↑</kbd> / <kbd>↓</kbd> choose, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> closes.
 - Opening a setting goes to its page — on a page with tabs also to the right tab — scrolls
@@ -312,7 +313,7 @@ LinkGrabber with it already filled in. A share carrying no link is ignored.
 
 ## The guided tour
 
-A seven-step tour of the interface is offered at the end of the setup wizard and can be replayed
+An eight-step tour of the interface is offered at the end of the setup wizard and can be replayed
 afterwards. It is a quick orientation, not a substitute for these pages.
 
 ## Related pages

@@ -16,7 +16,7 @@ The tab is part of the address — `/settings/plugins?tab=trust` opens **Trust**
 
 ![Settings → Plugins on its Catalogue tab, beside Installed, Repositories and Trust: the card Services and plugins with the switch to install updates of all plugins automatically, filters by state and by kind, a search, and the services as cards with their state and Install where a service is still available](images/screenshots/42-settings-plugins.png)
 
-**Bundled and from the repository.** Seventy-two ship in the release, next to the executable under
+**Bundled and from the repository.** Seventy-three ship in the release, next to the executable under
 `plugins/`. Only the services you chose are installed — in the setup assistant, or with one click
 on **Install** in the **Catalogue** — and `serve` updates the installed ones automatically at
 startup. An update never installs a plugin you did not choose; see [Bundled

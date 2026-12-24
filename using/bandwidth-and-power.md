@@ -1,6 +1,6 @@
 # Bandwidth and power
 
-Beyond the single speed limit in the Downloads toolbar and on the transfer rail, rDownloader has scoped bandwidth limits,
+Beyond the single speed limit in the bar at the bottom of the window, rDownloader has scoped bandwidth limits,
 traffic budgets, a weekly schedule, quiet hours, and actions that run when the queue drains.
 
 It sits on two settings pages:
@@ -37,7 +37,7 @@ On top of the global rate, limits can be set **per protocol, host, provider acco
 A transfer is subject to every limit that applies to it, so **the strictest applicable limit
 wins**. The status names which limit it was.
 
-The speed limit you set by hand in the Downloads toolbar, or on *Status & limits*, is a limit of
+The speed limit you set by hand in the bar at the bottom of the window, or on *Status & limits*, is a limit of
 its own: it survives every
 profile switch, and whichever of the two is stricter takes effect.
 

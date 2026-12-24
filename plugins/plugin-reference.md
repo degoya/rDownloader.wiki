@@ -16,7 +16,7 @@ from that file.
 ```toml
 manifest_version = 3
 plugin_type = "resolver"                       # resolver | transfer | an extension type (below)
-api_version = "0.9.0"                          # rdownloader:plugin WIT version you built against
+api_version = "0.12.0"                         # rdownloader:plugin WIT version you built against
 id = "019d0000-0000-7000-8000-000000000003"   # UUIDv7, stable across versions
 name = "FastShare"                             # default display name
 version = "1.0.0"                              # strict SemVer
@@ -1301,7 +1301,8 @@ else is left in it.
 
 Two grants are narrower than they look. A storage manifest declares `domains = ["*"]`, but what
 applies is the host of the destination *this upload is for*, and nothing else. And a storage
-plugin — alone among the types — may use `PUT`, `MKCOL`, `PROPFIND` and `DELETE`.
+plugin — alone among the types — may also use `PUT`, `MKCOL` and `DELETE`; every plugin with web
+access may send `GET`, `POST`, `HEAD` and `PROPFIND`.
 
 Credentials come from the stored remote logins the FTP, SFTP and WebDAV transports already use,
 matched on the destination's host and port. The plugin is given the user name and told whether a
@@ -1317,7 +1318,7 @@ from the scaffold to a published package.
 ## Compatibility
 
 `manifest_version = 3` is the only revision the application accepts, and `api_version` must be
-one it supports: today that is `0.9.0` alone. A package written for an older manifest revision is
+one it supports: today that is `0.12.0` alone. A package written for an older manifest revision is
 refused with `plugin.manifest_outdated`, and one asking for an unknown type, capability or
 `api_version` with `plugin.capability_unknown` — a plugin built against `0.8.0` is refused that
 way. Both stay listed in the plugin manager so they can be recognised and removed rather than
@@ -1660,7 +1661,7 @@ The envelope is a signed document under the domain `rdownloader.plugin-index.v1`
   "not_after": "2026-12-25T12:00:00Z",
   "packages": [{
     "id": "019d…", "name": "DDownload", "version": "0.3.1", "plugin_type": "resolver",
-    "api_version": "0.9.0", "min_app_version": "1.4.0",
+    "api_version": "0.12.0", "min_app_version": "1.4.0",
     "package_digest": "<64 lowercase hex>", "size": 412345,
     "url": "https://example.org/plugins/ddownload-0.3.1.rdplug",
     "publisher": { "key_id": "example-plugin-v1", "fingerprint": "<64 lowercase hex>", "author": "Example" },

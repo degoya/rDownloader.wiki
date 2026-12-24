@@ -41,6 +41,11 @@ chat, a screenshot.
   password could have issued themselves some, so check the token list under
   **Settings → Clients & API → API & MCP** afterwards and revoke what you do not recognise.
 
+**Firefox may offer to update your saved password.** After you enter another secret in rDownloader, for
+example the passphrase of a full backup, Firefox can ask *Update password for …?* Choose **Not now**. With
+**Update** Firefox replaces your saved sign-in password with that passphrase. rDownloader itself is not
+changed: sign in by typing your password, and let Firefox update it again.
+
 The change is recorded in the audit log as *Password changed* — who, from where, and how many
 sessions it ended — whether it succeeded or not. Neither password appears in it.
 
@@ -230,6 +235,10 @@ else, nothing but `api:*` confers it, and `api:read` does not reach that route.
 So that a token pasted into a status page cannot enumerate the installation, the LinkGrabber, the
 script and upload destination lists, run histories and the provider table stay **out** of
 `api:read`.
+
+**Archive passwords stay out as well** (since 1.64.0). A token without `api:queue` sees in `has_password`
+whether a package has one, but not the password itself; a `{{password}}` marker in a name or an address is
+answered masked. A script that needs the password takes a token with `api:queue`.
 
 ## Issuing a token
 

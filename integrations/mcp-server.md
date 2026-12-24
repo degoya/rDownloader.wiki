@@ -197,17 +197,22 @@ same request size as the upload — and a larger one is refused with `container.
 `get_torrent_engine` · `list_network_interfaces` · `test_torrent_port` (the incoming port tested
 from this machine alone: reachable, listening, not listening or unavailable)
 
-### Remote jobs (9)
+### Remote jobs (10)
 
 `list_remote_job_providers` (which providers can take a job; `container: nzb` names those that take NZB files) · `list_remote_jobs` · `submit_remote_job` (a magnet, an address, or a `.torrent`/`.nzb` as base64
 in `container`, at most 16 MiB) · `submit_nzb_import_remote_job` (an NZB import of the LinkGrabber) · `submit_package_remote_job` (the NZB behind a
 queued package) · `hand_over_collector_package` (every link of a LinkGrabber package, one job each; what
-could not go is named with its reason) · `choose_remote_job_entries` · `forget_remote_job` (removes the
+could not go is named with its reason) · `hand_over_subscription_item` (a subscription's hit waiting for
+review, as an NZB) · `choose_remote_job_entries` · `forget_remote_job` (removes the
 entry from this installation's list only) · `clear_remote_jobs` (removes all of them, or those of
 one provider and state, from this list only; nothing is deleted at the provider). **Deleting a job at the provider is deliberately not a
 tool** — see below. See [Remote jobs](remote-jobs).
 
-### Statistics, logs and the audit log (4)
+### Statistics, logs and the audit log (8)
+
+`get_log_level` · `set_log_level` (error, warn, info or debug, for the whole service) ·
+`start_log_debug` (one area on debug for a while, then back by itself) · `stop_log_debug` (ends that
+early), beside:
 
 `get_transfer_stats` · `get_usenet_server_traffic` (what each Usenet server delivered today, over
 7, 30 and 365 days and in total, with its quota) · `list_log_records` · `list_audit_records`, with
@@ -332,19 +337,23 @@ it — the same version comes back, and this MCP session ends with the process; 
 refuse it unless `allow_active` is set); both cost `api:admin`. See
 [Restarting when needed](updates#restarting-when-needed).
 
-### Credentials (13)
+### Credentials (15)
 
 Create, update and delete for **accounts**, **proxy profiles** and **Usenet servers**, plus
 `list_usenet_servers`, `set_usenet_server_quota` (a server's traffic quota and what happens when it
 is used up), `list_account_hosters` (the hosters an account covers, costs `api:secrets`) and
 `set_account_order` (the order of the accounts list, every account once, which decides
 [which multihoster gets a link first](hosters-and-accounts#which-account-a-link-goes-to);
-the order per hoster is the setting `multihoster_host_order`). Metadata only — see below.
+the order per hoster is the setting `multihoster_host_order`). `preview_account_import` and
+`preview_usenet_server_import` show what another program's file would bring, without passwords;
+the import itself is not a tool. Metadata only — see below.
 
-### Routing (8)
+### Routing (11)
 
 Create, update and delete for **categories** and **category rules**, plus `list_category_rules`
-and `test_category_regex` (tries a pattern against sample names; with `replacement`, also what each becomes).
+and `test_category_regex` (tries a pattern against sample names; with `replacement`, also what each becomes), `set_category_default_priority` (the priority of new
+packages), and `preview_category_import` and `import_categories` (categories from a SABnzbd or NZBGet
+configuration, passed without its server section; scripts are never taken over).
 
 ### Storage and watched folders (7)
 
@@ -454,7 +463,7 @@ the rest out**: a tool that hands out a secret, takes one in, gives a consent, o
 something outside this machine irreversibly is not offered. That rules out signing in and API
 tokens, signing in at a provider, testing a stored credential, remote logins and trusted host
 keys, object storage profiles, solving captchas, consenting to replay a paid link, the full
-backup's passphrase and restoring a full backup, importing or exporting a whole area, plugin
+backup's passphrase and restoring a full backup, importing or exporting a whole area of the settings, plugin
 installation and trust, and deleting a remote job at the provider — which is why
 `forget_remote_job` is a tool and discarding the job is not. The same line keeps out three
 parts of capabilities that are otherwise tools:

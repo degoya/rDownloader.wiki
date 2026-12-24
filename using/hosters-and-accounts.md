@@ -2,7 +2,7 @@
 
 One-click hosters (DDownload, Rapidgator, …) and multihosters (Premiumize.me, AllDebrid, …) are
 handled by **resolvers**: signed WebAssembly plugins that turn a hoster page address into a
-downloadable link. Twenty-seven are bundled with the release.
+downloadable link. Twenty-eight are bundled with the release.
 
 You do not need an account for most of them — the bundled hosters can follow their own anonymous
 flow, countdown and captcha included. An account lifts the speed and concurrency limits.
@@ -57,7 +57,7 @@ and the PeepLink / AlfaLink link containers. A crawler that turns out not to own
 so, and the search carries on to the next one rather than the link becoming an error.
 
 > **Built against published APIs, not yet run against live accounts.** Box, pCloud, Put.io,
-> Offcloud, Premium.to, TorBox, Seedr, Pixeldrain and MEGA accounts each follow their
+> Offcloud, TorBox, Seedr, Pixeldrain and MEGA accounts each follow their
 > provider's documented API and are tested against recorded answers or a rebuilt server;
 > none has yet been confirmed against a real account or the live service. Premiumize.me's remote
 > jobs have been — see [Remote jobs](remote-jobs).
@@ -157,16 +157,17 @@ Premium.to resolves other hosters' links like any multihoster. To set it up:
 3. Save. The account's row then shows the remaining traffic, and **Supported hosters** what the
    account can download from.
 
-**It has not been checked against a real account.** The plugin is built from the API description
-Premium.to publishes and tested against a server rebuilt from it. If something behaves differently
-with your account, please report it.
+**The download was confirmed with a real account by a user on 2026-12-23.** The plugin is built from
+the API description Premium.to publishes. The individual error messages and the unit of the remaining
+traffic have not been confirmed separately; if something behaves differently with your account,
+please report it.
 
 That description names only `http` addresses. rDownloader uses **HTTPS for every request** and adds
 the user ID and the API key to requests to `api.premium.to` only. Premium.to may redirect a download
 to a file server of its own and write both into that address itself; rDownloader then uses the
 address as it is, over HTTPS only, and never stores or shows it. The remaining traffic is read as
-bytes, a unit the description does not name. The service has no way to check a link without downloading it, so whether a file is
-still there shows when the download starts. The plugin needs rDownloader 1.63.0 or newer.
+bytes, a unit the description does not name. The service has no way to check a link without downloading it, so rDownloader
+[asks the hoster itself](linkgrabber#who-checks-a-hoster-link) whether the file is still there. The plugin needs rDownloader 1.63.0 or newer.
 
 ### Where a hoster deliberately has no resolver
 
@@ -412,7 +413,7 @@ from 14:05*. The holds are kept in memory and end with a restart.
 
 The LinkGrabber's [online check](linkgrabber#the-online-check) follows the same order and the same
 holds: a link whose first account is held is checked through the next one, and with every account
-held it is **not checkable** — never *offline*.
+held it is **unknown** — never *offline*.
 
 **A provider exists exactly while its plugin does.** The list follows installing, removing and
 switching off plugins at once, so the accounts list offers exactly what this installation can

@@ -11,7 +11,7 @@ one can be bookmarked or linked to.
 
 | Group | Pages |
 | --- | --- |
-| **General** | General · Interface |
+| **General** | Queue & retries · Interface |
 | **Downloads** | Hotfolders · LinkGrabber · Storage & rules · Post-processing · Bandwidth · Unattended operation |
 | **Sources & protocols** | Services · Accounts · Captcha & solver · Site rules · Usenet · BitTorrent · Media · FTP, SFTP, WebDAV & S3 |
 | **Integrations** | Plugins · Tools · Notifications · Clients & API |

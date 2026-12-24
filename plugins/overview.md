@@ -35,7 +35,7 @@ the plugin manager with the reason, and has to be rebuilt.
 | **Folder crawler** | Turns one address that stands for many files into those files | 12 |
 | **OAuth provider** | Authorization-code with PKCE, or device code, with automatic renewal | 7 |
 | **Auth provider** | Signs an account in through the provider itself, instead of pasting an API key | 5 |
-| **Notification destination** | Delivers one message to a service | 3 |
+| **Notification destination** | Delivers one message to a service | 6 |
 | **Post-processing step** | Contributes one more step to the pipeline | 3 |
 | **Intake parser** | Turns a file format or text the built-in scanner does not understand into LinkGrabber candidates | 2 |
 | **Metadata enricher** | Adds fields to a link that has just resolved | 2 |

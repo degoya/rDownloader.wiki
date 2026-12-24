@@ -35,7 +35,7 @@ Direct HTTP/HTTPS, one-click hosters and multihosters, Usenet/NZB, BitTorrent, m
 SFTP and WebDAV.
 
 **Do I need a premium hoster account?**
-Mostly not. Fourteen of the bundled hoster resolvers, the XFileSharing sites among them, and
+Mostly not. Thirteen of the bundled hoster resolvers, the XFileSharing sites among them, and
 MEGA can download through the anonymous flow — countdown and captcha included. An account lifts
 the speed and concurrency limits. Multihosters need one by design, and so do the cloud drives and
 cloud-storage services (Google Drive, OneDrive, Dropbox, Box, pCloud, Put.io, Seedr). See
@@ -90,7 +90,7 @@ administration implicitly.
 **Which plugin types are available?**
 Twelve: resolvers, folder crawlers, OAuth providers, auth providers, notification destinations,
 post-processing steps, intake parsers, metadata enrichers, stream transforms, remote jobs,
-transfer backends and upload destinations. Seventy-two signed components ship with the release. See
+transfer backends and upload destinations. Seventy-three signed components ship with the release. See
 [Plugin overview](overview).
 
 **Is there an API?**
@@ -141,7 +141,9 @@ container image the dialog shows the command. See [Updates](updates).
 
 **What do I back up?**
 The data directory (`/config` in Docker): the database, the encrypted secret store, the installed
-plugins, the password list and your scripts. Separately, the settings bundle under
+plugins, the password list and your scripts. Stop rDownloader before you copy it, and keep the copy
+private: with the key beside it, it opens every stored credential. A
+[full backup](backup-and-restore) is the encrypted way, on a schedule. Separately, the settings bundle under
 **Settings → Backup & restore → Configuration** is the portable copy of your configuration.
 
 **Where do I find out what the service actually did?**
@@ -162,7 +164,10 @@ rDownloader badges such a root **NOT PERSISTENT** in the routing view. See
 [Docker and NAS](docker-and-nas).
 
 **Why do my schedules fire at the wrong time in Docker?**
-`TZ` defaults to UTC. Set it to your own zone.
+There are two clocks. Automations and subscriptions use `TZ`, which defaults to UTC: set it to your own
+zone. Bandwidth windows, quiet hours and the update window use the time zone under **Settings →
+Bandwidth**, which is `Europe/Berlin` until you change it. See
+[Time zone](docker-and-nas#time-zone).
 
 **Is there an in-app updater or a plugin repository?** For plugins, yes: Settings → Plugins checks
 the official plugin repository — and any repository you add — for updates and offers them on its

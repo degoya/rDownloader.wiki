@@ -36,7 +36,8 @@ nothing.
   longer paste is refused with *Paste at most 10000 links at once*. Multi-part archives are grouped
   into one package automatically.
 - **Package name (optional)** — empty means the name is derived from the file names.
-- **Archive password (optional)** — stored with the package and used later when unpacking.
+- **Archive password (optional)** — stored with the package and used later when unpacking. The field is
+  readable text, because an archive password is not your sign-in password, and browsers do not fill it.
 
 Two things can silently reduce what you pasted, and both are reported with a count: links dropped
 by the **domain blocklist**, and links whose **service is switched off**
@@ -133,25 +134,51 @@ is checked depends on what it is:
 - **Direct links** — `HEAD`, or a range request when the server refuses `HEAD` or leaves it
   unanswered for eight seconds. A host that does not answer is not asked a second time, and a
   direct link's check ends after two minutes at the latest.
-- **Hoster and multihoster links** — the provider's own check, through its resolver.
+- **Hoster and multihoster links** — the provider's own check, through its resolver; see
+  [Who checks a hoster link](#who-checks-a-hoster-link).
 - **Media pages** — analysed with `yt-dlp`.
 
 Each link ends up in one of these states, spelled in the interface as: *online*, *offline*,
-*checking…*, *check failed*, *not checked*, *already in the list*, *not resolvable*, *being added*
+*checking…*, *check failed*, *unknown*, *already in the list*, *not resolvable*, *being added*
 or *added*. The package header counts them: `{count} online`, `{count} checking`,
-`{count} offline`, `{count} not checkable`.
+`{count} offline`, `{count} unknown`, `{count} check failed`.
 
 Four links are checked at a time, and each shows its result as soon as its own check ends: a slow
 or silent host holds only its own link, never the links added after it.
 
 **A failed check is not the same as an offline file.** A check that never reached a conclusion —
 for example because a hoster account's sign-in is broken — says nothing about the file. Such links
-are labelled **not checkable**, each with its own reason, and the package can still be enqueued.
-One reason worth knowing: a hoster whose *check* needs an account this installation does not have
-says exactly that — the *download* may still work without one. Another: *Every account for this
+are labelled *check failed* or **unknown**, each with its own reason, and the package can still be
+enqueued. **Unknown** means that nobody could say whether the file is still there; the download will
+show it. It is no error, and *Enqueue all* and an automatic hand-over take such links along. One
+reason worth knowing: *Every account for this
 hoster is at its limit for it* — a multihoster link is checked through the next account that
 covers its hoster, and only when every one of them is
 [held at its limit](hosters-and-accounts#which-account-a-link-goes-to) does it stay unchecked.
+
+### Who checks a hoster link
+
+The first clear answer ends the search:
+
+1. **Your account at the hoster itself**, if you have one.
+2. **Your multihosters** that cover the link, in the order of the accounts list.
+3. **The hoster, without an account.** Some multihosters offer no check (Premium.to, AllDebrid,
+   Debrid-Link, LinkSnappy, Offcloud), others often cannot tell. rDownloader then asks the hoster's own
+   plugin. This works for Rapidgator, Keep2Share, Nitroflare, MediaFire, Turbobit, HitFile, KrakenFiles
+   and Pixeldrain.
+4. Otherwise the link is **unknown**.
+
+**In step 3 the hoster sees your IP address**, but no account, credential or cookie of an account. To
+avoid that, switch off **Settings → LinkGrabber → General → Check links at the hoster without an
+account**; the hoster then gets no request, and the link stays unknown until its download. The switch
+is on by default.
+
+The check never changes which account downloads the file. A hoster is asked at most 50 times and for two
+minutes in one run, and no more once it answers that there were too many requests; the remaining links
+stay unknown. Rapidgator often does not say plainly that a file was deleted, so such a link may show as
+unknown instead of offline.
+
+### Cached links
 
 **Cached: when a provider says it holds the file.** A neutral chip beside the link reads
 **cached**; its tooltip names the provider and when it answered: *TorBox reported on … that it
@@ -168,7 +195,7 @@ notice. Two ways lead to the chip:
   downloads; Premiumize answers for magnets.
 
 A cache answer never turns a link offline, never changes who resolves it and never queues
-anything. A hoster link you have no account for stays *not checked* and still shows the chip. A
+anything. A hoster link nobody could check stays *unknown* and still shows the chip. A
 link to Premiumize's own download servers shows no chip.
 
 *Already in the list* means the address is in the LinkGrabber or in the download list, finished
@@ -443,7 +470,7 @@ fallbacks, even a mirror the state filter or a hidden hoster keeps out of sight,
 download has something to fall back to when its chosen mirror fails. A link that is hidden on its
 own, outside any shown group, stays behind.
 
-Links whose state is queueable — which includes *not checkable* — go through.
+Links whose state is queueable — which includes *unknown* — go through.
 
 ## Handing a package to a remote provider
 

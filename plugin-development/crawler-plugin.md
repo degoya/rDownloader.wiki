@@ -126,7 +126,7 @@ text replaces `--key`. Details:
 For a first try without signing, package with `--development` instead of `--key` and start
 `rdownloader serve --plugin-development-mode`, the only mode that accepts an unsigned package.
 
-Install a signed package under **Settings → Plugins → Add** as an upload, or with
+Install a signed package under **Settings → Plugins → Catalogue** as an upload, or with
 `rdownloader plugin install myfolders.rdplug --root data/plugins`. **Review before installing** shows
 every permission and the signing key; a key this installation has not seen asks to be trusted —
 compare its fingerprint. The message after installing says whether the plugin runs at once or

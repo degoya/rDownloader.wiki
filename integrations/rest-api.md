@@ -54,11 +54,18 @@ Seven, one per kind of delegation:
 `api:*` means every area. Full details are on
 [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
+**Changed in 1.64.0:** `GET /api/v1/packages` and `GET /api/v1/packages/{id}` return a package's archive
+password in `password` only to a signed-in session and to tokens with `api:queue` or `api:*`. Every other
+token, `api:read` among them, gets `has_password` instead.
+The same holds for a subscription's items (`GET /api/v1/subscriptions/{id}/items/page`), for the NZB
+imports answered by an upload, a container import, an indexer grab and the capture routes, and for the MCP
+tools over these routes. A script that needs the password uses a token with `api:queue`.
+
 A refusal names the permission that was missing, as a stable `auth.scope_insufficient` code.
 
 ## Route groups
 
-The groups under `/api/v1`, roughly by size:
+The groups under `/api/v1`:
 
 `collector` · `downloads` · `subscriptions` · `packages` · `capture` · `plugins` · `automations` ·
 `mfa` · `streams` · `accounts` · `notifications` · `auth` · `site-rules` · `system` ·
@@ -67,7 +74,9 @@ The groups under `/api/v1`, roughly by size:
 `category-rules` · `sessions` · `usenet` · `audit` · `captcha-config` · `hotfolders` · `power` ·
 `proxy-profiles` · `routing` · `setup` · `storage-roots` · `storage` · `captcha-answerers` ·
 `containers` · `dlc` · `health` · `metrics` · `oauth` · `providers` · `reconnect` ·
-`site-rule-groups` · `stats`
+`site-rule-groups` · `stats` · `backups` · `link-filters` · `indexers` · `history` ·
+`object-storage` · `queue` · `category-import` · `collision-policies` · `collision-prompts` ·
+`duplicates` · `events`
 
 Seven of these carry the operational features: `site-rules` and
 `site-rule-groups` (page recognition), `diagnostics` (the log store and the bundle), `audit` (the
@@ -203,7 +212,7 @@ rather than rebuilding them from payloads. Fields may be missing and more may co
 | Event | Permission area | `payload` |
 | --- | --- | --- |
 | `download.progress` | `api:read` | `download_id`; `recording` about a stream recording |
-| `download.state` | `api:read` | `download_id`, `previous`, `state`, `failure`; about many files `count` and the first 100 `download_ids`; `true` under the name of another change, `renamed` for one |
+| `download.state` | `api:read` | `download_id`, `previous`, `state`, `failure`; about many files `count` and the first 100 `download_ids`; `true` under the name of another change, `renamed` for one. With `removed`: `package_ids`, the packages that lost a file and remain, and `removed_package_ids`, the packages that went with all their files. A deleted package is **one** event (since 1.64.0), so drop every file of the packages in `removed_package_ids`; read the list again when `count` is higher than the ids named and a package remains |
 | `package.state` | `api:read` | `package_id`, `previous`, `state`, `stage`, `percent`, `current`, `files`, `failed_files`; `created`, `removed`, `reset` or `reordered_downloads` |
 | `collector.changed` | `api:queue` | `batch_id` and `candidate_count`, or `candidate_id`, or what else changed |
 | `collector.intake` | `api:queue` | `batch_id` or `nzb_import_id`, `candidate_count` or `file_count`, `package_count`, `source`, `extension_notice`, `agent_toast`; `quiet_until` on the capture stream |

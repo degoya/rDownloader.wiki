@@ -71,7 +71,7 @@ then run as root with access to every share on the NAS, and its files would belo
 ```yaml
 services:
   rdownloader:
-    image: ghcr.io/degoya/rdownloader:v1.7.0
+    image: ghcr.io/degoya/rdownloader:v1.64.0
     container_name: rdownloader
     restart: unless-stopped
     ports:
@@ -85,7 +85,6 @@ services:
       PUID: "1026"
       PGID: "100"
       TZ: "Europe/Berlin"
-      RUST_LOG: rdownloader=info,rd_=info
     cap_drop:
       - ALL
     cap_add:
@@ -106,8 +105,9 @@ Replace `PUID`, `PGID`, `TZ` and the left-hand paths with your own values.
 - **`restart: unless-stopped`** brings the container back after a NAS reboot unless you stopped it
   yourself, and after rDownloader [restarts itself](updates#restarting-when-needed) to apply a
   plugin installed or updated.
-- **`TZ`** decides when schedules, quiet hours and bandwidth windows fire; without it the container
-  runs on UTC.
+- **`TZ`** decides when automations and subscriptions with a schedule run; without it the container
+  runs on UTC. Quiet hours and bandwidth windows use the time zone under **Settings → Bandwidth**
+  instead, see [Time zone](docker-and-nas#time-zone).
 - **`cap_drop`, `cap_add` and `security_opt`** leave the container only the four capabilities its
   start needs to adopt `PUID`/`PGID`; the service itself runs without any.
 - The **health check** is built into the image; the compose file needs none.
@@ -225,7 +225,7 @@ at pairing time for the same reason.
 | Every device shows the same address in the session list | **Trusted proxies** does not cover the container network. |
 | The container stays unhealthy | *Container Manager → Container → rdownloader → Log*. Within the first 90 seconds that is the start; later, the log names the reason. |
 | A storage root is badged **NOT PERSISTENT** | It is a DSM path or an unmounted one. Add a volume and use the path inside the container. |
-| Schedules fire at the wrong time | `TZ` is not set. |
+| Schedules fire at the wrong time | Bandwidth windows, quiet hours and the update window use the time zone under **Settings → Bandwidth** (`Europe/Berlin` until you change it); automations and subscriptions use `TZ`, which is UTC when it is not set. See [Time zone](docker-and-nas#time-zone). |
 
 More in [Troubleshooting](troubleshooting#docker).
 

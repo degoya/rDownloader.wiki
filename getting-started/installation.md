@@ -520,7 +520,8 @@ The other ways to stop it:
 - **Linux and macOS:** the launchers, `systemctl --user stop rdownloader` and
   `brew services stop rdownloader` send the service the usual termination signal, which stops it
   just as cleanly.
-- **Docker:** `docker stop`, for the same reason.
+- **Docker:** `docker stop -t 60 rdownloader`, for the same reason. Without `-t 60`, Docker ends the
+  container by force after 10 seconds.
 
 A clean stop takes at most 60 seconds. A second Ctrl+C or termination signal while it runs ends
 the service at once, with exit code 130; whatever was not saved yet is recovered at the next start.

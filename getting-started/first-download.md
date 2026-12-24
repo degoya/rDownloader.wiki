@@ -27,7 +27,7 @@ checked and given a category before a single byte is fetched.
    - **Archive password (optional)** — set it now and unpacking will use it later.
 3. Confirm with **Add to LinkGrabber**.
 4. The links appear as a package. An online check runs automatically; each link ends up as
-   *online*, *offline*, *already in the list*, *not checked* or *not resolvable*. You can re-run
+   *online*, *offline*, *already in the list*, *unknown* or *not resolvable*. You can re-run
    it with **Check links**. Only *not resolvable* cannot be queued — that address answers with a
    web page, not with a file.
 
@@ -45,11 +45,14 @@ normal for the bundled hosters; see [Hosters and accounts](hosters-and-accounts)
 ## Watching it run
 
 The package is now on the **Downloads** page (<kbd>1</kbd>). Each file is a row with its state,
-progress, speed and estimated time remaining. Above them:
+progress, speed and estimated time remaining. The bar at the bottom of the window shows and sets:
 
-- **Live** — the current combined speed of everything running.
-- **Limit** — the global speed limit in MiB/s. Leave it empty for unlimited; it takes effect
-  immediately, no restart.
+- The current combined speed of everything running.
+- The global speed limit in MiB/s: type a number and choose **Limit**. The cross beside it removes
+  the limit. It takes effect immediately, no restart.
+
+Above the list:
+
 - **Start all** / **Pause all** — the global control. <kbd>p</kbd> does the same from anywhere.
 - Filters — **All**, **Active**, **Waiting**, **Completed**.
 
@@ -77,7 +80,7 @@ after the last file arrives and is shown as its own progress on the package. See
 
 - **A link is offline.** The online check said so before you queued it. Delete it, or look for a
   mirror.
-- **A transfer failed.** It is retried automatically — eight times by default, honouring the
+- **A transfer failed.** It is retried automatically — eleven times by default, honouring the
   server's `Retry-After`. After that the row sits in *Failed* with the reason. Where the package
   holds mirrors of that file, the next one takes over by itself rather than the download stopping.
 - **A hoster's limit was reached.** A daily or rate limit and an IP block are waited out — an hour

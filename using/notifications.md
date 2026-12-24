@@ -782,7 +782,7 @@ hosts the plugin's manifest allows or the one host its destination names. See al
 - [Automation](automation) — when a notification is not enough and you want an action
 - [Bandwidth and power](bandwidth-and-power) — quiet hours
 - [The download queue](download-queue) — the browser-side notifications
-- [Bundled plugins](bundled-plugins) — the three notifier plugins
+- [Bundled plugins](bundled-plugins) — the six notifier plugins
 - [External tools](external-tools) — where rDownloader looks for a program
 - [Backup and restore](backup-and-restore) — the scheduled backup behind `backup_failed`
 - [Updates](updates) — the update check behind `update_available`

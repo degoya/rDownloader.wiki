@@ -94,7 +94,8 @@ data, so post-processing starts once every file has settled.
 
 ## Controls
 
-**Globally**, from the Downloads toolbar. Every action there is an icon button: point at it, or
+**Globally**, from the Downloads toolbar and from the bar at the bottom of the window, which holds
+the speed, the speed limit and *max*. Every action in the toolbar is an icon button: point at it, or
 reach it with the keyboard, and its tooltip names it with its key in parentheses while the shortcuts
 are on — *Direct job (A)*, *Start all (P)*. The keys come from the shortcut list, so a key you change changes the tooltips and
 the menus' key hints with it. Only the file count and the time a timed pause holds stay text, and
@@ -114,13 +115,13 @@ the menus' key hints with it. Only the file count and the time a timed pause hol
   stopped carry on by themselves; one you had paused before stays paused. The pause survives a
   restart, and an end that passed while the service was down resumes at the next start. A click on
   the button, or <kbd>p</kbd>, resumes now and ends the pause.
-- **Limit** — the global speed limit in MiB/s. Empty means unlimited. It applies live; no
-  restart, no re-queue.
-- **max** — on the transfer rail beside *N running*: how many downloads run at once (1–32), the
+- **Limit** — in the bar at the bottom: the global speed limit in MiB/s. Type a number and choose
+  **Limit**; the cross beside it removes the limit. It applies live; no restart, no re-queue.
+- **max** — in the same bar, beside *N running*: how many downloads run at once (1–32), the
   same value as *Simultaneous downloads* in the settings. A higher number starts more on the scheduler's
   next pass, within half a second; a lower one starts nothing new until fewer run, and stops
   none of the running ones.
-- **Live** — the current combined rate of everything running.
+- The current combined rate of everything running stands at the left of the same bar.
 - List housekeeping: **Remove completed packages** (also <kbd>k</kbd>),
   **Remove failed packages + files**, **Remove all stopped packages**, and — the only red
   entry — **Clear the entire list**.

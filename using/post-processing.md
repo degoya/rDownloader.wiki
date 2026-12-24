@@ -118,11 +118,12 @@ Attempted in this order:
 1. A password announced with an [indexer hit](subscriptions) — from the SABnzbd `{{secret}}`
    marker in the title, or from an indexer that writes a real password where Newznab specifies a
    `0`/`1`/`2` flag.
-2. The **package password**, set in the LinkGrabber or the import dialog.
+2. The **package password**, set in the LinkGrabber or the import dialog, or taken from a `{{password}}`
+   marker in a name: that of an NZB, a link, a folder, a torrent, an indexer hit or a package you name
+   yourself. The marker leaves the name; a password given for the package wins over it.
 3. The configurable **password list** (`data/passwords.txt` by default). It is read only as a
    regular file of at most 4 MiB, and choosing another file needs the administration area
    (`api:admin`).
-4. `{{password}}` in the NZB file name.
 
 The `{{secret}}` marker is removed from the package name, so the password does not show in the
 LinkGrabber and the queue. A package password with leading or trailing whitespace is tried as
@@ -282,6 +283,8 @@ A configurable list of file extensions to remove, plus optional removal of small
 removed with it; a folder that still holds anything, and the package folder itself, stay. Both
 settings are inheritable per category. The cleanup looks four folder levels deep into what the
 archives held, with a [folder per archive](#a-folder-per-archive) as without one.
+
+Torrents are left out: a torrent is shared with all its files, so the cleanup removes none of them.
 
 ## User scripts
 

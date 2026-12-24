@@ -214,7 +214,10 @@ Changing a package's category **moves its data** into the new
   another package still uses it, what else lies in the folder stays.
 - A directory is only removed while it is empty.
 - A destination on another disk gets a **verified move**: the original is removed only after the
-  copy's SHA-256 matches. A move stopped by a crash is finished at the next start.
+  copy's SHA-256 matches. A move stopped by a crash is finished at the next start. Only what was copied
+  and checked is removed: a file you add or change meanwhile stays where it is and is reported.
+- A slow or silent disk holds up only moves between the same disks, never downloads or other moves. A move
+  of which a file failed is tried again by itself, after a minute at first and later every 16 minutes.
 - A file never lands on one that a download or `yt-dlp` puts into the new folder meanwhile: the
   second one gets a free name.
 - Every move is kept in the storage history — see [Moves, links and reuse](#moves-links-and-reuse).

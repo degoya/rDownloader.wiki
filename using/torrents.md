@@ -19,7 +19,7 @@ torrent's detail view, which has tabs for **files**, **trackers**, **peers** and
 
 ## Adding a torrent
 
-- Paste a **magnet link** — into the Downloads input for a direct add, or into the LinkGrabber for
+- Paste a **magnet link** — into **Direct job** on the Downloads page for a direct add, or into the LinkGrabber for
   review. A magnet resolves its metadata on demand, without starting a transfer, and is then
   reviewed exactly like an uploaded file. A queued magnet that is still looking for its metadata
   can be stopped at any time; it does not wait for a peer first.

@@ -1,6 +1,6 @@
 # Bundled plugins
 
-Seventy-two signed WebAssembly components ship with the release, in `plugins/` next to the
+Seventy-three signed WebAssembly components ship with the release, in `plugins/` next to the
 executable. **Only the ones you use are installed**: you choose them by service in the setup
 assistant's [Your services](first-run#step-5--your-services) step, and
 `serve` keeps what is installed up to date at every start.
@@ -43,7 +43,7 @@ compiled into the application as a fallback.
 | `rapidgator` | Hoster | Rapidgator, premium account or the free flow |
 | `nitroflare` | Hoster | Nitroflare, premium key or the free flow |
 | `katfile` | Hoster | KatFile, across its mirror domains |
-| `onefichier` | Hoster | 1fichier with an API key |
+| `onefichier` | Hoster | 1fichier, without an account or with a premium API key |
 | `keep2share` | Hoster | Keep2Share with a premium account |
 | `filejoker` | Hoster | FileJoker, with account cookies |
 | `turbobit` | Hoster | Turbobit as a guest through the site's captcha and countdown, or with an account |
@@ -66,7 +66,7 @@ compiled into the application as a fallback.
 | `linksnappy` | Multihoster | Resolves other hosters' links through LinkSnappy |
 | `realdebrid` | Multihoster | Resolves other hosters' links through Real-Debrid |
 | `offcloud` | Multihoster | Resolves other hosters' links through Offcloud |
-| `premium-to` | Multihoster | Resolves other hosters' links through Premium.to; built from the published API description, not checked against a real account |
+| `premium-to` | Multihoster | Resolves other hosters' links through Premium.to; built from the published API description, the download confirmed with a real account by a user on 2026-12-23 |
 
 The cloud-storage resolvers sign in through their provider's own OAuth plugin, listed below.
 See [Hosters and accounts](hosters-and-accounts) for credentials and the free flow.

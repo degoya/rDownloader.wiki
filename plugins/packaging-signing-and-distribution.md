@@ -94,11 +94,11 @@ nobody has merged yet never runs beside the signing key.
 A plugin is published **without changing the core repository**; provider metadata and
 translations travel in the package. Two ways reach users:
 
-- **A file.** Publish the `.rdplug` and its key fingerprint; users upload it under Settings →
-  Plugins → Add.
+- **A file.** Publish the `.rdplug` and its key fingerprint; users upload it at the top of
+  **Settings → Plugins → Catalogue**.
 - **A repository.** Publish a signed index beside your packages; users add it with its address
-  and your repository public key, and then see your plugins under *Available plugins* and your
-  new versions under *Updates*. A repository only delivers: every package in it still needs your
+  and your repository public key, and then see your plugins in the **Catalogue**, new ones
+  under *Available* and new versions under *Updates*. A repository only delivers: every package in it still needs your
   plugin key, approved by the user.
 
 ### A repository index
@@ -158,7 +158,7 @@ Pages — is [Running a plugin repository](running-a-plugin-repository).
 6. `rdownloader plugin conformance <package> --json` is clean.
 7. The key fingerprint is published somewhere users can compare it.
 8. Publishing through a repository: a test installation adds the repository, lists the package
-   under *Available plugins* and installs it.
+   in the **Catalogue** under *Available* and installs it.
 
 ## Related pages
 
