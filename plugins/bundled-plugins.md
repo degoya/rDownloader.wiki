@@ -50,7 +50,7 @@ account. Which services work without an account, and what to enter, is on
 | `krakenfiles` | Hoster | KrakenFiles, without an account, with a captcha |
 | `mediafire` | Hoster | Public MediaFire files, without an account |
 | `pixeldrain` | Hoster | Pixeldrain files, without an account or with an API key |
-| `xfs-generic` | Hoster | Sites that run XFileSharing, on 206 domains, without an account |
+| `xfs-generic` | Hoster | Sites that run XFileSharing, on 205 domains, without an account |
 | `dropbox` | Hoster | Dropbox files and shared links |
 | `google-drive` | Hoster | Google Drive files, shared links and exported Workspace documents |
 | `onedrive` | Hoster | OneDrive and SharePoint files and sharing links |

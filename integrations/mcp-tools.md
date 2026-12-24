@@ -243,7 +243,7 @@ See [Remote jobs](remote-jobs).
 
 | Tool | What it does |
 | --- | --- |
-| `list_subscriptions`, `create_subscription`, `update_subscription`, `delete_subscription` | Manage subscriptions, also their view (`view`, `autoplay`, `card_ratio`) |
+| `list_subscriptions`, `create_subscription`, `update_subscription`, `delete_subscription` | Manage subscriptions, also their view (`view`, `autoplay`, `card_ratio`) and whether entries may point into your own network (`allow_local_network`) |
 | `set_subscription_enabled` | Switches a subscription on or off |
 | `poll_subscription` | Looks for new entries now. Needs `api:queue` |
 | `get_subscription_review_summary` | Says how many hits wait |

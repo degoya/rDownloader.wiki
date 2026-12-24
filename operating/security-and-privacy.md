@@ -88,6 +88,9 @@ A web page, an NZB or a link container can name any address. **rDownloader never
 to this machine or to the internal address of a cloud server.** It follows one into your own network only if you
 handed the document over yourself, by uploading it in the web interface or through a watched folder.
 
+Entries of a subscription follow [its own switch](subscriptions#entries-in-your-own-network). While it is
+on, they may point into your own network and to this machine.
+
 **One limit:** `yt-dlp`, `gallery-dl` and `streamlink` never get such a link from rDownloader, but what these tools open
 afterwards is out of its control.
 

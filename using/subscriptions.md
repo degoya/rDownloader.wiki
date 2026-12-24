@@ -57,6 +57,32 @@ You can give each subscription a **Category** and a **Priority**. **Category def
 the category and follows it when it changes. A priority you choose here stays with the packages, also if
 their category changes later.
 
+## Entries in your own network
+
+Some sources list links to a device at home, or to the computer rDownloader runs on. The switch **Entries may
+point into your own network** decides whether rDownloader loads them.
+
+- **A new subscription:** with **By the address**, rDownloader decides when you save. It allows such entries for
+  a script, and if the address of the subscription is in your network or on this computer. Otherwise it does
+  not. You can also choose **Yes** or **No** yourself.
+- **Subscriptions from before version 1.66** stay switched on, also when you restore them from an older backup or
+  export file.
+- **If you change the address later**, the switch stays as it is.
+
+When it is off, rDownloader loads only entries that point to the internet, also when a link redirects. Other
+entries stay in the LinkGrabber with a note. To load one, remove it from the LinkGrabber, switch this on and
+[queue the entry again](#queueing-a-hit-again).
+
+> **Video pages, galleries and livestreams** are loaded by separate programs (yt-dlp, gallery-dl, streamlink).
+> rDownloader checks the address before it starts them, but not where they connect afterwards.
+
+If entries are refused or fail although they are on the internet:
+
+- **You use a proxy:** with the switch off, rDownloader asks it for a tunnel (`CONNECT`) for `http` links too. If
+  the proxy allows tunnels only on port 443, allow port 80 as well, or switch this on.
+- **Your DNS answers with placeholder addresses** from 198.18.0.0 to 198.19.255.255, as some VPN and filter
+  programs do: every entry is refused then. Switch this on for these subscriptions.
+
 <a id="filtering"></a>
 <a id="regular-expressions"></a>
 

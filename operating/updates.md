@@ -14,6 +14,17 @@ It depends on how you installed rDownloader. **Settings → System → Updates**
 > update. The portable archive and the Windows installer write one by themselves. In all other cases, make a
 > [full backup](backup-and-restore#back-up-in-five-steps) first.
 
+<a id="before-you-update-to-166"></a>
+### Before you update to version 1.66
+
+> - **New subscriptions to public addresses no longer load entries from your own network** unless you
+>   [allow it](subscriptions#entries-in-your-own-network). Your existing subscriptions work as before. A script
+>   that creates subscriptions must send `allow_local_network: true` if its entries are in your own network.
+>   For video pages, galleries and livestreams, rDownloader checks only the first address.
+> - **API tokens need `api:admin` for the event `reconnect.changed`**, until now `api:config`.
+> - **Moving a torrent that is being checked or added answers `409 torrent.move_busy`**, until now
+>   `400 torrent.move_failed`. A script can try again shortly.
+
 <a id="before-you-update-to-165"></a>
 ### Before you update to version 1.65
 

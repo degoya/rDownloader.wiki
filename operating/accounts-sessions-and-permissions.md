@@ -40,10 +40,9 @@ What happens then:
 A wrong current password counts as a failed sign-in and can lead to a [lockout](#too-many-wrong-passwords).
 If a program changes the password with an API token, every session ends.
 
-**Firefox may offer to update your saved password.** After you enter another secret in rDownloader, for
-example the passphrase of a full backup, Firefox can ask *Update password for …?* Choose **Not now**. With
-**Update** Firefox replaces your saved sign-in password with that passphrase. rDownloader itself is not
-changed: sign in by typing your password, and let Firefox update it again.
+**Your browser may offer to save another secret**, for example the passphrase of a full backup. If you accept,
+it is stored as *Other secret, not the sign-in*, beside your sign-in password. The browser keeps only one such
+entry: saving a second secret replaces the first. Decline if you do not want that.
 
 ### A forgotten password
 

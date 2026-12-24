@@ -213,6 +213,8 @@ provider is never possible over MCP.
   crash, rDownloader cannot ask Premiumize.me whether a job arrived. Only the check for the same content
   protects you from a second one. `.ccf` containers are refused.
 - **TorBox** has separate areas for torrents, Usenet and web links. rDownloader chooses the right one.
+  If all your slots at TorBox are taken, TorBox puts the job into its own queue. You see **The provider is
+  preparing it**, and rDownloader goes on when TorBox starts the job.
 
 rDownloader never starts a remote job by itself. The plugins never see your sign-in data.
 

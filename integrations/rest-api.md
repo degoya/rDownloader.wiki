@@ -141,6 +141,8 @@ answer is `auth.scope_insufficient`, and nothing is stored.
 | `POST /api/v1/power/cancel` | Stops the countdown to standby or shutdown |
 
 - A speed limit is refused for a package with a torrent (`torrent.capability_unsupported`).
+- A torrent is not moved while it is being checked or added (`409 torrent.move_busy`), and not checked while it is
+  being moved (`409 torrent.relocation_running`). Try again shortly.
 - `download_window` contains the weekly `windows` and `ignore_schedule_pause`. Reading it also gives the window of the
   category, and `held` says what holds the package: `window`, `schedule` or `null`. Errors:
   `download_window.window_invalid`, `download_window.too_many_windows` (more than 28).
@@ -331,6 +333,9 @@ Two Server-Sent Events streams, both with keep-alive:
 progress, but never changes to accounts, proxies, credentials or plugins. Without `api:queue`, addresses in it are
 [shortened](#shortened-download-addresses). The capture stream contains no download paths.
 
+> **Breaking change in 1.66.0:** `reconnect.changed` needs `api:admin`, like `/api/v1/reconnect`. Until then `api:config`
+> was enough.
+
 ### What arrives
 
 Every event has an `id`, its name as `event` and an envelope in `data`: `id`, `kind`, `occurred_at`
@@ -367,7 +372,7 @@ new ones may be added.
 | `power.changed` | `api:read` | `state` (`pending`, `running`, `cancelled`) with `pending` and `runs_at`, or `action` and `reason` |
 | `notification.changed` | `api:config` | `entity` and `id` |
 | `automation.changed` | `api:config` | `automation_id` |
-| `reconnect.changed` | `api:config` | `success`, `old_address`, `new_address`, `error` |
+| `reconnect.changed` | `api:admin` | `success`, `old_address`, `new_address`, `error` |
 | `remote_job.changed` | `api:read` | `entity`, `id`, `account_id`, with `state` or `removed` |
 | `site_rule.changed` | `api:config` | `resource` with `rule_id`, `removed`, `rules` or `key` |
 | `settings.changed` | `api:config` | `fields`: the names of the changed settings, empty when unknown |

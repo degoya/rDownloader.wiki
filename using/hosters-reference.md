@@ -243,7 +243,7 @@ The download link works once and expires quickly. rDownloader therefore gets a n
 
 ### XFileSharing sites
 
-One plugin reads **140 sites under 206 addresses** that run the same software. It takes no account, because an account at
+One plugin reads **139 sites under 205 addresses** that run the same software. It takes no account, because an account at
 one site does not work at another. Video and picture sites among them go to the media and gallery downloaders first.
 
 ## The account test in detail

@@ -202,6 +202,8 @@ A seeding torrent keeps seeding meanwhile. A running one stops shortly and goes 
 when it starts next. While data is missing, no ratio or time limit ends the seeding. Only **Stop seeding**
 does.
 
+While a torrent's files are being moved, it cannot be checked. Try again when the move is finished.
+
 ## Changing where a torrent lives
 
 **Change location…** moves a seeding or paused torrent and its folder to another place. You do not have to add
@@ -218,6 +220,8 @@ checked once and sharing goes on.
 - If the move fails, everything stays where it was and you see the reason. If rDownloader stops in the middle,
   it finishes the move or takes it back at the next start.
 - The move is refused if the package holds other downloads too, or if the folder already exists there.
+- The new folder must not lie inside the torrent's own folder, or around it.
+- While a torrent is being checked or added, it cannot be moved. Try again shortly.
 
 ## Removing a torrent
 

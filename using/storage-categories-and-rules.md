@@ -109,6 +109,8 @@ If you change the category of a package, **its files move to the new folder**.
 - On another disk, the original is deleted only after the copy has been compared with it (SHA-256). A file that you add or change
   meanwhile stays where it is.
 - The old folder is removed only when it is empty.
+- The new folder may lie inside the old one. The files then move there, and the folder that contains it stays.
+- A link in the old folder that another package needs stays there, and so does the old folder.
 - If a file cannot be moved, rDownloader tries again after one minute, then less often, at last every 16 minutes. After a crash, the
   next start finishes the move.
 

@@ -123,6 +123,9 @@ An address that comes from a Metalink file, an NZB, a link container or a releas
   it into a [watched folder](hotfolders). What comes through an API token, the browser extension, the capture
   agent or MCP reaches only the public internet
 
+Entries of a subscription follow [its own switch](subscriptions#entries-in-your-own-network) instead. While
+it is on, they may point into your own network and to this machine.
+
 All containers count, `.dlc`, `.ccf`, `.rsdf`, `.crawljob` and `.txt` as well as `.rdlinks`. A link to this machine is
 marked in the LinkGrabber and not requested. This holds for the online check, the download, mirrors, an NZB behind such a link, and FTP, SFTP and WebDAV. FTP
 ignores an address that the server names for the data connection.
