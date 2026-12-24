@@ -1,12 +1,12 @@
 # Writing a notification destination
 
-A notification destination delivers rDownloader's messages to one more service — a chat, a push
-service, a server of the person's own. It delivers one message and reports how it went; retries,
-backoff and quiet hours belong to the application.
+A notification destination delivers rDownloader's messages to one more service: a chat, a push service or a
+server of the person's own. It delivers one message and reports how it went. Retries, backoff and quiet hours
+belong to the application.
 
 | | |
 | --- | --- |
-| Scaffold | `rdownloader plugin new --type notifier` |
+| Scaffold | `rdownloader plugin new --type notifier --out ../mynotifier` |
 | `plugin_type` | `notifier` |
 | World | `notifier-plugin` |
 | Exports | `deliver` |
@@ -16,27 +16,28 @@ backoff and quiet hours belong to the application.
 
 ## What the host promises
 
-- **Retrying is not your decision.** Report a failure and say what kind it is; the delivery hub
-  applies its own backoff and quiet hours, the same ones the built-in webhook uses.
-- **A secret reaches your request without reaching you.** Put `{{secret}}` in a header, a query
-  value or the body and the host substitutes the destination's token on the way out.
-- **Only a few headers are sent at all** — `authorization`, `content-type`, `accept` and a handful
-  more; anything else goes in the query or the body.
+- **Retrying is not your decision.** Report a failure and say what kind it is. The delivery hub applies its own
+  backoff and quiet hours, the same ones the built-in webhook uses.
+- **A secret reaches your request without reaching you.** Put `{{secret}}` in a header, a query value or the
+  body, and the host substitutes the destination's token on the way out.
+- **Only a few headers are sent at all**: `authorization`, `content-type`, `accept` and a handful more. Anything
+  else goes in the query or the body.
 
 ## Permissions
 
-The scaffold asks for `net_http` with the service's API. A destination that may live on a server of
-the person's own adds `*` beside the services it names; the host then narrows every delivery to the
-host its destination names, and requires `https` outside the person's own network.
+The scaffold asks for `net_http` with the service's API. A destination that may live on a server of the person's
+own adds `*` beside the services it names. The host then narrows every delivery to the host its destination
+names, and requires `https` outside the person's own network.
 
-`[extension] claims` stays empty: a destination is chosen by name when a notification target is
-created.
+`[extension] claims` stays empty: a destination is chosen by name when a notification target is created.
+
+Ask for exactly what you use. The install preview shows every grant. All of them are listed under
+[Capabilities](plugin-reference#capabilities).
 
 ## Settings of a target
 
-A destination can let each target choose among fixed values — ntfy's priority per severity is
-one — or take free text, such as the path mapping of the media-server destinations. Declare each
-setting in the manifest:
+A destination can let each target choose among fixed values, as ntfy does with its priority per severity, or
+take free text, such as the path mapping of the media-server destinations. Declare each setting in the manifest:
 
 ```toml
 [[extension.settings]]
@@ -45,9 +46,7 @@ choices = ["1", "2", "3", "4", "5"]     # every value offered, in this order
 default = "2"                           # optional; without it the setting may stay unset
 ```
 
-A setting without `choices` is free text: one line of at most 256 characters, or several lines
-with `multiline = true` (4096 together), no control character but the line breaks; a default
-follows the same rule.
+A setting without `choices` is free text:
 
 ```toml
 [[extension.settings]]
@@ -55,13 +54,17 @@ name = "path_mapping"
 multiline = true                        # a text area; without it a one-line field
 ```
 
-The target editor offers a setting with choices as a select, free text as a field or a text area.
-Its label is your own code
-`<slug>.setting.<name>` in `locales/*.json` (an optional hint `<slug>.setting.<name>.description`),
-each value's label `<slug>.choice.<value>`; without them the name and the value are shown.
-Saving a target refuses a name you did not declare, a value you do not offer and free text
-outside the rule; an empty value leaves the setting at its default. During
-`deliver`, ask the host through the interface `destination-settings`:
+- **Length**: one line of at most 256 characters, or with `multiline = true` several lines of 4096 characters
+  together. No control character but the line breaks. A default follows the same rule.
+- **Number**: at most 16 settings, each with 1 to 32 choices or none.
+- **In the target editor**, choices become a select, free text a field or a text area.
+- **Labels** are codes of your own in `locales/*.json`: `<slug>.setting.<name>`, an optional hint
+  `<slug>.setting.<name>.description`, and `<slug>.choice.<value>` for each value. Without them the name and the
+  value are shown.
+- **When a target is saved**, a name you did not declare, a value you do not offer and free text outside the
+  rule are refused. An empty value leaves the setting at its default.
+
+During `deliver`, ask the host through the interface `destination-settings`:
 
 ```rust
 use rdownloader::plugin::destination_settings;
@@ -69,129 +72,56 @@ use rdownloader::plugin::destination_settings;
 let priority = destination_settings::setting("priority_info"); // Option<String>
 ```
 
-You hear the target's value, otherwise your default, otherwise `None`. Read `None` and anything
-unexpected as "use the default" rather than failing the delivery. At most 16 settings, each with
-1–32 choices or none.
+You get the target's value, otherwise your default, otherwise `None`. Read `None` and anything unexpected as
+"use the default" and do not fail the delivery.
 
 ## The finished package's folder
 
-For `package_completed`, `notification.package-path` names the folder of the finished package as
-rDownloader sees it — its destination, where post-processing left the files; it is `none` for
-every other event and for a test message. A retry, after a restart too, names the same folder.
-Its last segments are a release name someone else wrote, so the host makes its braces inert like
-those of the title; a path that held one is no longer the folder on disk, and a plugin that maps
-it onto another server should not use it. The bundled Plex, Jellyfin and Emby destinations map it
-through their free-text `path_mapping` setting onto the path the media server sees.
+For `package_completed`, `notification.package-path` names the folder of the finished package as rDownloader
+sees it: its destination, where post-processing left the files. It is `none` for every other event and for a
+test message. A retry names the same folder, after a restart too.
 
-Ask for exactly what you use: the install preview shows every grant, and a component importing
-an interface its manifest does not grant cannot be instantiated. Every capability is listed under
-[Capabilities](plugin-reference#capabilities).
+Its last segments are a release name someone else wrote, so the host makes its braces inert, like those of the
+title. A path that held a brace is no longer the folder on disk. A plugin that maps the path onto another server
+should not use it then. The bundled Plex, Jellyfin and Emby destinations map it through their free-text
+`path_mapping` setting onto the path the media server sees.
 
 ## Step by step
 
-### 1. Scaffold it
+<a id="1-scaffold-it"></a>
+<a id="3-test-it"></a>
+<a id="4-build-the-component"></a>
+<a id="5-package-and-sign-it"></a>
+<a id="7-publish-it"></a>
 
-`plugin new` reads its templates from `sdk/templates`, so run it from a checkout of the repository:
+Scaffolding, testing, building, signing, installing and publishing are the same for every type. Follow
+[Step by step](developing-a-plugin#step-by-step) with `--type notifier`. What is special to this type
+is below.
 
-```bash
-git clone https://github.com/degoya/rDownloader.git
-cd rDownloader
-rdownloader plugin new --type notifier --out ../mynotifier
-cd ../mynotifier
-```
+<a id="2-make-it-yours"></a>
 
-Without an installation of rDownloader, the packaging tool `rd-pack` —
-`cargo build --profile release-test -p rd-pack` in the checkout — takes the same arguments:
-`target/release-test/rd-pack plugin new --type notifier --out ../mynotifier`.
+### Make it yours
 
-The directory name becomes the crate name and the plugin's slug (`--name` sets another). The
-scaffold gets its own plugin id, its own copy of the contract in `wit/rdownloader.wit` and its own
-Ed25519 key pair: `plugin-signing.key`, whose public half is already in `manifest.toml`. Keep that
-file out of version control.
-
-### 2. Make it yours
-
-- `src/lib.rs` builds the address and the JSON body and decides how an answer is treated —
-  delivered, retry, unauthorised or refused.
+- `src/lib.rs` builds the address and the JSON body and decides how an answer is treated: delivered, retry,
+  unauthorised or refused.
 - `src/guest.rs` holds `deliver`.
 - `manifest.toml`: `[capabilities.net_http] domains`.
-- `locales/en.json`: the English text of every failure code you report.
 
-Change `description` and `author` under `[metadata]`, and read the comment at the top of
-`src/lib.rs`: it states what the host promises this type.
+<a id="6-install-and-trust-it"></a>
 
-### 3. Test it
+### Try it
 
-```bash
-cargo test
-```
+Once the plugin is [installed](developing-a-plugin#6-install-and-trust-it):
 
-The unit tests need no WebAssembly toolchain: only `src/guest.rs` is `wasm32`-specific. Give every
-answer of your provider you read a test of its own.
-
-### 4. Build the component
-
-```bash
-cargo build --release --target wasm32-unknown-unknown
-wasm-tools component new target/wasm32-unknown-unknown/release/mynotifier.wasm -o target/mynotifier.wasm
-```
-
-This needs the `wasm32-unknown-unknown` target and `wasm-tools` 1.261.0, the version the bundled
-plugins are made with: `cargo build` makes a core module that carries the world `src/guest.rs`
-generates, and `wasm-tools component new` turns it into the component. The plugin is built
-**without WASI**: a component importing anything outside `rdownloader:plugin` is refused — see
-[Building without WASI](developing-a-plugin#building-without-wasi).
-
-### 5. Package and sign it
-
-```bash
-rdownloader plugin package --manifest manifest.toml \
-  --component target/mynotifier.wasm \
-  --locales locales --key plugin-signing.key --output mynotifier.rdplug
-rdownloader plugin conformance mynotifier.rdplug --json
-```
-
-`conformance` answers whether this application would run the package; it has to be clean before
-you publish. For a key that outlives the scaffold, `rdownloader plugin keygen --role plugin
---output ./keys` writes a pair: the Base64 in the `.pub` file goes into `public_key`, and `key_id`
-gets a name of your own. In CI, `RDOWNLOADER_PLUGIN_SIGNING_KEY` holding the private key's PEM
-text replaces `--key`. Details:
-[Packaging, signing and distribution](packaging-signing-and-distribution).
-
-### 6. Install and trust it
-
-For a first try without signing, package with `--development` instead of `--key` and start
-`rdownloader serve --plugin-development-mode`, the only mode that accepts an unsigned package.
-
-Install a signed package under **Settings → Plugins → Catalogue** as an upload, or with
-`rdownloader plugin install mynotifier.rdplug --root data/plugins`. **Review before installing** shows
-every permission and the signing key; a key this installation has not seen asks to be trusted —
-compare its fingerprint. The message after installing says whether the plugin runs at once or
-after the next restart; see [Installing and trust](installing-and-trust).
-
-Create a target of the kind **Plugin destination** under [Notifications](notifications),
-with your destination and its token, then [send a test](notifications#testing).
-
-### 7. Publish it
-
-Publish the `.rdplug` together with your key's fingerprint, or — so that people get your new
-versions in the **Catalogue** — in a plugin repository of your own: a signed index built with
-`rdownloader plugin index build` and a `repository`-role key. A repository only delivers: every
-package in it still needs your plugin key, approved by the person installing it. See
-[A repository index](packaging-signing-and-distribution#a-repository-index) and
-[Running a plugin repository](running-a-plugin-repository).
-
-The SDK's reusable CI workflow,
-[`sdk/ci/plugin.yml`](https://github.com/degoya/rDownloader/blob/main/sdk/ci/plugin.yml), builds,
-checks the imports, packages and runs conformance on every push and pull request; it signs only
-on a push to the default branch or a tag, so a pull request never sees the key.
+1. Create a target of the kind **Plugin destination** under [Notifications](notifications), with your
+   destination and its token.
+2. [Send a test](notifications#testing).
 
 ## Read next
 
-- [Notification destinations](plugin-reference#notification-destinations) in the plugin reference — what the host does
-  with each call, in full
-- [Interface `notifier`](plugin-reference#interface-notifier) — every function and type, generated from
-  the contract
-- [Developing a plugin](developing-a-plugin) — the tools, translations, errors and
-  what every type shares
-- [The `notifier` template](https://github.com/degoya/rDownloader/tree/main/sdk/templates/notifier) on GitHub
+- [Notification destinations](plugin-reference#notification-destinations) in the plugin reference:
+  what the host does with each call, in full
+- [Interface `notifier`](plugin-reference#interface-notifier): every function and type, generated
+  from the contract
+- [Developing a plugin](developing-a-plugin): the tools, translations, errors and limits
+- [Packaging, signing and distribution](packaging-signing-and-distribution)

@@ -1,214 +1,210 @@
 # Glossary
 
-Terms as rDownloader uses them.
+Terms as rDownloader uses them, with a link to the page that explains more.
 
-**Archive password** — a password stored with a package and tried when unpacking, before the
-shared password list. Set in the LinkGrabber, the import dialog, or announced with an indexer hit.
-See [Post-processing](post-processing).
+**Archive password**: a password saved with a package. rDownloader tries it before the shared password list when
+unpacking. See [Post-processing](post-processing#passwords).
 
-**Audit log** — the record of who did what, from where, and how it ended: sign-ins,
-tokens, settings changes, plugins installed or withdrawn, deletions and restores. No single
-record can be edited or deleted: retention removes the oldest, and the log can be emptied as a whole. *Audit log* in the sidebar.
+**Audit log**: the record of who did what and how it ended, for example sign-ins, settings changes and deletions.
+Single entries cannot be changed or deleted. Old ones go after the retention time, and an administrator can clear
+the whole log, which is itself recorded. See
+[Diagnostics and maintenance](diagnostics-and-maintenance#the-audit-log).
 
-**Automation** — a rule of the form "when this happens, if this holds, do that", configured in the
-application. See [Automation](automation).
+**Automation**: a rule of the form "when this happens, and if this is true, do that". See
+[Automation](automation).
 
-**Bandwidth profile** — a reusable bundle of a download rate, an optional upload rate, a
-parallelism cap and traffic budgets, activated by a weekly schedule; a profile can also pause
-downloads while it is in force. See [Bandwidth and power](bandwidth-and-power).
+**Bandwidth profile**: a set of speed limits and traffic budgets that you can switch on by a weekly schedule. It
+can also pause downloads. See [Bandwidth and power](bandwidth-and-power).
 
-**Capture token** — the credential a desktop capture agent or the browser extension uses. It may
-push links into the LinkGrabber and read one narrow event stream. When you pair a capture agent, you
-can also allow it to pause and resume the queue or to install the service's update; both only if
-you choose so. Strictly separate from an API token.
+**Capture token**: the key a desktop capture agent or browser extension uses. It may put links into the
+LinkGrabber and read a small event stream. Only if you allowed it when pairing, it may also control the queue
+(`capture:queue`) or install server updates (`capture:server_update`). It is not an API token. See
+[Accounts, sessions and permissions](accounts-sessions-and-permissions#capture-tokens-versus-api-tokens).
 
-**Category** — a name, a colour, a relative destination structure, and a set of defaults for
-post-processing. Decides where a package's files land. See
-[Storage, categories and rules](storage-categories-and-rules).
+**Category**: a name, a colour and a folder for your packages, with defaults for post-processing. It decides where
+the files go. See [Storage, categories and rules](storage-categories-and-rules).
 
-**Click'n'Load (CNL2)** — a convention where a web page posts links to a local port.
-The capture agent serves it on `127.0.0.1:9666`.
+**Click'n'Load (CNL2)**: a way for a web page to send links to a program on your computer. The
+[desktop capture agent](capture-agent) receives them on `127.0.0.1:9666`.
 
-**Compacted subscription entry** — a skipped or dismissed subscription item older than 30 days
-(by default) that keeps only what the subscription recognises it by, so it never comes back; it
-leaves the archive. See
+**Compacted subscription entry**: an item you skipped or dismissed, reduced to what is needed to recognise it
+after 30 days (by default). It never comes back. See
 [Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder).
 
-**Compatibility verdict** — what an external tool's version is judged to be: `supported`,
-`too_old`, `known_bad` or `unknown`. Only the middle two block anything, and only the capabilities
-the rule names. See [External tools](external-tools).
+**Compatibility verdict**: what rDownloader thinks of the version of an external tool: `supported`, `too_old`,
+`known_bad` or `unknown`. Only `too_old` and `known_bad` block anything. See
+[External tools](external-tools).
 
-**Conformance** — the check that answers whether rDownloader would actually run a given plugin
-package. `rdownloader plugin conformance <package> --json`.
+**Conformance**: the check whether rDownloader would run a plugin package. See
+[Developing a plugin](developing-a-plugin#conformance).
 
-**Container** (link container) — a `.dlc`, `.ccf`, `.rsdf` or `.txt` file holding a list of links.
-Not to be confused with a Docker container or a media container.
+**Container** (link container): a file with a list of links: `.dlc`, `.ccf`, `.rsdf`, `.txt`, `.rdlinks` or
+`.crawljob`. It has nothing to do with a Docker container. See
+[Link containers](linkgrabber#link-containers).
 
-**Correlation id** — the value (a **trace id**) that ties log records to one request or queued
-job; pasting it into the log viewer's filter shows that work end to end.
+**Correlation id** (trace id): a value that connects all log entries of one request or download. Paste it into the
+filter of the log viewer to see them together. See
+[Diagnostics and maintenance](diagnostics-and-maintenance).
 
-**Debrid / multihoster** — a service that resolves other hosters' links using its own
-subscription. Premiumize.me, AllDebrid, Debrid-Link, LinkSnappy, Real-Debrid, Offcloud and
-Premium.to are bundled, and the debrid service TorBox. They need an account by design.
+**Debrid / multihoster**: a service that downloads from many hosters with one account. The bundled ones are
+Premiumize.me, AllDebrid, Debrid-Link, LinkSnappy, Real-Debrid, Offcloud, Premium.to and TorBox. See
+[Hosters and accounts](hosters-and-accounts).
 
-**Diagnostic bundle** — an archive for a support request, written on this machine and never
-uploaded: versions, redacted configuration, the system checks, `doctor` output and the most recent
-errors. It is created only after you have seen an inventory of what it would hold and approved
-that inventory. See [Diagnostics and maintenance](diagnostics-and-maintenance).
+**Diagnostic bundle**: an archive for a support request, with versions, settings without secrets, checks and the
+latest errors. You see and approve its contents first, and it is never uploaded. See
+[Diagnostics and maintenance](diagnostics-and-maintenance).
 
-**Download window** — when downloads may run: a bandwidth profile that pauses downloads, placed
-in the weekly schedule, or weekly time spans of one package or category, outside which it waits.
-See [Downloading only at certain times](bandwidth-and-power#downloading-only-at-certain-times)
+**Download window**: the times when downloads may run, for everything or for one package or category. See
+[Downloading only at certain times](bandwidth-and-power#downloading-only-at-certain-times)
 and [Download windows](download-queue#download-windows).
 
-**Free flow** — a hoster's anonymous download path: wait out the countdown, answer the captcha,
-post the form. One at a time per hoster.
+**Free flow** (free download): a hoster's way without an account, usually with a countdown and a captcha. One at a
+time per hoster. See
+[Downloading without an account](hosters-and-accounts#downloading-without-an-account).
 
-**Hotfolder** — see *watched folder*.
+**Hotfolder**: see *watched folder*.
 
-**Idempotency key** — a value that lets a receiver recognise a repeated delivery. Notifications
-and automation runs both carry one, because both are at-least-once.
+**Idempotency key**: a value by which a receiver recognises a message it already got. It works
+like an order number: if the same order arrives twice, it is delivered once. Notifications and automation runs carry
+one, because both can be sent twice.
 
-**Intake source** — where a link came from: manual entry, clipboard, Click'n'Load, the extension's
-context menu, an intercepted browser download, a watched folder, a subscription, the API.
-Routing rules can match on it.
+**Intake source**: where a link came from, for example the clipboard, the browser extension, a watched folder or
+the API. Rules can use it. See [Storage, categories and rules](storage-categories-and-rules).
 
-**LinkGrabber** — the review stage in front of the queue, where links are grouped into packages,
-checked, and given a category before anything downloads. See
+**LinkGrabber**: the place where new links wait, are checked and get a category before anything downloads. See
 [The LinkGrabber](linkgrabber).
 
-**Managed tool** — an external helper rDownloader downloads, verifies against a signed manifest,
-activates and can roll back itself, under `<data>/tools/<name>/<version>/`. Off by default, and a
-path you configured yourself always wins over a managed version.
+**Managed tool**: a helper program such as `yt-dlp` that rDownloader downloads, checks and updates for you. Off by
+default. A path you set yourself always wins. Stored under `<data>/tools/<name>/<version>/`. See
+[External tools](external-tools).
 
-**Manifest** (plugin) — the file in a `.rdplug` declaring the plugin's type, the ABI version it
-speaks, and every capability it asks for. One grant is one WIT interface.
+**Manifest** (plugin): the file in a plugin package that names its type, the contract version it was built for
+and everything it asks for. See
+[Plugin reference](plugin-reference#the-manifest).
 
-**Metrics endpoint** — `/api/v1/metrics`, Prometheus exposition, reached by the `api:metrics`
-permission area and by nothing else.
+**Metrics endpoint**: `/api/v1/metrics`, the figures for Prometheus. A token needs the area `api:metrics`. See
+[Statistics](statistics#scraping-the-same-figures).
 
-**Mirror** — a second link in the same package pointing at the same file. One downloads; the rest
-wait as its fallback rather than fetching the same bytes twice. If the one that is downloading
-dies, another takes over.
+**Mirror**: a second link to the same file in the same package. Only one downloads. If it fails for good, another
+takes over. See [Mirrors](download-queue#mirrors).
 
-**Mirror group** — the links of one package that were recognised as the same file, shown as one
-row with a choice. Recognised from what the page declared, a name and a size that agree, or a
-name alone — the last only as a *possible* mirror. A wrongly recognised group can be taken apart
-and is not grouped again. A mirror is **not** a duplicate: two links with the same address are
-never mirrors of each other.
+**Mirror group**: the links that rDownloader recognised as the same file, shown as one row. If only the names
+match, they are *possible* mirrors. You can take a wrong group apart, and it stays apart. Two links with the same
+address are duplicates, not mirrors. See
+[Mirror groups](linkgrabber#mirror-groups--one-release-not-five).
 
-**Multipart archive** — a set like `file.part1.rar`, `.part2.rar` or `.7z.001`. Grouped into one
-package automatically, and never treated as mirrors of each other.
+**Multipart archive**: an archive in several files, such as `file.part1.rar` and `.part2.rar`, or `.7z.001`. The
+parts always go into one package and are never taken for mirrors.
 
-**NZB** — a file describing where a post's articles live on Usenet. Imported through the
-LinkGrabber, up to 64 MiB.
+**NZB**: a small file that says where a post is stored on Usenet. Up to 64 MiB. See
+[Usenet and NZB](usenet).
 
-**Package** — the unit that carries a category, a priority, an archive password and a
-post-processing level. Every package gets its own directory:
-`<storage root>/<category path>/<package name>/`.
+**Package**: files that belong together, with one category, priority, archive password and post-processing level.
+Each gets its own folder: `<storage root>/<category path>/<package name>/`.
 
-**Package withdrawal** — refusing one exact plugin build, while the author's signing key and every
-other package signed with it stay trusted; takes effect at the next start. Revoking the key instead
-takes down everything that author ever signed.
+**Package withdrawal**: blocking exactly one version of a plugin from the next start on. The author's key stays
+trusted, unlike when you revoke the key. See
+[Withdrawing one build](installing-and-trust#withdrawing-one-build).
 
-**PAR2** — Usenet's parity format. Verifies a post arrived intact and repairs it if not. Detected
-by content, not extension.
+**PAR2**: repair data for Usenet posts. It shows whether a file is complete and can restore missing parts.
+rDownloader recognises it by its content, not by its name. See
+[Post-processing](post-processing#par2).
 
-**Passkey (WebAuthn)** — an alternative to the password, not an addition to it. Bound to the
-installation's external URL, which is what makes it unphishable.
+**Passkey** (WebAuthn): a way to sign in with a PIN or fingerprint instead of the password. It works only at the
+address it was made for, so a fake site cannot use it. See
+[Passkeys](accounts-sessions-and-permissions#passkeys-webauthn).
 
-**Pending restart** — a change that runs only from rDownloader's next start, such as a plugin
-installed or updated. Shown as **Restart pending** with **Restart now**. See
+**Pending restart**: a change waits for the next start, for example a plugin update. The sidebar shows **Restart
+pending** with **Restart now**. See
 [Restarting when needed](updates#restarting-when-needed).
 
-**Permission area** — one of seven scopes an API token can carry: `api:read`, `api:intake`,
-`api:queue`, `api:config`, `api:secrets`, `api:admin` and `api:metrics`. The last is off the
-ladder: it reaches the metrics endpoint alone. See
-[Accounts, sessions and permissions](accounts-sessions-and-permissions).
+**Permission area**: what an API token may do. There are seven: `api:read`, `api:intake`, `api:queue`,
+`api:config`, `api:secrets`, `api:admin` and `api:metrics`. See
+[Accounts, sessions and permissions](accounts-sessions-and-permissions#permission-areas).
 
-**Postponed** — how the queue labels a Usenet recovery volume held back until a PAR2 repair turns
-out to need it.
-
-**Plugin cache** — the compiled code of the installed plugins in `plugin-cache/`, kept so a start
-need not compile them again. What no installed plugin uses, what an older plugin engine wrote and
-what lies beyond 256 MiB is removed; see
+**Plugin cache**: the compiled code of your plugins in `plugin-cache/`, so that a start is faster. rDownloader
+cleans it up by itself and keeps at most 256 MiB. See
 [Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder).
 
-**Plugin repository** — a signed index of plugin packages that rDownloader checks for updates and
-offers. It only delivers: every package still needs a plugin key you trust. The official one is
-built in; others are added with their address and public key.
+**Plugin repository**: a signed list of plugins on the web that rDownloader checks for updates. Every package in
+it still needs a key you trust. See
+[Plugin repositories](installing-and-trust#plugin-repositories).
 
-**Post-processing level** — `None`, `+Repair`, `+Unpack` or `+Delete`, inherited package →
-category → global default.
+**Post-processing level**: what happens after the download: `None`, `+Repair`, `+Unpack` or `+Delete`. The package
+decides, then its category, then the global default. See
+[Post-processing](post-processing#levels).
 
-**Proven update** — an update whose new version started and answered as itself. Only then are the
-older backups from before it removed, keeping the newest. See
+**Postponed**: a Usenet repair file that is downloaded only if a repair needs it.
+
+**Proven update**: an update whose new version has started and answered. Only then are the older backups from
+before it removed; the newest stays. See
 [Cleaning up the data folder](diagnostics-and-maintenance#cleaning-up-the-data-folder).
 
-**`.rdplug`** — a plugin package: manifest, WebAssembly component, optional translations, Ed25519
-signature.
+**`.rdplug`**: a plugin package: manifest, WebAssembly component, translations if any, and signature. See
+[Packaging, signing and distribution](packaging-signing-and-distribution).
 
-**Readiness card** — the checklist on **Settings → System → Status** stating whether setup is
-finished: login, storage destination, category, wizard completed.
+**Readiness card**: the list on **Settings → System → Status** that shows whether the setup is finished: login,
+storage folder, category and setup assistant.
 
-**Reconnect** — a script you write that asks your router for a new IP address when free downloads
-are stuck behind a per-address limit. Off by default.
+**Reconnect**: a script of yours that asks the router for a new internet address when a hoster's limit blocks free
+downloads. Off by default. See [Reconnect](bandwidth-and-power#reconnect).
 
-**Remote job** — work handed to a provider account — a magnet, `.torrent`, `.nzb` or link — that
-runs there rather than here, keeps running while this machine does not, may stop to ask which files
-you want, and stays in the account afterwards until somebody deletes it. Followed on the *Remote
-jobs* page. Ending one at the provider and removing it from the list are two separate actions.
+**Remote job**: a magnet, `.torrent`, `.nzb` or link that a provider fetches for you, also while your computer is
+off. It stays in the account until somebody deletes it. See [Remote jobs](remote-jobs).
 
-**Resolver** — a plugin that turns a hoster page address into a downloadable link.
+**Resolver**: the type of plugin that turns the address of a hoster page into a download. See
+[Plugin overview](overview#the-twelve-types).
 
-**Rollback target** — the plugin version that ran before the active one; **Roll back** in the
-plugin's **Versions** panel returns to it from the next start.
+**Rollback target**: the plugin version that ran before the active one. **Roll back** returns to it at the next
+start. See [Versions](installing-and-trust#versions-running-under-test-previous).
 
-**Runner** — the component that actually carries out one kind of transfer: HTTP, Usenet, torrent,
-media, gallery, stream, remote.
+**Runner**: the part of rDownloader that carries out one kind of download: HTTP, Usenet, torrent, media, gallery,
+stream or remote. When you download a video and a torrent, two different runners work side by side.
 
-**SFV** — a CRC32 checksum index. Verified before extraction, for every package kind.
+**SFV**: a file with CRC32 checksums. rDownloader checks it before unpacking. See
+[Post-processing](post-processing#sfv).
 
-**Site rule** — a declarative description of how to read a release page: which hosts it claims,
-which steps to run, and where the links are — no JavaScript is executed. rDownloader brings a few
-switched-off rules of its own for free sources (origin *Bundled*); rules travel between installations as exports, with their
-switches. Managed under **Settings → Site rules**; see [Site rules](site-rules).
+**Site rule**: a description of how to read a release page and find its links. It never runs JavaScript. A few come
+with rDownloader, switched off, and you can export and import rules. See [Site rules](site-rules).
 
-**Staging** — the area extraction runs in before completed contents are moved into the package
-directory.
+**Staging**: the temporary folder an archive is unpacked into. The finished contents then move to the package
+folder.
 
-**Storage root** — an allowlisted absolute base directory downloads are written to. Exactly one is
-always the default.
+**Storage root**: a base folder that rDownloader may write downloads to. Exactly one is the default. See
+[Storage, categories and rules](storage-categories-and-rules).
 
-**Stream transform** — a plugin type for a provider that encrypts on the client, such as MEGA:
-the plugin describes how the bytes become a file, and rDownloader decrypts and checks the
-provider's integrity value itself.
+**Stream transform**: the type of plugin for providers that encrypt their files, such as MEGA. rDownloader itself
+decrypts and checks the file. See [Encrypted downloads](overview#encrypted-downloads).
 
-**Structured log store** — the searchable copy of every log event, redacted before it is stored,
-read through *Logs* in the sidebar.
+**Structured log store**: the searchable log behind **Logs** in the sidebar. Secrets are removed before an entry is
+stored.
 
-**Subscription** — a source polled on its own schedule: a channel, playlist, gallery profile, feed
-or indexer. Every item is acted on exactly once.
+**Subscription**: a channel, playlist, gallery, feed or indexer that rDownloader checks regularly. Each item is
+handled exactly once. See [Subscriptions](subscriptions).
 
-**Transfer service** — one of the six switchable services: torrent, Usenet, media, gallery,
-recording, remote. All on by default.
+**Transfer service**: one of six kinds of download you can switch off: torrent, Usenet, media, gallery, recording
+and remote. All are on by default. See
+[Switching whole services off](download-queue#switching-whole-services-off).
 
-**Trust on first use (TOFU)** — showing a third-party plugin key's fingerprint and asking for
-approval before trusting it persistently. SSH host keys work the same way.
+**Trust on first use (TOFU)**: rDownloader shows you the fingerprint of an unknown plugin key and trusts it only
+after you confirmed it. See [Trust](installing-and-trust#trust).
 
-**Under test** (plugin version) — an installed plugin version that runs only for downloads started
-with it on purpose, beside the active one, until it is activated or discarded.
+**Under test** (plugin version): a plugin version that only downloads you start with it on purpose use, until you
+activate or discard it. See
+[Versions](installing-and-trust#versions-running-under-test-previous).
 
-**Vendor folder** — where helper binaries are looked for before `PATH`: the configured directory,
-`vendor/` beside the executable, `vendor/` in the data directory.
+**Vendor folder**: where rDownloader looks for helper programs before it searches the system: the folder you set,
+`vendor/` beside the program, then `vendor/` in the data folder. See
+[External tools](external-tools#where-a-tool-is-looked-up).
 
-**Watched folder (hotfolder)** — a directory rDownloader monitors for `.nzb`, `.torrent`, `.dlc`,
-`.ccf`, `.rsdf` and `.rdlinks` files. See [Watched folders](hotfolders).
+**Watched folder** (hotfolder): a folder that rDownloader watches for `.nzb`, `.torrent`, `.dlc`, `.ccf`, `.rsdf`
+and `.rdlinks` files. See [Watched folders](hotfolders).
 
-**WIT** — the WebAssembly Interface Type definition that is the plugin contract:
-`rdownloader:plugin@0.12.0`, with thirteen plugin worlds (the intake type has two).
+**WIT**: the language that describes the contract between rDownloader and its plugins:
+`rdownloader:plugin@0.12.0`, with thirteen plugin worlds (the intake type has two). See
+[Plugin reference](plugin-reference#the-contract).
 
-**yEnc** — Usenet's binary encoding. Decoded and CRC-checked per segment and per complete file.
+**yEnc**: how files are encoded on Usenet. rDownloader decodes them and checks every part and the whole file.
 
 ## Related pages
 

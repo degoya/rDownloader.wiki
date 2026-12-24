@@ -1,151 +1,144 @@
 # Object storage
 
-rDownloader downloads from three kinds of object storage and uploads finished packages to them,
-without an external client.
+Object storage keeps files in the cloud in so-called buckets. rDownloader can download from it and upload
+finished packages to it, with these services:
 
-- **Amazon S3 and S3-compatible services** — MinIO, Ceph, Garage, Wasabi, Backblaze B2,
-  Cloudflare R2 and others.
-- **Azure Blob Storage.**
-- **Google Cloud Storage.**
+- **Amazon S3 and compatible services**, such as MinIO, Ceph, Garage, Wasabi, Backblaze B2 and Cloudflare R2
+- **Azure Blob Storage**, where a bucket is called a container
+- **Google Cloud Storage**
 
-Profiles are managed under **Settings → FTP, SFTP, WebDAV & S3 → S3**, in the card
-*Object storage*.
+## Download a file from a bucket
 
-## Profiles
-
-A link names a bucket (on Azure a container) and an object, never a host. Where it lives and how
-to sign in comes from a **profile**. The form asks for the **Service** first and then shows only
-the fields that service uses:
-
-| Field | Service | What it holds |
-| --- | --- | --- |
-| **Service** | all | *Amazon S3 and S3-compatible services*, *Azure Blob Storage* or *Google Cloud Storage* |
-| **Name** | all | Your name for the profile |
-| **Storage account** | Azure | The account's name: 3 to 24 lowercase letters and digits |
-| **Endpoint** | all | Empty for the service's own address — AWS S3 in the region below, `<account>.blob.core.windows.net`, `storage.googleapis.com`. An address of its own for an S3-compatible service, for Azurite or another Azure cloud, or for a Google emulator. `http://` only for a local endpoint typed that way |
-| **Region** | S3 | Required for AWS; many S3-compatible services accept any value or `us-east-1` |
-| **Bucket** / **Container** | all | Optional. Links to this bucket or container use this profile; left empty, the profile serves any of them (on Azure: any container of the account) |
-| **Addressing** | S3 | *Automatic* (virtual-host style for AWS, path style with a custom endpoint), *Path style* or *Virtual-host style* |
-| **Credentials** | all | How requests are signed — see below |
-| **Send checksums with uploads** | S3 | Every uploaded part carries a SHA-256 checksum the service verifies. Switch it off only for a compatible service that refuses it |
-
-**Test** asks the service whether it answers and accepts the profile's credentials. A profile can
-be switched off without deleting it.
-
-Bucket and container names follow each service's own rules and are checked when you save. TLS
-certificates are always validated, against the system's roots plus the custom CA under
-**Settings → Network → Proxies & TLS**; the global proxy applies as it does for HTTP.
-
-### Credentials
-
-Every secret below is stored encrypted and never shown again; leave the field empty when editing
-to keep what is stored. A key that does not have the right shape is refused when you save. A
-profile that needs a secret and has none is marked *No secret stored* and cannot sign a request
-yet.
-
-A stored secret stays with the address it was entered for. When you change a profile's
-**Endpoint** — or, on Azure, its storage account — the form says that the stored secret is not
-sent to the new address, and you enter it again before saving.
-
-rDownloader follows no redirect from an object storage endpoint. A service that answers with one
-fails with *The object storage answered with a redirect* — enter the address it redirects to as
-the profile's **Endpoint** instead.
-
-*This machine's environment* together with an **Endpoint** of your own needs one more switch,
-*Send this machine's credentials to the endpoint*: the machine's instance role, managed identity
-or Google token then goes to that address. Turn it on only for a service you run yourself or
-trust; without it the profile is not saved and is not used.
-
-**Amazon S3 and S3-compatible services**
-
-- **Stored keys** — an access key ID and a secret access key, optionally with a session token for
-  temporary credentials.
-- **This machine's environment** — the credentials of the machine rDownloader runs on:
-  environment variables, web identity, the container (ECS/EKS) or EC2 instance metadata. Nothing
-  is stored in rDownloader.
-- **Anonymous (public bucket)** — unsigned requests, for publicly readable buckets only.
-
-**Azure Blob Storage**
-
-- **Stored keys** — the storage account's access key.
-- **Shared access signature (SAS)** — a SAS token or the whole SAS URL. When it expires, enter a
-  new one on the profile; downloads already started continue where they stopped.
-- **This machine's environment** — the identity of the machine rDownloader runs on: a service
-  principal (`AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TENANT_ID`), a workload identity or
-  a managed identity. Nothing is stored in rDownloader.
-- **Anonymous (public bucket)** — unsigned requests, for publicly readable containers only.
-
-**Google Cloud Storage**
-
-- **Stored keys** — the content of a service account's JSON key file. Requests always go to the
-  profile's endpoint, whatever the key file names.
-- **This machine's environment** — the machine's application default credentials
-  (`GOOGLE_APPLICATION_CREDENTIALS` or `gcloud auth application-default login`) or its metadata
-  server. Nothing is stored in rDownloader.
-- **Anonymous (public bucket)** — unsigned requests, for publicly readable buckets only.
+1. Open **Settings → FTP, SFTP, WebDAV & S3 → S3** and create a [profile](#profiles) under *Object storage*.
+   It holds the address and the sign-in.
+2. Click **Test**. This works only if the profile names a **Bucket** or **Container**. Without one you see an
+   error, but the profile can still be used.
+3. Paste a link such as `s3://bucket/folder/file.zip` into the [LinkGrabber](linkgrabber).
 
 ## Downloading
 
-Paste a link into the [LinkGrabber](linkgrabber). The three services take the same forms, each
-with its own scheme:
-
 | Link | What it does |
 | --- | --- |
-| `s3://bucket/key`, `az://container/blob`, `gs://bucket/object` | Downloads one object |
-| `s3://bucket/prefix/` (and the same with `az://`, `gs://`) | Lists everything under the prefix as a file tree to review, like an FTP directory; a key that turns out to be a prefix is treated the same way |
-| `s3://profile@bucket/key` (and the same with `az://`, `gs://`) | Uses the named profile (by name or id) instead of choosing one |
+| `s3://bucket/key`, `az://container/blob`, `gs://bucket/object` | Downloads one file |
+| `s3://bucket/prefix/` | Shows everything in the folder, so that you can choose |
+| `s3://profile@bucket/key` | Uses the profile with this name or ID |
 
-Without a name in the link, the profile of that service bound to the bucket or container is used,
-otherwise its only enabled profile bound to none. A named profile that is bound to another bucket
-or container is not used for this one. When no profile or several fit, the link is refused with a
-message that says which.
+The second and third form work with `az://` and `gs://` too.
 
-Names the service would refuse — an IP address or a port in particular — and keys with empty, `.`
-or `..` segments are refused before anything is requested.
+If the link names no profile, rDownloader takes the profile for this bucket. If there is none, it takes the
+only enabled profile of the service without a fixed bucket. If none or several fit, the link is refused and a
+message tells you why. A profile for another bucket is not used, even if you name it.
 
-**Resume is guarded by the object's version.** A resume asks for the missing range only if the
-object is still the same. An object that was replaced in between refuses the resume — *The object changed on the server; the partial download was kept* —
-instead of appending new bytes to old ones. A change to the object's metadata alone does not count.
+Names a service would refuse are refused at once, for example an IP address, a port, or a path with `.`, `..`
+or empty parts.
 
-**Throttling is waited out.** When the service throttles the requests or a quota is used up, the
-download fails as *The object storage throttles the requests or the quota is exhausted; it is tried
-again later*.
+- **If the file changed on the server**, a download that was interrupted does not go on: *The object changed on
+  the server; the partial download was kept*. So old and new data are never mixed. A change of only its
+  description does not matter.
+- **If the connection breaks**, what arrived is saved. The next attempt goes on there if the service confirms that the
+  file is the same, or if a checksum is known. Otherwise the download starts from zero by itself.
+- **Pause** and **Cancel** act at once, also while the service does not answer.
+- **If the service asks you to slow down** or a quota is used up, the download is tried again later. The
+  message is *The object storage throttles the requests or the quota is exhausted; it is tried again later*.
+
+## Profiles
+
+Choose the **Service** first. The form then shows only the fields you need.
+
+| Field | Service | What to enter |
+| --- | --- | --- |
+| **Name** | all | Your name for the profile |
+| **Storage account** | Azure | The name of the account, 3 to 24 lowercase letters and digits |
+| **Endpoint** | all | Empty for the service's own address. Otherwise the address of your server |
+| **Region** | S3 | Needed for AWS. Many compatible services accept anything, or `us-east-1` |
+| **Bucket** / **Container** | all | Optional. The profile is then only for this one |
+| **Addressing** | S3 | *Automatic* is usually right |
+| **Credentials** | all | How to sign in, see [Credentials](#credentials) |
+| **Send checksums with uploads** | S3 | Leave it on. Switch it off only if a compatible service refuses it |
+
+A profile can be switched off without deleting it. Names are checked when you save.
+
+- **Endpoint**: the addresses of the services are AWS S3 in your region, `<account>.blob.core.windows.net` and
+  `storage.googleapis.com`. Enter your own for a compatible service, another Azure cloud or a test server.
+  `http://` works only for a local address that you type that way.
+- **Addressing**: *Automatic* puts the bucket into the host name at AWS and into the path with your own
+  endpoint. *Path style* and *Virtual-host style* fix one of the two.
+- **Checksums**: each part carries a SHA-256 checksum that the service checks.
+- **Certificates** are always checked. Your own certificate authority and the proxy under **Settings → Network →
+  Proxies & TLS** apply here too.
+
+### Credentials
+
+Everything secret is stored encrypted and never shown again. Leave the field empty when you edit a profile to
+keep it. A profile without the secret it needs is marked *No secret stored*.
+
+If you are unsure, choose **Stored keys**.
+
+| Kind | Amazon S3 | Azure | Google Cloud |
+| --- | --- | --- | --- |
+| **Stored keys** | Access key ID and secret access key, with a session token for temporary ones | The access key of the storage account | The content of the JSON key file of a service account |
+| **Shared access signature (SAS)** | – | A SAS token or the whole SAS address | – |
+| **This machine's environment** | Variables, web identity, ECS/EKS or EC2 | Service principal, workload identity or managed identity | Application default credentials or the metadata server |
+| **Anonymous (public bucket)** | Only for public buckets | Only for public containers | Only for public buckets |
+
+- **This machine's environment** uses the sign-in of the computer rDownloader runs on. Nothing is stored in
+  rDownloader. Azure reads `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` and `AZURE_TENANT_ID`. Google reads
+  `GOOGLE_APPLICATION_CREDENTIALS` or uses `gcloud auth application-default login`.
+- When a SAS token expires, enter a new one. Downloads that had started go on where they stopped.
+- With a Google key file, requests always go to the endpoint of the profile, whatever the file says.
+
+> **Send this machine's credentials to the endpoint** is needed if you use *This machine's environment* with an
+> endpoint of your own. The sign-in of your computer then goes to that address. Switch it on only for a service
+> you run yourself or trust. Without it, the profile cannot be saved or used.
+
+**A stored secret stays with its address.** If you change the endpoint or the Azure storage account, you have to
+enter the secret again.
+
+If a service sends rDownloader to another address, it does not follow: *The object storage answered with a
+redirect*. Enter the new address as the **Endpoint**.
 
 ## Uploading finished packages
 
-A profile of any of the three services is also an **upload target** for
-[post-processing](post-processing#upload), globally or per category. Under **Settings →
-Post-processing → Scripts & upload**, *Use an object storage profile* fills the target in; written by hand
-it reads:
+> **With the upload mode Move, the files on your computer are deleted after the upload.** *Copy* keeps them. In some
+> cases [Move only copies](post-processing-reference#when-move-only-copies).
+
+The credentials must allow **listing the bucket**. rDownloader looks up which folder names are taken. Without this right,
+nothing is uploaded, and the step says so.
+
+1. Open **Settings → Post-processing → Scripts & upload**.
+2. Switch on **Upload to rclone remote**. This switch is needed for object storage too.
+3. Click your profile beside **Use an object storage profile**.
+4. Choose the **Upload mode**: *Copy (keep local files)* or *Move (delete local files)*.
+
+You can also set the target for a single category. See [Post-processing](post-processing#upload).
+
+You can write the target by hand too:
 
 ```text
 object-storage:<profile-id>/<bucket>/<prefix>
 ```
 
-On Azure the container takes the bucket's place. A profile bound to a bucket or container takes
-only that one: name it, or write `object-storage:<profile-id>` alone for its top level. A target
-that names a profile that does not exist, or another bucket than the bound one, is refused when
-you save it. Each package goes into a folder of its own under the prefix.
+At Azure, the container takes the place of the bucket. If the profile is only for one bucket, name that one, or
+write just `object-storage:<profile-id>`. A target that does not fit is refused when you save.
 
-- The whole package goes up, its folders included — a file in a [folder per
-  archive](post-processing#a-folder-per-archive) keeps its path, so `Film/film.mkv` becomes
-  `<prefix>/<package>/Film/film.mkv`. Symbolic links are not followed.
-- Files above 16 MiB go up in parts. Every confirmed part is recorded, so an upload that was
-  stopped or killed continues at the first missing part after a restart. When Azure has discarded
-  the uploaded parts in the meantime, the upload of that file begins again by itself.
-- A local file that changed since its upload began gets the old upload aborted rather than
-  continued. Uploads nobody continued within a week are aborted when the service starts.
-- Nothing local is deleted before the service reports the whole size of the file. Under **Move**,
-  a folder goes once that has emptied it.
-- Uploads keep the [upload limit](bandwidth-and-power#uploads) and follow a profile switch while
-  they run.
-- A failed upload fails the package.
+- Each package gets its own folder. Its subfolders are kept, also the [folder per
+  archive](post-processing#a-folder-per-archive): `Film/film.mkv` becomes `<prefix>/<package>/Film/film.mkv`.
+  Symbolic links are not followed.
+- If the name of the folder is taken, the package goes into [`Name
+  (2)`](post-processing-reference#the-folder-at-the-destination). A repeated upload uses the same folder again.
+- **Move** deletes a file on your computer only after the service has confirmed its full size. Folders that
+  become empty are removed too.
+- Files over 16 MiB go up in parts. After an interruption, the upload goes on with the next part. If Azure has
+  thrown the parts away meanwhile, the file starts again by itself.
+- If the file on your computer changed, its upload starts again.
+- An upload that nobody continued for a week is cancelled at the next start.
+- The [upload limit](bandwidth-and-power#uploads) applies, also when the profile changes during the upload.
+- If the upload fails, the package fails.
 
 ## Switching it off
 
-Object storage belongs to **Settings → Services → Remote file transfer**, together with FTP, SFTP
-and WebDAV. Switched off, `s3://`, `az://` and `gs://` links are refused at intake and anything
-queued moves to *Blocked*.
+Object storage belongs to **Settings → Services → Remote file transfer**, together with FTP, SFTP and WebDAV.
+When it is off, new links are refused and queued downloads move to *Blocked*.
 
 ## Related pages
 

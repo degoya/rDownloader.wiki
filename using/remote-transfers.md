@@ -1,138 +1,147 @@
 # FTP, SFTP and WebDAV
 
-rDownloader downloads from FTP, FTPS, SFTP and WebDAV servers natively — no external client. A
-directory is reviewed as a file tree before anything is queued, and each selected file becomes its
-own queue row, so it resumes and retries on its own.
+rDownloader downloads files and whole folders from FTP, FTPS, SFTP and WebDAV servers. You need no other
+program.
 
-Credentials and SSH host keys are managed under
-**Settings → FTP, SFTP, WebDAV & S3 → FTP, SFTP & WebDAV**.
+## Download from a server
+
+1. Paste the address of a file or folder into the [LinkGrabber](linkgrabber), for example
+   `sftp://files.example.com/folder/`.
+2. If the server needs a sign-in, store it. For FTP and SFTP use **Settings → FTP, SFTP, WebDAV & S3 → FTP,
+   SFTP & WebDAV**, see [Credentials](#credentials). For WebDAV use **Settings → Accounts → Site logins**.
+3. An SFTP server you use for the first time asks you to confirm its key. See [SSH host keys](#ssh-host-keys).
+4. For a folder you see all files as a tree. Tick what you want and queue it.
 
 ## Supported schemes
 
-| Scheme | Protocol |
+| Address | Protocol |
 | --- | --- |
-| `ftp://` | FTP |
-| `ftps://` | FTPS — explicit (`AUTH TLS`) and implicit (port 990) |
+| `ftp://` | FTP, not encrypted |
+| `ftps://` | FTPS, explicit (`AUTH TLS`) or implicit (port 990) |
 | `sftp://` | SFTP over SSH |
-| `webdav://`, `dav://` | WebDAV over plain HTTP |
+| `webdav://`, `dav://` | WebDAV over HTTP, not encrypted |
 | `webdavs://`, `davs://` | WebDAV over HTTPS |
 
-**The secure and insecure aliases are never silently swapped for one another.** If you ask for
-`dav://`, you get plain HTTP.
+**rDownloader never switches between encrypted and not encrypted.** If you enter `dav://`, the connection is not
+encrypted.
 
-WebDAV files download over the ordinary HTTP engine, so they get parallel chunks, resume,
-authentication profiles, proxy, custom CA and the bandwidth limits like any HTTP download. The
-online check that lists a WebDAV folder sends a Basic or Bearer profile's credentials as well.
+WebDAV files load like any [HTTP download](download-queue#direct-http-downloads): in several parts, with your
+[site login](media-downloads#private-and-age-restricted-pages), proxy, certificate authority and speed limits. A
+site login with Basic or Bearer is also used to read a folder.
 
 ### A public Nextcloud or ownCloud share
 
-Such a share is not a server login: paste the `…/s/<token>` address and the folder is listed with
-its names, sizes and subfolder structure, the shared folder's own name suggesting the package. A
-share protected by a password takes it as the part of the address after a `#` —
-`…/s/<token>#password` — and a wrong one says so instead of reporting an empty folder.
+Paste the address of the share, `…/s/<token>`. You see its files and folders, and the package gets the name of
+the shared folder.
 
-**A protected share is not an account** but an *authentication profile* (under **Settings → Accounts
-→ Site logins**), scoped to that host and the share's path — never to a whole host — with the
-password stored encrypted. The password appears in no link, API answer or log line.
+If the share has a password, add it after a `#`: `…/s/<token>#password`. A wrong password is reported.
+rDownloader stores it encrypted as a site login under **Settings → Accounts → Site logins**, and only for this
+share. The password appears in no link, API answer or log.
 
 ## Credentials
 
 ![Settings → FTP, SFTP, WebDAV & S3 on its FTP, SFTP & WebDAV tab, beside S3: the form for a stored login and the saved servers, each with Test, edit and delete](images/screenshots/40-settings-transfers.png)
 
-**Settings → FTP, SFTP, WebDAV & S3 → FTP, SFTP & WebDAV.** A stored login is keyed on server,
-port and user, has a **Test** action, is stored encrypted and is **never returned by any API**.
-A stored password or key stays with the server it was entered for: when an edit changes the
-protocol, the host or the port, the form says so and asks for it again before saving. Every
-create, edit and delete of a login is recorded in the audit log, never with a password or key.
+These logins are for FTP, FTPS and SFTP, and for [uploads to WebDAV](post-processing-reference#webdav-and-other-plugin-destinations).
+Downloads from WebDAV use a site login under **Settings → Accounts → Site logins**.
 
-SFTP authenticates with a password, a private key (with an optional passphrase), or an SSH agent.
-For a key, Ed25519 is the recommended kind (`ssh-keygen -t ed25519`); RSA keys work as well and
-are signed with SHA-2 (`rsa-sha2-512` or `rsa-sha2-256`), which current OpenSSH servers require.
-An SFTP login always names its user; one without a user name is refused (`sftp.no_username`)
-rather than tried as `root`.
+A login belongs to one server, port and user. **Test** tries it. It is stored encrypted and never shown again,
+not over the API either. If you change the protocol, host or port, you have to enter the password or key again.
+That way it never reaches another server. The audit log records each change to a login, without the password.
+
+For SFTP you can choose:
+
+- a password
+- a private key, with a passphrase if it has one. Ed25519 is recommended (`ssh-keygen -t ed25519`). RSA keys work
+  too, signed with SHA-2 as current servers require.
+- an SSH agent, a program that keeps your keys
+
+SFTP always needs a user name. Without one, the login is refused (`sftp.no_username`).
 
 ### Credentials pasted into a link
 
-A link of the form `ftp://user:password@host/…` is accepted, because that is how such a location
-is normally shared. What happens then:
-
-- The credential is stored **encrypted, once**.
-- The link is rewritten to its bare form **before** it reaches the queue, an event or a log line.
-- An existing login for the same server and user is **never silently overwritten**.
+You can also paste a link with a sign-in: `ftp://user:password@host/…`. rDownloader stores the sign-in once and
+encrypted. It removes it from the link before the link reaches the list or a log. A login you already have for
+this server and user is never overwritten.
 
 ## SSH host keys
 
-An SSH host key is confirmed once by a person and stored per server, port and algorithm.
+Each SFTP server has a key that proves who it is. You confirm it once.
 
-- An **unknown** server is blocked, showing its `SHA256:` fingerprint so you can compare it.
-- A server whose key **later changes** is blocked, showing both fingerprints, and is **never**
-  accepted automatically: a rebuilt server and an intercepted connection look the same.
-- A confirmed server that offers a key of **another type** — RSA instead of Ed25519, say — counts as
-  changed too, never as new. rDownloader asks for the types you confirmed first, so a server with
-  several keys answers with the one you know.
+- **Unknown server:** the download is blocked and shows the fingerprint of the key (`SHA256:…`). Compare it with
+  the one your server reports, then click **Confirm key**.
+- **Changed key:** the download is blocked and shows both fingerprints. rDownloader never accepts this by
+  itself.
+- **A key of another type**, such as RSA instead of Ed25519, counts as changed too. If the server still has the
+  type you know, that one is used.
 
-A key you confirm for a changed type is kept beside the earlier one, and both are accepted. Remove
-the old one with **Forget** under *Trusted SSH host keys*.
+> **A changed key can mean that somebody is intercepting the connection.** It looks the same as a server that was
+> set up again. Ask whoever runs the server before you confirm.
 
-Optional **first-use trust** exists for unattended setups. It is off by default and covers only a
-first sighting — it never accepts a changed key, nor one of another type from a server you know.
+If you confirm another type, both keys are valid. Remove the old one with **Forget** under **Trusted SSH host
+keys**.
+
+For computers nobody watches there is **Trust an unknown SSH host key on first use**. It is off by default. It
+only accepts servers never seen before, never a changed key.
 
 ## Browsing and queueing
 
-A directory listing is presented as a file tree with folder **tri-state selection**. Pick what you
-want; each selected file becomes its own queue row.
+A tick on a folder selects everything in it. Each file you choose becomes its own row in the queue. It can be
+paused, continued and retried on its own. **Pause** and **Cancel** act at once, also while a server does not answer.
 
-A review holds at most **5,000 entries**. A larger folder is cut there, and the review says so;
-link to a subfolder to see the rest. An SFTP folder so large that reading it ends before it names
-anything usable is refused with `sftp.listing_too_large`.
+You see at most **5,000 entries**. If there are more, a message says so. Paste a link to a subfolder to see the
+rest. A very large SFTP folder can be refused with `sftp.listing_too_large`. A subfolder helps here too.
 
 ## Resume
 
-**Resume is validated, not assumed.** Size and modification time are recorded on the first
-attempt and rechecked before continuing. If either moved, the partial file is **kept** and the
-transfer is **refused** rather than corrupted.
+An interrupted download goes on where it stopped, but only if the file on the server is still the same.
+rDownloader compares size and date.
 
-- An FTP server that refuses `REST`, or a WebDAV server without `Accept-Ranges`, reports that a
-  restart would be needed instead of silently appending to what is already on disk.
-- A transfer that ends early **fails** instead of promoting a truncated file into the destination.
-- **A resume continues from what was confirmed on disk.** After a crash or a power cut it takes the
-  smaller of the part file's length and the last recorded checkpoint, cuts the part file back to
-  it and fetches the rest again, so an unwritten tail never ends up in the file as zeros. The same
-  holds for object storage downloads.
-- Weak `ETag` validators (`W/"…"`) are ignored; the resume check falls back to size and
-  `Last-Modified`.
+- **The connection breaks:** what arrived is saved. The next attempt goes on there if the server confirms that the
+  file is the same, or if a checksum of it is known. If neither is the case, the download starts from zero by itself.
+- **The file changed:** the download stops with an error. What you already have is kept.
+- **The server cannot continue downloads:** if only a broken connection had saved the progress, the download starts from
+  zero by itself. Otherwise you are told that it would have to start over.
+- **The checksum is wrong at the end**, after such a continuation: the partial file is deleted, and the next attempt
+  starts from zero.
+- **The connection ends too early:** the download fails. A file that is cut off never lands in your folder.
+- **After a crash or power cut:** rDownloader goes on from the last point that is surely on the disk and loads the
+  rest again. This also holds for [object storage](object-storage).
 
-## Hardening
-
-**FTPS** trusts the platform certificate store augmented by your custom CA. A CA bundle that
-parses to nothing is **refused** rather than falling back to the public roots.
-
-**WebDAV listings** from a hostile server cannot reach outside the requested folder: every entry
-must lie inside it and on the same origin, and entity expansion and oversized answers are refused.
-
-**Server replies never reach the queue verbatim**, since they often quote user names and remote
-paths; failures carry stable `ftp.*`, `sftp.*` and `webdav.*` codes that the interface translates.
+For WebDAV, a weak `ETag` (`W/"…"`) is not used for the comparison, only size and `Last-Modified`.
 
 ## Settings
 
-Concurrent transfers and the connect/login/read timeout are configurable on the same page. All
-transfers honour the scoped [bandwidth limits](bandwidth-and-power).
+Under **Transfer limits** on the same page you set **Concurrent FTP/SFTP transfers** and the **Timeout** for
+connecting, signing in and waiting for data. Your [speed limits](bandwidth-and-power) apply as well.
 
 ## Uploading
 
-This page is about **downloading from** remote servers. Uploading finished packages **to** a
-remote destination is a post-processing step — see [Post-processing](post-processing) and the
-bundled `webdav-storage` plugin in [Bundled plugins](bundled-plugins).
+This page is about downloading. To upload finished packages to a server, see
+[Post-processing](post-processing#upload) and the plugin `webdav-storage` in [Bundled
+plugins](bundled-plugins). It takes files up to 60 MiB. Its login is stored
+[in another way](post-processing-reference#webdav-and-other-plugin-destinations) than the ones on this page.
 
 ## Switching remote transfers off
 
-**Settings → Services → Remote file transfer**. Matching links are refused at intake and anything queued moves
-to *Blocked*.
+Use **Settings → Services → Remote file transfer**. New links are then refused and queued ones move to
+*Blocked*. See [Switching whole services off](download-queue#switching-whole-services-off).
+
+## Hardening
+
+This is how rDownloader protects you from bad servers:
+
+- **FTPS** checks the certificate against those of your system and your own certificate authority. If the file of
+  your authority contains no certificate, the connection is refused.
+- **WebDAV** folders can only list files inside the folder you asked for, on the same server. Answers that are
+  too large or try to blow up in memory are refused.
+- **Messages from a server** can contain user names and paths. They are not shown as they are. You see a
+  translated message with a code that starts with `ftp.`, `sftp.` or `webdav.`.
 
 ## Related pages
 
 - [The download queue](download-queue)
 - [The LinkGrabber](linkgrabber)
-- [Security and privacy](security-and-privacy) — the encrypted secret store
-- [Post-processing](post-processing) — uploading what finished
-- [Object storage](object-storage) — `s3://`, `az://` and `gs://` links and uploads to buckets
+- [Object storage](object-storage), for `s3://`, `az://` and `gs://`
+- [Post-processing](post-processing)
+- [Security and privacy](security-and-privacy)

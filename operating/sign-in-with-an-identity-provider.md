@@ -1,37 +1,38 @@
 # Sign in with an identity provider
 
-If you already run an identity provider in your home lab — **Authentik**, **Authelia**,
-**Keycloak**, **Pocket ID** or anything else that speaks OpenID Connect — the administrator can
-sign in there instead of typing rDownloader's own password, with whatever second factor the
-provider asks for. It is optional and off until you set it up; without it nothing changes.
+An identity provider is a service that signs you in to several programs with one account. If you run one, such
+as **Authentik**, **Authelia**, **Keycloak** or **Pocket ID**, you can use it for rDownloader too. Any provider
+with OpenID Connect works. This is optional and off until you set it up.
 
-There is still **one administrator**. The provider vouches for exactly one account there, the one
-you link; every other account at the provider is refused. The password stays as the way back.
+There is still **one administrator**. You link exactly one account at the provider, and every other one is
+refused. The password stays as the way back.
+
+In short: [register rDownloader at the provider](#setting-up-the-provider), enter its data in
+[rDownloader](#configuring-rdownloader), then [link your account](#linking-your-account).
 
 ## What you need
 
-- **An external URL.** The provider sends your browser back to one fixed address, and rDownloader
-  builds it from the external URL under **Settings → Security → Reachability & reverse proxy** —
-  never from what a request says. Without an external URL the provider cannot be switched on. See
+- **An external URL** under **Settings → Security → Reachability & reverse proxy**. The provider sends your
+  browser back to this address. Without it, the provider cannot be switched on. See
   [Reverse proxy](reverse-proxy).
 - **A provider reachable over `https`** (plain `http` only on the same machine), offering the
   authorization code flow with **PKCE (S256)** and signing its ID tokens with **RS256, PS256, ES256
   or EdDSA**. rDownloader is a *confidential* client: it gets a client ID and a client secret.
 - If the provider's certificate comes from your own CA, add the CA under
-  **Settings → Network → Proxies & TLS** (custom CA) — rDownloader trusts the system's roots plus that.
+  **Settings → Network → Proxies & TLS** (custom CA).
 
 ## The redirect URI
 
 Open **Settings → Security → Sign-in → Sign in through an identity provider**. The card shows the
-**redirect URI** to register at the provider, with a copy button. It is always
+**redirect URI**, the address you register at the provider. It is always
 
 ```text
 <external URL>/api/v1/auth/oidc/callback
 ```
 
-— `https://downloads.example.com/api/v1/auth/oidc/callback`, or
-`https://example.com/downloads/api/v1/auth/oidc/callback` under a mount point. If you change the
-external URL later, register the new address at the provider too.
+for example `https://downloads.example.com/api/v1/auth/oidc/callback`, or
+`https://example.com/downloads/api/v1/auth/oidc/callback` below a path. If you change the external URL later,
+register the new address at the provider too.
 
 ## Setting up the provider
 
@@ -101,30 +102,28 @@ In the card, fill in:
 - **Group claim** and **Group** (optional) — see below.
 - **Sign out at the provider too** (optional) — see below.
 
-Type the **password** and **Save**. The provider is asked for its discovery document right away,
-so a provider that cannot be used — another issuer, no PKCE, no accepted signing algorithm, not
-reachable — is refused now, with the reason, and not at your first sign-in.
+Type the **password** and press **Save**. rDownloader asks the provider at once. If something does not fit, you
+see the reason now and not at your first sign-in.
 
 ### Linking your account
 
-Saving is not enough: the provider has to show once which account is yours. Type the password and
-press **Link an account**. Your browser goes to the provider; sign in there with the account that
-should be the administrator, and you come back to the card with *Account linked*. From then on the
-sign-in screen offers **Sign in with <name>**. If the session that started the link is
-signed out, revoked or ended by a password change before the provider answers, nothing is linked.
+Saving is not enough. The provider has to show once which account is yours:
 
-rDownloader remembers the account by the provider's issuer, the client ID and the account's
-permanent identifier there — never by its email address or name, which can change and which two
-providers can hand out alike. Changing the issuer or the client ID therefore ends the link; link
-again afterwards.
+1. Type the password and press **Link an account**. Your browser goes to the provider.
+2. Sign in there with the account that should be the administrator. You come back and see *Account linked*.
+
+From then on, the sign-in screen offers **Sign in with <name>**. If your session in rDownloader ends in between,
+nothing is linked.
+
+rDownloader remembers the permanent identifier of the account, not its name or email address, because those can
+change. **If you change the issuer or the client ID, the link ends.** Link the account again afterwards.
 
 ### A group condition
 
 With **Group claim** `groups` and **Group** `rdownloader-admins`, the linked account must *also*
-be in that group at the provider — remove it from the group and it can no longer sign in here. A
-group never makes anybody the administrator on its own. rDownloader asks for the claim's name as a
-scope, which is what Authelia, Authentik and Pocket ID call it; in Keycloak, name the client scope
-the same.
+be in that group at the provider. If you remove it from the group, it can no longer sign in here. **A group alone
+never makes anybody the administrator.** rDownloader asks for the claim's name as a scope. That fits Authelia,
+Authentik and Pocket ID. In Keycloak, give the client scope the same name.
 
 ### Signing out at the provider too
 
@@ -135,9 +134,9 @@ page; some providers ask before they end their own session.
 ## Signing in
 
 Press **Sign in with <name>** on the sign-in screen, sign in at the provider, and you land where
-you were. rDownloader opens its own session, with the limits under **Settings → Security →
-Sessions** — not the provider's. Nothing the provider issues is kept. A sign-in through the provider
-does not ask for rDownloader's authenticator code; the provider's own second factor counts.
+you were. The session is rDownloader's own, with the limits under **Settings → Security → Sessions**. Nothing the
+provider issues is kept. You are not asked for rDownloader's authenticator code; the provider's own second
+factor counts.
 
 If somebody signs in at the provider with another account, the sign-in screen says that this
 account is not the administrator and names the account the provider reported, so you can tell
@@ -145,9 +144,13 @@ which one it was.
 
 ## Switching the password sign-in off
 
-Once the provider works, you can take the password form off the sign-in screen. It has to be done
-from a session the provider opened — the proof that the round trip works — so sign in through the
-provider first, then press **Switch password sign-in off** in the card and type the password.
+> **If the provider fails, only a passkey or a [command on the computer itself](#the-way-back) lets you in
+> again.**
+
+Once the provider works, you can remove the password from the sign-in screen:
+
+1. Sign in **through the provider**. This proves that it works; from another session it is not possible.
+2. Press **Switch password sign-in off** in the card and type the password.
 
 While it is off:
 
@@ -158,36 +161,21 @@ While it is off:
 
 ## The way back
 
-There is no button that turns the password sign-in back on — a session or an API token could press
-it. Only the computer rDownloader runs on can:
+Only the computer rDownloader runs on can turn the password sign-in back on. There is no button for it, so that
+no stolen session or token can do it:
 
 ```sh
 rdownloader auth password-login on
 ```
 
-It works with rDownloader running (it asks the running service over the local control token,
-which opens nothing else from another machine) and with it stopped (it writes the setting into the
-database for the next start). Pass `--database` if your database is not in the default place.
+It works while rDownloader is running and while it is stopped; then it counts from the next start. Add
+`--database` if your database is not in the usual place.
 
 - **Docker:** `docker exec rdownloader rdownloader auth password-login on`
 - **Windows (installed):** run it from the installation folder, like `rdownloader stop`.
 
 Use it when the provider is down, its certificate expired, or the client was deleted. The audit
 log records it as *Password sign-in switched*.
-
-## What rDownloader checks
-
-- The provider's discovery document names the configured issuer byte for byte, and every address
-  in it is `https` (or on this machine).
-- The authorization code is redeemed once, with the PKCE verifier and the client secret, and only
-  for the browser that started the sign-in — a sign-in link opened in another browser, or one from
-  the history, is refused.
-- The ID token is signed with RS256, PS256, ES256 or EdDSA by a key the provider publishes, never
-  with `none` or an HMAC; it names the issuer, this client and this sign-in's nonce, and its times
-  are current within a minute either way.
-- The account is the linked one, and in the group when a group condition is set.
-- A provider that rotates its keys needs no restart; an unknown key makes rDownloader fetch the key
-  set again at most once every five minutes.
 
 ## When it does not work
 
@@ -205,6 +193,21 @@ log records it as *Password sign-in switched*.
 
 Every sign-in through the provider, accepted or refused, is in the **audit log** (*Audit log* in
 the sidebar), by the step that refused it. No code, token or other account's identifier ever is.
+
+## What rDownloader checks
+
+- The redirect URI comes only from the external URL you set, never from what a request says.
+- The provider's discovery document names the configured issuer byte for byte, and every address
+  in it is `https` (or on this machine).
+- The authorization code is redeemed once, with the PKCE verifier and the client secret, and only
+  for the browser that started the sign-in — a sign-in link opened in another browser, or one from
+  the history, is refused.
+- The ID token is signed with RS256, PS256, ES256 or EdDSA by a key the provider publishes, never
+  with `none` or an HMAC; it names the issuer, this client and this sign-in's nonce, and its times
+  are current within a minute either way.
+- The account is the linked one, and in the group when a group condition is set.
+- A provider that rotates its keys needs no restart; an unknown key makes rDownloader fetch the key
+  set again at most once every five minutes.
 
 ## Related pages
 

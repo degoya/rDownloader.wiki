@@ -1,220 +1,208 @@
 # FAQ
 
+Short answers, with a link to the page that has the rest.
+
 ## General
 
 **Is rDownloader open source?**
-Yes — GNU GPL v3.0 or later. The source is at
-<https://github.com/degoya/rDownloader>.
+Yes, under the GNU GPL v3.0 or later. The source is at <https://github.com/degoya/rDownloader>.
 
 **Where can it run?**
-Windows x86-64, Linux x86-64 and ARM64, macOS Intel and Apple Silicon as native builds, and as a
-Docker image for `linux/amd64` and `linux/arm64` — desktops, NAS devices, a Raspberry Pi with a
-64-bit OS and servers alike. The minimum versions, and which combinations are tested, are on the
-[support matrix](support-matrix).
+On Windows (x86-64), Linux (x86-64 and ARM64) and macOS (Intel and Apple Silicon), and as a Docker image for
+`linux/amd64` and `linux/arm64`. That covers desktops, servers, NAS devices and a Raspberry Pi with a 64-bit
+system. The minimum versions are in the [support matrix](support-matrix).
 
-**Does it include a web interface?**
-Yes, embedded in the server binary — nothing separate to deploy. It is a responsive single-page
-app at `http://127.0.0.1:8710` by default.
+**Does it have a web interface?**
+Yes, built in. Open `http://127.0.0.1:8710` in your browser. It also works on a phone.
 
-**Which languages is the interface available in?**
-English, German, French and Spanish. Auto-detected from the browser, switchable at any time.
+**Which languages are there?**
+English, German, French and Spanish. rDownloader follows your browser, and you can switch at any time.
 
-**Does it need an internet-facing server?**
-No. It binds to loopback by default and is designed to be used locally. Remote access means
-putting a TLS reverse proxy in front — see [Reverse proxy](reverse-proxy).
+**Does it need a server on the internet?**
+No. By default only your own computer can reach it. To use it from outside, put a proxy with TLS encryption in
+front. See [Reverse proxy](reverse-proxy).
 
-**Can several people use it with separate accounts and roles?**
-No. There is one administrator account; scripts, dashboards and assistants get scoped
+**Can several people have their own accounts?**
+No. There is one administrator account. Scripts, dashboards and assistants get limited
 [API tokens](accounts-sessions-and-permissions) instead.
 
 ## Downloading
 
-**Which sources are supported?**
-Direct HTTP/HTTPS, one-click hosters and multihosters, Usenet/NZB, BitTorrent, media sites via
-`yt-dlp`, image galleries via `gallery-dl`, livestream recordings via `streamlink`, and FTP, FTPS,
-SFTP and WebDAV.
+**What can I download from?**
+Direct links, file hosters and multihosters, Usenet, BitTorrent, video sites (`yt-dlp`), image galleries
+(`gallery-dl`), livestreams (`streamlink`), and FTP, FTPS, SFTP and WebDAV servers.
 
-**Do I need a premium hoster account?**
-Mostly not. Thirteen of the bundled hoster resolvers, the XFileSharing sites among them, and
-MEGA can download through the anonymous flow — countdown and captcha included. An account lifts
-the speed and concurrency limits. Multihosters need one by design, and so do the cloud drives and
-cloud-storage services (Google Drive, OneDrive, Dropbox, Box, pCloud, Put.io, Seedr). See
+**Do I need a premium account at a hoster?**
+Mostly not. Thirteen of the bundled hoster plugins, among them the one for XFileSharing sites, and MEGA also
+download without an account, with a countdown and a captcha where the hoster asks for them. An account is faster
+and allows more downloads at once. Multihosters and cloud drives always need one. See
 [Hosters and accounts](hosters-and-accounts#the-bundled-providers).
 
 **Why does only one free download run at a time per hoster?**
-Hosters allow one free download per IP; a second attempt would break the first one's session and
-earn both an IP block. See [Hosters and accounts](hosters-and-accounts#downloading-without-an-account).
+Hosters allow one free download per internet address. A second one would break the first and could get you
+blocked. See
+[Downloading without an account](hosters-and-accounts#downloading-without-an-account).
 
-**Are media and gallery tools included?**
-The Docker image ships them. The native builds do not: install `yt-dlp`, `ffmpeg`, `ffprobe`,
-`gallery-dl` and `streamlink` yourself, drop them in the vendor folder, or switch on
+**Are the video and gallery tools included?**
+In the Docker image, yes. Otherwise install `yt-dlp`, `ffmpeg`, `ffprobe`, `gallery-dl` and `streamlink`
+yourself, put them into the vendor folder, or let rDownloader fetch them as
 [managed tools](external-tools).
 
 **Does rDownloader provide Usenet access?**
-No. It is a client — you bring your own NNTP provider and configure it under
-**Settings → Usenet**.
+No. You need a Usenet provider of your own. Enter it under **Settings → Usenet**.
 
-**Can it monitor feeds and channels?**
-Yes. [Subscriptions](subscriptions) poll channels, playlists, gallery profiles, RSS/Atom
-and podcast feeds, and Newznab/Torznab indexers, feeding hits into the LinkGrabber.
+**Can it watch channels and feeds?**
+Yes. [Subscriptions](subscriptions) check channels, playlists, gallery profiles, RSS, Atom and podcast
+feeds and indexers, and put new items into the LinkGrabber.
 
-**Why is nothing uploading on my torrents?**
-Sharing with other peers is off by default — a new installation uploads nothing. Switch it on
-under **Settings → BitTorrent**. Downloading without ever uploading gets clients banned from some
-private trackers.
+**Why do my torrents upload nothing?**
+Sharing with others is off in a new installation. Switch it on under **Settings → BitTorrent**. Some private
+trackers ban you if you never upload.
 
 ## Integrating
 
-**Can it connect to Sonarr, Radarr, Lidarr or Readarr?**
-Yes. rDownloader answers as SABnzbd for Usenet and as qBittorrent for torrents. See
-[Automation tool compatibility](automation-tool-compatibility) — including the one
-step people miss, creating the tool's category on this side.
+**Does it work with Sonarr, Radarr, Lidarr or Readarr?**
+Yes. To them rDownloader looks like SABnzbd for Usenet and qBittorrent for torrents. Remember to create the
+tool's category in rDownloader too. See
+[Automation tool compatibility](automation-tool-compatibility).
 
 **What can an AI assistant control?**
-Through the built-in MCP server, 276 tools — everything the interface can do, from the queue,
-the LinkGrabber and remote jobs to categories, rules, accounts, subscriptions, automations,
-plugins, the settings, the log and the diagnostic bundle's preview. What is left out, and why, is
-listed on the [MCP server](mcp-server#what-is-deliberately-not-a-tool) page.
+Through the built-in MCP server, 276 tools. They cover nearly everything the interface can do. What is left out,
+and why, is on the [MCP server](mcp-server#what-is-deliberately-not-a-tool) page.
 
 **Will an assistant see my passwords?**
-No. **No MCP tool takes or returns a credential** — a call carrying one is refused with
-`request.credential_rejected`. You create the row over MCP and fill in the secret in the web
-interface. You can also issue a read-only token, or one scoped to the queue without
-`api:secrets`.
+No. **No MCP tool takes or returns a credential.** A call that contains one is refused with
+`request.credential_rejected`. The assistant creates the entry, and you type the password in the web interface.
+You can also give it a read-only token, or one for the queue without `api:secrets`.
 
 **Can I give a script limited access?**
-Yes. Tokens are minted with only the [permission areas](accounts-sessions-and-permissions)
-they need, and the issuing form opens on reading alone. Nothing confers stored credentials or
-administration implicitly.
+Yes. Each API token gets only the [permission areas](accounts-sessions-and-permissions) you tick. A
+new token can only read at first. Access to stored credentials or to administration is never included
+unless you tick it.
 
-**Which plugin types are available?**
-Twelve: resolvers, folder crawlers, OAuth providers, auth providers, notification destinations,
-post-processing steps, intake parsers, metadata enrichers, stream transforms, remote jobs,
-transfer backends and upload destinations. Seventy-three signed components ship with the release. See
-[Plugin overview](overview).
+**Which types of plugins are there?**
+Twelve, and seventy-three plugins come with rDownloader. See the
+[Plugin overview](overview#the-twelve-types).
 
 **Is there an API?**
-Yes — REST under `/api/v1` with a generated OpenAPI document, two Server-Sent Events streams, and
-a command line client. See [REST API](rest-api).
+Yes: REST under `/api/v1` with an OpenAPI description, two event streams and a command-line client. See
+[REST API](rest-api).
 
 ## Access and security
 
-**Do I need a password, or can I use a passkey?**
-Either. A passkey is an alternative to the password rather than an addition — the authenticator
-verifies a PIN or fingerprint, so one step carries both factors. The password keeps working
-alongside it, and an optional authenticator code (TOTP) is independent of both.
+**Password or passkey?**
+Either one is enough to sign in. A passkey already checks a PIN or your fingerprint. Your password keeps
+working beside it, and you can add a code from an authenticator app (TOTP). See
+[Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
-**Can it run behind a reverse proxy, or under a sub-path?**
-Yes, including the API, the event stream and the MCP endpoint. Tell it about the proxy under
-**Settings → Security → Reachability & reverse proxy**. See
-[Reverse proxy](reverse-proxy).
+**Does it work behind a reverse proxy or under a sub-path?**
+Yes, with the API, the event stream and the MCP server. Enter the proxy under **Settings → Security →
+Reachability & reverse proxy**. See [Reverse proxy](reverse-proxy).
 
-**Can I change the administrator password?** Yes, under **Settings → Security → Sign-in →
-Administrator password**, with the current one. The change ends every other session; API tokens keep
-working. A forgotten password is reset on the computer rDownloader runs on, with `rdownloader
-auth reset-password`. See [Accounts, sessions and
-permissions](accounts-sessions-and-permissions#a-forgotten-password).
+**Can I change the administrator password?**
+Yes, under **Settings → Security → Sign-in → Administrator password**, with your current one. All other sessions
+are signed out, API tokens keep working. If you forgot it, run `rdownloader auth reset-password` on the computer
+rDownloader runs on. See
+[A forgotten password](accounts-sessions-and-permissions#a-forgotten-password).
 
 **Why do my passkeys not work at `http://127.0.0.1:8710`?**
-A relying party id must be a domain, and browsers reject an address. Use
-`http://localhost:8710`, or set an external URL.
+Browsers accept passkeys only for a name, not for a number address. Open `http://localhost:8710` instead, or set
+an external URL.
 
-**Can I put authentication at the proxy instead?**
-Deliberately not supported. A proxy injecting an identity header would have to be trusted
-absolutely, and any request reaching the service directly would then be unauthenticated.
+**Can the proxy do the sign-in instead?**
+No, on purpose. rDownloader would have to believe the proxy blindly, and anybody who reached rDownloader
+directly would be in without a password.
 
 **Where are my credentials stored?**
-In a local vault encrypted with XChaCha20-Poly1305; the master key comes from the OS keyring, with
-a private `0600` fallback on Unix. Settings rows hold only references. See
+In an encrypted vault on your computer (XChaCha20-Poly1305). Its master key is in the keyring of your operating
+system. If there is none, it is in a file beside the vault, which on Linux and macOS only you can read. See
 [Security and privacy](security-and-privacy).
 
-**Can I lock myself out with the login rate limiter?**
-No. It counts failures per address, not per account, so nobody who reaches the login form can
-lock you out on purpose.
+**Can somebody lock me out with wrong passwords?**
+No. Failed attempts are counted per internet address, not for the account. Very many wrong attempts from different
+addresses only slow the sign-in down, for everybody and by two seconds at most.
 
 ## Operating
 
-**How do I upgrade?**
-rDownloader tells you in the sidebar when a new version is out. The portable archive and the
-Windows installer install it themselves with **Install and restart**; with a package manager or the
-container image the dialog shows the command. See [Updates](updates).
+**How do I update?**
+The sidebar tells you about a new version. With the portable archive and the Windows installer, click **Install
+and restart**. With a package manager or Docker, the dialog shows the command. See
+[Updates](updates).
 
 **What do I back up?**
-The data directory (`/config` in Docker): the database, the encrypted secret store, the installed
-plugins, the password list and your scripts. Stop rDownloader before you copy it, and keep the copy
-private: with the key beside it, it opens every stored credential. A
-[full backup](backup-and-restore) is the encrypted way, on a schedule. Separately, the settings bundle under
-**Settings → Backup & restore → Configuration** is the portable copy of your configuration.
+Set up the encrypted full backup under **Settings → Backup & restore → Full backup**. It holds the database with
+the queue and the settings, your own scripts, the archive password list and most stored credentials.
 
-**Where do I find out what the service actually did?**
-*Logs* in the sidebar: every log record the service kept, redacted before it was stored, filtered
-by level, component, code, correlation id or a search in the message. *Audit log* beside it
-answers the other question — who asked it to. See
+- **Keep its passphrase safe.** Without it nobody can open the backup.
+- Your downloaded files are not in it. What else is missing is under
+  [What it does not contain](backup-and-restore#what-it-does-not-contain).
+- **A plain copy of the data folder may not be enough.** The master key of the credentials is usually in the
+  keyring of the operating system, not in this folder. On another computer the stored credentials may then be
+  unreadable.
+- **In Docker** there is usually no keyring. The key is then a file in `/config`, so back up the whole folder, not
+  only the database.
+- **Stop rDownloader before you copy the folder, and keep the copy private.** With the key beside it, it opens every
+  stored credential.
+- To take only your settings along, use the export under **Configuration** on the same page.
+
+**Where can I see what rDownloader did?**
+**Logs** in the sidebar shows what happened, with filters and a search. **Audit log** shows who asked for it. See
 [Diagnostics and maintenance](diagnostics-and-maintenance).
 
-**How do I give somebody enough to help me, without giving them a credential?**
-Create a diagnostic bundle on the *Diagnostic bundle* tab of the *Logs* page. You see an inventory of what it would
-hold before it is written, can untick anything the recipient should not get, and nothing is
-uploaded anywhere — the file is written on your own machine. It never contains download file names
-or contents, credential-bearing URLs, or secrets of any kind.
+**How do I give somebody enough to help me, without a password in it?**
+Create a diagnostic bundle on the **Diagnostic bundle** tab of the **Logs** page. You see beforehand what goes
+into it and can untick anything. It never contains the names or contents of your downloads, links with
+credentials in them, or secrets. Nothing is uploaded. The file stays on your computer until you send it.
 
 **Why are my downloads gone after a `docker rm`?**
-A storage root at a path that is not mounted as a volume lives in the container's writable layer.
-rDownloader badges such a root **NOT PERSISTENT** in the routing view. See
-[Docker and NAS](docker-and-nas).
+They were in a folder that is not mounted as a volume, so they were deleted with the container. rDownloader marks
+such a storage folder **NOT PERSISTENT**. See [Docker and NAS](docker-and-nas).
 
-**Why do my schedules fire at the wrong time in Docker?**
-There are two clocks. Automations and subscriptions use `TZ`, which defaults to UTC: set it to your own
-zone. Bandwidth windows, quiet hours and the update window use the time zone under **Settings →
-Bandwidth**, which is `Europe/Berlin` until you change it. See
-[Time zone](docker-and-nas#time-zone).
+**Why do my schedules start at the wrong time in Docker?**
+There are two clocks. Automations and subscriptions follow the variable `TZ`, which is UTC until you set it.
+Bandwidth windows, quiet hours and the update window follow the time zone under **Settings → Bandwidth**, which
+the setup assistant takes from your browser. See [Time zone](docker-and-nas#time-zone).
 
-**Is there an in-app updater or a plugin repository?** For plugins, yes: Settings → Plugins checks
-the official plugin repository — and any repository you add — for updates and offers them on its
-**Catalogue** tab after a review of publisher, key and permissions; per plugin they can also install
-automatically. See [Installing and trust](installing-and-trust). The application checks
-for new versions too, and the portable archive and the Windows installer install them on one click;
-see [Updates](updates).
+**Do plugins and rDownloader update themselves?**
+rDownloader checks for new versions of both. Plugin updates are in **Settings → Plugins → Catalogue**, and you
+can have them [installed automatically](installing-and-trust#the-catalogue-and-updates). For
+rDownloader itself, see [Updates](updates).
 
-**Can I scrape it with Prometheus?**
-Yes. `/api/v1/metrics` carries the queue, transfer and error figures behind a permission area of
-its own, `api:metrics`, that reaches nothing else — so a scrape token in a configuration file
-cannot read anything more. A Grafana dashboard for it comes with the repository; see
+**Can Prometheus read the figures?**
+Yes, from `/api/v1/metrics`, with a token that has only the area `api:metrics`. Such a token cannot read anything
+else. A Grafana dashboard comes with the source code. See
 [Statistics](statistics#scraping-the-same-figures).
 
-**A settings page is not where I remember it.**
-The settings are grouped into six rubrics — General, Downloads, Sources & protocols,
-Integrations, Network & security, Administration — and each page has an address of its own.
-The overview at **Settings** lists every page. The grouping is in
+**Where is a certain setting?**
+The page **Settings** lists all pages in six groups: General, Downloads, Sources & protocols, Integrations,
+Network & security, and Administration. The defaults are in
 [Defaults and limits](defaults-and-limits).
 
-**Something is not working and I do not know where to start.**
-[Troubleshooting](troubleshooting) is organised by symptom. `rdownloader doctor` and
-the readiness card on **Settings → System → Status** name most misconfigurations directly, and the
-log viewer has the detail.
+**Something does not work. Where do I start?**
+With [Troubleshooting](troubleshooting), which is sorted by symptom. The card on **Settings → System
+→ Status** and the command `rdownloader doctor` name most wrong settings directly.
 
 ## Windows Defender quarantined rDownloader
 
-Microsoft Defender can report `rdownloader-capture.exe` or `rdownloader.exe` as a threat and move
-it to quarantine — one tester saw `Trojan:Win32/Bearfoos.A!ml`. The program is then simply gone:
-the capture agent does not start at login, and the Start menu entry does nothing.
+Microsoft Defender sometimes reports `rdownloader-capture.exe` or `rdownloader.exe` as a threat, for example as
+`Trojan:Win32/Bearfoos.A!ml`, and moves the file to quarantine. The program is then gone: the capture agent does
+not start at login, and the Start menu entry does nothing.
 
-**What happened.** The `!ml` at the end means a machine-learning verdict, not a match with a known
-piece of malware: Defender judged the file by its traits. rDownloader is not code-signed yet, and
-a program that starts at login, listens on a local port for Click'n'Load and watches the clipboard
-resembles what such a model warns about. It is a false positive. Every release is scanned with
-Microsoft Defender before it is published, and a detection stops the release — but Defender on
-your PC sees the program run, which a scan on a build machine does not. Since 1.40.1 the agent
-starts at login as itself, without a script host or a hidden console, and starts no PowerShell
-helpers, which removes the traits that looked most like malware.
+**This is a false alarm.** The ending `!ml` means that Defender guessed from the traits of the file. It did not
+find known malware. rDownloader is not code-signed yet, starts at login, watches the clipboard and listens on a
+local port. That looks suspicious to such a check. Every release is scanned with Defender before it is
+published, but Defender on your PC also watches the running program. If you use a version before 1.40.1, update:
+newer ones avoid the traits that looked most suspicious.
 
-**Check that the file is ours** before you restore it. Download the Windows archive of the same
-version (`rdownloader-windows-x86_64.zip`) together with `SHA256SUMS` and
-`SHA256SUMS.sigstore.json` from the [release page](https://github.com/degoya/rDownloader/releases).
-The installers are built from that archive and hold exactly its programs.
+### 1. Check that the file is ours
 
-1. If you have [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), check that
-   `SHA256SUMS` comes from this project's release workflow:
+Do this before you restore it.
+
+1. Download `rdownloader-windows-x86_64.zip` of the same version, `SHA256SUMS` and `SHA256SUMS.sigstore.json`
+   from the [release page](https://github.com/degoya/rDownloader/releases). The installers contain exactly the
+   programs of this archive.
+2. If you have [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), check that the list of
+   checksums comes from this project:
 
    ```powershell
    cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json `
@@ -222,35 +210,44 @@ The installers are built from that archive and hold exactly its programs.
      --certificate-oidc-issuer https://token.actions.githubusercontent.com
    ```
 
-2. Check the archive against `SHA256SUMS` — the two values must be equal (upper or lower case
-   does not matter):
+3. Compare the archive with the list. Both values must be equal. Upper and lower case do not matter:
 
    ```powershell
    (Get-FileHash rdownloader-windows-x86_64.zip).Hash
    Select-String rdownloader-windows-x86_64.zip SHA256SUMS
    ```
 
-3. After restoring (below), compare the restored program with the one in the archive, for
-   example `(Get-FileHash "$env:LOCALAPPDATA\Programs\rDownloader\rdownloader-capture.exe").Hash`
-   against the same command on the extracted `rdownloader-capture.exe`.
+### 2. Restore it
 
-**Restore it.** Open *Windows Security → Virus & threat protection → Protection history*, select
-the entry for the file, and choose **Actions → Restore**. Windows asks for administrator rights.
+Open *Windows Security → Virus & threat protection → Protection history*, select the entry and choose **Actions →
+Restore**. Windows asks for administrator rights.
 
-**Keep it from happening again.** Under *Windows Security → Virus & threat protection → Virus &
-threat protection settings → Manage settings → Exclusions → Add or remove exclusions*, choose
-**Add an exclusion → File** and pick the program itself — with the installer
-`%LOCALAPPDATA%\Programs\rDownloader\rdownloader-capture.exe` (or `rdownloader.exe`; the capture
-agent's own installer uses `rDownloader Capture` as the folder), with the archive the file in the
-folder you extracted it to. Exclude the file, not a whole folder, and
-remove the exclusion once Defender no longer flags the program.
+Then compare the restored program with the one in the archive. Run this command on both files; the values must
+be equal:
 
-**Report the false positive to Microsoft.** Submit the file from the archive at
-<https://www.microsoft.com/en-us/wdsi/filesubmission> as a home customer, choose *Incorrectly
-detected as malware/malicious*, and give the detection name from Protection history. Once Microsoft
-has corrected its definitions, an update of them (*Virus & threat protection updates → Check for
-updates*) clears the verdict. A short note to the project with the version and the detection name
-helps too: [open an issue](https://github.com/degoya/rDownloader/issues).
+```powershell
+(Get-FileHash "$env:LOCALAPPDATA\Programs\rDownloader\rdownloader-capture.exe").Hash
+```
+
+### 3. Keep it from happening again
+
+1. Open *Windows Security → Virus & threat protection → Virus & threat protection settings → Manage settings →
+   Exclusions → Add or remove exclusions*.
+2. Choose **Add an exclusion → File** and pick the program:
+   - with the installer: `%LOCALAPPDATA%\Programs\rDownloader\rdownloader-capture.exe` or `rdownloader.exe`
+   - with the capture agent's own installer: the same file in the folder `rDownloader Capture`
+   - with the archive: the file in the folder you extracted it to
+
+**Exclude only the file, not a whole folder.** Remove the exclusion once Defender no longer reports the program.
+
+### 4. Report it to Microsoft
+
+Submit the file from the archive at <https://www.microsoft.com/en-us/wdsi/filesubmission> as a home customer.
+Choose *Incorrectly detected as malware/malicious* and enter the name from the Protection history. Once Microsoft
+has corrected it, *Virus & threat protection updates → Check for updates* brings the correction.
+
+A short note to us with the version and the reported name helps too:
+[open an issue](https://github.com/degoya/rDownloader/issues).
 
 ## Related pages
 

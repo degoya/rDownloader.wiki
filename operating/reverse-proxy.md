@@ -1,93 +1,75 @@
 # Reverse proxy
 
-rDownloader binds to loopback by default and provides **no TLS of its own**. Remote access means
-putting a proxy in front and telling rDownloader about it; otherwise four things go wrong in ways
-that do not look like a configuration problem. Bound beyond loopback, the service belongs behind a
-proxy for one more reason: it sets no limit on how long a client may take to send its request
-headers, and the proxy does.
+A reverse proxy is a program that stands in front of rDownloader and encrypts the connection. You need one
+to reach rDownloader from outside your home network. At home you do not need it.
 
-## What goes wrong when it is not configured
+> **Never open rDownloader's port 8710 to the internet.** rDownloader has no encryption of its own. Without
+> a proxy, your password would travel in plain text.
 
-| Symptom | Cause |
-| --- | --- |
-| Everyone shares one rate limit; the session list shows one address for every device | No trusted proxy is configured, so the proxy's own address is treated as the client's |
-| Signing in appears to work, and the next page is the login screen again | The session cookie is `Secure` but the deployment is plain HTTP, so the browser drops it |
-| The page loads blank under a sub-path | The mount point is not configured, so the asset references point at the root |
-| Anyone can claim to be any address | A forwarded header is believed from a peer that is not a configured proxy — this is why nothing is trusted by default |
+## In three steps
 
-## The settings
+1. Set up one of these in front of rDownloader:
+   - [Caddy](#caddy): the simplest. It gets the certificate by itself
+   - [nginx](#nginx)
+   - [Traefik](#traefik)
+   - [Cloudflare Tunnel](#cloudflare-tunnel): you open no port at all
+   - DSM's own proxy on a Synology: see [Synology NAS](synology#4-access-from-outside-the-nas)
+2. Open **Settings → Security → Reachability & reverse proxy** in rDownloader and enter:
+   - **External URL**: the address you type from outside, for example `https://rd.example.com`
+   - **Trusted proxies**: the address of the proxy. On the same machine that is `127.0.0.1`,
+     [in Docker](#in-docker) the container network
+3. Open the address from outside, for example from a phone on mobile data. You should see the login page.
+   Under **Settings → Security → Sessions** stands the address of the phone, not that of the proxy.
 
-All under **Settings → Security → Reachability & reverse proxy**; in the settings document they
-are `external_url`, `trusted_proxies`, `cookie_security` and `allowed_hosts`.
+**Before you go online**, set a strong administrator password and a second factor: a passkey or an
+authenticator app. See [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
-![Settings → Security on its Reachability & reverse proxy tab, beside Sign-in and Sessions: the web interface port with its restart note, the external URL, the allowed host names and the switch that accepts local network names](images/screenshots/75-settings-security-reverse-proxy.png)
+If something is wrong, look under
+[What goes wrong when it is not configured](#what-goes-wrong-when-it-is-not-configured).
 
-**`external_url`** — what the outside world calls this installation, scheme and path included:
-`https://rd.example.com`, or `https://home.example.com/downloads`.
+## Caddy
 
-**`trusted_proxies`** — the address ranges whose `X-Forwarded-For` is believed, as CIDR or bare
-addresses: `127.0.0.1`, `10.0.0.0/8`, `fd00::/8`. Anything not in this list has its forwarded
-headers ignored entirely and is treated as the client itself. **Empty is the safe default.**
-Several `X-Forwarded-For` or `Forwarded` lines in one request are read as one list, so a proxy that
-appends a line of its own is believed rather than the client.
+Put this into the `Caddyfile`:
 
-**`cookie_security`** — `auto` follows the scheme of the external URL and is right for almost
-every deployment. `always` is for a proxy that terminates TLS but is described by an `http` URL;
-`never` is for a plain-HTTP LAN deployment, where a `Secure` cookie would simply be dropped.
+```caddyfile
+rd.example.com {
+    reverse_proxy 127.0.0.1:8710 {
+        flush_interval -1   # do not buffer the live updates
+    }
+}
+```
 
-### Allowed host names
+In rDownloader: **External URL** `https://rd.example.com`, **Trusted proxies** `127.0.0.1`.
 
-rDownloader checks the host name of every request before it answers. These always work:
+### DynDNS and Let's Encrypt with Caddy
 
-- an **IP address** — `http://192.168.1.20:8710`, `http://127.0.0.1:8710`;
-- **`localhost`**, and names ending in `.localhost`;
-- a **name that exists only on the local network** — a single label without a dot (`nas`,
-  `syno-xyz`, the Docker Compose service name `rdownloader`), a name ending in `.local`, and names
-  under `.home.arpa` or `.internal`. Nobody can register these in public DNS, so no page can
-  rebind to them. Another device on your network can still answer such a name, so **Accept local
-  network names** (on by default) switches them off: then they need an entry under *Allowed host
-  names* like any other;
-- the **host of the external URL**.
+At home your internet address usually changes. A DynDNS name always points at the current one. Caddy gets a
+free certificate from Let's Encrypt for this name and renews it.
 
-Any other name is refused with `403` and the code `request.host_not_allowed` until it is listed
-under **Allowed host names** (`allowed_hosts`), one bare name per line — `nas.lan`,
-`downloads.example.org`, no `http://`, no port. List the names you type into the browser
-yourself, such as a NAS hostname under a router's own domain. Open the interface by its IP
-address to add one. A browser that opens a refused name shows a short page instead of the
-interface: the name it was opened by, where to allow it and the address to make the change from.
+1. **Get a DynDNS name**, for example `rd.example.dyndns.org`. Most routers keep it up to date. On a
+   FRITZ!Box it is under *Internet → Permit Access → DynDNS*, or use its MyFRITZ! name. Otherwise your
+   DynDNS provider has a small program for it.
+2. **Forward two ports in the router** to the machine with Caddy. On a FRITZ!Box this is under *Internet →
+   Permit Access → Port Sharing*. Never forward port 8710.
+   - TCP **443** for the encrypted connection
+   - TCP **80**, because Let's Encrypt checks the name there. Caddy sends everything else on to the
+     encrypted address
+3. **Start Caddy** with the `Caddyfile` above and your DynDNS name in it. On Linux the package `caddy` runs
+   as a service. On Windows, run `caddy run` in the folder of the file, or install it as a service.
+4. **Enter the address in rDownloader**: **External URL** `https://rd.example.dyndns.org` and **Trusted
+   proxies** `127.0.0.1`. If Caddy runs on another machine, enter the address of that machine.
+5. **Test it from outside**, as in [step 3 above](#in-three-steps).
 
-This is the defence against **DNS rebinding**, where a stranger's web page points its own domain at
-`127.0.0.1` to reach rDownloader through your browser: that domain is not on the list.
+**If port 80 is blocked** by your provider, Caddy can prove the name over DNS. For that you need a Caddy
+with the module of your DNS provider, an API token from it, and the line `tls { dns <provider> … }`. Not
+every DynDNS service offers this.
 
-### Changes from another site's page
+**If you have no public IPv4 address** (DS-Lite or carrier-grade NAT), port forwarding does not work with
+IPv4. Then either
 
-A request that **changes** something is refused with `403` and the code
-`request.cross_site_refused` when the browser reports that a page of another site sent it — its
-`Origin` names neither the address the request went to nor the external URL. That stops a
-stranger's page from installing a plugin or importing rules through your browser, which with the
-login switched off would otherwise run as the administrator. Behind a proxy, current browsers
-pass anyway; if an older browser is refused, set the **external URL**, or have the proxy pass the
-public name on (`proxy_set_header Host $host`). On a public port other than 80 or 443, set the
-external URL. Scripts and command-line tools are not affected.
-
-**Switching the administrator login off applies to this machine only.** Without a login, a
-request is let in only when it comes from a loopback address and no proxy forwarded it. Behind a
-reverse proxy — even one on the same machine — and from any other computer the password is still
-required.
-
-**A proxy or tunnel on the same machine must set `X-Forwarded-For`.** One that forwards requests
-without it connects from loopback on everybody's behalf, and with the login switched off everybody
-behind it is the administrator. **Settings → Security** therefore warns while the login is off and
-a trusted proxy or an external URL is set; switch the login back on under **Settings → Security →
-Sign-in**, or make sure the proxy sets the header.
-
-`rdownloader doctor` prints the resolved contract and warns about the half-configured
-combinations. The settings are read at start and applied again whenever they are saved.
-
-The whole application works under a sub-path — API, event stream and MCP endpoint included, and
-every file the interface loads: its scripts and stylesheets, fonts and the logo are asked for under
-the sub-path too, so a proxy that passes only `/rd/` serves every page and nothing is requested at
-the root.
+- use IPv6: the name needs an AAAA record, and the router has to open the port for the machine's IPv6
+  address, or
+- use a [Cloudflare Tunnel](#cloudflare-tunnel).
 
 ## nginx
 
@@ -102,8 +84,8 @@ server {
         proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;   # not read; the scheme comes from external_url
 
-        # The event stream is a long-lived response. Without these, updates arrive in
-        # bursts when a buffer fills, or the connection is closed after 60 seconds.
+        # The live updates are one long answer. Without these lines they arrive in bursts,
+        # or the connection is closed after 60 seconds.
         proxy_buffering off;
         proxy_read_timeout 1h;
         proxy_http_version 1.1;
@@ -111,88 +93,22 @@ server {
 }
 ```
 
-Settings: `external_url = https://rd.example.com`, `trusted_proxies = 127.0.0.1`.
+In rDownloader: **External URL** `https://rd.example.com`, **Trusted proxies** `127.0.0.1`.
 
-Under a sub-path, keep the same path on both sides — rDownloader strips its own mount point, so
-the proxy must **not** strip it as well:
+### Under a path
+
+rDownloader can also run at an address such as `https://rd.example.com/downloads`. The proxy has to **pass
+the path on unchanged**:
 
 ```nginx
 location /downloads/ {
-    proxy_pass http://127.0.0.1:8710;   # no trailing path: the prefix is passed through
+    proxy_pass http://127.0.0.1:8710;   # no path at the end: the prefix is passed through
     # …the same headers as above
 }
 ```
 
-Settings: `external_url = https://rd.example.com/downloads`.
-
-## Caddy
-
-```caddyfile
-rd.example.com {
-    reverse_proxy 127.0.0.1:8710 {
-        flush_interval -1   # do not buffer the event stream
-    }
-}
-```
-
-Caddy sets `X-Forwarded-For` itself. Settings: `external_url = https://rd.example.com`,
-`trusted_proxies = 127.0.0.1`.
-
-### DynDNS and Let's Encrypt with Caddy
-
-For a home connection without a fixed address: a dynamic DNS name points at your router, the router
-forwards HTTPS to the machine running Caddy, and Caddy fetches and renews a Let's Encrypt
-certificate by itself. rDownloader keeps listening on loopback only.
-
-1. **Get a DynDNS name** and keep it current. Most routers do this themselves — on a FRITZ!Box
-   under *Internet → Permit Access → DynDNS* (or use its MyFRITZ! name); otherwise a small update
-   client from your DynDNS provider. Example name: `rd.example.dyndns.org`.
-2. **Forward the ports in the router** to the machine Caddy runs on — on a FRITZ!Box under
-   *Internet → Permit Access → Port Sharing*:
-   - TCP **443** — the HTTPS traffic;
-   - TCP **80** — Let's Encrypt checks the name over plain HTTP before it issues a certificate,
-     and Caddy answers that check itself and redirects everything else to HTTPS.
-
-   Never forward rDownloader's own port (`8710`); only Caddy is reachable from outside.
-3. **Run Caddy** on that machine with this `Caddyfile`:
-
-   ```caddyfile
-   rd.example.dyndns.org {
-       reverse_proxy 127.0.0.1:8710 {
-           flush_interval -1   # do not buffer the event stream
-       }
-   }
-   ```
-
-   On first start Caddy requests the certificate; from then on it renews it before it runs out.
-   On Windows, `caddy run` in the folder holding the `Caddyfile`, or install it as a service; on
-   Linux the `caddy` package runs it as a systemd service.
-4. **Tell rDownloader about it** under **Settings → Security → Reachability & reverse proxy**:
-   - `external_url = https://rd.example.dyndns.org`
-   - `trusted_proxies = 127.0.0.1` — or Caddy's address when it runs on another machine, or the
-     container network (see [In Docker](#in-docker)).
-
-   The host of the external URL is allowed automatically; nothing needs to go under *Allowed host
-   names*.
-5. **Check it from outside**, for example from a phone on mobile data: `https://rd.example.dyndns.org`
-   shows the sign-in page with a valid certificate, and the session list under *Settings →
-   Security → Sessions* shows the phone's address rather than Caddy's.
-
-**When port 80 cannot be opened** (some providers block it), Caddy can prove the name over DNS
-instead: that needs a Caddy build with your DNS provider's module and an API token of that
-provider, configured with `tls { dns <provider> … }`. Not every DynDNS service offers such an API.
-
-**Without a public IPv4 address** (DS-Lite, carrier-grade NAT) nothing can be forwarded on IPv4.
-Either forward over IPv6 — the DynDNS name then needs an AAAA record, and your router has to
-open the port for the machine's IPv6 address — or use a tunnel such as
-[Cloudflare Tunnel](#cloudflare-tunnel), which needs no open port at all.
-
-**Before you open it to the internet**: a strong administrator password and a second factor — a
-passkey or an authenticator app (see
-[Accounts, sessions and permissions](accounts-sessions-and-permissions)). With the external URL
-set, passkeys work under the DynDNS name too ([Passkeys need the external URL](#passkeys-need-the-external-url)).
-HTTPS is also what Web Push needs: the interface installed as an app on a phone can receive
-notifications.
+Enter the **External URL** with the path: `https://rd.example.com/downloads`. Everything then works below
+this path, the API, the live updates and the MCP address included.
 
 ## Traefik
 
@@ -209,86 +125,158 @@ http:
         servers:
           - url: "http://127.0.0.1:8710"
         responseForwarding:
-          flushInterval: "1ms"   # the event stream again
+          flushInterval: "1ms"   # the live updates again
 ```
+
+In rDownloader: **External URL** `https://rd.example.com`, **Trusted proxies** the address Traefik connects
+from.
 
 ## In Docker
 
-The trusted range is the **container network**, not loopback. For the default bridge that is
-`172.16.0.0/12`.
-
-`rdownloader doctor` prints the configured trusted range and its warnings, but it observes no
-request — the address requests actually arrive from is in the proxy's access log or in
-`docker network inspect`.
+If rDownloader runs in a container, requests come from the **container network**, not from `127.0.0.1`.
+Enter `172.16.0.0/12` as trusted proxy. From a trusted proxy, rDownloader accepts who the visitor is. The range
+covers Docker's usual networks. `docker network inspect` shows the exact range, and the proxy's log shows
+the address of each request.
 
 ## Cloudflare Tunnel
 
-`cloudflared` connects out to Cloudflare and hands the requests for a public name on to
-rDownloader; no port is opened to the internet, and Cloudflare provides the HTTPS. Point the
-public hostname at rDownloader on loopback — in the tunnel's configuration file, or as the public
-hostname's service (`HTTP`, `127.0.0.1:8710`) in the Zero Trust dashboard:
+The program `cloudflared` connects from your machine to Cloudflare. You open no port, and Cloudflare takes
+care of the encryption.
 
-```yaml
-ingress:
-  - hostname: rd.example.com
-    service: http://127.0.0.1:8710
-  - service: http_status:404
-```
+1. Point the public name at rDownloader. Either in the tunnel's configuration file:
 
-The first visit through the tunnel shows *rDownloader does not answer to this host name*
-(`request.host_not_allowed`): the name is not allowed yet. Open rDownloader by an address it
-always answers to — `http://127.0.0.1:8710` on the machine itself, or its LAN address — and set
-under **Settings → Security → Reachability & reverse proxy**:
+   ```yaml
+   ingress:
+     - hostname: rd.example.com
+       service: http://127.0.0.1:8710
+     - service: http_status:404
+   ```
 
-- **External URL** `https://rd.example.com`. Its host is always allowed, the session cookie is
-  marked `Secure` and passkeys bind to it. If the tunnel is only a second way in and the external
-  URL names something else, put `rd.example.com` under **Allowed host names** instead.
-- **Trusted proxies** `127.0.0.1`. `cloudflared` connects from this machine; Cloudflare sends the
-  visitor's address as `X-Forwarded-For` (beside its own `CF-Connecting-IP`), which rDownloader
-  believes only from a trusted proxy. Without it every visitor has `cloudflared`'s address in the
-  sign-in limiting and in the session list. With `cloudflared` in a container, trust its
-  container network instead (see [In Docker](#in-docker)).
+   or in the Zero Trust dashboard, with the service `HTTP` and `127.0.0.1:8710`.
+2. Open rDownloader **not** through the tunnel, but at `http://127.0.0.1:8710` on its own machine or at its
+   address in your network. Through the tunnel you still see *rDownloader does not answer to this host
+   name*.
+3. Under **Settings → Security → Reachability & reverse proxy**, enter:
+   - **External URL** `https://rd.example.com`. If you already use another address there, put
+     `rd.example.com` under **Allowed host names** instead.
+   - **Trusted proxies** `127.0.0.1`. If `cloudflared` runs in a container, enter its
+     [container network](#in-docker).
 
-Signing in stays on through the tunnel, even with the login switched off for this computer. The
-live updates need no extra setting.
+Without the trusted proxy, all visitors have the same address in the session list and share one limit for
+failed sign-ins. You always sign in through the tunnel, even if the login is switched off for this computer.
 
-**Cloudflare Access as a second lock.** An Access application on `rd.example.com` puts
-Cloudflare's own sign-in (a code by e-mail, your identity provider) in front of the tunnel, so a
-stranger never sees rDownloader's login page. It comes in addition to rDownloader's password,
-never instead of it (see below). Clients that are not a browser — the browser extension's
-pairing, Sonarr, Radarr and the other *arr apps, the command line — cannot answer Access's
-sign-in: give them an Access service token where they can send its headers, or keep them on the
-LAN address.
+**A second lock:** with *Cloudflare Access*, visitors sign in at Cloudflare first. A stranger then never
+sees rDownloader's login page. rDownloader's password is still needed. Programs such as the browser
+extension, Sonarr, Radarr or the command line cannot sign in there. Give them an Access service token if
+they can send one, or let them use the address in your network.
 
-## Passkeys need the external URL
+## The settings
 
-A passkey is bound to the origin it was created at — that is its phishing resistance. rDownloader
-takes that origin from `external_url` whenever it is set, never from a header the caller chooses.
-Two consequences:
+![Settings → Security on its Reachability & reverse proxy tab, beside Sign-in and Sessions: the web interface port with its restart note, the external URL, the allowed host names and the switch that accepts local network names](images/screenshots/75-settings-security-reverse-proxy.png)
 
-- **Without `external_url`, passkeys work only at `http://localhost:<port>`.** Reaching the service
-  at `http://127.0.0.1:8710` does **not** work: browsers bind a passkey to a domain, never to an
-  address. rDownloader refuses with that explanation.
-- **Changing `external_url` invalidates existing passkeys.** They were registered against the old
-  origin and the browser will not offer them at the new one. The password still signs in; enrol
-  the passkeys again afterwards. Moving from a bare host name to a subdomain, or from `http` to
-  `https`, both count as a change.
+All of them are under **Settings → Security → Reachability & reverse proxy** and apply as soon as you save.
+Only **Web interface port**, on the same card, waits for a restart.
 
-Nothing else about passkeys depends on the proxy. They work under a base path, and the
-`X-Forwarded-For` settings do not affect them.
+| Setting | What to enter |
+| --- | --- |
+| **External URL** (`external_url`) | The address from outside, with `https://` and the path if there is one |
+| **Trusted proxies** (`trusted_proxies`) | Addresses or ranges of your proxies: `127.0.0.1`, `10.0.0.0/8`, `fd00::/8`. Empty by default |
+| **Allowed host names** (`allowed_hosts`) | Further names you open rDownloader by, see [below](#allowed-host-names) |
+| **Session cookie** (`cookie_security`) | **Automatic** is almost always right |
 
-## What is deliberately not supported
+**Trusted proxies:** a proxy tells rDownloader in the header `X-Forwarded-For` who the visitor is.
+rDownloader believes this only from the addresses you list. **List only your own proxies.** Anyone else in
+the list could pretend to have any address.
 
-**Authentication at the proxy as a replacement for rDownloader's own** (forward-auth). Any
-request reaching the service directly — a container on the same network, a misconfigured firewall
-— would then be unauthenticated, and trusted proxies vouch for an address, not for a person. The
-administrator password stays the credential; to sign in with the provider your proxy already
-uses, set it up as an OpenID Connect provider instead — see
-[Sign in with an identity provider](sign-in-with-an-identity-provider), whose redirect URI comes
-from the external URL.
+**Session cookie:** the cookie keeps you signed in. The setting decides whether the browser sends it only
+over encrypted connections.
 
-**Path rewriting in the proxy.** Stripping the prefix at the proxy breaks as soon as something
-generates an absolute URL. Pass the prefix through and set `external_url` instead.
+- **Automatic** (`auto`) follows the external URL.
+- **Always Secure** (`always`) is for a proxy that encrypts although the external URL says `http`.
+- **Never Secure** (`never`) is for plain `http` in your home network. With *Always Secure*, the browser
+  would drop the cookie there.
+
+`rdownloader doctor` shows the settings in force and warns if something is missing.
+
+### Allowed host names
+
+rDownloader answers only to names it knows. This protects you from websites that try to reach rDownloader
+through your browser (*DNS rebinding*). These always work:
+
+- an **IP address**, such as `http://192.168.1.20:8710`
+- **`localhost`** and names that end in `.localhost`
+- **names that exist only at home**: without a dot (`nas`, or the Docker service name `rdownloader`), or
+  with `.local`, `.home.arpa` or `.internal` at the end
+- the name in the **external URL**
+
+Any other name, such as `nas.lan` or `downloads.example.org`, is refused with `403` and
+`request.host_not_allowed`. To allow it:
+
+1. Open rDownloader by its IP address.
+2. Enter the name under **Allowed host names**, one per line, without `http://` and without a port.
+
+In the browser, a refused name shows a short page that explains this.
+
+Another device in your network could pretend to have a name that exists only at home. If you do not want to
+trust these names, switch off **Accept local network names**. You then have to allow each of them. The
+switch is on by default.
+
+### The login behind a proxy
+
+If you switch the administrator login off, that applies **only on the machine rDownloader runs on**. Through
+a proxy and from other devices you always sign in.
+
+> **The proxy on the same machine has to send `X-Forwarded-For`.** Without it, rDownloader takes every
+> visitor for you. If the login is switched off, everybody who comes through the proxy is then the
+> administrator.
+
+The proxies above all send it. **Settings → Security** warns you while the login is off and a proxy or an
+external URL is set. The safe way is to leave the login on.
+
+### Passkeys need the external URL
+
+A passkey belongs to one address and works only there.
+
+- **Without an external URL, passkeys work only at `http://localhost:<port>`**, not at
+  `http://127.0.0.1:8710`.
+- **If you change the external URL, the old passkeys stop working.** A new subdomain, or `https` instead of
+  `http`, counts as a change too. Sign in with your password and add them again.
+
+## What goes wrong when it is not configured
+
+| What you see | What to do |
+| --- | --- |
+| All devices have the same address in the session list, and failed sign-ins block everybody | Enter the proxy under **Trusted proxies** |
+| After signing in, the login page comes back | The connection is plain `http`, but the cookie needs `https`. Correct the external URL or **Session cookie** |
+| The page is blank under a path | Enter the external URL with the path |
+| `403` with `request.host_not_allowed` | [Allow the name](#allowed-host-names) |
+| `403` with `request.cross_site_refused` | See [Changes from another site's page](#changes-from-another-sites-page) |
+
+### Changes from another site's page
+
+rDownloader refuses changes that a page of another website sends through your browser. That stops a foreign
+page from installing a plugin, for example. The code is `request.cross_site_refused`.
+
+If this hits you on your own address, your browser is probably old, or you use a port other than 80 or 443.
+Set the **external URL**, or let the proxy pass the name on (`proxy_set_header Host $host`). Scripts and
+command-line programs are not affected.
+
+<a id="what-is-deliberately-not-supported"></a>
+
+## What does not work
+
+- **Signing in at the proxy instead of in rDownloader** (forward-auth). Whoever reaches rDownloader past the
+  proxy would then be in without a password. If you want to sign in with the same account everywhere, use
+  [an identity provider](sign-in-with-an-identity-provider).
+- **Removing the path in the proxy.** Pass the path on and enter it in the external URL.
+
+## Technical notes
+
+- rDownloader listens only on `127.0.0.1` by default. In the container it listens on every address.
+- It sets no time limit for a client to send its headers. This is another reason for a proxy, which does.
+- If a request has several `X-Forwarded-For` or `Forwarded` lines, they are read as one list.
+- The live updates are Server-Sent Events, not WebSockets.
+- Notifications on a phone (Web Push) need `https`.
 
 ## Related pages
 
@@ -296,4 +284,4 @@ generates an absolute URL. Pass the prefix through and set `external_url` instea
 - [Sign in with an identity provider](sign-in-with-an-identity-provider)
 - [Docker and NAS](docker-and-nas)
 - [Security and privacy](security-and-privacy)
-- [Diagnostics and maintenance](diagnostics-and-maintenance) — `rdownloader doctor`
+- [Diagnostics and maintenance](diagnostics-and-maintenance#rdownloader-doctor)

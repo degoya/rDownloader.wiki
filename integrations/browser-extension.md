@@ -1,434 +1,407 @@
 # Browser extension
 
-A Manifest V3 extension for Chrome/Edge and Firefox, built from a shared codebase. It is the
-companion for NAS and Docker setups, where no [desktop capture agent](capture-agent) can be
-installed next to the browser.
+The extension sends links, downloads and files from Chrome, Edge or Firefox to your rDownloader. It is all
+you need on your computer when rDownloader runs elsewhere, for example on a NAS. If the
+[desktop capture agent](capture-agent) can run on your computer, you can use both side by side.
 
-It does two things the agent cannot: it **intercepts regular browser downloads**, and it is the
-way a **widget captcha** gets answered. Without the agent it also answers **Click'n'Load** and
-takes **local files** — NZBs, torrents and link containers — so an rDownloader on a NAS needs
-nothing else on the computer.
-
-It carries the same version number as the service; the popup shows it.
+It is also the only way to answer some captchas yourself, and the way to lend rDownloader a session your
+browser is signed in with.
 
 ## Installing and pairing
 
-**From the stores:** Chrome installs it from the
-[Chrome Web Store](https://chromewebstore.google.com/detail/rdownloader/nfdbhbkjnbdnaaekabaochlhgkaafnda),
-Edge from [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/rdownloader/cedhajncmfngiehikgegfpcagbkddjoo),
-Firefox from [Firefox Add-ons](https://addons.mozilla.org/addon/rdownloader/). Updates arrive through
-the store. A store may list an older version for a while after a release, until its review is
-through; an older extension keeps working with a newer service.
+> **Over plain `http://` the token can be read on the network.** For a server you reach over the internet, put a
+> [reverse proxy with TLS](reverse-proxy) in front.
 
-**Without the store, and your own build:** the release's `rdownloader-chrome.zip` and
-`rdownloader-firefox.zip`, or `artifacts/browser-extensions/` after `scripts/build-extension.sh`,
-hold the bundles. Unzip the Chrome one and load the folder in `chrome://extensions` with developer
-mode on (*Load unpacked*). In Firefox, the manifest in `about:debugging#/runtime/this-firefox` loads an unsigned
-build **temporarily** — it is gone after a restart, because release Firefox keeps only add-ons
-Mozilla signed.
+1. Install the extension from the store of your browser:
+   [Chrome Web Store](https://chromewebstore.google.com/detail/rdownloader/nfdbhbkjnbdnaaekabaochlhgkaafnda),
+   [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/rdownloader/cedhajncmfngiehikgegfpcagbkddjoo)
+   or [Firefox Add-ons](https://addons.mozilla.org/addon/rdownloader/).
+2. In rDownloader, open **Settings → Clients & API → Browser** and press **Pair**. Tick **May download
+   directly** first if hand-overs may start downloads without your review. Copy the token. It is shown only
+   once.
+3. Open the extension's options. Enter the address of rDownloader as **Server URL**, for example
+   `http://nas.local:8710`, and paste the token as **Capture token**.
+4. Press **Test connection**, then **Save**. The browser may ask for access to this address. Allow it.
 
-Pairing uses a **capture token** from **Settings → Clients & API → Browser** — the same kind the desktop
-agent uses; the pairing card offers the raw token. Enter it in the
-extension's options page along with the server address, press **Test connection**, then **Save**.
+**From now on, downloads you start in the browser go to rDownloader.** You can
+[switch that off or limit it](#download-interception).
 
-**May download directly**, a box on the same pairing card, off unless you tick it, lets the
-extension's hand-overs go straight to the queue: the **Download with rDownloader** entries below
-and, where you switch it on, taken-over downloads. Without it they wait in the LinkGrabber, and
-the notification says why. To give an extension that is already paired the right, pair it again
-with the box ticked.
+You need Firefox 156 or Chrome 153, or newer. The extension speaks German, English, French and Spanish.
+Updates come through the store. A store may offer an older version for a while after a release. That is fine:
+an older extension works with a newer rDownloader. Its version is shown in the popup.
 
-**Which addresses need a permission.** The manifest holds `http://127.0.0.1:8710/*` and
-`http://localhost:8710/*` from the moment the extension is installed — and, for
-[Click'n'Load](#clicknload-without-the-desktop-agent), `http://127.0.0.1:9666/*` and
-`http://localhost:9666/*` — and nothing else. Every
-other address — *including a loopback one on a different port* — is asked for when you press
-**Save**, so you approve exactly the address you configured. An address the browser cannot parse,
-such as an unbracketed `::1`, is named as invalid rather than failing silently.
+To install it without a store, see [Installing without the store](#installing-without-the-store).
 
-In Firefox a host permission names no port: it has no match patterns with one. The add-on holds
-`http://127.0.0.1/*` and `http://localhost/*`, and the address of your server is asked for without
-its port; which port a request goes to is checked per request. Firefox asks inside the click, so a
-declined prompt is answered with a notice and nothing is saved.
+### May download directly
 
-**What Firefox shows at installation.** The add-on declares what it sends: *browsing activity*,
-*website activity* and *website content* as required, *authentication information* as optional —
-asked for only when a site's cookies are to be handed over. All of it goes only to the rDownloader
-you configured; [What the extension sends](#what-the-extension-sends) lists it.
+Without this right, everything you hand over waits in the LinkGrabber, and the notification says why. With
+it, these go to the download list once they are checked:
 
-Over plain HTTP the token is visible on the network. For a remote server, put a
-[TLS reverse proxy](reverse-proxy) in front.
+- the **Download with rDownloader** entries of the context menu
+- downloads taken over from the browser, if you also switch on **Download taken-over downloads straight
+  away** in the options
 
-### Supported browsers
-
-**Firefox 156 and Chrome 153, and nothing below.** The manifests declare those floors, so an older
-browser refuses to install the extension rather than running something untested. How the
-extension is tested: [Support matrix](support-matrix#browser-extension-and-web-interface).
+The right belongs to the pairing. To add it later, pair the extension again with the box ticked.
 
 ## What it can do
 
-- **Context menu** — two entries each for a link, the current page and selected links. **Send
-  link to rDownloader**, **Send this page to rDownloader** and **Send selected links to
-  rDownloader** put the links into the LinkGrabber for review. **Download with rDownloader**,
-  **Download this page with rDownloader** and **Download selected links with rDownloader** download
-  them: the links are checked as usual, the online ones are queued, and what needs a look stays in
-  the [LinkGrabber](linkgrabber#queueing).
-- **Popup** — send the current page, or every link from the clipboard; see and answer waiting
-  widget captchas; hand a hoster session to an account that asked for it; allow the site you are
-  on to hand its files over; switch download interception on or off; read the version.
-- **Package name from the page title** when you send the current page.
-- **Share a site's session** for a single domain, so an authenticated page can be fetched.
-- **Hand a hoster session to a provider account** that asked for it with **Take over from
-  browser**.
-- **Answer a widget captcha** on the hoster's own page.
-- **Intercept regular browser downloads** — all of them, or only the file types you list.
-- **Hand over NZB, torrent, ZIP and link-container files** from a site you allow, which only the
-  browser could load.
-- **Answer Click'n'Load** on a site you allow when no desktop agent runs; see
-  [Click'n'Load without the desktop agent](#clicknload-without-the-desktop-agent).
-- **Send local files** with **Send file to rDownloader…**; see
-  [Sending a local file](#sending-a-local-file).
+**In the context menu** (right-click), there are two entries each for a link, the page and selected links:
 
-Localised in German, English, French and Spanish. A browser notification and a badge report
-success or failure, and **nothing it does fails silently**.
+| Entry | What happens |
+| --- | --- |
+| **Send link to rDownloader**, **Send this page to rDownloader**, **Send selected links to rDownloader** | The links wait in the LinkGrabber for your review |
+| **Download with rDownloader**, **Download this page with rDownloader**, **Download selected links with rDownloader** | The links are checked and the online ones are queued. What needs a look stays in the [LinkGrabber](linkgrabber#queueing) |
 
-**Every hand-over is announced once, by the extension.** The context menu, an intercepted
-download, a file and Click'n'Load each end in one notification; what you send from the popup is
-reported in the popup's own status line instead. rDownloader recognises these hand-overs, so
-neither an open rDownloader tab nor the [desktop agent](capture-agent) announces the same links a
-second time. The popup reports what really happened: how many links went to the LinkGrabber, that
-a page lists releases for you to choose in the LinkGrabber, or *Sending failed* with the reason —
-a failure never reads as success.
+The menu also holds [**Share session for this site with rDownloader**](#sharing-a-sites-session) and
+[**Send file to rDownloader…**](#sending-a-local-file).
 
-## Widget captchas
+**In the popup** (click the toolbar icon) you can:
 
-A reCAPTCHA, hCaptcha or Cloudflare Turnstile widget is bound to the hoster's domain and cannot be
-rendered inside rDownloader. Either a configured solver answers it, or you do — and the extension
-is how.
+- send the current page. The package is named after the page title
+- send every link from the clipboard
+- send files from your computer
+- switch **Take over browser downloads** on or off
+- allow the current site to [hand its files over](#files-from-a-site-you-allow)
+- answer waiting [captchas](#widget-captchas) and [session requests](#handing-a-session-to-an-account)
 
-1. Once paired, the extension asks rDownloader every 30 seconds whether a widget is waiting. A new
-   one is announced with a notification and a badge, and listed in the popup. Once no captcha
-   waits any more, the notification goes away.
-2. **Answer on the hoster's page** asks the browser for permission for *that page's origin* only
-   and opens the hoster's own page in a new tab. The extension reads the widget's answer and
-   changes nothing on the page.
-3. You solve the widget as you would on any site. The answer goes to rDownloader, the tab closes,
-   and the permission is released.
-4. **Closing the tab without answering declines the captcha**, and the download fails immediately
-   instead of waiting out its timeout. **Decline** in the popup does the same.
-
-**A page that shows no captcha ends the wait.** A browser already signed in at the hoster is
-usually redirected past the login form, so there is nothing to answer. If no widget appears within
-**15 seconds**, the sign-in stops with a message naming the hoster and the two ways out: take the
-session over with **Take over from browser** at the account, or sign out of the hoster in the
-browser and test the account again. The hoster's tab stays open, and closing it declines nothing.
-
-**The notification, not the closing tab, tells you the outcome**: accepted, could not be handed
-over (with the reason), declined, *rDownloader was not told that it was declined* (with the
-reason), or no longer waiting.
-
-**The answer is never stored, never shown in a notification and never logged**, in the extension or
-on the server.
-
-The captcha prompt in the web interface shows whether an extension is connected. The desktop agent
-opens no window for these widgets — Turnstile refuses an embedded browser — so the extension is the
-only way to answer one by hand.
+Every hand-over ends in one message that says whether it worked: in the popup for what you send from there,
+otherwise as a browser notification with a badge on the icon. An open rDownloader tab and the desktop agent
+do not repeat it. If a page lists several releases, the message tells you to
+[choose them](linkgrabber#choose-before-fetching) in the LinkGrabber.
 
 ## Download interception
 
-When you start a download in the browser, the extension can hand it to rDownloader instead:
+When you start a download in the browser, the extension hands it to rDownloader. It arrives in the
+LinkGrabber, or in the download list with the [right to download directly](#may-download-directly).
 
-1. Everything that would keep it in the browser — an unreachable server, a request the
-   extension should have seen and did not — is decided **before the download is touched**.
-2. The browser download is then **paused** and only **removed** once the server has accepted it.
-3. A failed handoff **gives it back to the browser** — resumed, or started again from its address
-   where the browser cannot resume it, as Firefox cannot for signed addresses. An unreachable
-   server loses nothing.
+Nothing is lost if this fails. The browser's download is only paused and is removed once rDownloader has
+accepted it. Otherwise the browser goes on with it, or starts it again.
 
-Interception can be switched off globally — with **Take over browser downloads** at the top of the popup, or in the
-options — and any single download can be kept in the browser through the notification's action.
+To keep one download in the browser, choose **Keep in browser** in the notification. To stop taking over
+downloads altogether, switch off **Take over browser downloads** in the popup or the options.
 
-A taken-over download lands in the LinkGrabber. With **Download taken-over downloads straight
-away** in the options (off by default) and a pairing with **May download directly**, it goes to the
-queue once checked instead.
+Downloads that rDownloader or its web interface starts are never taken over.
 
 ### Which downloads are taken over
 
-The options decide under **Which downloads**:
+Choose under **Which downloads** in the options:
 
-- **All downloads** — the default.
-- **Only these file types** — only a download of a listed type goes to rDownloader. An empty list
-  takes none, and the options page says so.
-- **All except these file types** — every download but the listed types.
+- **All downloads**: the default
+- **Only these file types**: only the types you list. An empty list takes none
+- **All except these file types**: everything but the types you list
 
-**File types** is a list of file extensions separated by spaces or commas, such as `.mkv .iso`;
-`.dlc`, `dlc` and `*.dlc` mean the same, capitals do not matter, and a repeated entry counts once.
-The list keeps up to 64 entries; an entry that is not a file extension is named and ignored. A
-download's type is read from its file name, its address, the name the site gives it and the type
-the browser reports.
+Enter the endings under **File types**, separated by spaces or commas, for example `.mkv .iso`. `.dlc`, `dlc`
+and `*.dlc` mean the same, and capitals do not matter. The list holds up to 64 entries. What is not a file
+ending is named and ignored.
 
-The list is asked first; a download it leaves out stays in the browser. One it lets through goes
-on as described below — including the types only the browser can fetch: **an NZB, torrent, ZIP or
-link container such as `.dlc` reaches rDownloader as a file only from a
-[site you allowed](#files-from-a-site-you-allow)**; from any other site the browser downloads it,
-and the options page says so next to the list.
-
-**Downloads started by rDownloader itself, or from the server's own web interface, are never
-intercepted.**
-
-A service that does not answer is reported as **unreachable**; "too old" means a service that
-answered but does not know the extension's capture contract.
-
-### Credentials
-
-**Credential-bearing headers never leave the browser** with an intercepted download: cookies,
-`Authorization` and comparable headers are dropped in the extension and again on the server. The
-one hand-over that carries cookies is a file from [a site you allowed](#files-from-a-site-you-allow),
-and those are used for one fetch and kept nowhere. Only harmless headers are kept — at most 32 per
-link, each capped at 4,096 characters.
+The type is read from the file name, the address, the name the site gives the file and the type the browser
+reports.
 
 ### What stays in the browser
 
-The handoff carries the **address, not the file**: rDownloader fetches it again, without the
-browser's cookies or session. Some downloads only the browser can fetch, so unless you
-[allow the site](#files-from-a-site-you-allow), the extension leaves them alone:
+rDownloader gets the **address, not the file**, and fetches it again without your browser's cookies. Some
+files can only be loaded by the browser itself. The extension leaves these alone, even if their type is on
+your list:
 
-- **NZB, torrent and ZIP files and link containers are never intercepted**, and nothing is said
-  about it. They are recognised by the type the browser reports (`application/x-nzb`,
-  `application/x-bittorrent`, `application/zip`, `application/x-zip-compressed`, and for containers
-  `application/dlc`, `application/x-dlc`, `application/x-ccf`, `application/x-rsdf`) or by a `.nzb`,
-  `.torrent`, `.zip`, `.dlc`, `.ccf`, `.rsdf`, `.rdlinks` or `.crawljob` ending on the file name,
-  the address or an observed `Content-Disposition`. Fetched again by rDownloader, a container
-  would only be downloaded, not imported. A Newznab indexer's cart
-  (NNTmux's `/getnzb/…`) answers only the signed-in session, and a one-time link is already spent
-  by the time the extension hears of the download.
-- **A download the extension observed as a `POST`** (below).
+- **NZB, torrent and ZIP files and link containers** (`.dlc`, `.ccf`, `.rsdf`, `.rdlinks`, `.crawljob`). The
+  extension says nothing about it. To hand them over, [allow the site](#files-from-a-site-you-allow).
+- **A download that a form started**, if the extension saw it. See
+  [Downloads started by a form](#a-download-the-page-started-with-a-post).
 
-Everything else is handed over.
+If you do not want to allow a site, there are two other ways:
 
-**To get those files into rDownloader anyway:**
-
-- [Allow the site](#files-from-a-site-you-allow) in the popup — the direct way.
-- Point a [watched folder](hotfolders) at the browser's download folder. It picks up
-  `.nzb` and `.torrent` files once the browser has finished them — `.part` and `.crdownload` files
-  are not candidates — and routes them like any other intake. **A watched folder does not take
-  `.zip`**: unpack an indexer's ZIP into that folder, or upload the NZBs in the
-  [LinkGrabber](linkgrabber).
-- For a Newznab indexer's cart, subscribe to the cart's **RSS feed** instead — a
-  [subscription](subscriptions) polls the feed itself, so the browser is not involved at
-  all. Add it as a subscription of kind **Feed or podcast** with the cart feed's address from the
-  indexer's RSS page; its entries carry the indexer's key (`r=…`), so they download without a
-  browser session. The key sits in the feed address in plain text, and log masking does not
-  recognise `r=`.
+- Point a [watched folder](hotfolders) at the browser's download folder. It takes finished `.nzb`
+  and `.torrent` files and ignores `.part` and `.crdownload`. **It does not take `.zip`**: unpack an indexer's ZIP
+  into the folder, or add its NZBs in the [LinkGrabber](linkgrabber).
+- For the cart of an indexer (a search engine for Usenet; the cart is the list of files you marked on the site), add
+  the cart's **RSS feed** as a [subscription](subscriptions) of the kind **Feed or podcast**. The address is
+  on the indexer's RSS page. **It contains your key (`r=…`) in plain text, and the masking of the logs does not
+  recognise it.**
 
 ### Files from a site you allow
 
-For a site you allow, its NZB, torrent, ZIP and link-container downloads go to rDownloader after
-all — an indexer's cart, a one-time link, a download behind a session. The same consent lets the
-extension answer [Click'n'Load](#clicknload-without-the-desktop-agent) on that site.
+Allow a site if its NZB, torrent, ZIP or container files should go to rDownloader. This helps with an
+indexer's cart, one-time links and downloads behind a sign-in. The same consent lets the extension answer
+[Click'n'Load](#clicknload-without-the-desktop-agent) there.
 
-1. Open the popup **on that site** and press **Hand NZB, torrent, ZIP and container files (DLC)
-   from <site> to rDownloader**. The browser asks for access to that one host and for `cookies` —
-   Firefox also for sharing authentication information. This works in Chrome, Edge and Firefox.
-2. From then on such a download from that site is taken by rDownloader. **Take over browser
-   downloads** has to be on.
+1. Open the popup **on that site** and press **Hand NZB, torrent, ZIP and container files (DLC) from … to
+   rDownloader**.
+2. The browser asks for access to this one host and to its cookies. Allow it.
+3. Leave **Take over browser downloads** switched on.
 
-The same button in the popup — **Keep files from <site> in the browser again** — takes the consent
-back, and the options page lists every allowed site under **Sites that hand files over**, each
-with **Revoke**. Without a consent nothing changes: the file stays in the browser, as above.
+To take the consent back, press **Keep files from … in the browser again** in the popup, or **Revoke** under
+**Sites that hand files over** in the options.
 
-rDownloader takes the file in one of two ways, and **never fetches it a second time**:
+What arrives where:
 
-- **Firefox hands over the bytes it received.** The extension copies the response as it arrives and
-  holds it back from the browser until rDownloader has it. Taken, the browser's empty download is
-  removed; refused, the browser receives every byte and finishes the download as usual.
-- **The address with that host's cookies** — in Chrome, and in Firefox when its copy breaks off.
-  The extension hands over the cookies the browser would send to the download's address, with the
-  address, the referrer and the user agent. rDownloader fetches the file **once**, sends the
-  cookies only to that address's own scheme, host and port — a redirect elsewhere goes without
-  them — and **keeps them nowhere**. The fetch goes through your global proxy and trusts your
-  custom CA like every other check; a proxy that does not work stops it instead of fetching
-  directly. The browser has usually fetched the file already, so an
-  indexer counts this as a second download.
-  The address, and every address a redirect leads to, may lie in your own network but never on
-  this machine; such a hand-over is refused with `capture.fetch_address_refused`.
+| File | Where it goes |
+| --- | --- |
+| NZB | An import in the [LinkGrabber](linkgrabber#nzb-and-torrent-imports) |
+| ZIP of NZBs | One import for each NZB. If one is broken, the whole ZIP is refused |
+| `.torrent` | A package in the LinkGrabber |
+| Link container | The [container import](linkgrabber#link-containers). DLC and CCF only if DLC import is switched on |
 
-- **The file a page builds itself.** Some sites never serve a container from an address: the
-  page assembles the DLC in the browser and saves it from a temporary in-page address. On a site
-  you allowed, the extension catches that save, hands the file's content to rDownloader, and the
-  browser's download window does not open. If rDownloader does not take it — the same rules as
-  above: paired, **Take over browser downloads** on, a type your list lets through — the browser
-  saves the file as usual, and the extension's console (in Firefox: `about:debugging` →
-  **Inspect**) says why. This works in Chrome, Edge and Firefox, on an `https://` site and on a
-  plain `http://` one alike.
+Anything else, such as a ZIP of photos or the sign-in page of an expired session, stays in the browser
+without a message. For every other failure a message says why, and the browser keeps its copy. An NZB that a
+watched folder also finds is imported only once.
 
-**Known limit in Firefox:** Firefox may drop the copy of a response it turns into a download
-(Mozilla bug 1787119). The address hand-over then takes its place.
+How the file travels is under [How an allowed file is handed over](#how-an-allowed-file-is-handed-over).
 
-rDownloader accepts an **NZB**, a **`.torrent`**, a **ZIP of NZBs**, as NNTmux's cart hands one
-out — one import per NZB inside, and the whole ZIP refused if one NZB in it is broken — or a **link
-container** (`.dlc`, `.ccf`, `.rsdf`, `.rdlinks`, `.crawljob`). An NZB lands as an import in the
-[LinkGrabber](linkgrabber), a torrent as a LinkGrabber package, a container through the
-LinkGrabber's [container import](linkgrabber#link-containers). A container only its
-content type announced is handed over with the matching ending added. A DLC or CCF needs DLC
-import switched on in the settings; otherwise the browser keeps it and the notice says why.
-Anything else — a ZIP of photos, an expired session's login page — is refused and stays in the
-browser without a notice; any other failure says why and leaves the browser its copy. The
-browser's copy is removed only after rDownloader took the file. An NZB that also reaches a watched
-folder on the browser's download folder is still one import.
+## Widget captchas
 
-### A download the page started with a `POST`
+Some captchas (reCAPTCHA, hCaptcha and Cloudflare Turnstile) work only on the hoster's own page. rDownloader
+cannot show them. Either a solver service answers them, or you do, with this extension. The desktop agent
+cannot do it.
 
-Repeating such a request needs its body, and **the extension does not read request bodies** — it
-does not ask for that permission.
+1. The extension looks every 30 seconds for a waiting captcha. It shows a notification and a badge, and
+   lists the captcha in the popup.
+2. Press **Answer on the hoster's page**. The browser asks for access to that page, and a new tab opens.
+3. Solve the captcha as usual. The answer goes to rDownloader, the tab closes and the access is given back.
 
-A `POST` the extension **observed** is kept by the browser, which finishes it, and the notification
-says why.
+**Wait for the notification.** Only it tells you whether the answer was accepted. A closing tab does not.
 
-**A default installation cannot tell a `POST` from a `GET`.** The browsers' download API does not
-name the method, and the extension observes requests only for addresses it holds host access for —
-normally none. Such a download is handed over as a `GET`, and a site that answers a `GET`
-differently gets the wrong request. If a download from a form does not arrive, keep it in the
-browser through the notification's action.
+**Closing the tab without an answer declines the captcha, and the download fails at once.** **Decline** in
+the popup does the same.
 
-### "We saw nothing" and "we could not watch" are different answers
+If **no captcha appears within 15 seconds**, your browser is probably signed in at the hoster already. The
+sign-in in rDownloader then stops with a message. You have two ways out: use
+[**Take over from browser**](#handing-a-session-to-an-account) at the account, or sign out of the hoster in
+the browser and test the account again. The tab stays open, and closing it declines nothing.
 
-Where the extension *does* hold host access for the address but finds no matching request among
-the last fifty it observed, the download is kept by the browser and says so: it may have been a
-form request that must not be repeated as a `GET`.
+The extension changes nothing on the page. **Your answer is never stored, logged or shown in a
+notification**, neither in the extension nor on the server. The captcha window in rDownloader shows whether
+an extension is connected.
 
 ## Click'n'Load without the desktop agent
 
-A hoster page with a Click'n'Load button asks `http://127.0.0.1:9666/` whether a downloader
-listens, and shows its button only if one answers. Without the [desktop agent](capture-agent) —
-rDownloader on a NAS, a computer without the agent — nothing does. The extension answers in its
-place:
+Click'n'Load is a button on some sites that sends links straight to a download program. If no desktop agent
+runs on your computer, the extension can answer it:
 
-- **Only on the sites you allowed** under [Files from a site you allow](#files-from-a-site-you-allow);
-  every other page is left alone.
-- **The agent first.** The extension checks the port whenever a page looks for it and once a
-  minute. While anything answers there — the desktop agent or another Click'n'Load program — the
-  extension answers nothing and hands nothing over.
-- The page sees its button as usual. Its links go to the LinkGrabber with the package name and the
-  first password, and a notification says how many arrived, or why rDownloader refused them. **The
-  page's key (`jk`) is never run in the browser**: rDownloader reads or evaluates it in its own
-  sandbox. The page hears *success* either way.
-- **Accept Click'n'Load without the desktop agent** in the options switches it off; it is on by
-  default and needs the pairing. A page that posts with a header of its own still needs the agent.
+1. [Allow the site](#files-from-a-site-you-allow) in the popup.
+2. Press the Click'n'Load button on the page. The links go to the LinkGrabber with the package name and the
+   first password. A notification says how many arrived, or why rDownloader refused them.
+
+This works **only on sites you allowed**. The page itself always reports success, so go by the notification.
+
+A desktop agent or another Click'n'Load program on your computer comes first. While one is running, the
+extension stays out of the way. It checks that whenever a page asks, and once a minute.
+
+To switch this off, untick **Accept Click'n'Load without the desktop agent** in the options. It is on by
+default and needs the pairing. A page that sends its request with a header of its own still needs the agent.
+
+**The key a page sends along (`jk`) is never run in your browser.** rDownloader reads it in its own sandbox,
+an isolated environment.
 
 ## Sending a local file
 
-**Send file to rDownloader…** — in the popup, in a page's context menu and in the toolbar button's
-own menu — opens a page of the extension with **Drop files here** and **or choose files…**. Drop
-or choose one or several NZBs, torrents, ZIPs of NZBs and link containers (`.dlc`, `.ccf`,
-`.rsdf`, `.rdlinks`, `.crawljob`); each goes to rDownloader like a file from an allowed site, and
-the whole selection ends in one notice: how many went over, which were refused and why. A file of
-another type is refused before it is sent and named in that notice. A sealed `.rdlinks` cannot be
-opened this way, since the page asks for no passphrase; import it in the LinkGrabber. Nothing here
-needs the desktop agent.
+1. Choose **Send file to rDownloader…** in the popup, in a page's context menu or in the menu of the toolbar
+   icon.
+2. Drop your files on the page that opens, or press **or choose files…**.
+
+You can send several NZBs, torrents, ZIPs of NZBs and link containers (`.dlc`, `.ccf`, `.rsdf`, `.rdlinks`,
+`.crawljob`) at once. One message says how many went over, which were refused and why. Files of another type
+are not sent.
+
+A `.rdlinks` file with a passphrase does not work here, because the page cannot ask for it. Import it in the
+LinkGrabber.
 
 ## Sharing a site's session
 
-**Share session for this site with rDownloader**, in the page's context menu only, asks the browser
-for the `cookies` permission together with a host permission for that one site — in Firefox, in
-the same prompt, also for sharing authentication information — reads the cookies
-the browser would send to the page you are looking at, and posts them to rDownloader.
+Share a session if rDownloader should fetch pages that only a signed-in visitor sees.
 
-The profile **arrives disabled** and has to be approved in the web interface. No cookie value is
-ever shown in a notification or written to a log.
+> **The cookies of a session are as good as your sign-in.** Share them only for sites you want rDownloader
+> to use in your name.
 
-What is read is what the browser would send to that address, **including cookies a parent domain
-set** (a login cookie is usually set on `.hoster.com` while you are on `www.hoster.com`).
+1. Sign in at the site and open the page.
+2. Right-click the page and choose **Share session for this site with rDownloader**. Allow the browser's
+   request for this site and its cookies.
+3. In rDownloader, open **Settings → Accounts → Site logins** and approve the session. **It is switched off
+   until you do.**
 
-By default the share also covers the site's subdomains, and the permission it asks for says so; a
-share without them reads only the page's own cookies and asks for less.
+The extension sends the cookies that the browser would send to this page. That includes cookies of the
+domain above it, for example of `.hoster.com` while you are on `www.hoster.com`. The session also counts for
+the site's subdomains, and the browser's request says so. No cookie value appears in a notification or a
+log.
 
 ## Handing a session to an account
 
-The service cannot read your browser's cookies. So where a provider accepts a cookie session —
-DDownload, KatFile and FileJoker — a provider account offers **Take over from browser** in
-**Settings → Accounts**, and the request goes to the extension:
+DDownload, KatFile and FileJoker accept a session from your browser instead of a password. rDownloader cannot
+read your browser's cookies, so the extension passes them on when you ask for it.
 
-1. The account says it is waiting for the extension, and whether one has checked in recently.
-   Without one, the session cannot arrive. **Withdraw request** takes it back.
-2. The extension announces the request with a notification, and its popup lists it under
-   **Requested sessions**, naming the site and the account.
-3. **Hand over this session** is your consent. The browser then asks for the `cookies` permission
-   and that one site — Firefox also for sharing authentication information; both are released
-   again after the read. **Decline** tells rDownloader the
-   session will not come.
-4. The cookies arrive, are stored encrypted with the account, and **the account is checked at
-   once**.
+1. Sign in at the hoster in your browser.
+2. In rDownloader, open the account under **Settings → Accounts** and press **Take over from browser**. The
+   page says whether an extension has checked in recently. **Without one, the session cannot arrive.**
+3. The extension shows a notification. Open its popup. Under **Requested sessions** you see the site and the
+   account. Press **Hand over this session** and allow the browser's request.
+4. rDownloader stores the cookies encrypted with the account and checks the account at once.
 
-The site is always the one the provider's plugin declares — neither a page nor the popup can name
-another. Only cookies of that host, or of a domain above it, are sent, and only to your paired
-rDownloader; the service refuses the whole set if a single cookie lies outside the site or is set
-for a public suffix such as `com`. A browser with no cookies for the site says so: sign in there
-first. When the service refuses a handover, the popup names the reason. A request nobody answers
-expires after **five minutes** and does not survive a restart.
+**Decline** in the popup or **Withdraw request** in rDownloader ends the request. It also ends after five
+minutes and when rDownloader restarts. If something is wrong, the popup names the reason, for example that
+the browser has no cookies for this site.
+
+What protects you:
+
+- The site is set by the provider's plugin. Neither a page nor the popup can name another.
+- Only cookies of this host, or of a domain above it, are sent, and only to your rDownloader.
+- rDownloader refuses all of them if a single one belongs to another site or is set for a whole ending such
+  as `com`.
+- The browser's permission is given back after the cookies are read.
 
 ## Routing intercepted downloads separately
 
-Intercepted browser downloads count as **their own intake source** in the
-[routing rules](storage-categories-and-rules), so they can be sent to a different
-category from links you send through the context menu.
+Downloads taken over from the browser count as their own source in the
+[routing rules](storage-categories-and-rules). You can send them to another category than the links
+from the context menu.
 
 ## What the extension sends
 
-Everything the extension sends goes only to the rDownloader you paired it with — never to us or
-anyone else — and only when you or a page you allowed hands something over:
+Everything goes **only to the rDownloader you paired it with**, never to us or anyone else. It is sent only
+when you, or a page you allowed, hand something over:
 
-- **Addresses** — the links, pages and selected links you send from the context menu, the popup
-  or the clipboard, and the downloads it takes over, with the download's referrer and the
-  browser's user agent.
-- **Page content handed over** — text you select and send, whose links rDownloader extracts; on a
-  site you allowed, a Click'n'Load request's fields: the encrypted links, the key, the package name
-  and the archive passwords; NZB, torrent and container files from an allowed site or chosen
-  under [Sending a local file](#sending-a-local-file).
-- **Cookies of one site** — only for [a session share](#sharing-a-sites-session),
-  [a session handover to an account](#handing-a-session-to-an-account) or a file hand-over from
-  [a site you allowed](#files-from-a-site-you-allow), each after the browser's permission prompt
-  for that site.
+- **Addresses**: links, pages and selected links you send, and downloads it takes over, with the page they
+  came from (the referrer) and the browser's name and version (the user agent).
+- **Content**: text you select and send, so that rDownloader finds the links in it. Also the files you send
+  or an allowed site hands over, and the fields of a Click'n'Load request: encrypted links, key, package
+  name and archive passwords.
+- **Cookies of one site**: only for a [shared session](#sharing-a-sites-session), a
+  [session for an account](#handing-a-session-to-an-account) or a file from an
+  [allowed site](#files-from-a-site-you-allow). The browser asks you first, for each site.
 
-**In Firefox, no cookie leaves the browser without your consent to share authentication
-information.** It is asked for in the same prompt as the site's cookies, checked again before
-every cookie read, and given back together with the `cookies` permission. Declined or taken back —
-in `about:addons` → *Permissions and data* — a session share and a handover end as refused, and a
-file hand-over says its consent is incomplete. Chrome has no such category; there the permission
-prompt for the site is the consent.
+### Credentials
+
+**A download that is taken over never carries your sign-in data.** Cookies, `Authorization` and similar
+headers are removed in the extension and once more on the server. At most 32 harmless headers per link are
+kept, each up to 4,096 characters.
+
+The one exception is a file from [a site you allowed](#files-from-a-site-you-allow). Its cookies are used for
+one fetch and kept nowhere.
+
+### Consent in Firefox
+
+When you install the add-on, Firefox shows what it may send: *browsing activity*, *website activity* and
+*website content*. *Authentication information* is optional. Firefox asks for it together with the first
+site's cookies.
+
+**Without this consent, no cookie leaves Firefox.** It is checked again before every read and given back
+together with the `cookies` permission. You can take it back under `about:addons` → *Permissions and data*.
+Sharing or handing over a session then ends as refused, and a file from an allowed site reports that its
+consent is incomplete.
+
+Chrome and Edge have no such setting. There, the request for the site is the consent.
 
 ## Permissions
 
-Granted on installation: `activeTab`, `contextMenus`, `storage`, `notifications`, `clipboardRead`,
-`downloads`, `webRequest`, `alarms`, `scripting` — menu entries, settings, notices, the clipboard
-action, pausing and observing a download, and polling for captchas after the browser has put the
-extension to sleep.
+Granted when you install the extension:
 
-Asked for only when you use the feature, and revocable at any time:
-
-| Optional | Why |
+| Permission | What it is for |
 | --- | --- |
-| `cookies` | Sharing a site's session for **one** origin you pick, or handing a hoster session to an account for the one site its provider declares; never for all sites, and given back after a handover. Kept while a site is allowed to hand files over, which reads the cookies for one download address at a time. Firefox asks for the optional consent to share authentication information with it |
-| Host permissions | Reaching a server the manifest does not already cover; per captcha, for one hoster origin, released again once answered — opening that page to answer a widget; and each site you allow to hand files over, until you revoke it |
+| `contextMenus`, `activeTab`, `scripting` | The menu entries and the page you are on |
+| `storage`, `notifications` | Settings and messages |
+| `clipboardRead` | Sending links from the clipboard |
+| `downloads`, `webRequest` | Pausing and observing a download |
+| `alarms` | Looking for captchas after the browser has put the extension to sleep |
+| `http://127.0.0.1:8710/*`, `http://localhost:8710/*` | An rDownloader on this computer |
+| `http://127.0.0.1:9666/*`, `http://localhost:9666/*` | Noticing Click'n'Load requests and whether another program answers them |
+| `webRequestBlocking`, `webRequestFilterResponse` (Firefox only) | Copying a file from an allowed site and answering Click'n'Load |
+| `declarativeNetRequestWithHostAccess` (Chrome and Edge) | Answering Click'n'Load on an allowed site |
 
-Granted on installation as well: the host permissions `http://127.0.0.1:9666/*` and
-`http://localhost:9666/*`, so the extension can ask whether something answers the Click'n'Load
-port and see a page's requests to it. In Firefox the same two hosts without a port.
+Asked for only when you use the feature. You can take them back at any time:
 
-The Firefox build additionally carries `webRequestBlocking` and `webRequestFilterResponse`, which
-copying a response and answering Click'n'Load take; neither reaches a site without the host grant
-above. The Chrome build carries `declarativeNetRequestWithHostAccess`, which answers Click'n'Load
-there — again only for an allowed site.
+| Permission | What it is for |
+| --- | --- |
+| `cookies` | Sharing or handing over the session of one site, never of all sites. Kept as long as a site may hand files over |
+| Access to your server | Asked when you press **Save**, for every address except the two above, also for `localhost` on another port |
+| Access to a hoster's page | Answering one captcha. Given back afterwards |
+| Access to a site you allow | Taking its files, until you revoke it |
 
-The manifest declares `http://*/*` and `https://*/*` as *optional* host permissions only so that a
-single origin can be requested; neither is granted at install time, and every grant is for one
-origin at a time.
+Firefox does not know ports in these permissions. It lists `127.0.0.1` and `localhost` without a port and
+asks for your server without one. The extension checks the port itself for each request.
 
-**Reference in the repository:**
-[`extension/README.md`](https://github.com/degoya/rDownloader/blob/main/extension/README.md)
+If you decline the request for your server, nothing is saved, and a message says so. An address that the
+browser cannot read, such as `::1` without square brackets, is named as invalid.
+
+## Details
+
+### Installing without the store
+
+Each release has `rdownloader-chrome.zip` and `rdownloader-firefox.zip`. If you build the extension yourself
+with `scripts/build-extension.sh`, the files are in `artifacts/browser-extensions/`.
+
+- **Chrome and Edge:** unzip the file, open `chrome://extensions`, switch on developer mode and choose *Load
+  unpacked*.
+- **Firefox:** open `about:debugging#/runtime/this-firefox` and load the manifest. **This lasts only until
+  Firefox restarts**, because Firefox keeps only add-ons that Mozilla has signed.
+
+### Supported browsers
+
+**Firefox 156 and Chrome 153, and nothing below.** An older browser refuses to install the extension. How it
+is tested is in the [support matrix](support-matrix#browser-extension-and-web-interface).
+
+### How an allowed file is handed over
+
+rDownloader takes a file from an allowed site in one of three ways:
+
+- **Firefox passes on what it received.** The extension copies the file while it arrives and holds it back
+  from the browser. If rDownloader takes it, the browser's empty download is removed. If not, the browser
+  gets every byte and finishes as usual. Firefox sometimes drops this copy (Mozilla bug 1787119). Then the
+  second way is used.
+- **rDownloader fetches the address with the site's cookies.** This is the way in Chrome and Edge. It
+  happens **once**. An indexer may count it as a second download, because the browser has usually fetched the
+  file already.
+- **The page builds the file itself.** Some sites put a container together in the browser and save it from
+  there. The extension catches this, and the browser's save window does not open. It works on `https://` and
+  `http://` sites. If rDownloader does not take the file, the browser saves it as usual, and the extension's
+  console says why (in Firefox: `about:debugging` → **Inspect**).
+
+When rDownloader fetches the address:
+
+- It gets the cookies the browser would send there, the referrer and the user agent. **The cookies go only to
+  the same scheme, host and port.** A redirect elsewhere gets none. They are kept nowhere.
+- It uses your global proxy profile and your own CA certificates. If that proxy does not work, the fetch stops. It
+  never goes around the proxy. Without a global proxy profile it uses no proxy. The variables `HTTP_PROXY`,
+  `HTTPS_PROXY` and `NO_PROXY` do not count, as for a download.
+- The address and every redirect may lead into your own network, but never to the machine rDownloader runs
+  on. Such a hand-over is refused with `capture.fetch_address_refused`.
+
+### How files are recognised
+
+The extension knows NZB, torrent, ZIP and container files by one of these:
+
+- the ending of the file name, of the address or of the name the site gives the file
+  (`Content-Disposition`): `.nzb`, `.torrent`, `.zip`, `.dlc`, `.ccf`, `.rsdf`, `.rdlinks`, `.crawljob`
+- the type the browser reports: `application/x-nzb`, `application/x-bittorrent`, `application/zip`,
+  `application/x-zip-compressed`, `application/dlc`, `application/x-dlc`, `application/x-ccf`,
+  `application/x-rsdf`
+
+A container that only its type gives away is handed over with the matching ending added.
+
+A file may have up to 64 MiB, one that a page builds itself up to 16 MiB.
+
+### A download the page started with a `POST`
+
+Some sites start a download by sending a form (a `POST` request). To repeat it, rDownloader would need the
+content of the form, and the extension does not read it.
+
+- If the extension **saw** the form request, the browser keeps the download, and the notification says why.
+- **Usually it cannot see it.** The browser does not tell how a download was started, and the extension only
+  observes sites it has access to, normally none. The download is then handed over as a plain address, and
+  the site may answer with something else.
+
+If a download from a form does not arrive, choose **Keep in browser** in the notification.
+
+<a id="we-saw-nothing-and-we-could-not-watch-are-different-answers"></a>
+If the extension has access to a site but finds no matching request among the last fifty, it also leaves the
+download to the browser and tells you.
+
+### Unreachable or too old
+
+*Unreachable* means that rDownloader does not answer. *Too old* means that it answered but does not know the
+way this extension hands things over. Update rDownloader in that case.
 
 ## Related pages
 
 - [Desktop capture agent](capture-agent)
 - [The LinkGrabber](linkgrabber)
-- [Storage, categories and rules](storage-categories-and-rules)
-- [Security and privacy](security-and-privacy)
+- [Hosters and accounts](hosters-and-accounts)
+- [Accounts, sessions and permissions](accounts-sessions-and-permissions)
+- [Reverse proxy](reverse-proxy)

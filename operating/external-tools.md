@@ -1,200 +1,160 @@
 # External tools
 
-rDownloader runs a handful of programs it does not ship. `yt-dlp`, `gallery-dl`, `streamlink`,
-`ffmpeg` and `ffprobe` do the work for media, galleries and recordings; `unrar`, `7z` and `rclone`
-do the work after it; `apprise` delivers [Apprise notifications](notifications#apprise).
+For some jobs rDownloader uses other programs. Only the
+[container image](docker-and-nas#external-tools-in-the-image) brings them. On every other system **you
+install them yourself**.
 
-Their versions move on their own schedule, so a binary on disk can be too old for what rDownloader
-asks of it. The versions are therefore checked.
+| Tool | You need it for |
+| --- | --- |
+| `yt-dlp`, `ffmpeg` and `ffprobe` | [Video and audio downloads](media-downloads) |
+| `gallery-dl` | [Image galleries](galleries) |
+| `streamlink` and `ffmpeg` | [Livestream recording](livestreams) |
+| `unrar` and `7z` | [Unpacking](post-processing) |
+| `rclone` | Uploading finished packages and backups |
+| `apprise` | [Apprise notifications](notifications#apprise) |
+
+PAR2 repair is built in and needs no program.
+
+<a id="checking-what-you-have"></a>
+
+## Setting up the tools
+
+1. Download the programs you need, or install them with your system's package manager.
+2. If they are not installed in the system, put them into the vendor folder: a folder `vendor` beside the
+   program or in the [data folder](diagnostics-and-maintenance#the-data-directory). In Docker it is
+   `/config/vendor`.
+3. Open **Settings → Tools → Status**. It shows for each tool where it was found, its version and whether it
+   is new enough.
+
+`rdownloader doctor` shows the same on the command line, and how to update a tool that is too old.
+
+- **Always install `ffmpeg` and `ffprobe` together.** Without `ffprobe`, video and sound cannot be joined.
+- **On Windows, `7z.exe` needs `7z.dll` beside it**, from the same version of 7-Zip. Without it no archive
+  opens.
+
+rDownloader can also [download some tools itself](#managed-tools).
 
 ## Where a tool is looked up
 
-A program path set under **Settings → Tools → Paths** (*Custom paths*) comes first; without one, in this order:
+rDownloader takes the first one it finds:
 
-1. The **configured vendor directory** (**Settings → Tools → Paths**).
-2. `vendor/` next to the executable.
-3. `vendor/` inside the data directory.
-4. `PATH`.
+1. the path you entered under **Settings → Tools → Paths** (*Custom paths*)
+2. the version it [downloaded itself](#managed-tools), if you switched that on
+3. the vendor directory you set on the same page
+4. `vendor/` beside the program
+5. `vendor/` in the data folder
+6. `PATH`, the programs installed in the system
 
-Dropping the binaries into one folder is enough — no system-wide installation, no per-tool paths.
-**Settings → Tools → Status** and `rdownloader doctor` show for each tool **where it was found**, which
-version it reports and its verdict.
+<a id="the-floors"></a>
+<a id="what-has-actually-been-verified"></a>
 
-> `yt-dlp` needs `ffprobe` next to `ffmpeg` to merge video and audio. Installing one without the
-> other is the most common half-working setup.
+## The minimum versions
 
-> **On Windows, `7z.exe` needs `7z.dll` beside it.** It loads every archive format from that DLL
-> and opens no archive without it, so a `7z.exe` you drop into the vendor folder needs the `7z.dll`
-> of the same 7-Zip version next to it.
-
-**The packages ship no `vendor/` folder and no tools**; only the Docker image brings some. The licence
-texts of the third-party components rDownloader itself contains are in `THIRD-PARTY-NOTICES.txt`, in
-every package and under **Settings → About rDownloader → Licenses**; in the Docker image they are under
-`/usr/share/doc`.
-
-The Docker image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip with its RAR codec, par2 and
-Apprise at pinned versions, so RAR and RAR5 archives unpack there too. `unrar` stays out: 7-Zip
-covers RAR5, and Debian's `unrar-free` cannot read it. A newer binary can still be dropped into
-`/config/vendor`. The licences are listed on [Docker and NAS](docker-and-nas#external-tools-in-the-image).
-
-## The four verdicts
-
-| Verdict | Meaning | Effect |
+| Tool | Minimum | What stops with an older one |
 | --- | --- | --- |
-| `supported` | At or above the floor and not on a known-bad list | Nothing |
-| `too_old` | Below the floor this build is tested against | Blocks the named capabilities |
-| `known_bad` | A specific release listed as broken | Blocks the named capabilities |
-| `unknown` | The version could not be read, or no rule covers the tool | **Never blocks** |
+| `yt-dlp` | 2023.01.06 | Media downloads (`media_download`) |
+| `ffmpeg`, `ffprobe` | 4.4 | Joining video and sound (`media_merge`), converting to MP3 (`audio_extraction`) |
+| `gallery-dl` | 1.25.0 | Galleries (`gallery_download`) |
+| `streamlink` | 8.2.0 | Recordings (`stream_recording`) |
+| `unrar`, `rar` | 6.12 | [Unpacking RAR](#the-archive-tools-security-floor) |
+| `7z` (7-Zip, p7zip) | 25.00 | [Unpacking](#the-archive-tools-security-floor) |
 
-An unreadable version is not a fault: FFmpeg git builds print `N-113522-g8b0a3d5c`, which
-carries no number to compare and is usually **newer** than every release. So `unknown` warns and
-gates nothing.
+`rclone` and `apprise` have no minimum.
 
-## What a verdict costs
+**Only the job that needs the tool stops.** Everything else keeps downloading. The job fails with
+`media.tool_incompatible` and names the tool, its version, the minimum and what is blocked. How the versions
+are tested is on the [support matrix](support-matrix#external-tools).
 
-A rule names the capabilities it affects, and **only those** are blocked. Nothing here can refuse
-work in general: a `yt-dlp` below the floor stops media downloads while HTTP transfers, the Usenet
-queue, torrents and everything else keep running.
+<a id="what-a-verdict-costs"></a>
 
-| Capability | What stops | Tools it depends on |
+### The four verdicts
+
+| On the page | Means | Effect |
 | --- | --- | --- |
-| `media_download` | Probing and downloading media | `yt-dlp` |
-| `media_merge` | Merging separate video and audio streams | `ffmpeg` **and** `ffprobe` |
-| `audio_extraction` | Converting to MP3 | `ffmpeg` **and** `ffprobe` |
-| `gallery_download` | Downloading an image gallery | `gallery-dl` |
-| `stream_recording` | Recording a live stream | `streamlink` |
+| *Supported* (`supported`) | New enough | None |
+| *Too old* (`too_old`) | Below the minimum | Blocks what needs it |
+| *Known bad* (`known_bad`) | This version is known to be broken. There is none at the moment | Blocks what needs it |
+| *Version unknown* (`unknown`) | The version could not be read | A warning only. `unrar` and 7-Zip can be [refused](#the-archive-tools-security-floor) |
 
-A blocked job fails with `media.tool_incompatible`, naming the tool, its version, the minimum and
-the capability that was lost.
+A version that cannot be read is often a very new one, for example an FFmpeg built from the newest source.
 
-## The floors
+### Overriding a rule
 
-Each floor is the **oldest version rDownloader accepts**: below it a tool lacks something rDownloader relies on or has a known security problem. Which versions are actually exercised is in the [support matrix](support-matrix).
+If a verdict is wrong for you, choose the tool under **Settings → Tools → Managed tools → Override
+compatibility rules**. The warning stays, but nothing is blocked. Every skipped block is noted in the log.
+This works only for tools with a rule, and never for `unrar` and `7z`.
 
-| Tool | Minimum | Known bad | Capabilities gated |
-| --- | --- | --- | --- |
-| `yt-dlp` | 2023.01.06 | — | `media_download` |
-| `gallery-dl` | 1.25.0 | — | `gallery_download` |
-| `streamlink` | 8.2.0 | — | `stream_recording` |
-| `ffmpeg` | 4.4 | — | `media_merge`, `audio_extraction` |
-| `ffprobe` | 4.4 | — | `media_merge`, `audio_extraction` |
+## The archive tools' security floor
 
-`rclone` and `apprise` carry no rule; their own failures are reported by the tools themselves.
-PAR2 repair runs inside rDownloader, with no binary to check.
+**Older versions of `unrar` and 7-Zip let an archive write files outside its folder.** A harmful archive could damage your system that way. rDownloader therefore does not start an `unrar` below **6.12**
+(CVE-2022-30333) or a 7-Zip below **25.00** (CVE-2025-11001, CVE-2025-11002). All versions of p7zip are too
+old.
 
-**No release is listed as known bad.** Such a listing would arrive with the signed manifest (see
-[Overriding a rule](#overriding-a-rule)). Rules that cannot be read fall back to the ones built
-into the release.
+Unpacking then fails with `extract.tool_outdated`, and the test of RAR files is skipped. You cannot switch
+this off. Get a current version instead:
 
-### The archive tools' security floor
+- `unrar`: enter its path at **External RAR tool** under **Settings → Tools → Paths**.
+- 7-Zip: put it into the vendor folder.
+- Or remove the old program from `PATH`.
 
-| Tool | Minimum | Why |
-| --- | --- | --- |
-| `unrar` (also the full `rar`) | **6.12** | Older versions let a link inside the archive write outside the destination (CVE-2022-30333) |
-| `7z` (7-Zip, p7zip) | **25.00** | The same through symbolic links (CVE-2025-11001, CVE-2025-11002); p7zip 16.02, the last p7zip, is far below |
+**If the version cannot be read**, for example of a renamed program, rDownloader unpacks and writes a
+warning to the log. To be on the safe side, switch on **Refuse archive tools of unknown version** under
+**Settings → Post-processing → Unpacking**. It is off by default. When it is on, unpacking fails with `extract.tool_version_unknown`.
 
-These two floors are about safety, not features, and behave differently from the table above:
+An `unrar` below 6.10 is refused in any case (`extract.tool_too_old`), because it lacks an option
+rDownloader needs. The version is read from the first line the tool prints, for example
+`UNRAR 7.01 freeware` or `7-Zip (z) 25.01 (x64)`.
 
-- **A tool below the floor is not started.** The archive set fails with `extract.tool_outdated`,
-  naming the tool, the version found and the minimum, and the RAR integrity test is skipped.
-  **Settings → Tools → Status** and `rdownloader doctor` show the tool as `too_old` with its floor.
-- **Nothing lifts them.** They are part of the program: the signed manifest cannot change them
-  and `tool_compatibility_overrides` cannot name either tool.
-- **An unreadable version still extracts.** A renamed or wrapped binary whose version cannot be
-  read is `unknown` like everywhere else here: extraction runs and a warning goes to the log.
-- **The version is read from the first line the tool prints** when started without arguments
-  (`UNRAR 7.01 freeware`, `7-Zip (z) 25.01 (x64)`).
-
-A tool below its floor is replaced, not configured around: point **External RAR tool** under
-**Settings → Tools → Paths** at a current `unrar`, drop a current 7-Zip into the
-vendor folder, or remove the old binary from `PATH`. An `unrar` older than **6.10** whose
-version could not be read is still refused when it runs, with `extract.tool_too_old`, because it
-does not know the `-op` switch the destination is passed in.
+<a id="what-the-manifest-covers"></a>
+<a id="what-is-not-managed-and-why"></a>
 
 ## Managed tools
 
-**Optional, and off by default.** rDownloader can download, verify, activate and roll back
-`yt-dlp`, `gallery-dl`, `streamlink`, `ffmpeg` and `ffprobe` itself. Switch it on under
-**Settings → Tools → Managed tools → Manage tools automatically**.
+rDownloader can download some tools itself and keep them ready. This is **off by default**. Switch it on
+under **Settings → Tools → Managed tools → Manage tools automatically**.
 
-How it works:
-
-- Every build comes from a **signed manifest** with its SHA-256, checked before it is activated.
-- It lands in `<data>/tools/<name>/<version>/`.
-- **Activating one takes effect for the next job**; a download already running keeps the version
-  it started with.
-- **A tool path you configured yourself still wins** over anything managed.
-- Rollback re-points at a version already in the store.
-- **An install from an archive checks that the program is there** under the name this platform
-  looks for — `ffmpeg.exe` on Windows, `ffmpeg` elsewhere. An archive that delivers it under
-  another platform's name is refused — *… could not be installed*, naming the missing file — and nothing
-  is activated.
-
-### What the manifest covers
-
-| Tool | Platforms |
+| Tool | For |
 | --- | --- |
 | `yt-dlp` | Linux and Windows, x86-64 and ARM64 |
 | `ffmpeg`, `ffprobe` | Linux and Windows, x86-64 |
 
-The version of each is the one the signed manifest names; [`rdownloader doctor`](#checking-what-you-have)
-shows the one in use.
+There is nothing for macOS. `gallery-dl` and `streamlink` are not offered because their projects publish no
+suitable files. Install them yourself.
 
-**macOS has no managed versions.** Every tool there resolves through the vendor folders or `PATH`.
+- Every download is checked against a **signed list** with its checksum before it is used.
+- A new version works from the next job. A running download keeps the old one.
+- **A path you entered yourself always goes first.**
+- You can go back to an earlier version that is still there. The versions are in
+  `<data>/tools/<name>/<version>/`.
+- If a download does not contain the program for your system, it is refused with *… could not be installed*,
+  and nothing changes.
 
-FFmpeg comes from **BtbN's builds** — a third party, because the FFmpeg project publishes no
-binaries itself; FFmpeg's own download page points to them. They are pinned by hash to the
-last build of a month, which BtbN keeps for two years (its daily builds disappear after 14
-days), and a weekly check makes sure every download the manifest names still answers.
+FFmpeg comes from **BtbN**, a third party, because the FFmpeg project itself offers no finished programs.
+Its download page points there.
 
-### What is not managed, and why
-
-The manifest offers no build of `gallery-dl` or `streamlink`, so they resolve through the vendor
-folders and `PATH`; both are fully supported when installed that way.
-
-- **gallery-dl** publishes to PyPI, not as per-platform binaries to pin a hash against.
-- **Streamlink** publishes no standalone Linux binary, and its Windows bundle is a complete Python
-  runtime.
-
-## Overriding a rule
-
-The rules travel in the same signed manifest as the builds, so a rule can be corrected without a
-new release; on any error the rules built into the release apply. The manifest URL is a setting:
-empty means the built-in manifest, which needs no network.
-
-When a verdict is wrong for your installation, **Settings → Tools → Managed tools → Override compatibility rules**
-takes the tools whose verdict should be reported but not enforced. The warning and the badge stay;
-only the block goes, and every skipped block is written to the log. A tool with no rule behind it
-is refused when the settings are saved.
+The list is built into rDownloader and needs no network. You can enter another address for it in the
+settings. It also contains the minimum versions, so they can be corrected without a new release. If the list
+cannot be read, the built-in rules apply. The minimums for `unrar` and `7z` cannot be changed this way.
 
 ## When a tool is stopped
 
-**Stopping a tool ends every program it started, too.** A cancelled or paused download, a time
-limit or the service's stop ends the tool together with its children — the `ffmpeg` that `yt-dlp`
-and `streamlink` start to merge or record, and whatever a user script starts. On Linux and macOS
-each tool runs in a process group of its own, on Windows in a job object, so nothing is left
-running in the background.
+If you pause or cancel a download, a time limit ends or rDownloader stops, the tool is ended together with
+everything it started. That also applies to your own scripts. Nothing keeps running in the background.
 
-## Checking what you have
+## Licences
 
-```bash
-rdownloader doctor
-```
+The packages of rDownloader contain no tools. The licence texts of what rDownloader itself contains are in
+`THIRD-PARTY-NOTICES.txt` in every package and under **Settings → About rDownloader → Licenses**. For the
+tools in the container image, see [Docker and NAS](docker-and-nas#external-tools-in-the-image).
 
-names each tool, where it was found, its version, its verdict and the upgrade path when there is
-one. The same information is on **Settings → Tools → Status** and in a diagnostic bundle's
-`system-checks.json`.
-
-## What has actually been verified
-
-A minimum is not a guarantee that a tool has been run: how each tool is tested, and what is not
-tested yet, is on the [support matrix](support-matrix#external-tools).
+There, `unrar` is missing on purpose: 7-Zip unpacks RAR5 as well, and the free `unrar-free` cannot read it.
 
 ## Related pages
 
 - [Video and audio downloads](media-downloads)
-- [Image galleries](galleries) · [Livestream recording](livestreams)
-- [Post-processing](post-processing) — `unrar`, `7z`, `rclone`
+- [Image galleries](galleries)
+- [Livestream recording](livestreams)
+- [Post-processing](post-processing)
 - [Diagnostics and maintenance](diagnostics-and-maintenance)
 - [Docker and NAS](docker-and-nas)
 - [Support matrix](support-matrix)

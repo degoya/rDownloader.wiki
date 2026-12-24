@@ -1,72 +1,97 @@
 ### [rDownloader](Home)
 
-**Getting started**
+**Start here**
 
 - [Installation](installation)
-- [Building from source](building-from-source)
-- [Translating rDownloader](translating)
 - [First run](first-run)
 - [Your first download](first-download)
 - [The interface](the-interface)
+- [Keyboard and accessibility](keyboard-and-accessibility)
+- [Troubleshooting](troubleshooting)
+- [FAQ](faq)
+- [Glossary](glossary)
 
-**Using rDownloader**
+**Downloading**
 
-- [The download queue](download-queue)
-- [Download history](download-history)
 - [The LinkGrabber](linkgrabber)
-- [Site rules](site-rules)
+- [The download queue](download-queue)
 - [Hosters and accounts](hosters-and-accounts)
-- [Usenet and NZB](usenet)
-- [BitTorrent](torrents)
 - [Video and audio downloads](media-downloads)
+- [Usenet and NZB](usenet)
+- [Indexers](indexers)
+- [BitTorrent](torrents)
 - [Image galleries](galleries)
 - [Livestream recording](livestreams)
 - [FTP, SFTP and WebDAV](remote-transfers)
-- [Object storage](object-storage)
-- [Subscriptions](subscriptions)
 - [Remote jobs](remote-jobs)
+- [Download history](download-history)
+- [Statistics](statistics)
+
+**Sorting and unpacking**
+
 - [Storage, categories and rules](storage-categories-and-rules)
-- [Watched folders](hotfolders)
 - [Post-processing](post-processing)
+- [Object storage](object-storage)
+
+**Letting it work by itself**
+
 - [Bandwidth and power](bandwidth-and-power)
+- [Subscriptions](subscriptions)
+- [Watched folders](hotfolders)
 - [Notifications](notifications)
 - [Automation](automation)
-- [Statistics](statistics)
-- [Keyboard and accessibility](keyboard-and-accessibility)
+- [Site rules](site-rules)
+- [Writing site rules](writing-site-rules)
 
-**Integrations**
+**Browser, desktop and other programs**
 
 - [Browser extension](browser-extension)
 - [Desktop capture agent](capture-agent)
-- [Command line client](command-line-client)
-- [REST API](rest-api)
-- [MCP server](mcp-server)
 - [Automation tool compatibility](automation-tool-compatibility)
+- [Command line client](command-line-client)
+- [MCP server](mcp-server)
+- [REST API](rest-api)
 
-**Operating**
+**Running it**
 
-- [Docker and NAS](docker-and-nas)
-- [Synology NAS](synology)
-- [Reverse proxy](reverse-proxy)
-- [Accounts, sessions and permissions](accounts-sessions-and-permissions)
-- [Sign in with an identity provider](sign-in-with-an-identity-provider)
-- [External tools](external-tools)
 - [Backup and restore](backup-and-restore)
 - [Updates](updates)
+- [Docker and NAS](docker-and-nas)
+- [Synology NAS](synology)
 - [Security and privacy](security-and-privacy)
+- [Accounts, sessions and permissions](accounts-sessions-and-permissions)
+- [Sign in with an identity provider](sign-in-with-an-identity-provider)
+- [Reverse proxy](reverse-proxy)
+- [External tools](external-tools)
 - [Diagnostics and maintenance](diagnostics-and-maintenance)
-- [Troubleshooting](troubleshooting)
-- [Defaults and limits](defaults-and-limits)
-- [Support matrix](support-matrix)
 
 **Plugins**
 
-- [Overview](overview)
-- [Installing and trust](installing-and-trust)
+- [Plugin overview](overview)
+- [Installing plugins and trust](installing-and-trust)
 - [Bundled plugins](bundled-plugins)
 
-**Plugin development**
+**Reference**
 
+- [Settings overview](settings-overview)
+- [Transfer states](transfer-states)
+- [Defaults and limits](defaults-and-limits)
+- [Support matrix](support-matrix)
+- [Installation reference](installation-reference)
+- [LinkGrabber reference](linkgrabber-reference)
+- [Download queue reference](download-queue-reference)
+- [Hosters reference](hosters-reference)
+- [Post-processing reference](post-processing-reference)
+- [Notifications reference](notifications-reference)
+- [Capture agent reference](capture-agent-reference)
+- [MCP tools](mcp-tools)
+- [Operating reference](operating-reference)
+- [Security reference](security-reference)
+
+**For developers and translators**
+
+- [Translating rDownloader](translating)
+- [Building from source](building-from-source)
 - [Developing a plugin](developing-a-plugin)
 - [Resolver](resolver-plugin)
 - [Transfer backend](transfer-plugin)
@@ -81,12 +106,6 @@
 - [Post-processing step](postprocess-plugin)
 - [Upload destination](storage-plugin)
 - [Stream transform](stream-transform-plugin)
-- [Plugin reference](plugin-reference)
 - [Packaging, signing and distribution](packaging-signing-and-distribution)
 - [Running a plugin repository](running-a-plugin-repository)
-
-**Reference**
-
-- [FAQ](faq)
-- [Glossary](glossary)
-- [Transfer states](transfer-states)
+- [Plugin reference](plugin-reference)

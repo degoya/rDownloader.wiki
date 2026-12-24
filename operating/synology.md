@@ -1,66 +1,68 @@
 # Synology NAS
 
-rDownloader runs on a Synology NAS as a container from the published image
-`ghcr.io/degoya/rdownloader`, set up as a project in **Container Manager**. This page walks through
-it from empty folders to access from outside. The general container reference — every volume,
-variable and tool — is [Docker and NAS](docker-and-nas).
+On a Synology NAS, rDownloader runs as a container: a ready-made package that brings everything the
+program needs. You set it up as a project in **Container Manager**. This page goes from empty folders to
+access from outside.
+
+Steps 1 to 3 are enough for use at home. Every volume, variable and tool is explained on
+[Docker and NAS](docker-and-nas).
 
 ## Requirements
 
-- **DSM 7.2 or later with Container Manager** from the Package Center. On DSM 7.0 and 7.1 the
-  package is called **Docker** and has no project page; the same compose file works there over SSH
-  (`sudo docker-compose up -d` in the project folder).
-- **A 64-bit CPU: x86-64 or ARM64.** The image exists for `linux/amd64` and `linux/arm64` only.
-  Models with a 32-bit ARM CPU (ARMv7) cannot run it. *Control Panel → Info Center → General*
-  names the CPU; over SSH, `uname -m` prints `x86_64` or `aarch64` on a supported model and
-  `armv7l` on one that is not. If the Package Center does not offer Container Manager at all, the
-  model runs no containers.
-- **Space for the downloads** on the volume you mount, and a few hundred megabytes for `/config`
-  (database, installed plugins, credentials).
+- **DSM 7.2 or later with Container Manager** from the Package Center. On DSM 7.0 and 7.1 the package is
+  called **Docker** and has no project page. There the same compose file works over SSH, with
+  `sudo docker-compose up -d` in the project folder.
+- **A 64-bit CPU**, x86-64 or ARM64. *Control Panel → Info Center → General* names it. Over SSH,
+  `uname -m` prints `x86_64` or `aarch64`. If it prints `armv7l`, the image cannot run. If the Package
+  Center does not offer Container Manager at all, your model runs no containers.
+- **Space** for the downloads, and a few hundred megabytes for `/config` (database, plugins,
+  credentials).
 
 ## 1. Prepare the folders
 
-The container needs one folder for its state and one for every place downloads go. A typical
-layout:
+The container needs one folder for its own data and one for every place downloads go. For example:
 
 ```text
-/volume1/docker/rdownloader/config     state: database, plugins, credentials, vendor/
-/volume1/downloads                     the fallback destination
+/volume1/docker/rdownloader/config     own data: database, plugins, credentials, vendor/
+/volume1/downloads                     downloads whose category has no folder of its own
 /volume1/media/movies                  optional: further storage roots
 ```
 
-Create them in *File Station* — `docker` is the shared folder Container Manager creates, and
-`downloads` (or `media`) is a shared folder of its own made under *Control Panel → Shared Folder*.
+Create them in *File Station*. Container Manager creates the shared folder `docker` itself. Create
+`downloads` and `media` as shared folders under *Control Panel → Shared Folder*.
 
 ### The user the container runs as
 
-rDownloader writes as the user named by `PUID` and `PGID`. That user needs **read/write** on every
-folder above: *Control Panel → Shared Folder → Edit → Permissions*, or *File Station → right-click
+rDownloader writes its files as the user whose numbers you enter as `PUID` and `PGID`. That user needs
+**read/write** on every folder above: *Control Panel → Shared Folder → Edit → Permissions*, or *File Station → right-click
 the folder → Properties → Permission*.
 
-Two sensible choices:
+You have two good choices:
 
-- **Your own DSM user**, so the downloads belong to you and are editable over SMB as usual.
+- **Your own DSM user.** The downloads belong to you, and you can edit them over the network as usual.
 - **A user created only for the container** (*Control Panel → User & Group → Create*, e.g.
-  `rdownloader`), with read/write on exactly these folders and nothing else. This limits what the
-  service can reach to what you granted.
+  `rdownloader`), with read/write on exactly these folders and nothing else. The
+  service then reaches only what you allowed.
 
-Find its ids: enable SSH under *Control Panel → Terminal & SNMP*, sign in with an administrator
-account and run
+To find the numbers, switch on SSH under *Control Panel → Terminal & SNMP*, sign in with an
+administrator account and run:
 
 ```bash
 id rdownloader
 # uid=1030(rdownloader) gid=100(users) groups=100(users)
 ```
 
-`uid` is `PUID`, `gid` is `PGID`. The first DSM user is usually `1026` and the `users` group `100`,
-but read the real values — **wrong ids are the most common reason downloads fail with permission
+`uid` is `PUID`, `gid` is `PGID`. Usually the first DSM user is `1026` and the group `users` is `100`, but
+look up the real values. **Wrong numbers are the most common reason why downloads fail with permission
 errors on a Synology.**
 
-**Not root (`PUID=0`).** The service and every helper it starts — yt-dlp, ffmpeg, 7-Zip — would
-then run as root with access to every share on the NAS, and its files would belong to root.
+> **Do not use root (`PUID=0`).** rDownloader and its helper programs could then reach every share on the
+> NAS, and the downloaded files would belong to root.
 
 ## 2. Create the project
+
+> **Every folder you download to needs its own line under `volumes`.** Files in any other folder are
+> deleted with the next update.
 
 *Container Manager → Project → Create*:
 
@@ -71,15 +73,16 @@ then run as root with access to every share on the NAS, and its files would belo
 ```yaml
 services:
   rdownloader:
-    image: ghcr.io/degoya/rdownloader:v1.64.0
+    image: ghcr.io/degoya/rdownloader:v1.65.0
     container_name: rdownloader
     restart: unless-stopped
+    stop_grace_period: 70s
     ports:
       - "8710:8710"
     volumes:
       - /volume1/docker/rdownloader/config:/config
       - /volume1/downloads:/downloads
-      # Every further storage root needs a line of its own:
+      # Every further folder for downloads needs a line of its own:
       # - /volume1/media/movies:/media/movies
     environment:
       PUID: "1026"
@@ -98,53 +101,52 @@ services:
 
 Replace `PUID`, `PGID`, `TZ` and the left-hand paths with your own values.
 
-- **The tag** is a release version (`vX.Y.Z`); the newest one is on the
-  [releases page](https://github.com/degoya/rDownloader/releases). A pinned tag changes only when
-  you change it. `:latest` follows the newest release instead, so a recreated container can move to
-  a new version without you deciding it.
-- **`restart: unless-stopped`** brings the container back after a NAS reboot unless you stopped it
-  yourself, and after rDownloader [restarts itself](updates#restarting-when-needed) to apply a
-  plugin installed or updated.
-- **`TZ`** decides when automations and subscriptions with a schedule run; without it the container
-  runs on UTC. Quiet hours and bandwidth windows use the time zone under **Settings → Bandwidth**
-  instead, see [Time zone](docker-and-nas#time-zone).
-- **`cap_drop`, `cap_add` and `security_opt`** leave the container only the four capabilities its
-  start needs to adopt `PUID`/`PGID`; the service itself runs without any.
-- The **health check** is built into the image; the compose file needs none.
+- **The version** at the end of the `image` line: the newest one is on the
+  [releases page](https://github.com/degoya/rDownloader/releases). A fixed version changes only when you
+  change it. `:latest` takes the newest release instead, so a container that is created again can move to a
+  new version without asking you.
+- **`restart: unless-stopped`** starts the container again after a reboot of the NAS and when rDownloader
+  [restarts itself](updates#restarting-when-needed). If you stop it yourself, it stays stopped.
+- **`stop_grace_period`** gives rDownloader 70 seconds to save everything when it stops. It needs up to 60. Docker
+  otherwise ends it after 10.
+- **`TZ`** is one of [two clocks](docker-and-nas#time-zone). The other is under **Settings → Bandwidth**.
+- **`cap_drop`, `cap_add` and `security_opt`** leave the container only the few rights it needs at its
+  start.
+- The **health check** is part of the image. You need no line for it.
 
-Leave the optional web portal setting off and finish the wizard: Container Manager pulls the image
+Leave the optional web portal setting off and finish the wizard. Container Manager downloads the image
 and starts the container.
 
 ## 3. First start
 
+> **Set the password as soon as the page opens.** Until then, the first person in your network who opens it
+> can set the password and owns the installation.
+
 Open `http://<nas-ip>:8710`, for example `http://192.168.1.20:8710`.
 
-**Give it a minute or two.** Before it listens, the service installs and loads the bundled
-plugins, which is slower on NAS hardware. The health check allows 90 seconds, and Container Manager
-may show the container as unhealthy until then. *Container Manager → Container → rdownloader → Log* shows progress; the line to wait for is
-`rDownloader listening`.
+**Give it a minute or two.** rDownloader first installs its plugins, which takes longer on a NAS. Until
+then Container Manager may show the container as unhealthy. *Container Manager → Container → rdownloader
+→ Log* shows the progress. Wait for `rDownloader listening`.
 
 Then the [setup assistant](first-run) opens:
 
-- **The password is always required.** Switching the administrator login off applies only to
-  requests from the machine's own loopback address, and behind the container's port mapping no
-  request comes from there.
-- **Storage roots use the paths inside the container** — `/downloads`, `/media/movies` — never the
-  DSM path. A root at `/volume1/downloads` is not mounted inside the container: rDownloader badges
-  it **NOT PERSISTENT**, and everything written there is lost the next time the container is
-  recreated, which includes every update. See
+- **The password is always required.** You cannot switch the login off in a container.
+- **Use the paths inside the container for storage roots**, so `/downloads` or `/media/movies`, never the
+  DSM path. `/volume1/downloads` does not exist in the container. A folder without a volume gets the mark
+  **NOT PERSISTENT**, and its files are lost with the next update. See
   [Mount every path you use as a storage root](docker-and-nas#mount-every-path-you-use-as-a-storage-root).
 
-A further storage root later means: add its volume line to the project, rebuild it (below), then
-add the root under **Settings → Storage & rules → Storage roots**.
+To add another storage root later, add its line under `volumes`, rebuild the project, and then add the
+root under **Settings → Storage & rules → Storage roots**.
 
 ## 4. Access from outside the NAS
 
-Do not forward port 8710 in your router. The service speaks plain HTTP; put DSM's reverse proxy in
-front, which adds TLS and a certificate DSM renews for you.
+> **Do not forward port 8710 in your router.** Its connection is not encrypted.
 
-**The certificate.** A host name such as `rd.example.com` has to point at your public address — a
-DNS record of your own, or a Synology DDNS name under *Control Panel → External Access → DDNS*.
+Use DSM's reverse proxy instead. It encrypts the connection, and DSM renews the certificate for you.
+
+**The certificate.** A host name such as `rd.example.com` has to point at your public address. Use a
+DNS record of your own or a Synology DDNS name under *Control Panel → External Access → DDNS*.
 *Control Panel → Security → Certificate → Add* obtains a Let's Encrypt certificate for it. Your
 router forwards port 443 to the NAS.
 
@@ -155,79 +157,75 @@ router forwards port 443 to the NAS.
 | **Source** | HTTPS | `rd.example.com` | 443 |
 | **Destination** | HTTP | `localhost` | 8710 |
 
-No custom headers are needed: the live updates are Server-Sent Events, not WebSockets, and keep
-within DSM's default timeouts. Afterwards assign the
-certificate to the new entry under *Control Panel → Security → Certificate → Settings*.
+You need no custom headers and no WebSocket setting. Then assign the certificate to the new entry
+under *Control Panel → Security → Certificate → Settings*.
 
 **Tell rDownloader about it.** Under **Settings → Security → Reachability & reverse proxy**:
 
-- **External URL** — `https://rd.example.com`. This makes the session cookie `Secure`, and it is
-  what passkeys are bound to.
-- **Trusted proxies** — the container network, `172.16.0.0/12`. DSM's proxy reaches the container
-  through the port mapping, so its requests arrive from Docker's bridge, not from loopback.
-  `sudo docker network inspect rdownloader_default` over SSH shows the actual range.
-- **Allowed host names** — the external URL's host, any IP address and a name that exists only on
-  the local network — a single label such as `diskstation`, or a name under `.local`,
-  `.home.arpa` or `.internal` — are always accepted. Any other name you open the service by, such
-  as `nas.example.com`, is refused with `403` and `request.host_not_allowed` until it is listed
-  here, one bare name per line. Open the interface by its IP address to add one.
+- **External URL**: `https://rd.example.com`. The sign-in cookie is then sent only over encrypted
+  connections, and passkeys are tied to this address.
+- **Trusted proxies**: the container network, `172.16.0.0/12`, because DSM's requests arrive from there.
+  `sudo docker network inspect rdownloader_default` over SSH shows the exact range.
+- **Allowed host names**: only for further names such as `nas.example.com`. The external URL, IP addresses
+  and simple names like `diskstation` always work. See
+  [Allowed host names](reverse-proxy#allowed-host-names).
 
 The details are on [Reverse proxy](reverse-proxy).
 
 ## 5. Updates
 
-1. **Take a full backup first.** [Backup and restore](backup-and-restore) describes the scheduled
-   full backup and **Back up now**. Its *Folder or NAS* destination must be a mounted path, for
-   example `- /volume1/backup/rdownloader:/backups` in the project and `/backups` as the folder.
-2. **Change the image.** With a pinned tag, stop the project, change the tag in its YAML
-   (*Container Manager → Project → rdownloader*) and rebuild it; Container Manager pulls the new
-   image and recreates the container. With `:latest`, *Container Manager → Image* offers the update
-   for the image when a newer one exists.
+> **The database only moves forward.** The first start of a new version changes it, and an older version
+> should not run on it afterwards. To go back you need the older version *and* the backup from before the
+> update.
+
+1. **Take a [full backup](backup-and-restore) first.** For its *Folder or NAS* destination, add a volume,
+   for example `- /volume1/backup/rdownloader:/backups`, and enter `/backups` as the folder. The user from
+   `PUID` needs **Read/Write** on `/volume1/backup/rdownloader`.
+2. **Change the image.** With a fixed version, stop the project, change the version in its YAML (*Container
+   Manager → Project → rdownloader*) and rebuild it. Container Manager downloads the new image and creates
+   the container again. With `:latest`, *Container Manager → Image* offers the update when a newer image
+   exists.
 3. **Wait for `rDownloader listening`** in the log, as on the first start.
 
-Everything in `/config` stays — database, settings, plugins, credentials — and so do the downloads
-on their volumes. **The database migrates forward only:** the first start of a new version updates
-it, and an older version is not designed to run on it afterwards. Going back means the older tag
-*and* the backup taken before the update.
+Everything in `/config` stays, and so do the downloads on their volumes.
 
 ## 6. Helper tools
 
-The image brings ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip with the RAR codec, par2 and
-Apprise, so media downloads, streams, galleries, unpacking, PAR2 repair and Apprise notifications
-work without installing anything on the NAS. **Settings → Tools → Status** shows each version and where it
-was found.
+The image brings all the usual [tools](docker-and-nas#external-tools-in-the-image). You install nothing on
+the NAS. **Settings → Tools → Status** shows each version and where it was found.
 
-yt-dlp ages fast. A newer binary dropped into `/volume1/docker/rdownloader/config/vendor` (that is
-`/config/vendor` inside the container) is used before the bundled one. `rclone` is not in the image;
-it goes there too if you use it. See [External tools](external-tools).
+yt-dlp ages fast. Put a newer one into `/volume1/docker/rdownloader/config/vendor`, and it is used instead.
+`rclone` is not in the image. If you use it, put it there too. See [External tools](external-tools).
 
 ## 7. The browser extension
 
-The desktop capture agent does not run on the NAS; the
-[browser extension](browser-extension) is its companion there. Press **Pair** under
-**Settings → Clients & API → Browser**, and enter the token and the NAS's address in the extension's options
-— `http://192.168.1.20:8710` at home, or `https://rd.example.com` through the reverse proxy — then
-**Test connection** and **Save**. The browser asks once for permission to reach that address.
+With the [browser extension](browser-extension) you send links from your browser to the
+NAS.
 
-Over plain HTTP the token travels unencrypted, so outside your home network use the `https`
-address. The desktop capture agent, run on your PC against the NAS, refuses a non-`https` address
-at pairing time for the same reason.
+1. Press **Pair** under **Settings → Clients & API → Browser**.
+2. Enter the token and the address of the NAS in the extension's options: `http://192.168.1.20:8710` at
+   home, or `https://rd.example.com` through the reverse proxy.
+3. Press **Test connection** and **Save**. The browser asks once whether it may reach that address.
+
+**Over plain `http` the token is sent unencrypted.** Outside your home network, use the `https` address.
+
+The desktop capture agent does not run on the NAS, but it can run on your PC and connect to it. It accepts
+an address on the network only with `https`, unless you
+[allow it explicitly](capture-agent).
 
 ## Troubleshooting
 
-| Symptom | Cause and fix |
+| Symptom | What to do |
 | --- | --- |
-| Pulling the image fails with `no matching manifest` | The NAS has a 32-bit ARM CPU; the image is for x86-64 and ARM64 only. |
-| Saving the download folder in the setup assistant fails with a permission error | The path is the DSM path (`/volume1/downloads`), which does not exist inside the container, so creating it fails. Enter the path inside the container: `/downloads` or a folder below it. |
-| Downloads fail with permission errors | `PUID`/`PGID` are not a user with read/write on the folder. Check `id <user>`, and in *Control Panel → Shared Folder → (folder) → Edit → Permissions* give that user **Read/Write** — DSM's shared-folder permissions take precedence over the folder's owner. |
-| The project does not start: port 8710 is already allocated | Another container or package uses it. Change the left-hand side only (`"8711:8710"`) and open that port. |
-| `403` with `request.host_not_allowed` | You opened the service by a name that is neither an IP address nor the external URL's host. Add it under **Settings → Security → Reachability & reverse proxy → Allowed host names**. |
-| Every device shows the same address in the session list | **Trusted proxies** does not cover the container network. |
-| The container stays unhealthy | *Container Manager → Container → rdownloader → Log*. Within the first 90 seconds that is the start; later, the log names the reason. |
-| A storage root is badged **NOT PERSISTENT** | It is a DSM path or an unmounted one. Add a volume and use the path inside the container. |
-| Schedules fire at the wrong time | Bandwidth windows, quiet hours and the update window use the time zone under **Settings → Bandwidth** (`Europe/Berlin` until you change it); automations and subscriptions use `TZ`, which is UTC when it is not set. See [Time zone](docker-and-nas#time-zone). |
+| Pulling the image fails with `no matching manifest` | The NAS has a 32-bit ARM CPU. The image needs x86-64 or ARM64 |
+| The setup wizard cannot save the download folder, permission error | You entered the DSM path. Enter the path in the container, `/downloads` or a folder below it |
+| Downloads fail with permission errors | Compare `PUID`/`PGID` with `id <user>`. Then give that user **Read/Write** on the shared folder; DSM's permissions count more than the folder's owner |
+| The project does not start: port 8710 is already allocated | Change only the left number, `"8711:8710"`, and open that port |
+| The container stays unhealthy | Wait 90 seconds. After that the container's *Log* names the reason |
+| Every device has the same address in the session list | **Trusted proxies** does not cover the container network |
 
-More in [Troubleshooting](troubleshooting#docker).
+For refused host names, **NOT PERSISTENT** and schedules at the wrong time, see
+[Troubleshooting](troubleshooting#docker).
 
 ## Related pages
 

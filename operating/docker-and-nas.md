@@ -1,169 +1,233 @@
 # Docker and NAS
 
-The container image carries the service, the embedded web interface and the external helper
-binaries. It does **not** carry the desktop capture agent — on a NAS, use the
-[browser extension](browser-extension) or run the agent on your desktop against
-the remote service.
+On a NAS or a small server, rDownloader runs as a **container**: a ready-made package that brings
+everything the program needs. You use it from the browser of any device at home.
 
-Images for `linux/amd64` and `linux/arm64` are published to the GitHub Container Registry
-(`ghcr.io`) for every release, tagged with the version (`v1.2.3`); `latest` follows the newest
-release. Each holds the same `rdownloader` binary as that release's Linux archive, on
-`debian:trixie-slim`, signed with cosign and with an SBOM and build provenance.
+You have a Synology? [Synology NAS](synology) goes through every click. Unraid and TrueNAS have
+[ready files](#synology-and-other-nas-devices).
 
-**The image is the way to run rDownloader on an older Linux.** The native Linux archives need
-glibc 2.39 or newer; Debian 12 and Raspberry Pi OS bookworm have 2.36, and the binaries do not
-start there (`GLIBC_2.39 not found`). The image carries its own glibc and runs there — on a
-Raspberry Pi with a 64-bit OS as well (`linux/arm64`).
+## Before you start: folders that keep your files
 
-## Quick start
+> **A folder you do not connect to the container is deleted with it.** Every update replaces the
+> container. Downloads in a folder that is not listed under `volumes` are then gone.
 
-This builds the image from a checkout of the
-[repository](https://github.com/degoya/rDownloader). To use the ready-made image, start with
-[Running the published image](#running-the-published-image).
+`/downloads` needs its line too. Without one, Docker puts the files into a nameless volume of its own. A
+container you create again may no longer see them, and rDownloader does not warn you.
+
+So list every folder you want to download to **before** the first download. Details are under
+[Mount every path you use as a storage root](#mount-every-path-you-use-as-a-storage-root).
+
+<a id="quick-start"></a>
+<a id="running-the-published-image"></a>
+
+## Start the published image
+
+An image is the file a container is started from. rDownloader's is published with every release.
+
+1. Create a folder for rDownloader, for example `/srv/rdownloader`, and in it the folders `config` and
+   `downloads`.
+2. Find the numbers of the user who owns your folders. Sign in to the server as this user, over SSH or in
+   its terminal, and run:
+
+   ```bash
+   id -u   # the number for PUID
+   id -g   # the number for PGID
+   ```
+
+3. Save this as `compose.yml` in the folder. Change the two numbers and the time zone:
+
+   ```yaml
+   services:
+     rdownloader:
+       image: ghcr.io/degoya/rdownloader:latest
+       container_name: rdownloader
+       restart: unless-stopped
+       stop_grace_period: 70s
+       ports:
+         - "8710:8710"
+       volumes:
+         - ./config:/config
+         - ./downloads:/downloads
+         # One line for every further folder. Create it first, as your user:
+         # - /srv/media/movies:/media/movies
+       environment:
+         PUID: "1000"
+         PGID: "1000"
+         TZ: "Europe/Berlin"
+       cap_drop: [ALL]
+       cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID]
+       security_opt: ["no-new-privileges:true"]
+   ```
+
+4. Start it from that folder. **Set the password right after the start.** Until then, the first person in
+   your network who opens the page can set it and owns the installation.
+
+   ```bash
+   docker compose up -d
+   ```
+
+5. Open `http://<address of the server>:8710` and follow the
+   [setup wizard](first-run).
+
+**The first start takes about a minute**, longer on a slow NAS, because the plugins are installed.
+`docker logs -f rdownloader` shows the progress. Wait for `rDownloader listening`.
+
+> **Do not forward port 8710 in your router.** The connection is not encrypted. For access from
+> outside, see [Remote access](#remote-access).
+
+With `"127.0.0.1:8710:8710"` under `ports`, only the computer itself reaches rDownloader.
+
+**To update,** take a [backup](backup-and-restore) first. Then run `docker compose pull` and
+`docker compose up -d`.
+
+**To stop it by hand,** use `docker stop -t 70 rdownloader`. rDownloader needs up to 60 seconds to save
+everything, and Docker otherwise ends it after 10. `stop_grace_period` in the file does the same for
+`docker compose`.
+
+### Without a compose file
+
+This is for you if you start containers with single commands. Create the folders on the left first. Written
+like this, only the same computer can open rDownloader. For your whole network, write `-p 8710:8710`.
 
 ```bash
-docker compose -f docker/compose.yml up -d
-```
-
-Then open <http://127.0.0.1:8710> and work through the
-[setup wizard](first-run).
-
-> **The first start takes about a minute** while the bundled plugins are installed and loaded; the
-> health check allows 90 seconds. `docker logs -f rdownloader` shows progress; the line to wait for
-> is `rDownloader listening`.
-
-## Running the published image
-
-> **Mount every folder first.** Files at a path without a mount are gone when the container is
-> recreated, which every image update does. Mount `/downloads` too, even if you do not plan to use
-> it: downloads without a category land there. Without a mount of yours, Docker gives each new
-> container an empty volume, and rDownloader cannot warn you.
-
-```bash
-docker run -d --name rdownloader --restart unless-stopped \
+docker run -d --name rdownloader --restart unless-stopped --stop-timeout 70 \
   -p 127.0.0.1:8710:8710 \
   -v rdownloader-config:/config \
-  -v /srv/downloads:/downloads \
+  -v /srv/rdownloader/downloads:/downloads \
   -v /srv/media/movies:/media/movies \
   -e PUID=1000 -e PGID=1000 -e TZ=Europe/Berlin \
+  --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE \
+  --cap-add SETUID --cap-add SETGID \
+  --security-opt no-new-privileges:true \
   ghcr.io/degoya/rdownloader:latest
 ```
 
-Verify the signature before you trust it:
-
-```bash
-cosign verify ghcr.io/degoya/rdownloader:latest \
-  --certificate-identity-regexp 'https://github.com/degoya/rDownloader/.*' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com
-```
-
-The compose example publishes on the host loopback only, runs as an unprivileged user with
-`no-new-privileges`, and keeps `/config` and `/downloads` as persistent mounts. It drops every
-Linux capability except `CHOWN`, `DAC_OVERRIDE`, `SETUID` and `SETGID`, the four the entrypoint
-needs while it adopts `PUID`/`PGID`; the service itself runs without any. To start the published
-image the same way, add `--cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add SETUID
---cap-add SETGID --security-opt no-new-privileges:true` to `docker run`.
-
-## Restarting from the interface
-
-A plugin installed or updated runs from the next start, and rDownloader offers **Restart now**
-(under **Settings → System → Updates**, or by itself with **Restart automatically when needed** —
-see [Restarting when needed](updates#restarting-when-needed)). In a container it does not start
-itself again: it stops the clean way and ends with **exit code 75**, and the container's restart
-policy starts it again — `restart: unless-stopped` in `compose.yml`, `--restart unless-stopped`
-above. A container started without a restart policy stays stopped after such a restart; start it
-with `docker start rdownloader`. Exit code 75 is only ever this restart: a stop you ask for
-(`docker stop`) ends with 0 and stays stopped.
-
-**Stop it with `docker stop -t 60 rdownloader`.** A clean stop takes up to 60 seconds; without
-`-t 60`, Docker ends the container by force after 10.
-
 ## Volumes
 
-| Path | Holds | Back up |
+A volume connects a folder of your server to a path inside the container. On the left stands your
+folder, on the right the path rDownloader sees.
+
+| Path in the container | What it holds | Back up |
 | --- | --- | --- |
-| `/config` | SQLite database, installed plugins, encrypted credentials, `vendor/` | **Yes** |
-| `/downloads` | Fallback destination for a download with no category | Your call |
+| `/config` | The database, plugins, encrypted credentials and `vendor/` | **Yes** |
+| `/downloads` | Downloads whose category has no folder of its own | As you like |
 
 ### Mount every path you use as a storage root
 
-**This is the one mistake that costs data.**
+A [storage root](storage-categories-and-rules) is a folder rDownloader downloads to. You can
+have several, for example `/media/movies` and `/media/series`.
 
-`/downloads` is only the fallback for a download with no category.
-[Storage roots](storage-categories-and-rules) are free absolute paths, and you will
-usually have several: `/media/movies`, `/media/series`, `/media/music`.
+**If its path is not a volume, everything looks normal, but the files lie inside the container.** They
+are deleted when the container is removed or replaced, and every update of the image replaces it.
 
-A storage root at a path that is **not mounted** lives inside the container's writable layer.
-Downloads run normally, and all of it is deleted when the container is removed or recreated —
-which includes every image update.
+1. Add a line for each folder first:
 
-Such a root gets a **NOT PERSISTENT** badge in **Settings → Storage & rules → Storage roots**, an
-explanation above the form, and a note on the readiness card in **Settings → System → Status**. It
-is a warning, not a refusal; if you see the badge, fix the mount before you download anything you
-want to keep.
+   ```yaml
+   volumes:
+     - ./config:/config
+     - ./downloads:/downloads
+     - /srv/media/movies:/media/movies
+     - /srv/media/series:/media/series
+   ```
 
-So: for every storage root you intend to configure, add a volume **first**.
+2. Then create the storage roots in rDownloader with the paths on the right: `/media/movies` and
+   `/media/series`.
 
-```yaml
-volumes:
-  - ./config:/config
-  - /srv/downloads:/downloads
-  - /srv/media/movies:/media/movies
-  - /srv/media/series:/media/series
-```
+rDownloader marks a storage root without a volume with **NOT PERSISTENT** under **Settings → Storage &
+rules → Storage roots**, and warns on the readiness card under **Settings → System → Status**. It does
+not stop you. Add the volume before you download anything you want to keep.
 
-Then create the storage roots inside the application, pointing at `/media/movies` and
-`/media/series`.
-
-A Plex, Jellyfin or Emby container that should pick up new downloads mounts the same host folders
-as a library folder; rDownloader then asks it for a library scan when a package finishes, with a
-path mapping for the package's folder alone — see
+Plex, Jellyfin or Emby in a container of its own needs the same folders as a library. How rDownloader
+then starts a library scan is under
 [Plex, Jellyfin and Emby](notifications#media-server-in-docker).
 
 ## PUID, PGID and file ownership
 
-A bind mount belongs to a user on the host. Unless the user inside the container has the same
-numeric id, **every write into it fails** — this is the single most common reason a NAS setup does
-not work.
+`PUID` and `PGID` are the numbers of the user and the group rDownloader writes files as. They have to
+match the owner of your folders. **If they do not, rDownloader cannot write there.** This is the most
+common reason why a NAS setup does not work.
 
-Find your ids on the host:
+`id -u` and `id -g` show the numbers of the user you are signed in as.
 
-```bash
-id -u   # -> PUID
-id -g   # -> PGID
-```
-
-Both have to be numeric ids greater than 0; anything else stops the container before an id is
-changed, with the reason in `docker logs`. `PUID=0` or `PGID=0` would run the service as root, so
-it starts only together with `RDOWNLOADER_ALLOW_ROOT=1`, when that is what you mean.
-
-The container adopts those ids before the service runs. `/downloads` is **not** re-owned
-recursively (on a NAS share that would take minutes on every start), so its ownership is yours to
-set.
+- Both have to be numbers above 0. With anything else the container does not start, and `docker logs`
+  names the reason. If you leave them out, the image uses 10001.
+- `0` is the administrator (root). The container accepts it only with `RDOWNLOADER_ALLOW_ROOT=1`.
+- At every start the container makes `/config` with all its content, and the folder `/downloads`
+  itself, the property of this user. It does not touch files already in `/downloads`, nor any other
+  folder. Give the user write access there yourself.
 
 ## Time zone
 
-`TZ` is the clock of the service itself and defaults to **UTC**. Automations that run at a time,
-subscriptions with a cron schedule, and the time and date in notifications follow it:
+rDownloader has two clocks. Set both:
 
-```yaml
-environment:
-  TZ: "Europe/Berlin"
-```
+| Clock | What follows it | When not set |
+| --- | --- | --- |
+| `TZ` in the compose file | Automations at a set time, subscriptions with a cron schedule, date and time in notifications | UTC |
+| The time zone under **Settings → Bandwidth** | Bandwidth windows, quiet hours, the reconnect window, the time spans of a package, the window for automatic updates and restarts | The one from the first step of the setup assistant, normally that of your browser. Otherwise `Europe/Berlin` |
 
-**Bandwidth windows, quiet hours, the reconnect window, the time spans of a package and the window for
-automatic updates do not follow `TZ`.** They are read in the time zone set under **Settings →
-Bandwidth**, which is `Europe/Berlin` until you change it — see
-[The schedule](bandwidth-and-power#the-schedule). The full backup and each stream schedule
-have a time zone of their own.
+The full backup and each recording schedule have a time zone of their own. More on the second clock is
+under [The schedule](bandwidth-and-power#the-schedule).
+
+## Synology and other NAS devices
+
+**Synology:** follow [Synology NAS](synology). The same steps work in principle on QNAP.
+
+**Unraid** has a template,
+[`packaging/unraid/rdownloader.xml`](https://github.com/degoya/rDownloader/blob/main/packaging/unraid/rdownloader.xml).
+
+1. Add it under *Docker → Add Container → Template repositories*, or copy it to
+   `/boot/config/plugins/dockerMan/templates-user/` on the flash drive.
+2. Check the paths. The template places `/config`, `/downloads` and `/media` below `/mnt/user/`, with
+   `PUID` 99 (*nobody*) and `PGID` 100 (*users*).
+
+**TrueNAS SCALE** (24.10 or newer) has a compose file,
+[`packaging/truenas/compose.yml`](https://github.com/degoya/rDownloader/blob/main/packaging/truenas/compose.yml).
+
+1. Create the datasets the file mounts.
+2. Give the user `apps` (568) write access to them, or set `PUID` and `PGID` to their owner.
+3. Replace `tank` in the file with the name of your pool.
+4. Paste the file under *Apps → Discover Apps → ⋮ → Install via YAML*.
+
+On every NAS, three things decide whether it works:
+
+1. Every storage root has a volume.
+2. `PUID` and `PGID` match the owner of the folders.
+3. `TZ` and the time zone under **Settings → Bandwidth** are yours.
+
+## Remote access
+
+Never open port 8710 to the internet. Put a program with encryption in front, a
+[reverse proxy](reverse-proxy), and tell rDownloader about it. In Docker, the trusted range is the
+[container network](reverse-proxy#in-docker), not `127.0.0.1`.
+
+**Names in the address bar.** An IP address and simple names such as `http://nas:8710` always work. A
+name such as `http://nas.lan:8710` is refused until you
+[allow it](reverse-proxy#allowed-host-names).
+
+**The password is always asked for.** You can switch the login off only for requests from the same
+machine. In a container every request comes from the Docker network, so the switch has no effect.
+
+## Restarting from the interface
+
+After a plugin was installed or updated, rDownloader offers **Restart now**. The container then stops,
+and Docker starts it again. **That works only with a restart policy**: `restart: unless-stopped` in the
+compose file or `--restart unless-stopped` with `docker run`. Without one the container stays stopped,
+and you start it with `docker start rdownloader`.
+
+More is under [Restarting when needed](updates#restarting-when-needed).
 
 ## External tools in the image
 
-The image ships ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip, par2 and Apprise at pinned versions,
-visible under **Settings → Tools → Status**. Media downloads, streams, galleries, unpacking, PAR2 repair and
-[Apprise notifications](notifications#apprise) therefore work out of the box.
+The image brings ffmpeg, yt-dlp, streamlink, gallery-dl, 7-Zip, par2 and Apprise. Media downloads,
+recordings, galleries, unpacking, repair and
+[Apprise notifications](notifications#apprise) work right away. **Settings → Tools → Status**
+shows the versions.
 
-A newer binary can be dropped into `/config/vendor`, which is searched before `PATH`.
+To use a newer version of a tool, put it into `/config/vendor`. rDownloader looks there first. See
+[External tools](external-tools).
+
+**RAR archives can be unpacked, RAR5 included, but not created.** 7-Zip does this with the codec
+`7zip-rar`. `unrar` is not in the image.
 
 | Tool | Licence |
 | --- | --- |
@@ -173,81 +237,130 @@ A newer binary can be dropped into `/config/vendor`, which is searched before `P
 | `gallery-dl` | GPL-2.0-only |
 | `apprise` | BSD-2-Clause |
 | `7z` (Debian `7zip`) | LGPL-2.1-or-later, parts BSD-3-Clause |
-| RAR codec for `7z` (Debian non-free `7zip-rar`) | unRAR licence |
+| RAR codec for `7z` (Debian non-free `7zip-rar`) | unRAR licence: extracting is allowed, creating RAR archives is not |
 | `par2` | GPL-2.0-or-later |
 
-The full licence texts are in the image under `/usr/share/doc`: `<package>/copyright` for the Debian
-packages, `rdownloader/python/<package>/` for the Python ones, `rdownloader/LICENSE` for rDownloader and
-`rdownloader/THIRD-PARTY-NOTICES.txt` for what it contains of others.
-`rdownloader/SOURCES.txt` says where the source code of exactly the installed versions is offered.
+The licence texts are in the image under `/usr/share/doc`:
 
-**RAR and RAR5 archives unpack; RAR is extract only.** The image adds Debian's non-free `7zip-rar`
-codec to `7z`; its unRAR licence allows extracting RAR archives and forbids creating them.
-`unrar` itself is not included: `7z` covers RAR5, and Debian's `unrar-free` cannot read it.
-
-See [External tools](external-tools).
+- `<package>/copyright` for the Debian packages
+- `rdownloader/python/<package>/` for the Python packages
+- `rdownloader/LICENSE` for rDownloader and `rdownloader/THIRD-PARTY-NOTICES.txt` for what it contains
+- `rdownloader/SOURCES.txt` says where to get the source code of the installed versions
 
 ## Scanning packages with ClamAV
 
-The [malware scan](post-processing#malware-scan) needs a `clamd`, which the rDownloader
-image does not include. Run the official ClamAV image beside it:
+The [malware scan](post-processing#malware-scan) needs the virus scanner ClamAV. It is not in
+the image. Run it beside rDownloader:
 
-```yaml
-  clamav:
-    image: clamav/clamav:1.5.4
-    restart: unless-stopped
-    volumes:
-      - ./clamav:/var/lib/clamav
-```
+1. Add this under `services` in your compose file and run `docker compose up -d`:
 
-Then set the clamd address to `clamav:3310` under **Settings → Post-processing → Malware scan
-(ClamAV)** and press **Test clamd**. The first start takes a minute or two before clamd answers;
-the volume keeps the signature database across restarts, and the image keeps it current by itself. clamd refuses files
-larger than its `StreamMaxLength` (25 MiB by default); to scan larger ones, mount a `clamd.conf`
-with a larger value and raise **Largest scanned file** to match.
+   ```yaml
+     clamav:
+       image: clamav/clamav:1.5.4
+       restart: unless-stopped
+       volumes:
+         - ./clamav:/var/lib/clamav
+   ```
+
+2. Enter the clamd address `clamav:3310` under **Settings → Post-processing → Malware scan (ClamAV)**.
+3. Press **Test clamd**. After the first start ClamAV needs a minute or two before it answers.
+
+ClamAV keeps its virus signatures up to date by itself. The volume saves them across restarts.
+
+ClamAV refuses files above its `StreamMaxLength`, 25 MiB by default. To scan larger files, mount a
+`clamd.conf` with a higher value and raise **Largest scanned file** to match.
 
 ## Monitoring with Prometheus and Grafana
 
-The service publishes its queue, transfer and storage figures at `/api/v1/metrics` for
-Prometheus. Create a token with only the *Metrics* area ticked (see
-[Statistics](statistics#scraping-the-same-figures)), put it in a file, and run Prometheus
-beside the container:
+Prometheus is a program that collects figures over time. rDownloader offers its queue, transfer and
+storage figures at `/api/v1/metrics`.
 
-```yaml
-  prometheus:
-    image: prom/prometheus:v3.15.0
-    restart: unless-stopped
-    volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./prometheus/rdownloader.token:/etc/prometheus/rdownloader.token:ro
-```
+1. Create a token with only the *Metrics* area ticked. See
+   [Statistics](statistics#scraping-the-same-figures).
+2. Save it as `prometheus/rdownloader.token`. Prometheus runs as user 65534 (`nobody`) and has to be able
+   to read the file:
 
-with this `prometheus/prometheus.yml`:
+   ```bash
+   sudo chown 65534 prometheus/rdownloader.token && chmod 600 prometheus/rdownloader.token
+   ```
 
-```yaml
-scrape_configs:
-  - job_name: rdownloader
-    metrics_path: /api/v1/metrics
-    authorization:
-      credentials_file: /etc/prometheus/rdownloader.token
-    static_configs:
-      - targets: ['rdownloader:8710']
-```
+3. Save this as `prometheus/prometheus.yml`:
 
-Prometheus runs as the user `nobody` (65534) in its image, so the token file has to be readable
-by it: `sudo chown 65534 prometheus/rdownloader.token && chmod 600 prometheus/rdownloader.token`.
-Add a volume on `/prometheus` if the collected history should survive a new container. Under
-**Status → Target health** the job shows up once the first scrape went through:
+   ```yaml
+   scrape_configs:
+     - job_name: rdownloader
+       metrics_path: /api/v1/metrics
+       authorization:
+         credentials_file: /etc/prometheus/rdownloader.token
+       static_configs:
+         - targets: ['rdownloader:8710']
+   ```
+
+4. Add Prometheus under `services` in your compose file:
+
+   ```yaml
+     prometheus:
+       image: prom/prometheus:v3.15.0
+       restart: unless-stopped
+       volumes:
+         - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+         - ./prometheus/rdownloader.token:/etc/prometheus/rdownloader.token:ro
+   ```
+
+   To keep the collected history when the container is replaced, add a volume on `/prometheus`.
+
+In Prometheus, **Status → Target health** shows the job after the first successful query:
 
 ![Prometheus's target health page: the rdownloader scrape pool with its metrics endpoint, its instance and job labels, the last scrape a moment ago and the state UP](images/screenshots/51-prometheus-targets.png)
 
-For Grafana, add this Prometheus as a data source (`http://prometheus:9090` from a container in the
-same project) and import the ready dashboard described under
-[Statistics](statistics#scraping-the-same-figures).
+For charts in Grafana, add Prometheus as a data source (`http://prometheus:9090` from a container in the
+same project) and import the [ready dashboard](statistics#scraping-the-same-figures).
 
-## Environment variables
+## Troubleshooting
 
-The image sets these defaults:
+| Symptom | What to do |
+| --- | --- |
+| The container never becomes healthy | Wait for `rDownloader listening` in `docker logs rdownloader`. The health check allows 90 seconds |
+| It stayed stopped after **Restart now** | It has no [restart policy](#restarting-from-the-interface). `docker start rdownloader` |
+| Is it running at all? | `curl -fsS http://127.0.0.1:8710/api/v1/health` |
+| Are the settings and paths right? | `docker exec rdownloader rdownloader doctor` |
+| Links of a hoster are not recognised, no hoster plugins | The log says `no bundled plugin packages found`: an image you built yourself, without the plugins |
+| Permission errors | [`PUID` and `PGID`](#puid-pgid-and-file-ownership) do not match the owner of the folder |
+| **NOT PERSISTENT** on a storage root | Its path has [no volume](#mount-every-path-you-use-as-a-storage-root) |
+| Media downloads fail | Look at **Settings → Tools → Status**. Try a newer yt-dlp in `/config/vendor` |
+| Schedules run at the wrong time | Check [both clocks](#time-zone) |
+
+More is under [Troubleshooting](troubleshooting#docker).
+
+## About the image
+
+- **Systems:** `linux/amd64` and `linux/arm64`, so also a Raspberry Pi with a 64-bit system.
+- **Older Linux:** the image runs where the normal Linux download fails with `GLIBC_2.39 not found`,
+  for example on Debian 12 and Raspberry Pi OS bookworm. That download needs glibc 2.39, a basic
+  system library, and these systems have 2.36.
+- **Versions:** every release has its own tag, such as `v1.2.3`. `latest` follows the newest release.
+- **Content:** the same `rdownloader` program as in the Linux download, on `debian:trixie-slim`. The
+  desktop capture agent is not included. Use the [browser extension](browser-extension),
+  or run the [agent](capture-agent) on your PC and connect it to the server.
+- **Rights:** the service runs as your user, not as root. The four capabilities in the compose file are
+  needed only at the start, to take on `PUID` and `PGID`.
+
+Every image is signed and comes with a list of its parts (SBOM) and a proof of where it was built. You
+can check the signature with cosign:
+
+```bash
+cosign verify ghcr.io/degoya/rdownloader:latest \
+  --certificate-identity-regexp 'https://github.com/degoya/rDownloader/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+**The file `docker/compose.yml` in the repository is not for this.** It compiles rDownloader from the
+source code and needs the whole repository. See
+[Building from source](building-from-source#the-container-image).
+
+### Environment variables
+
+These are set in the image. You rarely need to change them.
 
 | Variable | Default |
 | --- | --- |
@@ -257,65 +370,8 @@ The image sets these defaults:
 | `RDOWNLOADER_BUNDLED_PLUGINS` | `/usr/local/lib/rdownloader/plugins` |
 | `RDOWNLOADER_LISTEN` | `0.0.0.0:8710` |
 
-Plus `PUID`, `PGID`, `TZ`, `RUST_LOG` and `RDOWNLOADER_ALLOW_ROOT`.
-
-## Synology and other NAS devices
-
-[Synology NAS](synology) walks through it step by step — preparing the folders, finding the user
-ids, creating the project in Container Manager, the first start, reaching it from outside and
-updating. The same shape applies to QNAP, Unraid and TrueNAS.
-
-Two NAS systems have a ready file in the repository, filled in with the NAS's own user ids and
-paths:
-
-- **Unraid** — the template
-  [`packaging/unraid/rdownloader.xml`](https://github.com/degoya/rDownloader/blob/main/packaging/unraid/rdownloader.xml).
-  Add it under *Docker → Add Container → Template repositories*, or copy it to
-  `/boot/config/plugins/dockerMan/templates-user/` on the flash drive. It maps `/config`,
-  `/downloads` and `/media` below `/mnt/user/`, with `PUID` 99 (Unraid's *nobody*) and `PGID` 100
-  (*users*).
-- **TrueNAS SCALE** (24.10 or newer) — the compose file
-  [`packaging/truenas/compose.yml`](https://github.com/degoya/rDownloader/blob/main/packaging/truenas/compose.yml)
-  for *Apps → Discover Apps → ⋮ → Install via YAML*. Create the datasets it mounts first, replace
-  `tank` with your pool's name, and give the `apps` user (568) write access to them — or set
-  `PUID`/`PGID` to the owner.
-
-The three things that decide whether it works:
-
-1. Every storage root has a volume.
-2. `PUID`/`PGID` match the folder owner on the host.
-3. `TZ` is set, and the time zone under **Settings → Bandwidth** is yours.
-
-## Remote access
-
-Do **not** publish the container port directly. Put a TLS reverse proxy in front and tell
-rDownloader about it — the trusted range in Docker is the container network, not loopback. See
-[Reverse proxy](reverse-proxy).
-
-**Host names.** Behind a port mapping the host name is whatever you type into the browser. An IP
-address, `localhost`, the host of the external URL and names that exist only on the local network
-always work — `http://nas:8710`, `http://syno-xyz.local:8710`, or `http://rdownloader:8710` from
-another container. A name under a real or router domain — `http://nas.lan:8710`,
-`http://downloads.example.org` — is refused until you add it under **Settings → Security →
-Reachability & reverse proxy → Allowed host names**. See [Reverse proxy](reverse-proxy#allowed-host-names).
-
-**A switched-off login does not apply in a container.** It trusts only loopback, and behind
-Docker's port mapping every request arrives from the bridge network, so the password stays
-required.
-
-## Troubleshooting
-
-| Symptom | Where to look |
-| --- | --- |
-| Container never becomes healthy | `docker logs rdownloader`; wait for `rDownloader listening` |
-| The container stayed stopped after **Restart now** | It has no restart policy; `docker start rdownloader`, and add `--restart unless-stopped` |
-| Is the service alive? | `curl -fsS http://127.0.0.1:8710/api/v1/health` |
-| Environment and paths sane? | `docker exec rdownloader rdownloader doctor` |
-| No hoster resolvers | The startup log says `no bundled plugin packages found` |
-| Downloads fail with permission errors | `PUID`/`PGID` do not match the folder owner on the host |
-| A storage root is badged NOT PERSISTENT | The path is not mounted — add a volume for it |
-| Media downloads fail | **Settings → Tools → Status**; try a newer yt-dlp in `/config/vendor` |
-| Schedules fire at the wrong time | Bandwidth windows, quiet hours and the update window use the time zone under **Settings → Bandwidth** (`Europe/Berlin` until you change it); automations and subscriptions use `TZ`, which is UTC when it is not set. See [Time zone](#time-zone). |
+You can also set `PUID`, `PGID`, `TZ`, `RDOWNLOADER_ALLOW_ROOT` and `RUST_LOG`. Leave `RUST_LOG` out
+normally: it overrides the [log level](diagnostics-and-maintenance#the-log-level) you set in rDownloader.
 
 ## Related pages
 
@@ -325,6 +381,4 @@ required.
 - [Reverse proxy](reverse-proxy)
 - [External tools](external-tools)
 - [Troubleshooting](troubleshooting)
-
-**Reference in the repository:**
-[`docker/README.md`](https://github.com/degoya/rDownloader/blob/main/docker/README.md)
+- [`docker/README.md`](https://github.com/degoya/rDownloader/blob/main/docker/README.md) in the repository

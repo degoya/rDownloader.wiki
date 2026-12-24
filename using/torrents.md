@@ -1,269 +1,270 @@
 # BitTorrent
 
-rDownloader embeds a BitTorrent engine (`librqbit`) — no external client is needed. Magnets and
-`.torrent` files go through the same LinkGrabber review as everything else and end up on the same
-queue.
+With BitTorrent you load a file from other people's computers, called peers. rDownloader can do this itself.
+You need no other program.
 
-Settings live on their own page, **Settings → BitTorrent**; per-torrent controls are in the
-torrent's detail view, which has tabs for **files**, **trackers**, **peers** and **seeding**.
+> **You decide whether you share.** With BitTorrent, people usually pass on what they load. In rDownloader
+> this is **off by default**: nothing is uploaded, not even while a torrent is still loading. Loading without
+> sharing is unfair to the others, and some private trackers ban you for it. Switch it on under **Settings →
+> BitTorrent → Share data with other peers**. While it is off, no category and no single torrent can share.
 
-> **Sharing data with other peers is off by default.** A new installation uploads nothing — not
-> even while a torrent is still downloading. Downloading without ever uploading is unfair to the
-> swarm and gets clients banned from some private trackers, so decide for yourself whether to turn
-> it on. Category and per-torrent overrides cannot re-enable sharing that is globally off.
->
-> Until 1.61 the switch ended seeding only: while a torrent was downloading, finished pieces were
-> still uploaded. Since 1.62 *off* uploads nothing at all, as described here.
+> **Other people can see your IP address**, the address of your internet connection. If you use a VPN, first
+> read [Using a VPN](#using-a-vpn).
 
-![Settings → BitTorrent: the network status card with the bound interface, kill switch and peer proxy, then sharing with other peers switched off, the empty upload limit in MiB/s and seeding switched off](images/screenshots/38-settings-torrent.png)
+<a id="adding-a-torrent"></a>
 
-## Adding a torrent
+## Download a torrent
 
-- Paste a **magnet link** — into **Direct job** on the Downloads page for a direct add, or into the LinkGrabber for
-  review. A magnet resolves its metadata on demand, without starting a transfer, and is then
-  reviewed exactly like an uploaded file. A queued magnet that is still looking for its metadata
-  can be stopped at any time; it does not wait for a peer first.
-- Upload or drop a **`.torrent` file** — limit **16 MiB**. Metadata is validated before queueing.
-- Drop `.torrent` files into a [watched folder](hotfolders), in review or direct-queue mode.
-- Paste an ordinary link that turns out to serve a `.torrent`: the online check recognises it
-  and names it after the torrent itself — see
-  [Recognising what a file really is](linkgrabber#recognising-what-a-file-really-is). The
-  `.torrent` is fetched with the link's authentication profile and through your proxy, and kept
-  for the download.
+1. Copy a magnet link, or save the `.torrent` file.
+2. Paste the link into the [LinkGrabber](linkgrabber), or drop the file anywhere in the app.
+3. Untick the files you do not want.
+4. Queue it.
 
-The complete file tree, the name and the total size appear in the LinkGrabber before you commit
-to anything.
+A magnet link is an address that names a torrent. rDownloader first has to fetch the list of files from other
+peers. Nothing else is loaded for that.
 
-Each torrent gets its own package directory. A one-file torrent's folder is named without the
-file's extension: `movie`, not `movie.mkv`.
+Each torrent gets its own folder. For a torrent with one file, the folder has the name of the file without the
+ending.
+
+### Other ways to add one
+
+- **Direct job** in Downloads starts a magnet link without review.
+- A [watched folder](hotfolders) takes `.torrent` files, with or without review.
+- An ordinary link that turns out to be a torrent is
+  [recognised by itself](linkgrabber#recognising-what-a-file-really-is). It is fetched with your sign-in for
+  that site and through your proxy.
+- A provider such as Real-Debrid or TorBox can [load it for you](#handing-a-magnet-to-a-provider-account-instead).
+
+A `.torrent` file may have up to **16 MiB**. You can stop a magnet link that is still looking for its files at
+any time.
 
 ## Choosing files
 
-The file tree offers folder **tri-state selection**: individual files and whole folders can be
-excluded, and the selected total size updates as you choose. Deselected files are neither
-downloaded nor preallocated.
-
-You can still change the selection on a **running** torrent; it takes effect immediately.
+Tick or untick single files or whole folders. The total size changes with it. Files you leave out are not
+loaded and take no space. You can also change this while the torrent is running.
 
 ### Priorities and exclusion patterns
 
-Each file has a priority tier: **high**, **normal**, **low** or **skip**. On top of that,
-comma-separated **exclusion patterns** apply — `*.nfo`, `extras/*`, `**/sample.mkv`. Saving them
-marks each dropped file with *Excluded by the pattern …*; clearing the field is the undo.
+Each file has a priority: **High**, **Normal**, **Low** or **Skip**. **Skip** is the same as unticking.
 
-When selection, patterns and priority disagree:
+**Exclusion patterns** leave out files by name. Separate them with commas, for example `*.nfo`, `extras/*` or
+`**/sample.mkv`. Such a file is marked *Excluded by the pattern …*. Empty the field to undo it. The file then
+has its old priority again.
 
-- An explicit per-file decision beats every pattern.
-- Patterns only touch files you never decided yourself.
-- `skip` is equivalent to deselecting.
-- A pattern-excluded file **keeps its priority**, so re-including it restores the previous state.
+What you decide for a single file always wins over a pattern.
 
-## Trackers
+<a id="seeding"></a>
 
-The tracker tab lists the torrent's trackers in BEP 12 tiers. You can view, add, remove and
-reorder them, force a fresh announce (rate limited to once a minute), and refresh scrape counters
-over HTTP (BEP 48) or UDP (BEP 15).
+## Sharing after the download
 
-**Your list replaces the one the torrent or magnet names.** A tracker you remove is not asked again,
-not after a restart either. A running torrent and a seed take a change up within moments, a paused
-torrent when you resume it, each with the pieces it already has. The list can be changed once the
-torrent's metadata is known.
+Sharing a finished torrent is called seeding. There are two switches under **Settings → BitTorrent**. Both are off
+by default.
 
-A scrape asks eight trackers at a time and ends after 30 seconds however many there are; a
-tracker that has not answered by then keeps its previous counters and records that it did not
-answer in time. Asking again while a scrape of the same torrent runs returns the stored counters.
+- With only **Share data with other peers**, you upload while a torrent is loading. When it is finished, that
+  ends.
+- With **Seed finished torrents** as well, you go on uploading after the download.
 
-Counters carry the time they were fetched and are marked **stale** after fifteen minutes rather
-than being presented as current.
+Seeding ends as soon as the **first** of the two limits below is reached. **With a ratio of `0` and an empty time
+neither limit ends it.** The number of [active seeds](#how-many-run-at-once) still can. To end it yourself, choose **Stop seeding** in the torrent's menu. The files stay.
 
-### Trackers on your own network
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Seed ratio limit** | 1.0 | Stops when you have uploaded this many times what you loaded. `0` means no stop |
+| **Seed time limit** | Empty | Stops after this many minutes. Empty means no limit |
+| **Upload limit** | Empty | For all torrents together. The general [upload limit](bandwidth-and-power#uploads) applies too, and the stricter one wins |
 
-A torrent or magnet names its trackers itself. Those on this machine or in your local network are
-**not contacted** unless you allow it; the tracker list marks them with the reason, and the other
-trackers of the torrent work as usual. If you run a tracker of your own, switch on **Allow
-trackers on your own network** under **Settings → BitTorrent**; torrents take their trackers up
-again by themselves. The rule holds for trackers you add by hand too. The switch is new in 1.62 and
-off for existing installations too.
+A download limit for all torrents together has no field in the settings. You can set it through the
+[REST API](rest-api) as `torrent_download_limit_bytes_per_second`.
 
-## Peers and statistics
+You can set seeding, ratio and time differently for a category or a single torrent, each on its own. The
+**Seeding** tab of a torrent shows the value in force and where it comes from.
 
-Live per torrent: share ratio, uploaded bytes, transfer rates, connected peers and piece progress;
-in the detail view also the peer list and piece availability. Values from a torrent that is no
-longer running are marked as **not live**.
-
-## Seeding
-
-Seeding sits inside the global data-sharing switch — with sharing off, nothing seeds.
-
-The policy inherits **global settings → category → torrent**, and each of the three values —
-enabled, target ratio, seed time — inherits independently. The effective value and the level it
-came from are shown per torrent, and either override can be set or cleared on its own.
-
-Defaults: seeding **disabled**; target ratio **1.0** once seeding is enabled; upload limit
-**unlimited**.
-
-Seeding also follows the general [upload limit](bandwidth-and-power#uploads): the stricter of that
-limit and the torrent upload limit applies.
-
-Seed time keeps counting across restarts, and ongoing seeding resumes after one.
+Seeding continues after a restart, and the time counts on.
 
 ## How many run at once
 
 Under **Settings → BitTorrent**:
 
-- **Active torrent downloads** — how many torrents download at once (1–32, default 4); the rest
-  wait in the queue. The queue's general limit on active downloads still applies on top.
-- **Active seeds** — how many finished torrents seed at once; empty means no limit. Past it, the
-  torrents that have seeded longest finish first, so newly finished ones get their turn. A seed
-  whose data is still being checked counts, but the limit never ends it.
+- **Active torrent downloads**: how many load at the same time, 1 to 32, normally 4. The others wait. The
+  general limit of the download list applies too.
+- **Active seeds**: how many share at the same time. Empty means no limit. If there are more, the ones that
+  have shared longest stop first. A torrent whose data is being checked counts, but is never stopped by this.
 
-## Checking a torrent again
+<a id="network-and-privacy"></a>
 
-**Recheck** in a torrent's menu hashes its data against the torrent's pieces again — for example
-after you replaced files by hand. A seeding torrent is checked at once and keeps seeding; a
-running one stops briefly, is checked and runs on; any other is checked the next time it starts.
-While the check runs the panel shows **Checking data… n %**; afterwards it says whether all data
-was intact or how much of it was, and pieces that no longer match are downloaded again. No ratio
-or time limit ends a seed while its data is incomplete — **Stop seeding** still does.
+## Using a VPN
 
-## Changing where a torrent lives
+A VPN sends your traffic through another computer, so that others see its address and not yours. If the VPN
+stops, torrents could go on over your normal connection. Two settings under **Settings → BitTorrent** prevent
+this. **Use both together:**
 
-**Change location…** moves a seeding or paused torrent's files, together with its package folder,
-to another place, and the torrent carries on from there without being added again. Pick a storage
-root and, optionally, a folder inside it; the package keeps a folder of its own name there, just as
-when it was queued into a category.
+1. **Bind to network interface**: choose the connection of your VPN. Torrents then use only this one. This
+   works on Linux and macOS.
+2. **Stop when the interface disappears**: this is the kill switch. If the VPN connection is gone, all
+   torrents are paused within ten seconds. When it returns, exactly those continue. A torrent you stopped
+   yourself stays stopped.
 
-- Another disk is fine: the files are copied, each copy is compared with its original, and only
-  then do the originals go. Before it starts, rDownloader checks that the copy fits and leaves the
-  storage root's free-space threshold.
-- While the files move, the torrent does not seed and its panel says where they are going. After
-  the move it checks its data once at the new place and seeds on.
-- If anything fails, everything stays at the old place and the panel says why.
-- If rDownloader stops in the middle of a move, the next start finishes it or takes it back —
-  never half and half.
-- A package that holds other downloads as well cannot follow the torrent, and a folder that is
-  already there is refused.
+> **On Windows these two settings do not exist.** rDownloader cannot protect you there if the VPN stops.
 
-## Network and privacy
+While the kill switch holds your torrents, **Downloads** shows a warning with the name of the missing
+connection. It goes away by itself. rDownloader keeps checking: a torrent that still loads is paused again,
+and one that cannot be paused is named in the log.
 
-| Control | What it does |
+> **A SOCKS5 proxy is not a replacement for a VPN.** The setting **SOCKS5 proxy for peer connections** covers
+> only the connections you open to peers. Trackers and the file list of magnet links are still asked
+> directly, and peers that connect to you arrive directly too.
+
+## Other network settings
+
+These are under **Settings → BitTorrent** as well. Changes apply when you save, without a restart. If one
+cannot be applied, the previous settings stay in use and you see the reason.
+
+| Setting | What it does |
 | --- | --- |
-| **Interface binding** | Binds all torrent sockets to one network interface (Linux and macOS) |
-| **Kill switch** | Pauses every torrent within ten seconds of that interface disappearing, and resumes exactly the torrents it paused when it returns |
-| **IP blocklist** | Loaded from an `http(s)` URL |
-| **Peer transports** | TCP, uTP, or both |
-| **Peer limit** | Per torrent |
-| **Upload / download limits** | Global, on top of the queue's speed limit |
-| **SOCKS5 peer proxy** | Routes outgoing peer connections through an existing proxy profile |
-| **Listen port** | Random by default; configurable |
-| **UPnP** | Port forwarding for the listen port, with a separate announced port for routers that map to a different external one |
+| **Listen port** | The door for peers that want to connect to you. Empty means a random port |
+| **Forward the listen port (UPnP)** | Asks your router to let these peers through |
+| **Announced port** | Only if your router uses a different port on the outside |
+| **Peer transports** | TCP, uTP or both. These are two ways to send data. Leave it on both unless your network blocks one of them |
+| **Peers per torrent** | The most connections for one torrent |
+| **IP blocklist URL** | The address of a list of IP addresses you do not want to connect to |
+| **Show full peer addresses** | Off by default, because an address is personal data of somebody else |
 
-Interface binding plus the kill switch is the combination that makes a VPN tunnel safe.
+If UPnP fails, downloads still work. NAT-PMP and PCP, two other ways to ask a router, are not supported.
 
-### Network status
-
-The **Network status** card at the top of **Settings → BitTorrent** shows what the engine is doing
-right now:
-
-- the bound interface, and whether it is **present** or **missing**;
-- the kill switch: **off**, **armed** (it would pause within ten seconds), or **engaged** — every
-  torrent is paused until the interface returns;
-- a **failed session rebuild** after a saved change, with its reason — the previous session keeps
-  running;
-- a **peer proxy that cannot be resolved** — without it the session does not start;
-- **Port in use** — another program holds the listen port, so the engine does not listen there.
-
-The refresh button reads it again. While the kill switch holds the torrents, **Downloads** shows a
-warning naming the interface that went, with a button to this card; it disappears on its own once
-the torrents run again.
-
-**The kill switch checks again on every pass while the interface is gone**: a torrent that still
-carries traffic is paused again, and one the engine refuses to pause is named in the log. A torrent
-you stopped yourself stays stopped when the interface returns, and a refused resume is tried
-again.
-
-**The SOCKS5 proxy covers peer connections only** — tracker and metadata traffic is not routed
-through it, and the setting says so.
-
-A failed UPnP mapping never blocks outgoing downloads. **On a system without CA certificates** — a
-container without its certificate package, say — rDownloader does not ask the router for a
-mapping, and the port test says that forwarding was skipped and why. The torrent engine needs
-those certificates to start as well, so install them.
+On a system without CA certificates, for example a very small container, UPnP is skipped and the port test
+tells you. Install the certificates: the torrent engine itself needs them to start.
 
 ### Testing the port
 
-**Test port** (field *Port test* in **Settings → BitTorrent**) checks the incoming port with the
-saved settings, from this machine alone — no outside service is asked. The answer is one of:
+**Test port** checks with your saved settings whether peers can reach you. It asks no outside service.
 
-| Result | Meaning |
+| Result | What it means |
 | --- | --- |
-| *Reachable* | A peer has connected in through the port — the internet reaches it |
-| *Listening* | The port answers here, but no peer has connected in yet; whether the internet reaches it is unproven. Check the router's forwarding or UPnP, then test again while a torrent runs |
-| *Not listening* | The engine is not listening for incoming peers |
-| *Could not be started* | The torrent engine could not be started; the reason follows |
-| *Another program holds port …* | The listen port is taken by another program, so the engine does not listen there. Choose another port or close that program |
+| *Reachable* | A peer has already connected to you. Everything is fine |
+| *Listening* | The port is open here, but nobody has connected yet. Check the router or UPnP, and test again while a torrent runs |
+| *Not listening* | rDownloader does not accept peers right now |
+| *Could not be started* | The torrent engine did not start. The reason follows |
+| *Another program holds port …* | Choose another port or close that program |
 
-Below it, the test names how many torrents run and how many peers connected in. A peer proxy
-carries outgoing connections only; incoming peers always arrive directly.
+You also see how many torrents run and how many peers have connected to you.
 
-Changes to port, interface, proxy, blocklist and transport take effect on save, without a restart.
-If applying them fails, the previous settings keep running.
+**A port that another program uses is not shared.** You see the message when you save, in the port test and on
+the status card. Your settings are saved, but not used: torrents go on with the previous ones, or do not start
+at all after a restart. Choose another port or close the other program.
 
-**A port another program holds is refused, not shared.** Before the engine listens on a fixed
-port it checks that the port is free. When another program — another torrent client, say — holds
-it, the engine does not start beside it: saving says *Another program holds port 6881, so the
-torrent engine does not listen there; saved settings stay saved. Choose another port or close that
-program.*, and the port test and the network status card say the same.
+### Network status
+
+![Settings → BitTorrent: the network status card with the bound interface, kill switch and peer proxy, then sharing with other peers switched off, the empty upload limit in MiB/s and seeding switched off](images/screenshots/38-settings-torrent.png)
+
+The card at the top of **Settings → BitTorrent** shows the current state. The button on it reads it again.
+
+- **Bound interface**: *present* or *missing*.
+- **Kill switch**: *Off*, *Armed* (ready) or *Engaged* (every torrent is paused).
+- The last change could not be applied. The previous settings are still in use.
+- The peer proxy cannot be used. Without it, torrents do not start.
+- **Port in use**: another program has the port.
+
+<a id="peers-and-statistics"></a>
+
+## Looking at a running torrent
+
+Open a torrent to see its tabs: **Files**, **Trackers**, **Peers** and **Seeding**. You see the ratio, the
+uploaded amount, the speeds, the peers and which pieces are there. If the torrent is not running, the values
+are the last known ones and are marked.
+
+### Trackers
+
+A tracker is a server that tells peers about each other. In the **Trackers** tab you can add, remove and
+reorder them as soon as the file list is known.
+
+**Your list replaces the one in the torrent.** A tracker you remove is not asked again, also not after a
+restart. Running and seeding torrents take the change over within moments, a paused one when you resume it.
+
+- **Reannounce** asks the trackers for peers now. Use this if no peers are found. It works once a minute.
+- **Scrape** updates the numbers of seeders and leechers, the people who have the whole file and those still
+  loading it. Use this to see whether anybody still shares the torrent. After 30 seconds it ends, and a tracker without an
+  answer keeps its old numbers. Numbers older than 15 minutes are marked **Stale**.
+
+### Trackers on your own network
+
+A torrent could name an address on your computer or in your home network. Such trackers are **not asked** and
+are marked **Blocked**. The others work as usual. This also applies to trackers you add by hand.
+
+If you run a tracker of your own, switch on **Settings → BitTorrent → Allow trackers on your own network**.
+Torrents then ask it by themselves.
+
+## Checking a torrent again
+
+**Recheck** in a torrent's menu compares its data with the torrent, for example after you replaced files. You
+see **Checking data…** with a percentage, and then the result. Damaged pieces are loaded again.
+
+A seeding torrent keeps seeding meanwhile. A running one stops shortly and goes on. Any other one is checked
+when it starts next. While data is missing, no ratio or time limit ends the seeding. Only **Stop seeding**
+does.
+
+## Changing where a torrent lives
+
+**Change location…** moves a seeding or paused torrent and its folder to another place. You do not have to add
+it again.
+
+1. Choose a **Storage root** and, if you like, a **Folder inside it**.
+2. Click **Move**.
+
+The package keeps a folder with its own name there. During the move it does not share. Afterwards the data is
+checked once and sharing goes on.
+
+- To another disk, files are copied and compared. The originals are deleted only after that.
+- rDownloader checks first whether there is enough space, including the reserve of the storage root.
+- If the move fails, everything stays where it was and you see the reason. If rDownloader stops in the middle,
+  it finishes the move or takes it back at the next start.
+- The move is refused if the package holds other downloads too, or if the folder already exists there.
 
 ## Removing a torrent
 
-Removing a torrent download — however it leaves the queue, including through the compatible APIs
-and the MCP server — also stops the engine from running it; it does not come back at the next
-start.
+If you remove a torrent, by any way, it stops and does not come back at the next start. **The files stay on
+your disk.**
 
-Removing never deletes what a download already wrote: its files stay in the package folder, as
-for every other kind of download — unless you delete the package with **Also delete finished files
-from disk** ticked ([Housekeeping](download-queue#housekeeping)). A seeding torrent then leaves the
-engine first, and its files go by the torrent's file list, with the subfolders they emptied; a file
-the torrent's metadata would place outside the package folder is not touched.
+They are deleted only if you delete the package and tick **Also delete finished files from disk**. See
+[Housekeeping](download-queue#housekeeping). This also deletes a torrent that is still seeding. Only files on
+the torrent's list inside the package folder are deleted, and folders that become empty.
 
-## Housekeeping
+### Housekeeping
 
-Stored `.torrent` metadata can be deleted automatically after completion.
+rDownloader keeps the `.torrent` file after the download. To delete it automatically, switch off **Settings →
+System → Logs & retention → Keep import history**. The same switch controls the
+[NZB history](usenet#nzb-history).
 
 ## What the embedded engine cannot do
 
-The interface disables what the engine cannot do, and the API rejects it with a stable error code
-(`GET /api/v1/torrents/capabilities` lists what is supported). Known limitations:
+- **Load in order**, or the first and last piece first. The order is fixed: files by name, for each file the
+  first and last piece, then from front to back.
+- **Exact priorities.** rDownloader loads all files with one priority before it starts the next. Files with
+  the same priority load together.
+- **A speed limit for one torrent.** A package with a torrent cannot have [its own
+  limit](bandwidth-and-power#a-limit-for-one-package). The limits for all torrents apply.
+- **Web seeds.** They are shown, but not used.
+- **Protocol encryption**, and separate proxies for trackers and peers.
 
-- **File priorities are emulated** by opening one tier at a time rather than being native, so
-  files within a tier still download concurrently.
-- **Not available:** sequential download and first/last-piece prioritisation — the engine has one
-  fixed piece order (files by name, each file's first and last piece, then front to back) that
-  cannot be switched — as well as protocol encryption (MSE/PE), separate proxies per traffic class,
-  NAT-PMP and PCP.
-- **BEP 19 web seeds** are parsed and displayed but never fetched.
-- **No speed limit per torrent:** the engine takes a torrent's rates only when it adds the torrent
-  and cannot change them later, so a package holding a torrent takes no
-  [limit of its own](bandwidth-and-power#a-limit-for-one-package); the session-wide limits apply.
+For programs, `GET /api/v1/torrents/capabilities` lists what is supported.
 
 ## Handing a magnet to a provider account instead
 
-A magnet or a `.torrent` can also be handed to a provider account — Real-Debrid, TorBox,
-Premiumize.me, Put.io, Offcloud (magnets only) and Seedr — which fetches it there; the finished
-files arrive in the LinkGrabber. See [Remote jobs](remote-jobs).
+Real-Debrid, TorBox, Premiumize.me, Put.io, Seedr and Offcloud can load a torrent for you. Offcloud only takes
+magnet links. The finished files then come into the LinkGrabber as ordinary links. See
+[Remote jobs](remote-jobs).
 
 ## Switching BitTorrent off
 
-**Settings → Services → BitTorrent**. Matching links are then refused at intake and anything already
-queued moves to *Blocked* with that reason; switching it back on returns them to the queue.
+Switch off **Settings → Services → BitTorrent**. New links are then refused, and queued torrents move to
+*Blocked*. When you switch it on again, they return to the queue. See
+[Switching whole services off](download-queue#switching-whole-services-off).
 
 ## Related pages
 
 - [The LinkGrabber](linkgrabber)
 - [The download queue](download-queue)
 - [Watched folders](hotfolders)
-- [Automation tool compatibility](automation-tool-compatibility) — the
-  qBittorrent-compatible API for Sonarr and Radarr
-- [Remote jobs](remote-jobs) — a magnet fetched at a provider instead of here
+- [Remote jobs](remote-jobs)
 - [Bandwidth and power](bandwidth-and-power)
+- [Automation tool compatibility](automation-tool-compatibility), if Sonarr or Radarr should
+  hand over torrents

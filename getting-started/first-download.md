@@ -1,67 +1,53 @@
 # Your first download
 
-This page walks one link from pasting it to the finished file on disk. It assumes you have
-completed the [setup assistant](first-run) and have at least one storage root. There are two ways
-in.
+This page follows one link from pasting it to the finished file. You need a finished
+[setup assistant](first-run) with at least one folder for downloads.
+
+There are two ways to add a link.
 
 ## The short way — a direct link
 
-On the **Downloads** page click **Direct job** at the top, or press <kbd>a</kbd>. Paste a direct
-HTTP(S) link or a magnet link into the dialog and click **Enqueue**. The transfer starts
-immediately, in the default category.
+Use this for a link that you know and do not need to check, such as the address of a file or a magnet link.
+A magnet link starts with `magnet:` and stands for a torrent.
 
-Use this for a link you already trust and do not need to review — a plain file URL, a magnet.
+1. Open **Downloads** and click **Direct job** at the top.
+2. Paste the link and click **Enqueue**.
+
+The download starts right away and goes into the default category.
 
 ## The normal way — through the LinkGrabber
 
 ![The Add links dialog: example addresses pasted in with surrounding text, a package name and an empty archive password field](images/screenshots/09-linkgrabber-add-links.png)
 
-Everything else goes through the **LinkGrabber** first. It is the review stage: links are grouped,
-checked and given a category before a single byte is fetched.
+In the **LinkGrabber** you check links before anything is downloaded.
 
-1. Open **LinkGrabber** (sidebar, or press <kbd>2</kbd>).
-2. Click **Add links**. Paste one or more links, or any text with links embedded in it —
-   rDownloader picks them out. Multi-part archives (`file.part1.rar`, `file.part2.rar`, …) are
-   grouped into one package automatically.
-   - **Package name (optional)** — leave it empty and the name is derived from the file names.
-   - **Archive password (optional)** — set it now and unpacking will use it later.
-3. Confirm with **Add to LinkGrabber**.
-4. The links appear as a package. An online check runs automatically; each link ends up as
-   *online*, *offline*, *already in the list*, *unknown* or *not resolvable*. You can re-run
-   it with **Check links**. Only *not resolvable* cannot be queued — that address answers with a
-   web page, not with a file.
+1. Open **LinkGrabber** in the sidebar and click **Add links**.
+2. Paste one or more links, or any text with links in it. The package name and the archive password are optional.
+3. Click **Add to LinkGrabber**. The links appear as a package. The parts of a multi-part archive end up together.
+4. Wait for the online check. *online* means that the file is there. Only a link that is *not resolvable* cannot be
+   queued, because it leads to a web page and not to a file.
+5. Change the **Category** or the **Priority** if you like. The category decides which folder the files go to.
+6. Click the arrow icon (**Enqueue**) on the package, or **Enqueue all** for the whole list. With **Add paused** the
+   downloads wait until you start them.
 
-   If the links came from a release page, several of them may be the **same file at different
-   hosters**. Those arrive as one row with the rest behind it as mirrors; see
-   [The LinkGrabber](linkgrabber).
-5. Set the package's **Category** and **Priority** if you want something other than the default.
-   The category decides where the files land.
-6. Click **Enqueue** on the package — or **Enqueue all** for everything in the list. Use
-   **Add paused** instead if you want the entries in the queue without starting them.
+*No account – will try a free/direct download* is normal if you have no account at that hoster. See
+[Hosters and accounts](hosters-and-accounts).
 
-A link with no matching account shows *No account – will try a free/direct download*. That is
-normal for the bundled hosters; see [Hosters and accounts](hosters-and-accounts).
+If a release page offers the same file at several hosters, you see one row with several mirrors. This and all other
+results of the online check are explained on [The LinkGrabber](linkgrabber#the-online-check).
 
 ## Watching it run
 
-The package is now on the **Downloads** page (<kbd>1</kbd>). Each file is a row with its state,
-progress, speed and estimated time remaining. The bar at the bottom of the window shows and sets:
+Your package is now under **Downloads**. Each file shows its state, progress, speed and the time left. A package
+also shows how many of its files are finished.
 
-- The current combined speed of everything running.
-- The global speed limit in MiB/s: type a number and choose **Limit**. The cross beside it removes
-  the limit. It takes effect immediately, no restart.
+- **Start all** or **Pause all** at the top controls everything. Packages and files have buttons of their own.
+- The filter above the list shows only some downloads, for example the active or the failed ones.
+- The bar at the bottom shows the total speed. There you also set the speed limit: type a number in
+  MiB/s and press <kbd>Enter</kbd> or click **Limit**. The cross beside it removes the limit.
 
-Above the list:
-
-- **Start all** / **Pause all** — the global control. <kbd>p</kbd> does the same from anywhere.
-- Filters — **All**, **Active**, **Waiting**, **Completed**.
-
-Each package has its own start/pause buttons, and so does each file. A package shows
-`{finished} of {total} files finished`, its own speed and its own estimate.
-
-Rows move through a defined set of states — *Queued*, *Downloading*, *Verifying*, *Extracting*,
-*Completed* and so on. [Transfer states](transfer-states) lists all fourteen and what
-moves a row between them.
+What *Queued*, *Verifying*, *Extracting* and the other states mean is on
+[Transfer states](transfer-states).
 
 ## Where the file lands
 
@@ -69,53 +55,49 @@ moves a row between them.
 <storage root>/<category path>/<package name>/<file name>
 ```
 
-Every package gets its own directory. Click the destination on the package header to copy the
-full path to the clipboard.
+Every package gets its own folder. Click the destination in the package row to copy the full path.
 
-If the package needs post-processing — a PAR2 repair, an unpack, a checksum check — that happens
-after the last file arrives and is shown as its own progress on the package. See
-[Post-processing](post-processing).
+Some packages need another step after the last file, for example repairing or unpacking. The package shows its
+progress. See [Post-processing](post-processing).
 
 ## When something goes wrong
 
-- **A link is offline.** The online check said so before you queued it. Delete it, or look for a
-  mirror.
-- **A transfer failed.** It is retried automatically — eleven times by default, honouring the
-  server's `Retry-After`. After that the row sits in *Failed* with the reason. Where the package
-  holds mirrors of that file, the next one takes over by itself rather than the download stopping.
-- **A hoster's limit was reached.** A daily or rate limit and an IP block are waited out — an hour
-  when the hoster names no reset, a quarter of an hour for an IP block — and the wait costs none of
-  the retries; the row shows *Next attempt at* with the time. Only after 48 waits in a row does it
-  give up.
-- **You want failed downloads to come back by themselves.** Switch on **Settings → Queue & retries →
-  Retry failed downloads automatically**. A download that failed on a limit, an IP block, an
-  unreachable server or a file reported offline goes back into the queue after the interval you
-  set (1–24 hours, 6 by default), for a number of rounds (3 by default, `0` for no limit), each
-  with a fresh retry budget. A deleted link, a refused account, a wrong checksum or a rejected
-  captcha never comes back on its own. The row shows when the next round is due.
-- **A captcha is waiting.** An image or click captcha is answered in this interface. A widget —
-  reCAPTCHA, hCaptcha, Turnstile — is answered in your own browser through the
-  [browser extension](browser-extension), or by a solver service. See
-  [Hosters and accounts](hosters-and-accounts).
-- **You want to start over.** Use **Reset** on the row or the selection. Partial data,
-  checkpoints, progress, the retry budget and the package's post-processing steps are discarded
-  and the transfer begins from zero. A finished file is kept unless the confirmation explicitly
-  asks for it to be deleted.
-- **Nothing starts at all.** Check the readiness card under **Settings → System → Status**: a full
-  storage root, a switched-off service or a missing external tool is named there. See
-  [Troubleshooting](troubleshooting).
+**A link is offline.** The file is gone. Delete the link, or look for another source.
+
+**A download failed.** rDownloader tries again by itself, 11 times by default. If the package has a mirror of the
+file, the mirror takes over. After the last attempt the download is *Failed*, and the row shows the reason.
+
+**A hoster's limit is reached.** rDownloader waits and continues by itself. The row shows *Next attempt at* with the
+time: after an hour if the hoster names none, after 15 minutes for an IP block. This does not use up any attempts.
+After 48 waits in a row rDownloader gives up. More on [retries and limits](download-queue#retries).
+
+**Failed downloads should come back later.** Switch on **Settings → Queue & retries → Retry failed downloads
+automatically**. This helps with limits, IP blocks, unreachable servers and files that were reported offline. By
+default rDownloader tries every 6 hours, for 3 rounds. You can set 1 to 24 hours and any number of rounds up to 100,
+where `0` means no limit. Each round has a full set of attempts. A deleted link, a refused account, a wrong checksum or a rejected captcha does not come
+back by itself.
+
+**A captcha is waiting.** You solve pictures in rDownloader itself. For reCAPTCHA, hCaptcha and Turnstile you need
+the [browser extension](browser-extension) or a solver service. See
+[Hosters and accounts](hosters-and-accounts).
+
+**You want to start over.** Use **Reset** on the row or for a selection. **This deletes what was downloaded so far of
+an unfinished file**. The download and the steps after it start from the beginning. A finished file stays, unless you choose in the
+question to delete it.
+
+**Nothing starts at all.** Look at the reason in the row. Then check under **Settings → Services** whether the service is
+switched on, and under **Settings → System → Status** whether the setup is complete. More help is on
+[Troubleshooting](troubleshooting).
 
 ## Getting links in without pasting
 
-Once this works by hand, automate the intake:
-
-| Route | Page |
+| What you want | Page |
 | --- | --- |
-| Click'n'Load, clipboard, `.nzb` double-click | [Desktop capture agent](capture-agent) |
-| A context-menu entry in the browser, intercepted downloads | [Browser extension](browser-extension) |
-| A folder you drop `.nzb`, `.torrent` or container files into | [Watched folders](hotfolders) |
-| Channels, playlists, feeds, indexers and release pages, polled on a schedule | [Subscriptions](subscriptions) |
-| A script or another machine | [Command line client](command-line-client), [REST API](rest-api) |
+| Click'n'Load buttons, the clipboard, a double click on an `.nzb` file | [Desktop capture agent](capture-agent) |
+| A menu entry in the browser, or taking over the browser's downloads | [Browser extension](browser-extension) |
+| A folder that you put `.nzb`, `.torrent` or container files into | [Watched folders](hotfolders) |
+| Channels, playlists, feeds, indexers and release pages, checked regularly | [Subscriptions](subscriptions) |
+| A script or another computer | [Command line client](command-line-client), [REST API](rest-api) |
 
 ## Related pages
 

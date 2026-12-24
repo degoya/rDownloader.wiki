@@ -1,256 +1,198 @@
 # Plugin overview
 
-Almost everything provider-specific in rDownloader is a **plugin**: a signed WebAssembly
-component that runs in a sandbox and reaches exactly what its manifest declares. Seventy-three
-ship with the release, covering eleven of the twelve plugin types (the transfer type has only an
-example).
+A plugin teaches rDownloader one more thing: a hoster, a cloud drive, a file format or an app that receives
+your notifications. Almost everything that belongs to one particular provider is a plugin. Without a hoster's
+plugin, rDownloader cannot download from that hoster.
 
-Plugins are `.rdplug` packages: a manifest, a WebAssembly component, optional translations, and an
-**Ed25519 signature**. The contract is the versioned WIT interface `rdownloader:plugin@0.12.0`,
-manifest version 3. A package built against another contract version is refused, stays listed in
-the plugin manager with the reason, and has to be rebuilt.
+You rarely have to deal with plugins. You choose your services in the
+[setup assistant](first-run) or under **Settings → Plugins → Catalogue**, and rDownloader
+installs what belongs to them.
 
-> **When a release raises the contract version**, the bundled plugins come rebuilt with higher
-> versions and install over the old ones. **Queued and paused downloads need nothing from you**:
-> they resolve again through the current version of the same plugin, and remote jobs carry on.
-> The one exception is a download **in progress on a transfer-backend plugin**: it fails with
-> `plugin.pinned_version_missing` and has to be started again. No transfer backend is bundled.
+- Install, update, switch off: [Installing plugins and trust](installing-and-trust)
+- What comes with rDownloader: [Bundled plugins](bundled-plugins)
+- Write your own: [Developing a plugin](developing-a-plugin)
 
-## Why plugins rather than compiled-in code
+<a id="why-plugins-rather-than-compiled-in-code"></a>
 
-- A hoster's protocol changes on its own schedule. A plugin can be replaced without a new release
-  of the application.
-- **A provider exists exactly while its plugin does.** The provider list follows installing,
-  removing and switching off plugins at once.
-- Third parties can publish resolvers for new hosters without touching the core repository.
-  Provider metadata and translations travel in the package.
-- One service, format or destination per plugin, so each can be updated, versioned and switched
-  off on its own.
+## Why plugins
+
+- When a hoster changes its site, only its plugin has to be updated, not the whole program.
+- You install only what you use, and you can switch each plugin off on its own.
+- A provider appears in the account list as soon as its plugin is installed, and goes when you remove or
+  disable the plugin.
+- Other people can publish plugins for services rDownloader does not know.
 
 ## The twelve types
 
-| Type | What it does | Bundled |
+Seventy-three plugins come with rDownloader. They cover eleven of the twelve types.
+
+<a id="resolvers"></a>
+
+| Type | What it does for you | Bundled |
 | --- | --- | --- |
-| **Resolver** | Turns a hoster page address into a downloadable link | 28 |
-| **Folder crawler** | Turns one address that stands for many files into those files | 12 |
-| **OAuth provider** | Authorization-code with PKCE, or device code, with automatic renewal | 7 |
-| **Auth provider** | Signs an account in through the provider itself, instead of pasting an API key | 5 |
-| **Notification destination** | Delivers one message to a service | 6 |
-| **Post-processing step** | Contributes one more step to the pipeline | 3 |
-| **Intake parser** | Turns a file format or text the built-in scanner does not understand into LinkGrabber candidates | 2 |
-| **Metadata enricher** | Adds fields to a link that has just resolved | 2 |
-| **Stream transform** | Resolves an address whose bytes the application itself has to decrypt | 1 |
-| **Remote job** | Runs work at a provider that outlives the call that started it | 6 |
-| **Transfer backend** | Carries a protocol's bytes on the shared queue | none (reference in the repository) |
-| **Upload destination** | Sends a finished package to a remote store | 1 |
+| **Resolver** | Downloads from a hoster, cloud drive or multihoster, and checks links and accounts | 28 |
+| **Folder crawler** | Turns the address of a folder into the files in it | 12 |
+| **OAuth provider** | Signs an account in on the provider's website or with a code, and renews the sign-in | 7 |
+| **Auth provider** | Signs an account in or checks it, for example with a PIN | 5 |
+| **Notification destination** | Sends messages to a service | 6 |
+| **Post-processing step** | Adds a step after a package has finished | 3 |
+| **Intake parser** | Reads a file format or text that rDownloader does not know | 2 |
+| **Metadata enricher** | Adds details to a link, such as a rating | 2 |
+| **Stream transform** | Downloads from providers that encrypt their files | 1 |
+| **Remote job** | Lets a provider fetch torrents, NZBs or links for you | 6 |
+| **Transfer backend** | Downloads over a protocol rDownloader does not know | none |
+| **Upload destination** | Sends finished packages to a server or cloud store | 1 |
 
-See [Bundled plugins](bundled-plugins) for the full list.
+A service can consist of several plugins. MEGA, for example, has one for files, one for folders and one for the
+sign-in. The catalogue installs them together.
 
-## Capabilities
+<a id="capabilities"></a>
+<a id="the-sandbox"></a>
 
-**A manifest declares the plugin type, the ABI version it speaks, and every grant it asks for** —
-web requests with their domain allowlist, account cookies, captcha solving, and the credentials it
-may expand.
+## What a plugin may do
 
-A plugin that was not granted a capability **cannot even load the interface for it**, so the
-permission is enforced before the plugin runs. **The file system and other processes have no
-interface at all** — there is nothing to ask for.
+A plugin runs in a sandbox, a closed space inside rDownloader. Its access to the
+network and to your accounts is limited to what it asked for. You see this list on the page
+[Review before installing](installing-and-trust#review-before-installing).
 
-A component that imports anything outside `rdownloader:plugin` — above all a `wasi:` interface
-pulled in by a dependency — is refused when it is packaged and again when it is installed.
+A plugin can ask for:
 
-The plugin manager shows the type, ABI version and granted permissions of every installed package
-**before you install it**.
+- web requests to named web addresses
+- direct connections to named servers and ports
+- the cookies of your account. **They work like a sign-in**, so grant this only to a plugin you trust
+- help with a captcha
+- the use of a stored credential, without seeing it
 
-## The sandbox
+**Post-processing and upload plugins can also read and rename the files of the finished package** they work on. This
+belongs to their type and is not in the list, which may then say *Asks for no permissions.* A new name never
+replaces an existing file.
 
-Wasmtime, with:
+No plugin gets access to the rest of your file system or starts other programs. rDownloader has no function for
+that. It also limits a plugin's memory, computing time, waiting time and the size of the answers it receives.
 
-- **no WASI access**,
-- **domain allowlists** from the manifest,
-- **cookie and secret boundaries** — a plugin sees a marker, never a credential,
-- **memory limits**,
-- a **fuel budget**,
-- a **timeout**,
-- a **maximum response size**.
+<a id="credentials-never-reach-a-plugin"></a>
 
-## Credentials never reach a plugin
+**Your stored passwords and keys stay with rDownloader.** A plugin only writes a placeholder. rDownloader puts the
+real value in when it sends the request, and only for the web addresses this credential belongs to. A sign-in
+that needs a value calculated from your password, as with MEGA, gets only the result.
 
-Across every type: **the plugin writes a marker, and the application substitutes the one secret
-that call was granted**, only towards the hosts that credential belongs to. A marker written
-without a grant is refused rather than sent empty. A resolver's API key, an auth provider's
-token, a notifier's token — none of them is visible to the plugin.
+There are two exceptions:
 
-The same holds for an HTTP Basic header (Seedr, Pixeldrain) and for sign-ins that need values
-*derived* from a password (MEGA): the application builds or computes them and hands the plugin
-only the result.
+- A plugin with the permission for account cookies reads their values.
+- A sign-in plugin receives the new access key from the provider and hands it to rDownloader for storage. It
+  cannot read it back later.
 
-What a plugin writes against is in the
-[Plugin reference](plugin-reference#credentials-the-plugin-never-sees).
+More about this is in [Security and privacy](security-and-privacy).
 
-## What each type may and may not do
+<a id="what-each-type-may-and-may-not-do"></a>
 
-### Resolvers
-
-Match a URL, check an account, resolve a link, check a link's availability, report a multihoster's
-hoster catalogue.
-
-A link check answers *online*, *offline* or *unknown* — or *cached*: the provider holds the file in
-its own cache right now, which can end without notice. The
-[LinkGrabber](linkgrabber#the-online-check) shows when that was measured. Among the
-resolvers, Premiumize answers it; a [remote-job](#remote-jobs) plugin can answer it too.
-
-A provider can declare **more than one credential mode**, each with its own hosts — an API key is
-never sent to a login form, and a password never to an API host — or that it takes **no account at
-all**, like the generic XFileSharing resolver.
-
-### Transfer backends
-
-Carry a protocol's bytes on the shared queue, under the same speed limit.
-
-**A transfer plugin never sees a path.** It writes into the download's own staging file, and the
-application verifies the length before moving the finished file into place. A resume checkpoint
-is readable only by the plugin version that wrote it.
-
-### Intake parsers
-
-**Asked whether they claim an input before being shown it**, so a parser for one format does not
-see every paste.
-
-What they return are **proposals**: the same review, blocklist and routing rules apply as to a
-pasted link. A parser cannot queue anything, and a rewrite that changes the host or the scheme is
-discarded.
-
-A failing parser costs only its own feature; intake keeps working.
-
-### Auth providers
-
-The interface shows an address and a code, and the service polls until it is confirmed.
-
-**A sign-in address must be on a domain the plugin's own manifest declares**, and it is *shown*
-rather than opened, so a plugin cannot send you to a phishing page.
-
-Closing the browser or restarting the service mid-sign-in loses nothing.
-
-### OAuth providers
-
-Two ways in — a browser redirect (authorization code with PKCE) and a device code — and automatic
-renewal a minute before the token expires. A sign-in answer can be used only once.
-
-- **A provider that refuses ends the sign-in.**
-- **A provider that cannot be reached does not** — the token is kept and tried again later.
-- **"Not confirmed yet" and "slow down" are waiting**, not failure.
-- **A provider no installed plugin claims** fails at once.
-
-### Folder crawlers
-
-Walk the folder **under the plugin's own limits** on depth, breadth and cycles, and hand back
-names, sizes and the folder each file sat in — which becomes the package suggestion. An empty,
-missing or unreachable folder reports a stated reason rather than producing an empty package.
-
-### Remote jobs
-
-A magnet, a `.torrent`, an `.nzb` or an ordinary link handed to a provider account answers with an
-identifier, not a file. The job runs for minutes or hours, may stop half-way until somebody picks
-which files they want, and stays in the account afterwards.
-
-**Such a job survives a restart** of the service, even with the machine switched off in between:
-the application keeps the entry, the remote identifier and your selection. **The same content is
-never submitted twice** — for BitTorrent the info hash identifies it — so a second attempt finds
-the job already running.
-
-Ending a job is two separate actions: **delete it at the provider**, which cannot be undone, or
-**remove it from the list** here, which touches nothing in your account.
-
-**A remote-job plugin can also answer the cache question** before anything is handed over: whether
-its provider holds a magnet, a stored `.torrent`, an NZB or a hoster link ready right now. The
-LinkGrabber asks one account per provider before the online check. The question only reads —
-nothing is created at the provider — and it can raise a link to *cached*, never turn one offline.
-TorBox answers for torrents, Usenet and web downloads, Premiumize's transfers plugin for magnets.
-
-### Stream transforms
-
-A few providers encrypt every file on the client: the key rides in the link's fragment, and a
-plain download returns ciphertext.
-
-A stream-transform plugin answers with the address **and a description of the transform** — a
-named cipher and integrity check with their parameters. The application does the decryption:
-
-- **The plugin describes, the application computes.** A cipher the application does not know is
-  a refusal, never a fallback.
-- **Decryption happens while writing**, so there is no second pass and no second copy on disk.
-- **The key is a secret from the moment it arrives.** It goes into the vault and is never logged
-  or displayed.
-- **The provider's integrity value is checked before the file is put in place.** A mismatch — a
-  wrong key, say — fails the attempt and keeps the partial file.
-
-A resume whose transform differs starts over. A download whose connection boundaries do not line
-up with the provider's falls back to a single connection — slower, never wrong.
+## Good to know about single types
 
 ### Metadata enrichers
 
-**Add and never replace.** An enricher cannot rewrite a file name, a size or a provider.
+An enricher asks a service on the internet about your links, so it is **off by default**. Switch it on with
+**Settings → Post-processing → Scripts & upload → Ask enricher plugins about links**. Only links that an
+enricher feels responsible for are sent.
 
-**Off by default**, because an enricher reaches a service outside this machine. Only links a
-plugin claims are sent at all.
+The result appears as small chips under the name in the download list and the LinkGrabber. An enricher only
+adds details. It cannot change a file name, a size or a provider. **Show metadata** above either list hides the
+chips without deleting anything.
 
-What an enricher adds shows as chips under the package or link name in the download list and the
-LinkGrabber, labelled in your language (a field the interface does not know keeps its own name).
-**Show metadata** in either toolbar hides them without deleting anything.
+<a id="auth-providers"></a>
+<a id="oauth-providers"></a>
+
+### Signing in
+
+Some plugins show you an address and a code. Open the address, enter the code, and rDownloader notices when you
+are done. You can close the browser or restart rDownloader in between. The address must be
+on one of the web addresses you saw before installing, and rDownloader shows it instead of opening it. Check that
+it is the provider's own site before you sign in.
+
+An OAuth sign-in is renewed one minute before it expires. If the provider refuses, you have to sign in again.
+If it cannot be reached, rDownloader keeps the sign-in and tries again later.
+
+<a id="stream-transforms"></a>
+
+### Encrypted downloads
+
+Some providers, such as MEGA, encrypt every file and put the key into the link. rDownloader decrypts the file
+while it writes it, so you need no second step and no extra space. It then checks the provider's own checksum.
+If that does not match, for example because of a wrong key, the download fails and the partial file is kept.
+
+The key is stored in the encrypted vault and is never logged or shown. If the parts of a download do not fit
+the provider's checksum, rDownloader uses a single connection. That is slower but correct.
+
+### Remote jobs
+
+A remote job runs at the provider, also while your computer is off. rDownloader remembers it and never hands
+over the same content twice. Deleting the job at the provider and removing it from your list are two separate
+actions. **Deleting it at the provider cannot be undone.** See [Remote jobs](remote-jobs).
+
+<a id="folder-crawlers"></a>
+<a id="intake-parsers"></a>
+
+### Folder crawlers and intake parsers
+
+Whatever they find goes to the [LinkGrabber](linkgrabber) first, like a link you paste. They cannot
+start a download. The folder a file was in becomes the suggested package name. If a folder is empty or cannot
+be reached, you get a message with the reason.
 
 ### Notification destinations
 
-Deliver one message and report the outcome. **Retries, backoff and quiet hours are the
-application's**, the same for every destination.
+rDownloader itself decides about retries and quiet hours, the same way for every service. See
+[Notifications](notifications).
 
-A target naming a plugin that is not installed is refused **when it is saved**, not when an event
-arrives.
+### Transfer backends
+
+A transfer backend shares the queue and the speed limit with all other downloads. Details are in the
+[Plugin reference](plugin-reference#transfer-backends).
 
 ### Post-processing steps
 
-Run **after cleanup and before a user script**, switched on globally or per category — installing
-one changes nothing until somebody enables it. The list is ordered, so steps run in the order they
-were switched on. A category's empty list means "none here" and switches a globally enabled step
-off.
-
-A step is given the list of files it may read; **it cannot name a path**. Stopping mid-step
-stores a checkpoint, so a restart resumes. "Nothing to do" is reported as *skipped*, not as a
-failure. A step may rename the package's files; a new name carrying a separator or a `..`, or one
-already taken, is refused.
+Installing a step changes nothing until you switch it on, for everything or for one category. Steps run after
+the cleanup and before your own script, in the order you switched them on. An empty list in a category means
+that no step runs there. See [Post-processing](post-processing#plugin-steps).
 
 ### Upload destinations
 
-The post-processing upload target may be `plugin:<plugin-id>/<destination>`. Everything after the
-first slash belongs to the plugin's own vocabulary.
-
-**Commit before delete**: under `move`, the local copy is removed only after the destination has
-confirmed, in a call of its own, that it holds each uploaded file.
-
-A storage plugin may reach any host, because a server's address is not knowable in advance, but
-each upload only the host of its own destination. It is the **only plugin type allowed the HTTP
-methods that write**. Credentials come from the stored remote logins of the FTP, SFTP and WebDAV
-transfers, matched on host and port; the plugin gets the user name, never the password.
+Set the upload target to `plugin:<plugin-id>/<destination>`. If you chose to move the files, your copy of a
+file is deleted only after the destination confirmed in a separate check that it has it. The sign-in comes
+from your stored FTP, SFTP and WebDAV logins, matched by host and port. The login must be switched on and meant for
+the protocol of the destination. See
+[Post-processing](post-processing-reference#webdav-and-other-plugin-destinations).
 
 ## Versions
 
-**Installing a plugin never removes the older one.** New jobs run the plugin's active version —
-the newest installed one, unless you activated, rolled back to or put another version under test
-in the plugin manager; a changed choice takes effect at the next start. See [Versions: running,
-under test, previous](installing-and-trust#versions-running-under-test-previous).
+Installing a newer version never removes the older one. New downloads use the active version, which is the
+newest unless you chose another. A change takes effect at the next start. How to go back or test a version is
+under [Versions](installing-and-trust#versions-running-under-test-previous).
 
-Downloads pinned to a resolver version that is no longer installed resolve through the current
-version of the same plugin. A download pinned to a **withdrawn** version says so and waits for you
-to resume it.
+- If the plugin version of a waiting download is no longer installed, the download continues with the current
+  version of the same plugin.
+- If that version was **withdrawn**, the download says so and waits until you resume it.
+- A download over a **transfer backend** stays with the version it began with. If that version is missing, a
+  file with no data yet starts anew.
 
-**A transfer plugin's download is bound to its version before the first byte**, so a newer
-version installed meanwhile never continues a file an older one began. Partial data without that
-binding is discarded and the file starts anew, as does a bound file with no data yet whose version
-is no longer installed.
+> **When a new rDownloader needs rebuilt plugins**, the bundled ones come with it. Waiting and paused downloads
+> and remote jobs simply continue. The one exception is a download that is running on a transfer backend. It
+> fails with `plugin.pinned_version_missing`, and you have to start it again. No bundled plugin is of this
+> type.
+
+A plugin from somebody else that was built for an older plugin interface no longer runs. It stays in the list
+with the reason until its author has rebuilt it.
+
+## The technical side
+
+A plugin is a `.rdplug` package: a description of the plugin (the manifest), a WebAssembly component, optional
+translations and an Ed25519 signature. It is written against the contract `rdownloader:plugin@0.12.0`, with
+manifest version 3. The rules for authors are in
+[Developing a plugin](developing-a-plugin#what-the-host-enforces), the details of every type in the
+[Plugin reference](plugin-reference).
 
 ## Related pages
 
-- [Installing and trust](installing-and-trust)
+- [Installing plugins and trust](installing-and-trust)
 - [Bundled plugins](bundled-plugins)
 - [Developing a plugin](developing-a-plugin)
-- [Plugin reference](plugin-reference) — the manifest field by field, every plugin type
+- [Plugin reference](plugin-reference)
 - [Hosters and accounts](hosters-and-accounts)

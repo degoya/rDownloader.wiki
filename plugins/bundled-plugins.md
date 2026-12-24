@@ -1,91 +1,94 @@
 # Bundled plugins
 
-Seventy-three signed WebAssembly components ship with the release, in `plugins/` next to the
-executable. **Only the ones you use are installed**: you choose them by service in the setup
-assistant's [Your services](first-run#step-5--your-services) step, and
-`serve` keeps what is installed up to date at every start.
+Seventy-three plugins come with rDownloader. This page lists them by type. What the types mean is on the
+[Plugin overview](overview).
+
+**Only the ones you use are installed.** You choose by service, and rDownloader keeps what is installed up to
+date at every start.
 
 ## Choosing what is installed
 
-- **A fresh installation** starts with the services that need no account or destination — link
-  lists and folder crawlers, the account-less hosters (XFileSharing, MediaFire, KrakenFiles),
-  metadata and post-processing — so it works before anybody opens the assistant.
-- **Your services** in the setup assistant installs the ones you tick and removes an installed one
-  you untick; a service you removed is not installed again at a later start. A service is every
-  plugin that belongs to it: MEGA is its downloads, its sign-in, its folders and its login check.
-- **Settings → Plugins → Catalogue** lists every bundled service, installed or not, by category and
-  with a search; **Install** adds one with one click. A plugin you removed
-  shows up here again rather than coming back on its own.
-- **An update never installs something new.** It brings newer versions of what is installed; a
-  plugin that is new in the release is listed as available.
-- **The repository comes first.** Both install each plugin of a service from the plugin repository
-  when it offers the bundle's version or a newer one, signed with the same key and asking for no
-  more permissions, and from the bundle beside the program otherwise — without a network, for
-  example. See [Installing and trust](installing-and-trust#where-plugins-come-from).
-- To install every bundled plugin, start the service with `--install-all-bundled-plugins`
-  (Docker: `RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS=true`; `1`, `yes` and `on` work as well).
+- **To add a service**, open **Settings → Plugins → Catalogue**, find it and click **Install**. The
+  [setup assistant](first-run#step-5--your-services) offers the same services in the step
+  *Your services*.
+- **To remove a service**, untick it in the assistant or delete its plugins under
+  [Installed](installing-and-trust#enabling-disabling-and-removing). It does not come back by itself. You find
+  it in the catalogue again.
+- **A service is everything that belongs to it.** MEGA, for example, is its downloads, its sign-in, its folders
+  and its login check.
+- **A new installation** starts with everything that needs no account or destination: link lists and folder
+  crawlers, the hosters without accounts (XFileSharing, MediaFire, KrakenFiles), metadata and post-processing.
+- **An update never adds a plugin.** A plugin that is new in a release only appears in the catalogue.
 
-When a newly installed plugin starts to run is described in
-[Installing and trust](installing-and-trust#review-before-installing).
+To install all bundled plugins, start the service with `--install-all-bundled-plugins`. In Docker, set
+`RDOWNLOADER_INSTALL_ALL_BUNDLED_PLUGINS` to `true`, `1`, `yes` or `on`.
 
-> **A new plugin version does not always mean new behaviour.** When the shared library the bundled
-> plugins are built with changes, every one of them gets a new patch version with no change of its
-> own. It is installed at the next start; nothing needs to be done.
+rDownloader prefers the version from the plugin repository and falls back to the bundled one. See
+[Where plugins come from](installing-and-trust#where-plugins-come-from). When a new plugin starts to run is under
+[When it runs](installing-and-trust#when-it-runs).
+
+> A new plugin version does not always mean new behaviour. When a shared part changes, all plugins that use it
+> get a new version number. You do not have to do anything.
 
 ## Resolvers (28)
 
-Hoster, cloud-storage and multihoster resolvers. Each exists only as a plugin — nothing is
-compiled into the application as a fallback.
+These download from hosters, cloud drives and multihosters. A multihoster downloads from many hosters with one
+account. Which services work without an account, and what to enter, is on
+[Hosters and accounts](hosters-and-accounts).
 
 | Plugin | Type | Does |
 | --- | --- | --- |
-| `ddownload` | Hoster | DDownload, via account credentials or an API key |
-| `rapidgator` | Hoster | Rapidgator, premium account or the free flow |
-| `nitroflare` | Hoster | Nitroflare, premium key or the free flow |
-| `katfile` | Hoster | KatFile, across its mirror domains |
-| `onefichier` | Hoster | 1fichier, without an account or with a premium API key |
-| `keep2share` | Hoster | Keep2Share with a premium account |
-| `filejoker` | Hoster | FileJoker, with account cookies |
-| `turbobit` | Hoster | Turbobit as a guest through the site's captcha and countdown, or with an account |
-| `hitfile` | Hoster | HitFile as a guest through the site's captcha and countdown, or with an account |
-| `krakenfiles` | Hoster | KrakenFiles without an account, through the file page's download form and its Cloudflare Turnstile |
-| `mediafire` | Hoster | Public MediaFire file links, through the documented API and the file page |
-| `pixeldrain` | Hoster | Pixeldrain files, without an account or with an optional API key |
-| `xfs-generic` | Hoster | XFileSharing installations across 206 domains — takes no account at all |
-| `dropbox` | Hoster | Dropbox files and shared links, through the official Dropbox API |
-| `google-drive` | Hoster | Google Drive files, shared links and Workspace exports, through the official Drive API |
-| `onedrive` | Hoster | OneDrive and SharePoint files and sharing links, through Microsoft Graph |
-| `box` | Hoster | Box files and shared links, through the official Content API, pinned to the file version |
-| `pcloud` | Hoster | pCloud files, in either of pCloud's two data centres |
+| `ddownload` | Hoster | DDownload, with a login, an API key or the free download |
+| `rapidgator` | Hoster | Rapidgator, with a premium account or the free download |
+| `nitroflare` | Hoster | Nitroflare, with a premium key or the free download |
+| `katfile` | Hoster | KatFile and its mirror domains, with an API key, cookies or the free download |
+| `onefichier` | Hoster | 1fichier, with an API key or the free download |
+| `keep2share` | Hoster | Keep2Share, with a premium account or the free download |
+| `filejoker` | Hoster | FileJoker, with the cookies of your account or the free download |
+| `turbobit` | Hoster | Turbobit, with an account or the free download |
+| `hitfile` | Hoster | HitFile, with an account or the free download |
+| `krakenfiles` | Hoster | KrakenFiles, without an account, with a captcha |
+| `mediafire` | Hoster | Public MediaFire files, without an account |
+| `pixeldrain` | Hoster | Pixeldrain files, without an account or with an API key |
+| `xfs-generic` | Hoster | Sites that run XFileSharing, on 206 domains, without an account |
+| `dropbox` | Hoster | Dropbox files and shared links |
+| `google-drive` | Hoster | Google Drive files, shared links and exported Workspace documents |
+| `onedrive` | Hoster | OneDrive and SharePoint files and sharing links |
+| `box` | Hoster | Box files and shared links, always in the version you queued |
+| `pcloud` | Hoster | pCloud files, in both of pCloud's data centres |
 | `putio` | Hoster | Files in a Put.io account |
-| `seedr` | Hoster | Files in a Seedr account, with the account's e-mail address and password |
-| `torbox` | Debrid service | TorBox's own download addresses, renewing the short-lived link on every attempt |
-| `premiumize` | Multihoster | Resolves other hosters' links through Premiumize.me |
-| `alldebrid` | Multihoster | Resolves other hosters' links through AllDebrid |
-| `debridlink` | Multihoster | Resolves other hosters' links through Debrid-Link |
-| `linksnappy` | Multihoster | Resolves other hosters' links through LinkSnappy |
-| `realdebrid` | Multihoster | Resolves other hosters' links through Real-Debrid |
-| `offcloud` | Multihoster | Resolves other hosters' links through Offcloud |
-| `premium-to` | Multihoster | Resolves other hosters' links through Premium.to; built from the published API description, the download confirmed with a real account by a user on 2026-12-23 |
+| `seedr` | Hoster | Files in a Seedr account, with its e-mail address and password |
+| `torbox` | Debrid service | Files TorBox prepared for you. The short-lived link is renewed for every attempt |
+| `premiumize` | Multihoster | Other hosters' links through Premiumize.me |
+| `alldebrid` | Multihoster | Other hosters' links through AllDebrid |
+| `debridlink` | Multihoster | Other hosters' links through Debrid-Link |
+| `linksnappy` | Multihoster | Other hosters' links through LinkSnappy |
+| `realdebrid` | Multihoster | Other hosters' links through Real-Debrid |
+| `offcloud` | Multihoster | Other hosters' links through Offcloud |
+| `premium-to` | Multihoster | Other hosters' links through Premium.to |
 
-The cloud-storage resolvers sign in through their provider's own OAuth plugin, listed below.
-See [Hosters and accounts](hosters-and-accounts) for credentials and the free flow.
+*Free download* means the hoster's own way without an account, usually with a countdown and a captcha. The cloud
+drives sign in through their own OAuth plugin, listed below.
+
+**Not everything has been tried with a real account.** Box, pCloud, Put.io, Offcloud, TorBox, Seedr, Pixeldrain
+and MEGA accounts follow the documentation of the provider and were tested only with recorded answers or a
+rebuilt server. For Premium.to, a user confirmed the download with a real account.
 
 ## Folder crawlers (12)
 
-Turn one address that stands for many files into those files. The folder each file sat in becomes
-the package suggestion.
+A folder crawler turns the address of a folder into the files in it. The folder's name becomes the suggested
+package name.
 
 | Plugin | Lists |
 | --- | --- |
 | `premiumize-crawler` | A Premiumize.me cloud folder or item address |
-| `mega-crawler` | A public MEGA folder link, or a folder of the signed-in account, with names, sizes and structure — at most a thousand files, or a refusal saying so |
+| `mega-crawler` | A public MEGA folder link, or a folder of your own account. Folders with more than 1,000 files are refused |
 | `google-drive-crawler` | A Google Drive folder or shared-drive address |
 | `dropbox-crawler` | A Dropbox folder or shared-folder link |
 | `onedrive-crawler` | A OneDrive or SharePoint folder sharing link |
 | `box-crawler` | A Box folder or shared link |
 | `pcloud-crawler` | A pCloud folder of your own drive, or a public link |
-| `pixeldrain-crawler` | A Pixeldrain list (`/l/…`), one file per entry under the list's title |
+| `pixeldrain-crawler` | A Pixeldrain list (`/l/…`), named after the list |
 | `mediafire-crawler` | A public MediaFire folder link, or a list of file keys |
 | `nextcloud-crawler` | A public Nextcloud or ownCloud folder share, including a password-protected one |
 | `peeplink-crawler` | The hoster links behind a PEEPLink or AlfaLink entry page |
@@ -93,124 +96,131 @@ the package suggestion.
 
 ## Auth providers (5)
 
-Sign an account in through the provider itself, instead of pasting an API key.
+These sign your account in at the provider, or check what you entered.
 
-| Plugin | Flow |
+| Plugin | How it works |
 | --- | --- |
-| `alldebrid-auth` | PIN flow |
-| `debridlink-auth` | OAuth device flow |
-| `premiumize-auth` | OAuth device flow |
-| `torbox-auth` | Checks a pasted TorBox API key |
-| `mega-auth` | Signs a MEGA account in with its e-mail address and password; the application computes the values MEGA's sign-in needs, so the password never enters the plugin |
+| `alldebrid-auth` | You enter a PIN on the website |
+| `debridlink-auth` | You enter a code on the website |
+| `premiumize-auth` | You enter a code on the website |
+| `torbox-auth` | Checks the TorBox API key you pasted |
+| `mega-auth` | Signs in with e-mail address and password. The plugin never sees the password |
 
-All of them report a refusal with a stated reason — consent refused, the code expired, an
-unreadable answer — and **repeat nothing the provider wrote**, so a leaked credential in an error
-answer never reaches the interface or the log.
+If the sign-in fails, you see the reason, for example that the code expired. **The text the provider sent is never
+repeated**, because it could contain a credential.
 
 ## OAuth providers (7)
 
-Authorization code with PKCE, or a device code, with automatic renewal from stored refresh
-material.
+These sign you in on the provider's website or with a code, and renew the sign-in by themselves.
 
 | Plugin | Signs in to |
 | --- | --- |
-| `google-drive-oauth` | Google, through Google's own authorization endpoint |
+| `google-drive-oauth` | Google |
 | `onedrive-oauth` | Microsoft, by browser or by device code |
-| `dropbox-oauth` | Dropbox, through Dropbox's own authorization endpoint |
+| `dropbox-oauth` | Dropbox |
 | `box-oauth` | Box, with your own application's client id and secret |
 | `pcloud-oauth` | pCloud, with your own application's key and secret |
 | `putio-oauth` | Put.io, with your own application's client id and secret |
-| `realdebrid-auth` | Real-Debrid, by device code — the account's **Connect with a code** sign-in |
-
-`rdownloader plugin new --type oauth` scaffolds the starting point for a provider whose token
-expires. See [Developing a plugin](developing-a-plugin).
+| `realdebrid-auth` | Real-Debrid, with **Connect with a code** in the account form |
 
 ## Remote jobs (6)
 
-Work that runs at a provider and outlives the call that started it.
+These let a provider fetch something for you, also while your computer is off.
 
 | Plugin | Does |
 | --- | --- |
-| `realdebrid-torrents` | Runs magnets and `.torrent` files on a Real-Debrid account, and asks which files you want |
-| `torbox-jobs` | Runs magnets, `.torrent` and `.nzb` files and ordinary links on a TorBox account |
-| `premiumize-transfers` | Runs magnets, ordinary links and container files on a Premiumize.me account |
-| `putio-transfers` | Runs magnets and `.torrent` files on a Put.io account |
-| `offcloud-cloud` | Runs magnets and ordinary links in an Offcloud account's cloud |
-| `seedr-jobs` | Runs magnets and `.torrent` files on a Seedr account |
+| `realdebrid-torrents` | Magnets and `.torrent` files on a Real-Debrid account. Asks which files you want |
+| `torbox-jobs` | Magnets, `.torrent` and `.nzb` files and ordinary links on a TorBox account |
+| `premiumize-transfers` | Magnets, ordinary links and container files on a Premiumize.me account |
+| `putio-transfers` | Magnets and `.torrent` files on a Put.io account |
+| `offcloud-cloud` | Magnets and ordinary links in the cloud of an Offcloud account |
+| `seedr-jobs` | Magnets and `.torrent` files on a Seedr account |
 
-Such a job is followed on the **Remote jobs** page: it keeps running while this machine does not,
-and the account keeps it afterwards until somebody deletes it. Only Real-Debrid stops to ask which
-files you want; the others hand every finished file to the LinkGrabber, where you pick. See
+The provider keeps a finished job until somebody deletes it. Only Real-Debrid asks which files you want. The
+others hand every finished file to the LinkGrabber, where you choose. You follow the jobs on the page
 [Remote jobs](remote-jobs).
 
 ## Stream transforms (1)
 
-A provider that encrypts on the client hands over an address *and a description of how its bytes
-become a file*. The bytes never leave the application, and the key never reaches the provider.
+For providers that encrypt every file. rDownloader decrypts it on your computer, and the key is never sent to the
+provider.
 
 | Plugin | Does |
 | --- | --- |
-| `mega` | Resolves MEGA file links — public ones and files of the signed-in account — and describes how the host decrypts their bytes. It also carries the MEGA account row |
-
-## Examples, not bundled
-
-Three example plugins — `example-oauth`, `example-stream-transform` and `example-transfer` — are
-in the repository's `plugins/` folder but do not ship. No transfer backend is bundled. The starting
-point for a plugin of your own is the scaffold of its type; see
-[Developing a plugin](developing-a-plugin).
+| `mega` | MEGA files, public ones and those of your own account |
 
 ## Intake parsers (2)
 
-Turn a file format the built-in scanner does not understand into LinkGrabber candidates.
+These read link lists for the LinkGrabber.
 
 | Plugin | Reads |
 | --- | --- |
-| `metalink-intake` | RFC 5854 `.meta4` and Metalink 3.0 `.metalink`: each listed file with its name and size under its best-ranked HTTP mirror; every mirror and hash becomes one of the download's sources — see [Metalink](download-queue#metalink-one-download-several-sources) |
-| `crawljob-intake` | JDownloader `.crawljob` files, turning `packageName` into a grouping hint. It reads **only** `text`, `packageName` and `filename` — never a download folder or a command to run afterwards |
+| `metalink-intake` | Metalink files, `.meta4` (RFC 5854) and `.metalink` (version 3.0) |
+| `crawljob-intake` | JDownloader `.crawljob` files |
+
+- **Metalink**: each file arrives with its name and size. The best mirror becomes the link, the other mirrors
+  and the checksums are kept as further sources. See
+  [Metalink](download-queue#metalink-one-download-several-sources).
+- **`.crawljob`**: the plugin is for pasted text. The import dialog of the LinkGrabber reads `.crawljob` files without
+  it. Only the entries `text`, `packageName` and `filename` are read. A download folder or a
+  command in the file is ignored.
 
 ## Metadata enrichers (2)
 
 | Plugin | Does |
 | --- | --- |
-| `sponsorblock-enricher` | Reports how much of a YouTube video is sponsor, self-promotion or intro, **before** the download starts. It sends a video id and nothing else |
-| `metadata-enricher` | Reads the film or series out of a release name and adds rating, year, genre and runtime |
+| `sponsorblock-enricher` | Shows before the download how much of a YouTube video is sponsor, self-promotion or intro. Sends only the video id |
+| `metadata-enricher` | Recognises the film or series in a release name and adds rating, year, genre and running time |
 
-**Off by default**, like every enricher — an enricher reaches a service outside your machine.
+**Off by default**, because an enricher asks a service on the internet. Switch it on under **Settings →
+Post-processing → Scripts & upload**. See [Metadata enrichers](overview#metadata-enrichers).
 
 ## Notification destinations (6)
 
-One service each, so they can be updated and switched off separately.
+One plugin for each service.
 
 | Plugin | Delivers to |
 | --- | --- |
-| `ntfy-notifier` | An ntfy topic on ntfy.sh or on your own server, with an optional bearer token |
-| `discord-notifier` | A Discord webhook — the token is kept in the vault even though it is part of the address |
-| `telegram-notifier` | A Telegram bot chat, by bot token plus chat id |
-| `plex-notifier` | Refreshes the Plex libraries when a package finishes; with a library section and a path mapping only the package's folder is scanned. The token is optional for a server that admits its own network |
-| `jellyfin-notifier` | Refreshes the Jellyfin libraries when a package finishes, with an API key; with a path mapping it scans the folder that holds the package instead of every library |
-| `emby-notifier` | Refreshes the Emby libraries when a package finishes, with an API key; with a path mapping it scans the folder that holds the package instead of every library |
+| `ntfy-notifier` | A topic on ntfy.sh or your own ntfy server, with an access token if needed |
+| `discord-notifier` | A Discord webhook. Its token is kept in the encrypted vault |
+| `telegram-notifier` | A Telegram chat, with a bot token and a chat id |
+| `plex-notifier` | Plex: refreshes the libraries when a package finishes. The token is optional if your server allows its own network |
+| `jellyfin-notifier` | Jellyfin: refreshes the libraries when a package finishes, with an API key |
+| `emby-notifier` | Emby: refreshes the libraries when a package finishes, with an API key |
+
+With a path mapping, Plex scans only the folder of the package, and Jellyfin and Emby scan the folder that
+holds it. Plex also needs a library section for that.
 
 See [Notifications](notifications).
 
 ## Post-processing steps (3)
 
-Run after cleanup and before a user script. **Installing one changes nothing until it is enabled**,
-globally or per category.
+These run after the cleanup and before your own script. **Installing one changes nothing until you switch it
+on**, for everything or for one category.
 
 | Plugin | Does |
 | --- | --- |
-| `sha256-postprocess` | Verifies `.sha256` sidecar files |
-| `md5-postprocess` | Verifies `.md5` sidecar files |
-| `rename-postprocess` | **Tidy file names** — replaces spaces with dots and collapses runs of separators. Leaves extensions and hidden files' leading dots alone, renames a file inside the folder it is in and never the folder, and reports *skipped* when a package is already tidy |
+| `sha256-postprocess` | Checks files against a `.sha256` file in the package |
+| `md5-postprocess` | Checks files against a `.md5` file in the package |
+| `rename-postprocess` | **Tidy file names**: replaces spaces with dots and shortens repeated separators |
+
+**Tidy file names** keeps the extension and the leading dot of hidden files. It never renames or changes a
+folder. If there is nothing to tidy, the step reads *skipped*.
 
 ## Upload destination (1)
 
 | Plugin | Does |
 | --- | --- |
-| `webdav-storage` | Creates a folder per package and the package's own folders inside it, uploads each file, and confirms each one with a `PROPFIND` **before anything local is deleted** |
+| `webdav-storage` | Uploads each package to a WebDAV server, in a folder of its own with its subfolders. Files up to 60 MiB |
 
-Set the post-processing upload target to `plugin:<plugin-id>/<destination>` to use it. See
-[Post-processing](post-processing).
+Every file is checked on the server **before your copy is deleted**. To use the plugin, set the upload target to
+`plugin:<plugin-id>/<destination>`. See [Post-processing](post-processing#upload).
+
+## Examples, not bundled
+
+The source code also holds three example plugins: `example-oauth`, `example-stream-transform` and
+`example-transfer`. They are not part of a release, and no transfer backend is bundled. To write a plugin of
+your own, start with [Developing a plugin](developing-a-plugin).
 
 ## Related pages
 

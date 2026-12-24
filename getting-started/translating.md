@@ -1,9 +1,8 @@
 # Translating rDownloader
 
-rDownloader ships in English, German, French and Spanish. Adding another language needs no
-programming: one entry in a list and the translated text. You can start small — every string a
-language does not have yet shows in English, never as a technical key — and the language picker
-marks the language *(in progress)* until it is complete.
+rDownloader comes in English, German, French and Spanish. You can add another language without programming: one entry
+in a list, and the translated text. You can start small. What is not translated yet appears in English, and the
+language is marked *(in progress)* until it is complete.
 
 This page is for translators. It assumes you can edit JSON files and open a pull request;
 [Building from source](building-from-source) covers the tools the checks need.
@@ -43,17 +42,15 @@ picker, the tests, the helper script — reads it from there.
    colon changes. A key English does not have makes the tests fail, because nothing would ever
    show it.
 
-3. **Optionally, the extension and the plugins.** `extension/_locales/<code>/messages.json` and
-   `plugins/<plugin>/locales/<code>.json` work the same way: copy the English file, translate
-   what you can. Both may be partial or missing. The extension follows the browser's language,
-   not the one chosen in rDownloader.
+3. **If you like, translate the extension and the plugins.** `extension/_locales/<code>/messages.json` and
+   `plugins/<plugin>/locales/<code>.json` work the same way. Copy the English file and translate what you can. Both
+   may be incomplete or missing. The extension uses the language of the browser, not the one chosen in rDownloader.
 
-4. **Finish.** Once every catalogue of the language is complete, change its status to
-   `required`. From then on the tests hold it to every key English has, like the four languages
-   that ship today, and every new feature arrives in it too.
+4. **Finish.** When all files of the language are complete, change its status to `required`. From then on the tests
+   demand every text that English has, and new features arrive in your language too.
 
-When the interface starts, it uses the browser's language only if that language is complete. An
-in-progress language has to be chosen in the footer or under *Settings → Interface → This browser*.
+rDownloader takes the language of the browser by itself only if that language is complete. Choose a language in progress
+at the foot of the sidebar or under **Settings → Interface → This browser**.
 
 ## Placeholders
 
@@ -69,15 +66,13 @@ every translation's placeholders with English and name the key that differs.
 
 ## Plurals
 
-A text that depends on a number holds its forms in one string, separated by ` | `, in English's
-order:
+A text that depends on a number has all its forms in one string, separated by ` | `, in the same order as in English:
 
 - two forms: one, then more — `"{count} file | {count} files"`;
 - three forms: none, one, then more — `"no requests | {count} request | {count} requests"`.
 
-The interface chooses between the forms the way English does. A language that needs more forms
-than that (Polish, Russian, Czech, …) needs a plural rule in the code; please say so in an issue
-instead of squeezing its forms into two.
+rDownloader chooses between the forms as English does. Polish, Russian, Czech and some others need more forms, and so a
+rule in the code. Please open an issue for that instead of squeezing the forms into two.
 
 ## Terms
 
@@ -115,7 +110,6 @@ Every required language must be named; an in-progress one may be.
 
 ## Submitting
 
-Open one pull request per language. Say which parts you translated and whether a native speaker
-read it. As [`CONTRIBUTING.md`](https://github.com/degoya/rDownloader/blob/main/CONTRIBUTING.md)
-explains, the maintainer applies an accepted pull request by hand and credits you, and raises
-the version of every plugin whose catalogue changed.
+Open one pull request for each language. Say which parts you translated and whether a native speaker has read them. The
+maintainer applies an accepted pull request by hand, credits you and raises the version of every plugin that changed. See
+[`CONTRIBUTING.md`](https://github.com/degoya/rDownloader/blob/main/CONTRIBUTING.md).

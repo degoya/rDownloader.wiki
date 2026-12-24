@@ -1,12 +1,12 @@
 # Writing an upload destination
 
-An upload destination takes finished packages somewhere else — a server, a cloud store — as the
-last step of post-processing. `put` uploads one file and returns the destination's own identifier
-for it; `verify` asks, separately, whether the destination really holds it.
+An upload destination takes finished packages somewhere else, such as a server or a cloud store, as the last
+step of post-processing. `put` uploads one file and returns the destination's own identifier for it. `verify`
+asks, separately, whether the destination really holds it.
 
 | | |
 | --- | --- |
-| Scaffold | `rdownloader plugin new --type storage` |
+| Scaffold | `rdownloader plugin new --type storage --out ../myuploads` |
 | `plugin_type` | `storage` |
 | World | `storage-plugin` |
 | Exports | `put`, `verify` |
@@ -15,142 +15,76 @@ for it; `verify` asks, separately, whether the destination really holds it.
 
 ## What the host promises
 
-- **Nothing local is deleted until `verify` says the destination holds the object.** That is why
-  the check is a call of its own: an upload that returned success and lost the file would
-  otherwise take the only copy with it.
-- **You read the package through a handle, never a path**, and only the file the job names. A
-  file inside one of the package's folders is named by its relative path (`Film/film.mkv`), and
-  the destination is expected to keep that path, creating the folders it needs.
-- **A password never reaches you.** Credentials come from the stored remote logins, matched on the
-  destination's host and port; the password reaches the request as `{{secret}}`.
+- **Nothing local is deleted until `verify` says the destination holds the object.** That is why the check is a
+  call of its own: an upload that returned success and lost the file would otherwise take the only copy with it.
+- **You read the package through a handle, never a path**, and only the file the job names. A file inside one of
+  the package's folders is named by its relative path (`Film/film.mkv`). The destination is expected to keep
+  that path and to create the folders it needs.
+- **A password never reaches you.** Credentials come from the stored remote logins, matched on the destination's
+  host and port. You get the user name; the password reaches the request as `{{secret}}`, or together with the user name as
+  `{{basic}}` in the `Authorization` header. A login that is switched off or meant for another protocol is not used.
 
 ## Permissions
 
-The scaffold asks for `net_http` with `*`, because where somebody runs their server is not knowable
-in advance. It is narrower than it looks: what applies to an upload is the host of the destination
-that upload is for, and nothing else. A plugin for one hosted service names that service's hosts
-instead. `source` is granted by the type, and a storage plugin alone may send `PUT`, `MKCOL`,
-`PROPFIND` and `DELETE`. `net_stream` is available for a destination that is not HTTP.
+The scaffold asks for `net_http` with `*`, because where somebody runs their server is not knowable in advance.
+What applies to an upload is the host of the destination that upload is for, and nothing else. A plugin for one
+hosted service names that service's hosts instead.
+
+`source` is granted by the type. A storage plugin alone may send `PUT`, `MKCOL` and `DELETE`. `PROPFIND` only
+reads, so every plugin with `net_http` may send it. `net_stream` is available for a destination that is not
+HTTP.
 
 `[extension] claims` stays empty: a destination is chosen by name in the post-processing settings.
 
-Ask for exactly what you use: the install preview shows every grant, and a component importing
-an interface its manifest does not grant cannot be instantiated. Every capability is listed under
+Ask for exactly what you use. The install preview shows every grant. All of them are listed under
 [Capabilities](plugin-reference#capabilities).
 
 ## Rules worth knowing first
 
-`verify` answers `false` for a missing object; an error is for a check that could not be made.
-`source.progress(done, total)` moves the upload's percentage; report per chunk and the host
-throttles it.
+- `verify` answers `false` for a missing object. An error is for a check that could not be made.
+- Confirm a file in `verify` only if the destination names exactly its size. Put what the check needs into the identifier
+  that `put` returns, because `verify` learns nothing else.
+- The `handle` is the package's id. Use it if two packages of the same name must not land in one folder.
+- A failure code in your plugin's own namespace is shown in the person's language, with the file name as `file`.
+- If you send a file in one request, it has to fit the memory limit. Refuse a larger one before you send anything.
+- `source.progress(done, total)` moves the upload's percentage. Report per chunk; the host throttles it.
 
 ## Step by step
 
-### 1. Scaffold it
+<a id="1-scaffold-it"></a>
+<a id="3-test-it"></a>
+<a id="4-build-the-component"></a>
+<a id="5-package-and-sign-it"></a>
+<a id="7-publish-it"></a>
 
-`plugin new` reads its templates from `sdk/templates`, so run it from a checkout of the repository:
+Scaffolding, testing, building, signing, installing and publishing are the same for every type. Follow
+[Step by step](developing-a-plugin#step-by-step) with `--type storage`. What is special to this type
+is below.
 
-```bash
-git clone https://github.com/degoya/rDownloader.git
-cd rDownloader
-rdownloader plugin new --type storage --out ../myuploads
-cd ../myuploads
-```
+<a id="2-make-it-yours"></a>
 
-Without an installation of rDownloader, the packaging tool `rd-pack` —
-`cargo build --profile release-test -p rd-pack` in the checkout — takes the same arguments:
-`target/release-test/rd-pack plugin new --type storage --out ../myuploads`.
+### Make it yours
 
-The directory name becomes the crate name and the plugin's slug (`--name` sets another). The
-scaffold gets its own plugin id, its own copy of the contract in `wit/rdownloader.wit` and its own
-Ed25519 key pair: `plugin-signing.key`, whose public half is already in `manifest.toml`. Keep that
-file out of version control.
-
-### 2. Make it yours
-
-- `src/lib.rs` holds the destination, the checkpoint and the reading of answers; the scaffold
-  uploads in resumable chunks — open, send each chunk at its offset, complete.
+- `src/lib.rs` holds the destination, the checkpoint and the reading of answers. The scaffold uploads in
+  resumable chunks: open, send each chunk at its offset, complete.
 - `src/guest.rs` holds `put` and `verify`.
 - `manifest.toml`: `[capabilities.net_http] domains`, `[limits] timeout_milliseconds`.
-- `locales/en.json`: the English text of every failure code you report.
 
-Change `description` and `author` under `[metadata]`, and read the comment at the top of
-`src/lib.rs`: it states what the host promises this type.
+<a id="6-install-and-trust-it"></a>
 
-### 3. Test it
+### Try it
 
-```bash
-cargo test
-```
-
-The unit tests need no WebAssembly toolchain: only `src/guest.rs` is `wasm32`-specific. Give every
-answer of your provider you read a test of its own.
-
-### 4. Build the component
-
-```bash
-cargo build --release --target wasm32-unknown-unknown
-wasm-tools component new target/wasm32-unknown-unknown/release/myuploads.wasm -o target/myuploads.wasm
-```
-
-This needs the `wasm32-unknown-unknown` target and `wasm-tools` 1.261.0, the version the bundled
-plugins are made with: `cargo build` makes a core module that carries the world `src/guest.rs`
-generates, and `wasm-tools component new` turns it into the component. The plugin is built
-**without WASI**: a component importing anything outside `rdownloader:plugin` is refused — see
-[Building without WASI](developing-a-plugin#building-without-wasi).
-
-### 5. Package and sign it
-
-```bash
-rdownloader plugin package --manifest manifest.toml \
-  --component target/myuploads.wasm \
-  --locales locales --key plugin-signing.key --output myuploads.rdplug
-rdownloader plugin conformance myuploads.rdplug --json
-```
-
-`conformance` answers whether this application would run the package; it has to be clean before
-you publish. For a key that outlives the scaffold, `rdownloader plugin keygen --role plugin
---output ./keys` writes a pair: the Base64 in the `.pub` file goes into `public_key`, and `key_id`
-gets a name of your own. In CI, `RDOWNLOADER_PLUGIN_SIGNING_KEY` holding the private key's PEM
-text replaces `--key`. Details:
-[Packaging, signing and distribution](packaging-signing-and-distribution).
-
-### 6. Install and trust it
-
-For a first try without signing, package with `--development` instead of `--key` and start
-`rdownloader serve --plugin-development-mode`, the only mode that accepts an unsigned package.
-
-Install a signed package under **Settings → Plugins → Catalogue** as an upload, or with
-`rdownloader plugin install myuploads.rdplug --root data/plugins`. **Review before installing** shows
-every permission and the signing key; a key this installation has not seen asks to be trusted —
-compare its fingerprint. The message after installing says whether the plugin runs at once or
-after the next restart; see [Installing and trust](installing-and-trust).
+Once the plugin is [installed](developing-a-plugin#6-install-and-trust-it):
 
 Set the upload target under **Settings → Post-processing → Scripts & upload** to
-`plugin:<plugin-id>/<destination>` — *Use a plugin destination* next to the field fills it in;
-everything after the first slash is your plugin's own vocabulary. See
-[Post-processing](post-processing#upload).
-
-### 7. Publish it
-
-Publish the `.rdplug` together with your key's fingerprint, or — so that people get your new
-versions in the **Catalogue** — in a plugin repository of your own: a signed index built with
-`rdownloader plugin index build` and a `repository`-role key. A repository only delivers: every
-package in it still needs your plugin key, approved by the person installing it. See
-[A repository index](packaging-signing-and-distribution#a-repository-index) and
-[Running a plugin repository](running-a-plugin-repository).
-
-The SDK's reusable CI workflow,
-[`sdk/ci/plugin.yml`](https://github.com/degoya/rDownloader/blob/main/sdk/ci/plugin.yml), builds,
-checks the imports, packages and runs conformance on every push and pull request; it signs only
-on a push to the default branch or a tag, so a pull request never sees the key.
+`plugin:<plugin-id>/<destination>`. *Use a plugin destination* next to the field fills it in. Everything after
+the first slash is your plugin's own vocabulary. See [Post-processing](post-processing#upload).
 
 ## Read next
 
-- [Upload destinations](plugin-reference#upload-destinations) in the plugin reference — what the host does
-  with each call, in full
-- [Interface `storage`](plugin-reference#interface-storage) — every function and type, generated from
+- [Upload destinations](plugin-reference#upload-destinations) in the plugin reference: what the host
+  does with each call, in full
+- [Interface `storage`](plugin-reference#interface-storage): every function and type, generated from
   the contract
-- [Developing a plugin](developing-a-plugin) — the tools, translations, errors and
-  what every type shares
-- [The `storage` template](https://github.com/degoya/rDownloader/tree/main/sdk/templates/storage) on GitHub
+- [Developing a plugin](developing-a-plugin): the tools, translations, errors and limits
+- [Packaging, signing and distribution](packaging-signing-and-distribution)

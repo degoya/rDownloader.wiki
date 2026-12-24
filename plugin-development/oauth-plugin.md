@@ -1,12 +1,12 @@
 # Writing an OAuth sign-in plugin
 
-An OAuth plugin signs an account in by an authorization-code redirect with PKCE, by a device code,
-or both, and renews the token before it expires. It is the sibling of the
-[sign-in plugin](auth-plugin) for providers whose tokens do not last.
+An OAuth plugin signs an account in by an authorization-code redirect with PKCE, by a device code, or both. It
+renews the token before it expires. It is the sibling of the [sign-in plugin](auth-plugin) for providers whose
+tokens do not last.
 
 | | |
 | --- | --- |
-| Scaffold | `rdownloader plugin new --type oauth` |
+| Scaffold | `rdownloader plugin new --type oauth --out ../myprovider` |
 | `plugin_type` | `oauth` |
 | World | `oauth-plugin` |
 | Exports | `begin`, `poll`, `device-begin`, `device-poll`, `refresh` |
@@ -15,33 +15,31 @@ or both, and renews the token before it expires. It is the sibling of the
 
 ## What the host promises
 
-- **You never see a credential.** The tokens an exchange produces go back through
-  `store-oauth-token`; later requests reach them only as `{{secret:<reference>}}`.
-- **You do not choose where the person is sent.** The address `begin` returns must lie on a domain
-  the manifest declares; the host refuses anything else.
-- **You remember nothing.** What has to survive from `begin` to `poll` — the PKCE verifier —
-  travels in `flow-state`, which the host stores verbatim and never shows.
+- **You never see a stored credential.** You hold the tokens an exchange produces only until you hand them over
+  with `store-oauth-token`. Later requests reach them only as `{{secret:<reference>}}`.
+- **You do not choose where the person is sent.** The address `begin` returns must lie on a domain the manifest
+  declares. The host refuses anything else.
+- **You remember nothing.** What has to survive from `begin` to `poll`, the PKCE verifier, travels in
+  `flow-state`. The host stores it verbatim and never shows it.
 
 ## Permissions
 
-The scaffold asks for `net_http` with the provider's authorization and token endpoints; that list
-also bounds the sign-in page a person is sent to. `credentials` is granted by the type.
+The scaffold asks for `net_http` with the provider's authorization and token endpoints. That list also bounds
+the sign-in page a person is sent to. `credentials` is granted by the type.
 
-`oauth_flows = ["redirect", "device"]` at the top of `manifest.toml` — above the first `[table]`
-header, or TOML makes it a key of that table — names the ways in the plugin serves. The host calls
-only what it names; a manifest without it serves the redirect alone. `[extension] claims` names
-the provider slug it signs in.
+- `oauth_flows = ["redirect", "device"]` names the ways in the plugin serves. The host calls only what it names,
+  and a manifest without it serves the redirect alone. **Write it at the top of `manifest.toml`, above the first
+  `[table]` header.** Otherwise TOML makes it a key of that table.
+- `[extension] claims` names the provider slug it signs in.
 
-Ask for exactly what you use: the install preview shows every grant, and a component importing
-an interface its manifest does not grant cannot be instantiated. Every capability is listed under
+Ask for exactly what you use. The install preview shows every grant. All of them are listed under
 [Capabilities](plugin-reference#capabilities).
 
 ## Rules worth knowing first
 
-The PKCE verifier and the `state` are built from `host.random-bytes` — 32 bytes of operating
-system entropy each, drawn separately — and from nothing else. A value computed from the clock and
-the account id can be recomputed by anybody holding those inputs. An empty answer from
-`host.random-bytes` is a refusal: fail the sign-in on it.
+**Build the PKCE verifier and the `state` from `host.random-bytes` and from nothing else**: 32 bytes of
+operating-system entropy each, drawn separately. Anybody who knows the clock and the account id can recompute a
+value made from them. An empty answer from `host.random-bytes` is a refusal: fail the sign-in on it.
 
 Three rules the flow turns on:
 
@@ -51,110 +49,40 @@ Three rules the flow turns on:
 
 ## Step by step
 
-### 1. Scaffold it
+<a id="1-scaffold-it"></a>
+<a id="3-test-it"></a>
+<a id="4-build-the-component"></a>
+<a id="5-package-and-sign-it"></a>
+<a id="7-publish-it"></a>
 
-`plugin new` reads its templates from `sdk/templates`, so run it from a checkout of the repository:
+Scaffolding, testing, building, signing, installing and publishing are the same for every type. Follow
+[Step by step](developing-a-plugin#step-by-step) with `--type oauth`. What is special to this type is
+below.
 
-```bash
-git clone https://github.com/degoya/rDownloader.git
-cd rDownloader
-rdownloader plugin new --type oauth --out ../myprovider
-cd ../myprovider
-```
+<a id="2-make-it-yours"></a>
 
-Without an installation of rDownloader, the packaging tool `rd-pack` —
-`cargo build --profile release-test -p rd-pack` in the checkout — takes the same arguments:
-`target/release-test/rd-pack plugin new --type oauth --out ../myprovider`.
+### Make it yours
 
-The directory name becomes the crate name and the plugin's slug (`--name` sets another). The
-scaffold gets its own plugin id, its own copy of the contract in `wit/rdownloader.wit` and its own
-Ed25519 key pair: `plugin-signing.key`, whose public half is already in `manifest.toml`. Keep that
-file out of version control.
-
-### 2. Make it yours
-
-- `src/pkce.rs` writes PKCE, SHA-256 and base64url out — a guest has no WASI to borrow them from.
+- `src/pkce.rs` writes PKCE, SHA-256 and base64url out, because a guest has no WASI to borrow them from.
 - `src/flow.rs` reads the token answers.
-- `src/guest.rs` holds both entrances and `refresh`. **Delete the entrance your provider does not
-  offer**, from `oauth_flows` and from `src/guest.rs` alike.
+- `src/guest.rs` holds both entrances and `refresh`. **Delete the entrance your provider does not offer**, from
+  `oauth_flows` and from `src/guest.rs` alike.
 - `manifest.toml`: `oauth_flows`, `[capabilities.net_http] domains`, `[extension] claims`.
-- `locales/en.json`: the English text of every failure code you report.
 
-Change `description` and `author` under `[metadata]`, and read the comment at the top of
-`src/lib.rs`: it states what the host promises this type.
+<a id="6-install-and-trust-it"></a>
 
-### 3. Test it
+### Try it
 
-```bash
-cargo test
-```
+Once the plugin is [installed](developing-a-plugin#6-install-and-trust-it):
 
-The unit tests need no WebAssembly toolchain: only `src/guest.rs` is `wasm32`-specific. Give every
-answer of your provider you read a test of its own.
-
-### 4. Build the component
-
-```bash
-cargo build --release --target wasm32-unknown-unknown
-wasm-tools component new target/wasm32-unknown-unknown/release/myprovider.wasm -o target/myprovider.wasm
-```
-
-This needs the `wasm32-unknown-unknown` target and `wasm-tools` 1.261.0, the version the bundled
-plugins are made with: `cargo build` makes a core module that carries the world `src/guest.rs`
-generates, and `wasm-tools component new` turns it into the component. The plugin is built
-**without WASI**: a component importing anything outside `rdownloader:plugin` is refused — see
-[Building without WASI](developing-a-plugin#building-without-wasi).
-
-### 5. Package and sign it
-
-```bash
-rdownloader plugin package --manifest manifest.toml \
-  --component target/myprovider.wasm \
-  --locales locales --key plugin-signing.key --output myprovider.rdplug
-rdownloader plugin conformance myprovider.rdplug --json
-```
-
-`conformance` answers whether this application would run the package; it has to be clean before
-you publish. For a key that outlives the scaffold, `rdownloader plugin keygen --role plugin
---output ./keys` writes a pair: the Base64 in the `.pub` file goes into `public_key`, and `key_id`
-gets a name of your own. In CI, `RDOWNLOADER_PLUGIN_SIGNING_KEY` holding the private key's PEM
-text replaces `--key`. Details:
-[Packaging, signing and distribution](packaging-signing-and-distribution).
-
-### 6. Install and trust it
-
-For a first try without signing, package with `--development` instead of `--key` and start
-`rdownloader serve --plugin-development-mode`, the only mode that accepts an unsigned package.
-
-Install a signed package under **Settings → Plugins → Catalogue** as an upload, or with
-`rdownloader plugin install myprovider.rdplug --root data/plugins`. **Review before installing** shows
-every permission and the signing key; a key this installation has not seen asks to be trusted —
-compare its fingerprint. The message after installing says whether the plugin runs at once or
-after the next restart; see [Installing and trust](installing-and-trust).
-
-The account form of the provider named in `claims`, under **Settings → Accounts**, offers the
-sign-in; the renewal runs by itself before the token expires.
-
-### 7. Publish it
-
-Publish the `.rdplug` together with your key's fingerprint, or — so that people get your new
-versions in the **Catalogue** — in a plugin repository of your own: a signed index built with
-`rdownloader plugin index build` and a `repository`-role key. A repository only delivers: every
-package in it still needs your plugin key, approved by the person installing it. See
-[A repository index](packaging-signing-and-distribution#a-repository-index) and
-[Running a plugin repository](running-a-plugin-repository).
-
-The SDK's reusable CI workflow,
-[`sdk/ci/plugin.yml`](https://github.com/degoya/rDownloader/blob/main/sdk/ci/plugin.yml), builds,
-checks the imports, packages and runs conformance on every push and pull request; it signs only
-on a push to the default branch or a tag, so a pull request never sees the key.
+Open **Settings → Accounts**. The account form of the provider named in `claims` offers the sign-in. The renewal
+runs by itself before the token expires.
 
 ## Read next
 
-- [OAuth providers](plugin-reference#oauth-providers) in the plugin reference — what the host does
+- [OAuth providers](plugin-reference#oauth-providers) in the plugin reference: what the host does
   with each call, in full
-- [Interface `oauth`](plugin-reference#interface-oauth) — every function and type, generated from
-  the contract
-- [Developing a plugin](developing-a-plugin) — the tools, translations, errors and
-  what every type shares
-- [The `oauth` template](https://github.com/degoya/rDownloader/tree/main/sdk/templates/oauth) on GitHub
+- [Interface `oauth`](plugin-reference#interface-oauth): every function and type, generated from the
+  contract
+- [Developing a plugin](developing-a-plugin): the tools, translations, errors and limits
+- [Packaging, signing and distribution](packaging-signing-and-distribution)

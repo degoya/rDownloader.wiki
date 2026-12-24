@@ -1,47 +1,55 @@
 # rDownloader
 
-rDownloader is an independent, local-first, cross-platform download manager. One persistent queue
-handles direct HTTP downloads, one-click hosters, Usenet/NZB, BitTorrent, video and audio sites,
-image galleries, livestream recordings and remote file transfers. It is a Rust service with an
-embedded Vue web interface, a desktop capture agent, a browser extension, signed WebAssembly
-plugins and a built-in MCP endpoint for AI assistants.
+rDownloader is a download manager. You give it links. It checks them, downloads the files, unpacks them and
+puts them where you want them. It runs on your own computer or NAS, and you use it in the browser.
 
-This wiki is the handbook: it explains what every feature does and how to use it. The
-[repository](https://github.com/degoya/rDownloader) holds the source; building it and writing a
-plugin for it are covered here too, in [Building from source](building-from-source)
-and the [plugin pages](overview).
+It downloads from file hosters, Usenet, BitTorrent, video and audio sites, image galleries, livestreams and your
+own servers. Everything is in one list, with one speed limit.
 
-> This wiki describes the current release. Features that have not been released yet are not documented here.
+> This handbook describes the current release. Features that have not been released yet are not in it.
 
 ## Start here
 
-| If you are | Read |
+1. [Install rDownloader](installation) on Windows, macOS, Linux or a NAS.
+2. Go through the [setup assistant](first-run). It asks for a password and a download folder.
+3. Make [your first download](first-download).
+
+Something does not work? See [Troubleshooting](troubleshooting) or the [FAQ](faq). A word you do
+not know is probably in the [glossary](glossary).
+
+## What would you like to do?
+
+| I want to | Read |
 | --- | --- |
-| New to rDownloader | [Installation](installation) → [First run](first-run) → [Your first download](first-download) |
-| Looking for a specific feature | [The interface](the-interface), which maps every screen to its page |
-| Running it on a NAS or a server | [Docker and NAS](docker-and-nas) → [Reverse proxy](reverse-proxy) → [Accounts, sessions and permissions](accounts-sessions-and-permissions) |
-| Wiring it into other tools | [REST API](rest-api), [MCP server](mcp-server), [Sonarr, Radarr and other automation tools](automation-tool-compatibility) |
-| Writing a plugin | [Plugin overview](overview) → [Developing a plugin](developing-a-plugin) → the page of its type, e.g. [Resolver](resolver-plugin) |
-| Stuck | [Troubleshooting](troubleshooting) · [FAQ](faq) |
+| Add links and check them before downloading | [The LinkGrabber](linkgrabber) |
+| Pause, sort or delete downloads | [The download queue](download-queue) |
+| Use my premium account | [Hosters and accounts](hosters-and-accounts) |
+| Save a video or only its sound | [Video and audio downloads](media-downloads) |
+| Send links from the browser | [Browser extension](browser-extension) |
+| Have archives unpacked | [Post-processing](post-processing) |
+| Sort downloads into folders | [Storage, categories and rules](storage-categories-and-rules) |
+| Download only at night, or more slowly | [Bandwidth and power](bandwidth-and-power) |
+| Get a message when something is done | [Notifications](notifications) |
+| Get new episodes or uploads by itself | [Subscriptions](subscriptions) |
+| Run it on a NAS or in Docker | [Docker and NAS](docker-and-nas), [Synology NAS](synology) |
+| Reach it from outside my network | [Reverse proxy](reverse-proxy), and first [Security and privacy](security-and-privacy) |
+| Back it up or move to another computer | [Backup and restore](backup-and-restore) |
+| Connect Sonarr, Radarr or a script | [Automation tool compatibility](automation-tool-compatibility), [REST API](rest-api) |
+| Let an AI assistant use it | [MCP server](mcp-server) |
+| Find a setting | [Settings overview](settings-overview) |
+| Write a plugin | [Developing a plugin](developing-a-plugin) |
 
 ## What it does
 
-- **One queue for every source.** HTTP and HTTPS, one-click hosters and multihosters, Usenet
-  articles, BitTorrent, `yt-dlp` media sites, `gallery-dl` galleries, livestream recordings, and
-  FTP/FTPS/SFTP/WebDAV — all in the same list, with the same priorities, the same speed limit and
-  the same post-processing.
-- **A LinkGrabber in front of it.** Links are grouped into packages, checked for availability and
-  reviewed before anything is downloaded. Release pages are
-  recognised by *site rules* you exchange as plain exports, and a release posted to several hosters
-  arrives as a single row with the rest behind it as mirrors.
-- **Automatic intake.** A desktop capture agent (Click'n'Load, clipboard, `.nzb` files), a browser
-  extension, watched folders, subscriptions to channels and feeds, and a REST API.
-- **Post-processing that finishes the job.** PAR2 repair, checksum verification, unpacking,
-  cleanup, user scripts and upload to a remote destination.
-- **It says what it did.** A statistics page that survives a restart, a searchable log, an
-  audit log whose entries cannot be edited, and a diagnostic bundle you can hand to a support request.
-- **Local by default.** The service binds to `127.0.0.1:8710`, credentials live in an encrypted
-  vault, and nothing is sent anywhere you did not configure.
+- **One list for every source**, with the same priorities, the same speed limit and the same unpacking.
+- **It checks before it downloads.** The LinkGrabber groups links into packages and shows which files are still
+  online. If the same file is on several hosters, the others stay ready as a reserve (*mirrors*).
+- **Links come in by themselves**, if you like: from the browser, the clipboard, a watched folder, a channel or feed
+  you subscribed to, or another program.
+- **It finishes the job.** It checks and repairs files, unpacks them, clears up and can upload the result.
+- **It says what it did**, with statistics, a history, a log and an audit log of important actions.
+- **It stays with you.** Only your own computer can reach it until you change that. Passwords are kept in an
+  encrypted vault. [Security and privacy](security-and-privacy) lists what is sent out, and to whom.
 
 ## Key facts
 
@@ -61,68 +69,115 @@ and the [plugin pages](overview).
 
 ## All pages
 
-**Getting started** — [Installation](installation) ·
-[Building from source](building-from-source) ·
-[Translating rDownloader](translating) ·
-[First run](first-run) · [Your first download](first-download) ·
-[The interface](the-interface)
+**Start here**
 
-**Using rDownloader** — [The download queue](download-queue) ·
-[The LinkGrabber](linkgrabber) · [Hosters and accounts](hosters-and-accounts) ·
-[Usenet and NZB](usenet) · [BitTorrent](torrents) ·
-[Video and audio downloads](media-downloads) · [Image galleries](galleries) ·
-[Livestream recording](livestreams) · [FTP, SFTP and WebDAV](remote-transfers) ·
-[Object storage](object-storage) · [Subscriptions](subscriptions) · [Remote jobs](remote-jobs) ·
-[Storage, categories and rules](storage-categories-and-rules) ·
-[Watched folders](hotfolders) · [Post-processing](post-processing) ·
-[Bandwidth and power](bandwidth-and-power) · [Notifications](notifications) ·
-[Automation](automation) · [Statistics](statistics) ·
-[Download history](download-history) ·
-[Site rules](site-rules) ·
-[Keyboard and accessibility](keyboard-and-accessibility)
+- [Installation](installation)
+- [First run](first-run)
+- [Your first download](first-download)
+- [The interface](the-interface)
+- [Keyboard and accessibility](keyboard-and-accessibility)
+- [Troubleshooting](troubleshooting)
+- [FAQ](faq)
+- [Glossary](glossary)
 
-**Integrations** — [Browser extension](browser-extension) ·
-[Desktop capture agent](capture-agent) ·
-[Command line client](command-line-client) · [REST API](rest-api) ·
-[MCP server](mcp-server) ·
-[Automation tool compatibility](automation-tool-compatibility)
+**Downloading**
 
-**Operating** — [Docker and NAS](docker-and-nas) ·
-[Synology NAS](synology) · [Reverse proxy](reverse-proxy) ·
-[Accounts, sessions and permissions](accounts-sessions-and-permissions) ·
-[Sign in with an identity provider](sign-in-with-an-identity-provider) ·
-[External tools](external-tools) · [Backup and restore](backup-and-restore) ·
-[Updates](updates) ·
-[Security and privacy](security-and-privacy) ·
-[Diagnostics and maintenance](diagnostics-and-maintenance) ·
-[Troubleshooting](troubleshooting) ·
-[Defaults and limits](defaults-and-limits) ·
-[Support matrix](support-matrix)
+- [The LinkGrabber](linkgrabber)
+- [The download queue](download-queue)
+- [Hosters and accounts](hosters-and-accounts)
+- [Video and audio downloads](media-downloads)
+- [Usenet and NZB](usenet)
+- [Indexers](indexers)
+- [BitTorrent](torrents)
+- [Image galleries](galleries)
+- [Livestream recording](livestreams)
+- [FTP, SFTP and WebDAV](remote-transfers)
+- [Remote jobs](remote-jobs)
+- [Download history](download-history)
+- [Statistics](statistics)
 
-**Plugins** — [Overview](overview) ·
-[Installing and trust](installing-and-trust) ·
-[Bundled plugins](bundled-plugins)
+**Sorting and unpacking**
 
-**Plugin development** — [Developing a plugin](developing-a-plugin) ·
-[Resolver](resolver-plugin) ·
-[Transfer backend](transfer-plugin) ·
-[Intake parser](intake-plugin) ·
-[Intake parser with mirrors](intake-mirrors-plugin) ·
-[Folder crawler](crawler-plugin) ·
-[Remote job](remote-job-plugin) ·
-[Sign-in](auth-plugin) ·
-[OAuth sign-in](oauth-plugin) ·
-[Metadata enricher](enricher-plugin) ·
-[Notification destination](notifier-plugin) ·
-[Post-processing step](postprocess-plugin) ·
-[Upload destination](storage-plugin) ·
-[Stream transform](stream-transform-plugin) ·
-[Plugin reference](plugin-reference) ·
-[Packaging, signing and distribution](packaging-signing-and-distribution) ·
-[Running a plugin repository](running-a-plugin-repository)
+- [Storage, categories and rules](storage-categories-and-rules)
+- [Post-processing](post-processing)
+- [Object storage](object-storage)
 
-**Reference** — [FAQ](faq) · [Glossary](glossary) ·
-[Transfer states](transfer-states)
+**Letting it work by itself**
+
+- [Bandwidth and power](bandwidth-and-power)
+- [Subscriptions](subscriptions)
+- [Watched folders](hotfolders)
+- [Notifications](notifications)
+- [Automation](automation)
+- [Site rules](site-rules)
+- [Writing site rules](writing-site-rules)
+
+**Browser, desktop and other programs**
+
+- [Browser extension](browser-extension)
+- [Desktop capture agent](capture-agent)
+- [Automation tool compatibility](automation-tool-compatibility)
+- [Command line client](command-line-client)
+- [MCP server](mcp-server)
+- [REST API](rest-api)
+
+**Running it**
+
+- [Backup and restore](backup-and-restore)
+- [Updates](updates)
+- [Docker and NAS](docker-and-nas)
+- [Synology NAS](synology)
+- [Security and privacy](security-and-privacy)
+- [Accounts, sessions and permissions](accounts-sessions-and-permissions)
+- [Sign in with an identity provider](sign-in-with-an-identity-provider)
+- [Reverse proxy](reverse-proxy)
+- [External tools](external-tools)
+- [Diagnostics and maintenance](diagnostics-and-maintenance)
+
+**Plugins**
+
+- [Plugin overview](overview)
+- [Installing plugins and trust](installing-and-trust)
+- [Bundled plugins](bundled-plugins)
+
+**Reference**
+
+- [Settings overview](settings-overview)
+- [Transfer states](transfer-states)
+- [Defaults and limits](defaults-and-limits)
+- [Support matrix](support-matrix)
+- [Installation reference](installation-reference)
+- [LinkGrabber reference](linkgrabber-reference)
+- [Download queue reference](download-queue-reference)
+- [Hosters reference](hosters-reference)
+- [Post-processing reference](post-processing-reference)
+- [Notifications reference](notifications-reference)
+- [Capture agent reference](capture-agent-reference)
+- [MCP tools](mcp-tools)
+- [Operating reference](operating-reference)
+- [Security reference](security-reference)
+
+**For developers and translators**
+
+- [Translating rDownloader](translating)
+- [Building from source](building-from-source)
+- [Developing a plugin](developing-a-plugin)
+- [Resolver](resolver-plugin)
+- [Transfer backend](transfer-plugin)
+- [Intake parser](intake-plugin)
+- [Intake parser with mirrors](intake-mirrors-plugin)
+- [Folder crawler](crawler-plugin)
+- [Remote job](remote-job-plugin)
+- [Sign-in](auth-plugin)
+- [OAuth sign-in](oauth-plugin)
+- [Metadata enricher](enricher-plugin)
+- [Notification destination](notifier-plugin)
+- [Post-processing step](postprocess-plugin)
+- [Upload destination](storage-plugin)
+- [Stream transform](stream-transform-plugin)
+- [Packaging, signing and distribution](packaging-signing-and-distribution)
+- [Running a plugin repository](running-a-plugin-repository)
+- [Plugin reference](plugin-reference)
 
 ## For providers
 

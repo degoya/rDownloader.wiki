@@ -1,13 +1,13 @@
 # Defaults and limits
 
-Every default value and hard limit in one place. Where a range is given, the value is
-configurable within it.
+All default values and limits in one place. Where a range is given, you can change the value within it.
+
+[What a restart does not keep](#what-is-not-persisted) is at the end.
 
 ## Where the settings live
 
-**Settings** opens on an overview of every page, grouped into six rubrics; the sidebar holds the
-same list. Each page has an address of its own — `/settings/bandwidth`, `/settings/usenet` — so
-one can be bookmarked or linked to.
+**Settings** opens an overview of all pages, in six groups. Each page has an address of its own, for example
+`/settings/bandwidth`, so you can bookmark it.
 
 | Group | Pages |
 | --- | --- |
@@ -18,9 +18,6 @@ one can be bookmarked or linked to.
 | **Network & security** | Network · Security |
 | **Administration** | Backup & restore · System · About rDownloader |
 
-A page name is used throughout this handbook as **Settings → \<page\>**. An address that names no
-page opens the overview.
-
 ## Queue and transfers
 
 | Setting | Default / limit |
@@ -29,19 +26,21 @@ page opens the overview.
 | HTTP chunks per file | 4 |
 | Connections per host | 6; `0` lifts the limit |
 | Package by package | off |
-| NNTP connections per server | `0` = as many as the servers allow |
-| Usenet files at once | `0` = automatic, 2–8; a fixed 1–8; all together take one active-file slot |
-| Retries per file | 11, configurable 0–100; waiting out a hoster's limit or IP block does not count |
-| Retries after minutes | 3 (after 1, 2 and 4 minutes), configurable 0–10; `0` goes straight to the long wait |
+| Usenet connections per server | `0` = as many as the server allows |
+| Usenet files at once | `0` = automatic, 2–8. Or a fixed number, 1–8. Together they count as one of the simultaneous downloads |
+| Retries per file | 11, configurable 0–100. Waiting for a hoster's limit or IP block does not count. After 16 MiB or 5 % of the file, whichever is less, the count starts anew |
+| Retries after minutes | 3 (after 1, 2 and 4 minutes), configurable 0–10. With `0` the long wait comes at once |
 | Long wait between retries | 30 minutes, configurable 1–1440 |
-| A silent HTTP(S) server | Two minutes for the answer and for each next piece of the file, then a retry |
-| A silent Usenet server | 30 seconds to connect, greet and log in, then the next connection or server |
-| A free-space measurement | One second; a disk that does not answer counts as not measurable |
-| Waits for a hoster's limit in a row | 48; one hour each without a stated reset, 15 minutes for an IP block |
+| An HTTP(S) server that does not answer | Two minutes for the answer and for each further piece, then a retry |
+| A Usenet server that does not answer | 30 seconds until signed in, then the next connection or server |
+| Measuring free space | One second. A disk that does not answer counts as not measurable |
+| Waits in a row for a hoster's limit | 48. One hour each if the hoster names no time, 15 minutes for an IP block |
 | Automatic retry of failed downloads | Disabled; when on, after 6 hours (1–24), 3 rounds per download (0–100, `0` = no limit) |
 | Global download limit | Unlimited |
-| Upload limit (every upload; set by hand and per bandwidth profile) | Unlimited |
+| Upload limit for all uploads, also per bandwidth profile | Unlimited |
 | SHA-256 generation | Enabled |
+| Links from one folder or document | 1,000. A message says how many more there are |
+| WebDAV upload, per file | 60 MiB. For larger files use [rclone](post-processing-reference#webdav-and-other-plugin-destinations) |
 | Import history | Retained |
 | Mirror recognition | Enabled |
 | Automatic removal of finished packages | Disabled; when on, after 24 hours, configurable 1–720 |
@@ -55,11 +54,12 @@ page opens the overview.
 | Global post-processing level | `+Unpack` |
 | Post-process only verified packages | On |
 | SFV verification | On |
-| PAR2 recovery-set deletion | Off |
-| Recursive extraction | Off; capped at 3 additional passes |
+| Deleting PAR2 files after the repair | Off |
+| Unpacking archives inside archives | Off. At most 3 further rounds |
+| Refuse archive tools of unknown version | Off |
 | Maximum archive entries | 20,000 |
 | Maximum extracted archive size | 100 GiB |
-| Sample threshold | 300 MiB |
+| Files up to this size can count as samples | 300 MiB |
 | Script timeout | 3,600 seconds |
 
 ## Media, galleries and recordings
@@ -69,7 +69,7 @@ page opens the overview.
 | Parallel media jobs | 2, configurable 1–8 |
 | Media probe timeout | 60 seconds, configurable 5–600 |
 | Media pause between requests / before each download | 0 seconds (off), configurable 0–600 |
-| Videos taken from one playlist or channel | 200 — a longer one is cut, and its package says so |
+| Videos taken from one playlist or channel | 200. A longer one is cut, and its package says so |
 | Parallel gallery jobs | 2, configurable 1–8 |
 | Stream check interval | 120 seconds, configurable 60–3,600 |
 | Parallel recordings | 2, configurable 1–8 |
@@ -92,7 +92,7 @@ page opens the overview.
 | Upload limit | Unlimited |
 | Active torrent downloads | 4, configurable 1–32 |
 | Active seeds | No limit |
-| Tracker scrape | 8 trackers at a time, at most 30 seconds per scrape |
+| Asking trackers for seeders and leechers | 8 trackers at a time, at most 30 seconds each |
 | Trackers on your own network | Not contacted |
 
 ## File size limits
@@ -100,19 +100,19 @@ page opens the overview.
 | Item | Limit |
 | --- | --- |
 | NZB file | 64 MiB |
-| `.torrent` file | 16 MiB — a larger one is refused before it is read |
-| A file handed in as JSON (REST or MCP) | 48 MiB — its base64 fills the 65 MiB request limit |
-| A request body | 2 MiB; 65 MiB on the routes that take a file, a little over 8 MiB where a browser's cookies are stored |
+| `.torrent` file | 16 MiB |
+| A file sent as JSON (REST or MCP) | 48 MiB |
+| A request to the REST API | 2 MiB. With a file 65 MiB, with browser cookies a little over 8 MiB |
 | Links in one pasted text | 10,000 |
-| Ids named in one bulk request (online check, re-resolve, export) | 500 |
+| Entries in one bulk request (online check, re-resolve, export) | 500 |
 | Calls in one aria2 JSON-RPC request | 100 |
-| `.sfv` index | 4 MiB — a larger one is refused before it is read |
+| `.sfv` index | 4 MiB |
 | A `.torrent` or `.nzb` handed to a remote job | 16 MiB |
-| Files from one MEGA folder link | 1,000 — a larger folder is refused, not truncated |
-| Entries in the review of an FTP or SFTP folder | 5,000 — a larger folder is cut, and the review says so |
-| Links per capture batch | 100 |
-| Stored request headers | 32 per link, from a fixed allowlist |
-| Captured header and text fields | 4,096 characters |
+| Files from one MEGA folder link | 1,000. A larger folder is refused, not cut |
+| Entries in the review of an FTP or SFTP folder | 5,000. A larger folder is cut, and the review says so |
+| Links the browser extension or capture agent sends at once | 100 |
+| Request headers stored with a captured link | 32, only from a fixed list |
+| One captured header or text field | 4,096 characters |
 | `rdownloader://` links per address | 50, and 8,192 characters |
 
 ## Hosters and captchas
@@ -121,22 +121,23 @@ page opens the overview.
 | --- | --- |
 | Concurrent free downloads | 1 per hoster |
 | Captcha answer timeout | 180 seconds, configurable 15–600 |
-| A captcha page in your browser that shows no widget | The wait ends after 15 seconds |
+| A captcha page in your browser that shows no captcha | The wait ends after 15 seconds |
 | A request to take a session over from the browser | Waits five minutes |
-| IP-block hold-off | 15 minutes when the hoster names no duration |
+| Pause after an IP block | 15 minutes if the hoster names no time |
 | Reconnect | Disabled |
 
 ## Authentication
 
 | Setting | Default |
 | --- | --- |
-| Administrator session | Ends after 12 hours without a request (1–720) or 30 days from sign-in (at most 90), whichever comes first; persisted across restarts |
+| Session without use | Ends after 12 hours, configurable 1–720 |
+| Session in all | Ends 30 days after signing in, at most 90 |
 | Administrator password | At least 10 characters |
-| Second factor (TOTP) | Disabled; ten single-use recovery codes at enrolment |
-| Passkeys | None enrolled; independent of the second factor |
-| Login rate limiting | Per address, with a global delay capped at 2 seconds |
-| Trusted proxies | None — the peer address is the client |
-| Cookie security | `auto`, following the external URL's scheme |
+| Second factor (TOTP) | Off. You get ten recovery codes, each for one use |
+| Passkeys | None. Independent of the second factor |
+| Limit for failed sign-ins | Per address, plus a delay for all of at most 2 seconds |
+| Trusted proxies | None |
+| Session cookie | Automatic, follows the external URL |
 
 ## Watched folders
 
@@ -148,9 +149,9 @@ page opens the overview.
 
 | Setting | Default | Range |
 | --- | --- | --- |
-| Log level | Info | Error, Warning, Info, Debug; `RUST_LOG` at start overrides it |
+| Log level | Info | Error, Warning, Info, Debug. `RUST_LOG` overrides it |
 | Debug for a while | — | 15, 30 or 60 minutes, one area |
-| Log lines per plugin call | 50 | fixed; the rest summed up in one warning |
+| Log lines per plugin call | 50 | fixed. The rest is counted in one warning |
 | Log records kept | 20,000 | 1,000 – 500,000 |
 | Log days kept | 14 | 1 – 365 |
 | Audit records kept | 100,000 | 10,000 – 2,000,000 |
@@ -159,30 +160,32 @@ page opens the overview.
 | Daily transfer figures kept | 365 days | 7 – 3,650 |
 | Download history entries kept | 10,000 | 100 – 100,000 |
 | Download history days kept | 365 | 1 – 3,650 |
-| Newest backup before an update kept, after the update is proven | 14 days | 0 (for good) – 3,650 |
+| Scripts in a full backup | 2,000 files and 256 MiB | fixed. More is left out |
+| Archive password list in a full backup | 16 MiB | fixed. A larger one is left out |
+| Newest backup before an update, once the update has proved itself | 14 days | 0 (for good) – 3,650 |
 | Compiled plugin code kept in `plugin-cache/` | 256 MiB | fixed |
 | Skipped or dismissed subscription entries kept whole | 30 days | 0 (for good) – 3,650 |
 | Stored service events (progress is not stored) | 30 days | fixed |
 | OpenTelemetry trace export | Disabled | — |
 | OpenTelemetry timeout | 5 seconds | 1 – 60 |
 
-Whichever of a pair of retention limits runs out first is the one that applies. `trace` level is
-never stored, whatever `RUST_LOG` says.
+Where there is a limit for the number and one for the days, the one reached first applies. Lines of the
+level `trace` are never stored.
 
 ## Interface
 
 | Setting | Default |
 | --- | --- |
 | Byte units | Binary (KiB/MiB/GiB) |
-| Byte magnitude | Scaled automatically |
+| Size of the unit (KiB, MiB, GiB) | Chosen automatically |
 | State in the browser tab | Enabled |
 | Packages start closed in the Downloads | Enabled |
 | Packages start closed in the LinkGrabber | Off |
-| Schedule time zone | `Europe/Berlin` |
+| Schedule time zone | From the setup assistant, normally that of your browser. Otherwise `Europe/Berlin` |
 | Theme | System |
 | Language | Auto-detected from the browser |
 | Subscription hits in the LinkGrabber | List, per subscription |
-| Card autoplay | Off, per subscription; six seconds per page when on |
+| Cards turn by themselves | Off, per subscription. Six seconds per page when on |
 | Card aspect ratio | 2:1, per subscription |
 
 ## Addresses and ports
@@ -198,25 +201,23 @@ never stored, whatever `RUST_LOG` says.
 | Setting | Default |
 | --- | --- |
 | Managed tool versions | Disabled |
-| Tool manifest | The one built into this release; a URL can be configured |
+| Tool manifest | The built-in one. You can enter another address |
 | Compatibility rule overrides | None |
-| Tool lookup order | Custom path → configured vendor dir → `vendor/` beside the executable → `vendor/` in the data dir → `PATH` |
 
-All four are on **Settings → Tools**: the lookup on the tab *Paths*, the rest on *Managed tools*.
-
-Version floors are on [External tools](external-tools).
+All three are under **Settings → Tools → Managed tools**. The
+[search order](external-tools#where-a-tool-is-looked-up) and the
+[minimum versions](external-tools#the-minimum-versions) are on [External tools](external-tools).
 
 ## What is not persisted
 
-Four things are deliberately held in memory only, and are gone after a restart:
+Everything important survives a restart. Only these things are kept in memory and are gone afterwards:
 
-- **A waiting captcha.** The download behind it returns to the queue and raises a fresh challenge.
-- **A request to take a session over from the browser.** Ask again with **Take over from
-  browser**.
-- **An active IP block.** The first free link of that hoster is tried once more and re-arms the
-  block if the hoster still refuses.
-- **The event stream's replay buffer.** A client that reconnects within it is handed what it
-  missed; after a restart there is nothing to replay, and the client is told so.
+- **An open captcha.** The download goes back to the queue and asks for a new one.
+- **A request to take a session over from the browser.** Click **Take over from browser** again.
+- **A running IP block.** The first free link of that hoster is tried once more. If the hoster still
+  refuses, the block starts again.
+- **Missed live updates.** A browser or program that reconnects normally gets what it missed. After a
+  restart it is told that there is nothing to catch up on.
 
 ## Related pages
 

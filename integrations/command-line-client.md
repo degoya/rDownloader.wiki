@@ -1,9 +1,7 @@
 # Command line client
 
-The `rdownloader` binary is not only the service. It can also drive a running service — the local
-one, or one on another machine — over the REST API.
-
-It never opens the database directly, so the service has to be running.
+The program `rdownloader` is the service, but it can also control a running one, on this computer or on
+another. The service has to be running for that.
 
 ## Connecting
 
@@ -14,9 +12,13 @@ It never opens the database directly, so the service has to be running.
 | `--timeout` | — | 30 seconds |
 | `--json` | — | table output otherwise |
 
-Issue a token under **Settings → Clients & API → API & MCP**. Read-only commands work with an `api:read` token;
-adding and removing need more. See
-[Accounts, sessions and permissions](accounts-sessions-and-permissions).
+Create a token under **Settings → Clients & API → API & MCP**. These areas are needed:
+
+- `api:read` for reading the queue
+- `api:intake` for adding links
+- `api:queue` for reading the LinkGrabber and for everything that controls or removes
+
+See [Accounts, sessions and permissions](accounts-sessions-and-permissions).
 
 ## Queue commands
 
@@ -29,8 +31,7 @@ rdownloader queue resume <id>
 rdownloader queue remove <id> --yes
 ```
 
-`queue add` takes direct HTTP(S) links and magnets. Hoster links belong in the LinkGrabber — see
-below.
+`queue add` takes direct HTTP(S) links and magnets. Links to hosters belong in the LinkGrabber, see below.
 
 ## LinkGrabber commands
 
@@ -42,8 +43,8 @@ rdownloader links enqueue <package-id>
 rdownloader links remove <id> --yes
 ```
 
-`links add -` reads from standard input, one link per line — the route for a file of links or the
-output of another program. Three options shape where the links go:
+`links add -` reads one link per line from standard input: from a file, or from another program. Three
+options decide where the links go:
 
 | Option | Does |
 | --- | --- |
@@ -56,8 +57,7 @@ not.
 
 ### Feeding links from your own script
 
-A script that finds links — scraping a page, reading a mailbox, querying a service — can hand
-them to the LinkGrabber by printing one per line:
+A script that finds links can hand them to the LinkGrabber by printing one per line:
 
 ```bash
 ./find-links.sh | rdownloader links add - --server http://nas:8710 --token "$TOKEN"
@@ -78,12 +78,12 @@ rdownloader events
 rdownloader events --json | jq -r '.kind'
 ```
 
-`events` follows the service's live event stream — the same one the web interface follows — one
-line per event: the time to the second, the event's name and its payload, shortened to fit a line.
-With `--json` each line is the event's JSON (JSON Lines), ready for `jq` or a script. It shows
-what the token's areas allow it to see. When the connection drops, it connects again and carries
-on after the last event it saw, so nothing in between is lost; a refused token ends it with the
-exit codes below. Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+`events` shows live what happens, one line per event: the time, the name and the details, shortened to fit. With
+`--json`, each line is the complete event as JSON. You see what your token may see. [What the events
+mean](rest-api#what-arrives) is in the REST API.
+
+If the connection drops, `events` connects again and goes on where it stopped. If the token is refused, it ends
+with an [exit code](#exit-codes). Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
 ## Shell completion
 
@@ -101,12 +101,11 @@ profile. The script completes every command and flag.
 
 ## Removals need `--yes`
 
-Every destructive command requires `--yes`; there is no interactive prompt.
+Every command that removes something needs `--yes`. **It does not ask again.**
 
 ## Output
 
-A table by default; the server's unchanged JSON with `--json`. Pipe the latter into `jq` for
-scripting.
+You get a table, or with `--json` the unchanged JSON of the server, for example for `jq`.
 
 ## Exit codes
 
@@ -119,11 +118,9 @@ scripting.
 | `4` | Credential rejected |
 | `5` | Not found |
 
-So a script can tell "the server is down" from "the token is wrong" without parsing text.
-
 ## The other subcommands
 
-`rdownloader` also carries commands that are not about a running service:
+These commands have other purposes:
 
 | Command | Page |
 | --- | --- |
@@ -132,14 +129,14 @@ So a script can tell "the server is down" from "the token is wrong" without pars
 | `doctor site-rules` | [Diagnostics and maintenance](diagnostics-and-maintenance) |
 | `openapi [--output PATH]` | [REST API](rest-api) |
 | `plugin …` | [Packaging, signing and distribution](packaging-signing-and-distribution) |
-| `tools …` | [External tools](external-tools) — signing the managed-tool manifest |
-| `update …` | [Updates](updates) — builds, signs and verifies a release's signed update list (for maintainers) |
+| `tools …` | [External tools](external-tools): signing the list of tools |
+| `update …` | [Updates](updates): the signed update list of a release (for maintainers) |
 | `autostart install\|remove` | [Installation](installation) |
-| `stop [--wait SECONDS]` | [Installation](installation#stopping-the-service) — stops the service on this machine cleanly and waits until it has ended |
-| `auth reset-password`, `auth password-login on` | [Accounts, sessions and permissions](accounts-sessions-and-permissions#a-forgotten-password), [Sign in with an identity provider](sign-in-with-an-identity-provider#switching-the-password-sign-in-off) — sign-in steps only this machine may take |
+| `stop [--wait SECONDS]` | [Installation](installation#stopping-the-service): stops the service on this machine and waits until it has ended |
+| `auth reset-password`, `auth password-login on` | [Accounts, sessions and permissions](accounts-sessions-and-permissions#a-forgotten-password), [Sign in with an identity provider](sign-in-with-an-identity-provider#switching-the-password-sign-in-off): only on this machine |
 
 ## Related pages
 
-- [REST API](rest-api) — what these commands talk to
-- [MCP server](mcp-server) — the same operations for an AI assistant
+- [REST API](rest-api)
+- [MCP server](mcp-server)
 - [Accounts, sessions and permissions](accounts-sessions-and-permissions)

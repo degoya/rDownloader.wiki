@@ -124,7 +124,9 @@ an installation with no plugins offers no providers.
 The rules the application enforces on it:
 
 - A plugin can never take a slug another plugin claimed first. A newer version of the *same*
-  plugin id replaces its own row. What protects a well-known provider is signature trust — an
+  plugin id replaces its own row. Of two plugins with the same slug, only one can be switched on: the
+  other is refused with `409 plugin.short_name_taken`. A start that finds two runs the one installed
+  first and switches the other off. What protects a well-known provider is signature trust — an
   untrusted package does not load — together with the secret-reference rule below.
 - A plugin can never claim a secret reference another provider owns: that would widen where an
   existing credential may be sent.
@@ -240,8 +242,8 @@ was started for that account.
 
 ### Sending a credential you never see
 
-A request template is where a plugin names a credential without holding one. Four markers are
-expanded by the host, in the query, the headers and a UTF-8 body, and the substituted value is
+A request template is where a plugin names a credential without holding one. Five markers are
+expanded by the host, in the query, the headers and a UTF-8 body (`{{basic}}` in one header only), and the substituted value is
 encoded for the document it lands in — JSON-escaped for `application/json`, percent-encoded for
 `application/x-www-form-urlencoded`; query and header values are encoded by the HTTP layer
 itself.
@@ -252,6 +254,7 @@ itself.
 | `{{secret}}` | the one secret this invocation was granted | for plugin types with no provider account behind them; also expands inside the request *address*, for a webhook whose token is part of its path |
 | `{{username}}` | the account's stored username | credential material, so the same domain gate as the secret |
 | `{{basic:<reference>}}` | base64 of `username:secret`, for `Authorization: Basic …` | both of the above at once |
+| `{{basic}}` | base64 of the granted login's `username:secret`, for `Authorization: Basic …` | an upload destination with a stored login; the `Authorization` header alone, at the destination's own host |
 
 **One request may name several references, and each marker gets its own.** An OAuth renewal
 with an application the person registered has to: it sends the client secret and the refresh
@@ -277,9 +280,30 @@ name. The allowance covers the `{{basic:…}}` pair alone; a bare `{{username}}`
 empty name. A user name containing a colon is refused under `plugin.basic_username_invalid`, as
 RFC 7617 requires. The bundled `seedr`, `seedr-jobs` and `pixeldrain` plugins use it.
 
+**`{{basic}}` is the same for the one login an upload was granted.** The host builds the pair from the
+stored remote login. In the query, in another header or in a form or JSON body, the request is refused
+with `plugin.secret_target_not_allowed`. A login without a user name is `plugin.username_missing`. A file
+being uploaded is content, so the text `{{basic}}` in it arrives unchanged. Applications before 1.65 send
+the marker as text, so set `min_app_version = "1.65.0"` if you use it.
+
 Where a request came from travels to third parties, so no marker is expanded into `Referer`,
 `Origin` or `X-Requested-With`; a template that tries ends with
-`plugin.secret_target_not_allowed`.
+`plugin.secret_target_not_allowed`. A redirect adds no `Referer` of its own. One that your plugin sets goes
+along unchanged through every redirect.
+
+**An address you get back names the marker, not the value.** If a server repeats a credential in an address, then `final-url`,
+the headers `Location`, `Content-Location`, `Refresh` and `Link`, and the message and parameters of a
+failure carry the marker, for example `{{secret}}`, also where the server percent-encoded the value. The
+body is not touched.
+
+- Values under four characters are left alone. A user name, a client id and a secret under eight
+  characters count only where they stand by themselves.
+- What your plugin wrote into the address or query of that request itself stays.
+- A download address that repeats the credential therefore holds the marker, and the transfer does not
+  expand it. Return the address you asked for, and let `transfer_auth` put the credential in.
+
+Cookies that a person entered as a `Cookie` header go only over `https`. Domain and path are checked again for
+every hop of a redirect.
 
 ### The credential on the transfer
 
@@ -870,9 +894,9 @@ Four rules a crawler has to keep, because a folder is a stranger's data structur
 sharing a hint become one package, so the structure a crawler walked survives into the
 LinkGrabber; an explicit package name still overrides all of them.
 
-**The host keeps at most a thousand links of an answer**, and trims the rest without saying so.
-Make your own limit the host's: refuse at exactly that number with a code of your own, so a
-folder comes back whole or as a refusal, never as a package quietly missing its tail.
+**The host keeps at most a thousand links of an answer**, and tells the person how many more there were
+(`crawled_left_out`). To avoid a package without its tail, make your own limit the host's: refuse
+past exactly that number with a code of your own, so a folder comes back whole or as a refusal.
 
 #### Paging
 
@@ -1292,7 +1316,19 @@ for WebDAV, the address of the collection — and the core does not interpret it
 
 **Commit before delete.** `put` uploads a file and returns the destination's own identifier for
 it; `verify` is a *separate* call that asks whether the destination really holds it, and only a
-`true` allows the local copy to be removed under `upload_mode = "move"`.
+`true` allows the local copy to be removed under `upload_mode = "move"`. `verify` is told the remote
+identity and nothing else, so put into it what the check needs. The WebDAV one keeps the size there and
+confirms a file only when the server names exactly that size.
+
+A failure with a code of your plugin's own namespace, such as `webdav_storage.file_too_large`, is shown in
+the person's language from your catalogue, with the parameter `file` added by the host. Any other failure
+is shown as its English text.
+
+A file sent in one request has to fit your plugin's memory. The WebDAV one refuses a file above 60 MiB before
+it sends anything.
+
+The `handle` of an upload is the package's id. Name the destination's folder after it if two packages of the
+same name must not share one, as the WebDAV one does.
 
 A file in a folder of the package is offered under its relative path (`Film/film.mkv`), and the
 destination keeps that path: the WebDAV one creates each folder as a collection before the `PUT`.
@@ -1305,8 +1341,11 @@ plugin — alone among the types — may also use `PUT`, `MKCOL` and `DELETE`; e
 access may send `GET`, `POST`, `HEAD` and `PROPFIND`.
 
 Credentials come from the stored remote logins the FTP, SFTP and WebDAV transports already use,
-matched on the destination's host and port. The plugin is given the user name and told whether a
-password exists; the password itself reaches the request as `{{secret}}` and never the guest.
+matched on the destination's host and port. Only a login that is switched on and meant for the destination's
+protocol is used (WebDAV for an `http` or `https` address). If the server has only others, the step ends with
+`postprocess.upload_login_disabled` or `postprocess.upload_login_protocol`, and the plugin is not called.
+The plugin is given the user name and told whether a password exists; the password itself reaches the
+request as `{{secret}}`, or with the user name as `{{basic}}`, and never the guest.
 
 `source.progress(done, total)` moves the upload step's own percentage. The numbers count the file
 the plugin is sending; the host adds the earlier files of the package and throttles the writes — a

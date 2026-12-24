@@ -1,21 +1,27 @@
 # Running a plugin repository
 
-A plugin repository is how people get your plugins — and every later version of them — without
-downloading files by hand. They add it once under Settings → Plugins → Repositories → **Plugin
-repositories** with its address and your repository public key; from then on your plugins appear
-in the **Catalogue** tab's *Services and plugins*, and your new versions there as **Update available**. This
-page is for whoever publishes one; how a single package is built and signed is in [Packaging,
-signing and distribution](packaging-signing-and-distribution).
+A plugin repository brings your plugins, and every later version, to people without a download by hand. They add it
+once under **Settings → Plugins → Repositories**, with its address and your repository public key. Your plugins then
+appear on their **Catalogue** tab, and new versions show as **Update available**.
+
+In short:
+
+1. [Create a repository key](#keys) and publish its fingerprint.
+2. [Build and sign the index](#publishing-the-first-index) over your signed packages, and upload both to an HTTPS host.
+3. [Sign again](#the-validity-window) before the index expires, by default after 90 days. The
+   [GitHub Pages workflow](#automating-it-with-github-pages) does this for you.
+
+How a single package is built and signed is on
+[Packaging, signing and distribution](packaging-signing-and-distribution).
 
 ## What a repository is, and what it is not
 
 A repository is a static directory on an HTTPS host: your signed `.rdplug` packages and one
 signed document, `rdownloader-plugin-index.json`, that lists them. Nothing runs on the server.
 
-- **It delivers; it vouches for nothing.** Every package it lists is installed exactly like an
-  uploaded one: it must be signed by a *plugin* key the person trusts, and the first package under
-  an unknown plugin key asks them to compare its fingerprint. Approving your repository key does
-  not approve your plugin key, and the other way round.
+- **It delivers; it vouches for nothing.** Every package is installed like an uploaded one. It must be signed by a
+  *plugin* key the person trusts. For an unknown plugin key they are asked to compare its fingerprint. Approving
+  your repository key does not approve your plugin key, and the other way round.
 - **It describes every package precisely.** The index names each package by the digest its
   plugin signature covers, its size, id, version, type, contract, publisher and permissions. A
   downloaded package that differs from its entry in any of these is refused before it is
@@ -23,11 +29,9 @@ signed document, `rdownloader-plugin-index.json`, that lists them. Nothing runs 
 - **An update is the same publisher's newer version.** A version is offered as an update only
   when it is signed by the plugin key the installed version is signed with. A newer version under
   another key appears as a separate package with its own review.
-- **It can withdraw only what it delivered.** A third-party repository withdraws package versions
-  that were installed from it on that installation, and nothing else — no key, no bundled plugin,
-  no version someone uploaded by hand.
-- **It expires.** Every index carries a validity window. An expired index is refused, so a
-  repository needs a newly signed index at regular intervals, even when nothing changed.
+- **It can withdraw only what it delivered**: package versions that were installed from it on that installation. It
+  cannot withdraw a key, a bundled plugin or a version someone uploaded by hand.
+- **It expires.** An expired index is refused, so you have to sign a new one regularly, even when nothing changed.
 
 One repository can list packages from several authors; each author's plugin key is still trusted
 on its own.
@@ -49,15 +53,16 @@ rdownloader plugin keygen --role repository --output ./keys
 ```
 
 This writes `rdownloader-repository.key` (the private key, PEM, readable only by you) and
-`rdownloader-repository.pub` (the public key, Base64). The key id it prints,
-`rdownloader-repository-v1`, is the official repository's; choose your own instead, for example
-`example-org-repository-v1`, and pass it as `--key-id` every time you sign. People approve your
-key under the id your index names, so keep both for as long as the repository exists.
+`rdownloader-repository.pub` (the public key, Base64).
+
+**Choose a key id of your own**, for example `example-org-repository-v1`, or take the one the command prints. Pass it as
+`--key-id` every time you sign. `rdownloader-repository-v1` belongs to the official repository. People approve your key
+under the id your index names, so keep both for as long as the repository exists.
 
 - **Keep the private key offline** or in a CI secret, never in the repository and never on the
   web host. Whoever holds it can sign an index every installation of your repository accepts.
-- **Publish the fingerprint** somewhere other than the web host of the index — the README of your
-  source repository, your website. It is the hexadecimal SHA-256 of the public key:
+- **Publish the fingerprint** somewhere other than the web host of the index, for example in the README of your source
+  repository. It is the hexadecimal SHA-256 of the public key:
 
   ```bash
   base64 -d < keys/rdownloader-repository.pub | sha256sum
@@ -90,18 +95,18 @@ https://example.org/rdownloader/
 └── mycrawler-0.2.0.rdplug
 ```
 
-**Package addresses.** By default each entry's address is the package's file name, resolved
-against the index's own address — right when the packages sit beside the index, and it keeps the
-directory movable. A relative address cannot leave the index's directory: no leading `/`, no
-`..`, no scheme, query or fragment, and no spaces, so name the files plainly
-(`<name>-<version>.rdplug`). When the packages live elsewhere, `--base-url` writes absolute
-addresses instead; it has to be `https://` and end with `/`, and every package must then be found
-directly under it.
+**Package addresses.** By default each entry's address is the package's file name, beside the index. This keeps the
+directory movable. Name the files plainly, `<name>-<version>.rdplug`: a relative address may have no leading `/`, no
+`..`, no scheme, query or fragment, and no spaces.
+
+If the packages live elsewhere, `--base-url` writes absolute addresses. It has to be `https://` and end with `/`, and
+every package must be found directly under it.
 
 ## Publishing the first index
 
-1. Put the signed packages into one directory — one `.rdplug` per plugin version, each already
-   checked with `rdownloader plugin verify` and `plugin conformance`.
+1. Put the signed packages into one directory, one `.rdplug` per plugin version. Check each with
+   `rdownloader plugin verify` and `plugin conformance`, both
+   [with `--trusted-key`](packaging-signing-and-distribution#verifying) for your plugin key.
 2. Build and sign the index:
 
    ```bash
@@ -114,8 +119,8 @@ directly under it.
    command refuses to sign an index the application would refuse, and prints how many packages it
    signed and until when the index is valid.
 3. Upload the directory to the host.
-4. Add the repository on a test installation (see [Testing](#testing-with-a-test-installation)) —
-   `rdownloader plugin index verify` checks only the official repository's index.
+4. Add the repository on a [test installation](#testing-with-a-test-installation). The command
+   `rdownloader plugin index verify` cannot do this for you: it checks only the official repository's index.
 5. Publish the index address, the public key and the fingerprint.
 
 ## Automating it with GitHub Pages
@@ -130,18 +135,18 @@ Copy it into `.github/workflows/` of the repository that publishes your packages
    non-prerelease release of the repository; `folder` takes `packages/`.
 4. Set Settings → Pages → Source to *GitHub Actions*.
 
-It runs when a release is published, when `packages/`, `notes/` or `revocations.json` change on
-`main`, once a month, and by hand. Each run downloads `rd-pack` — the publishing commands of
-`rdownloader` with the same arguments, without the service — from the rDownloader release named in
-`RDOWNLOADER_VERSION` (a release file from 1.56.0 on) and checks it against that release's
-`SHA256SUMS`, builds and signs the index with relative addresses, and deploys the
-packages and the index to Pages. The index address is then
-`https://<owner>.github.io/<repository>/rdownloader-plugin-index.json`. The key reaches the
-build step only through the secret; it never appears in the log.
+The index address is then `https://<owner>.github.io/<repository>/rdownloader-plugin-index.json`.
 
-GitHub switches off scheduled workflows in a public repository that has had no activity for 60
-days, and mails the owner before it does. Switch the workflow back on when that happens, or the
-index runs out.
+- **When it runs**: when a release is published, when `packages/`, `notes/` or `revocations.json` change on `main`, once a
+  month, and by hand.
+- **What it does**: it downloads `rd-pack`, which has the publishing commands of `rdownloader` with the same arguments, and checks it
+  against the `SHA256SUMS` of its release. Then it builds and signs the index with relative addresses and deploys the
+  packages and the index.
+- **Which release** `rd-pack` comes from is set in `RDOWNLOADER_VERSION`, 1.56.0 or later.
+- **The key** reaches the build step only through the secret and never appears in the log.
+
+> GitHub switches off scheduled workflows in a public repository without activity for 60 days, and mails the owner before.
+> Switch the workflow back on, or the index runs out.
 
 ## Adding a new version
 
@@ -155,13 +160,10 @@ Nothing else is needed:
 - **Installations see it within a day.** Each installation checks its repositories shortly after
   it starts and then every 24 hours by default (between 1 and 168, set by the person), or when
   the person clicks *Check now*.
-- **Keep older versions listed while someone may need them.** For each installed plugin, the
-  update offered is the newest version *that installation can run*: an entry whose minimum
-  rDownloader version or contract is too new for it is listed as incompatible, and the newest
-  compatible one is offered instead. Listing only the newest version leaves an installation that
-  cannot run it without an update. Older entries also keep their release notes in the plugin's
-  version history. Dropping a version from the index removes nothing that is installed; the index
-  holds at most 512 packages.
+- **Keep older versions listed while someone may need them.** An installation is offered the newest version *it can
+  run*. If only the newest version is listed, an older rDownloader that cannot run it gets no update. Older entries
+  also keep their release notes in the version history. Dropping a version from the index removes nothing that is
+  installed. The index holds at most 512 packages.
 - **Never republish a version with other content.** A version number stands for one package. A
   changed build gets a new version, raised in its `manifest.toml`.
 - **Updates wait for a click by default.** A person can let a plugin update itself; even then an
@@ -170,23 +172,23 @@ Nothing else is needed:
 
 ## Release notes
 
-`--notes <dir>` reads one plain-text file per package, named after the package file:
-`myhoster-1.1.0.rdplug` takes `myhoster-1.1.0.txt`. A package without a file has no notes. Each
-note is at most 2,000 characters of plain text; newlines and tabs are kept, other control
-characters refuse the index, and nothing is rendered as markup. The notes appear in the install
-preview, beside an update and in the plugin's version history, where a note longer than three
-lines is folded behind **More**. A file that says nothing but *Maintenance release: internal
-changes only, no change in behaviour.* gives its package no notes, and rDownloader shows no
-notes that say only that, so the plugin card never reads "Maintenance release"; notes several
-versions repeat word for word show once, at the newest. The SDK workflow passes `notes/` when it
-exists. Each scaffold
-carries a `CHANGES.md` with a `## <version>` section per version: one to three sentences on what
-someone who installs the plugin notices is what the official plugins publish, and it reads best.
+`--notes <dir>` reads one plain-text file per package, named after the package file: `myhoster-1.1.0.rdplug` takes
+`myhoster-1.1.0.txt`. A package without a file has no notes. The SDK workflow passes `notes/` when it exists.
+
+- **Length**: at most 2,000 characters.
+- **Plain text only**: newlines and tabs are kept, other control characters refuse the index, and nothing is rendered
+  as markup.
+- **Where they show**: in the install preview, beside an update and in the version history. There a note longer than
+  three lines is folded behind **More**.
+- **What is left out**: a file that says only *Maintenance release: internal changes only, no change in behaviour.*
+  gives its package no notes. Notes that several versions repeat word for word show once, at the newest.
+
+What reads best is what the official plugins publish: one to three sentences on what a user notices. Each scaffold has a
+`CHANGES.md` with a `## <version>` section per version for this.
 
 ## Withdrawing a version
 
-A version that must not be installed any more — a broken or dangerous build — is withdrawn by its
-package digest, not by deleting it:
+Withdraw a broken or dangerous version by its package digest. Deleting it is not enough:
 
 1. Look up the digest in your current index:
 
@@ -213,11 +215,11 @@ package digest, not by deleting it:
 4. Build with `--revocations revocations.json` and publish. The SDK workflow passes
    `revocations.json` when it exists.
 
-What installations do: at the next check, an installation that installed this version **from
-your repository** records the withdrawal. The version no longer loads from the next start; a
-download pinned to it is held with the reason shown in the queue, and resuming it runs the
-plugin's current version. Nothing already running is stopped. Publish the fixed version as a new
-version number in the same index, so the update is waiting.
+Publish the fixed version as a new version number in the same index, so that the update is waiting.
+
+At its next check, an installation that got this version **from your repository** records the withdrawal. The version no
+longer loads from the next start. A download pinned to it is held with the reason, and resuming it runs the plugin's
+current version. Nothing already running is stopped.
 
 - Keep every withdrawn digest in the file for good. An installation that was offline picks the
   withdrawal up from whichever index it sees next, and removing a digest from the file lifts
@@ -247,31 +249,29 @@ on a machine whose clock is right.
 
 ## Changing or losing the repository key
 
-There is no rotation mechanism for a repository key. An installation stores the key it approved
-together with its key id; an index signed by another key or under another id is refused, and the
-only way to a new key is for each person to remove the repository and add it again with the new
-key.
+**You cannot change a repository key silently.** An installation stores the key it approved together with its key id and
+refuses an index signed by another key or under another id. Each person has to remove the repository and add it again
+with the new key.
 
-- **Planned change.** Publish the new public key and fingerprint, and serve an index signed with
-  the new key at a new address, while the old address keeps being re-signed with the old key
-  until people have moved; then stop the old one. Removing a repository forgets which versions
-  were installed through it, so a withdrawal from the new repository does not reach versions
-  installed through the old one.
+- **Planned change.** Publish the new public key and fingerprint, and serve an index signed with the new key at a new
+  address. Keep signing the old address with the old key until people have moved, then stop the old one. Removing a repository forgets which
+  versions were installed through it, so a withdrawal from the new one does not reach versions installed through the
+  old one.
 - **Lost key.** No new index can be signed. The last one expires within its window, and the
   repository then offers nothing. Generate a new key, publish it with its fingerprint, and ask
   people to remove the repository and add it again. Installed plugins are not affected.
-- **Leaked key.** Whoever holds it can sign indexes that installations accept. It cannot make
-  them install a package — that still needs a trusted plugin key — but it can hide your versions
-  and withdraw versions installed from your repository. Ask people to remove the repository, then
-  proceed as for a lost key. There is no way to revoke a third-party repository key remotely.
+- **Leaked key.** Whoever holds it can sign indexes that installations accept. They cannot make anybody install a
+  package, because that still needs a trusted plugin key. But they can hide your versions and withdraw versions
+  installed from your repository. Ask people to remove the repository, then proceed as for a lost key. You cannot
+  revoke the key remotely.
 
-A lost or leaked **plugin** key is a different matter:
+For a lost or leaked **plugin** key, see
 [Key management](packaging-signing-and-distribution#key-management).
 
 ## Testing with a test installation
 
-Use an installation that is not your everyday one — the release binary started in an empty
-directory, with its own port:
+Use an installation that is not your everyday one, for example the release binary in an empty directory with a port of
+its own:
 
 ```bash
 mkdir rd-test && cd rd-test
@@ -281,8 +281,7 @@ rdownloader serve --listen 127.0.0.1:8711
 The index has to be on a real HTTPS host; the application refuses anything else, including a
 local plain-HTTP server. Publish it at its final address or at a staging copy, then:
 
-1. Settings → Plugins → Repositories → **Plugin repositories** → *Add a repository*: the index
-   address and the Base64 public key.
+1. Under **Settings → Plugins → Repositories → Add a repository**, enter the index address and the Base64 public key.
 2. Compare the fingerprint the dialog shows with yours, and approve.
 3. Check that the **Catalogue** tab lists every package as **Repository**, with its release
    notes, and that *Index valid until* shows the expected date.
@@ -328,10 +327,10 @@ What `index build` itself refuses:
 
 ## Related pages
 
-- [Packaging, signing and distribution](packaging-signing-and-distribution) — keys,
-  packaging and the index flags
-- [Installing and trust](installing-and-trust#plugin-repositories) — what the person
+- [Packaging, signing and distribution](packaging-signing-and-distribution): keys, packaging and the
+  index flags
+- [Installing and trust](installing-and-trust#plugin-repositories): what the person
   adding your repository sees
-- [Plugin reference](plugin-reference#plugin-repository-index) — the index format and
+- [Plugin reference](plugin-reference#plugin-repository-index): the index format and
   its limits
 - [Developing a plugin](developing-a-plugin)

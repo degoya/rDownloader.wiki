@@ -1,319 +1,333 @@
 # Accounts, sessions and permissions
 
-rDownloader has **one administrator account**. There is deliberately no multi-user or role model:
-separate identities for scripts, assistants and dashboards are handled by **tokens**, scoped to
-what they actually need.
-
-This page covers signing in, the second factor, passkeys, sessions and the seven permission
-areas.
+rDownloader has **one administrator account**, which you create in the
+[setup wizard](first-run). The setup cannot be run a second time to replace the password. There are no
+further users or roles. Scripts, assistants and
+other programs get [API tokens](#issuing-a-token) instead, each with only the rights it needs.
 
 ## Signing in
 
 ![The sign-in screen with its single password field](images/screenshots/04-sign-in.png)
 
-### The password
+<a id="the-password"></a>
+Sign in with your password. It has at least 10 characters, at most 1,024. Under **Settings → Security →
+Sign-in** you can add:
 
-Hashed with **Argon2id**, minimum **10 characters**, set during the
-[setup wizard](first-run).
+- a [second factor](#the-second-factor-totp): a code from an app on your phone, asked after the password
+- a [passkey](#passkeys-webauthn): sign in with a fingerprint or PIN instead of the password
+- an [identity provider](#an-identity-provider-openid-connect): sign in through a service such as Authentik
+
+Sign out at the bottom of the sidebar, beside the connection indicator.
 
 ### Changing the password
 
 ![Settings → Security on its Sign-in tab, beside Sessions and Reachability & reverse proxy: changing the administrator password, with the local access card below](images/screenshots/47-settings-security.png)
 
-**Settings → Security → Sign-in → Administrator password.** Enter the **Current password**, the
-**New password** (at least ten characters) and **Repeat the new password**, then **Change
-password**. Do it whenever the password may have ended up somewhere it should not be — a note, a
-chat, a screenshot.
+Change the password whenever somebody else may have seen it, for example in a note, a chat or a screenshot.
 
-- **You need the current password.** The web interface has no way around it, and setup still
-  cannot be run a second time; a forgotten password is reset on the computer rDownloader runs on
-  (see [A forgotten password](#a-forgotten-password)). Enrol a passkey if you want a second way
-  in, and keep recovery codes if you switch the authenticator code on.
-- **A wrong current password is answered exactly like a wrong sign-in**, and counts towards the
-  same lockout. The new password's length is checked first, so a refusal never reveals whether
-  the old one was right.
-- **Every session ends.** The window you made the change in stays signed in with a fresh session;
-  every other browser and device has to sign in again. The confirmation says how many sessions
-  were ended. A change made with an API token ends every session and opens none.
-- **The second factor is not asked for again** and is left as it is, recovery codes included —
-  it was checked when this session was opened.
-- **API tokens keep working**, because they do not hang off the password. Anyone who knew the old
-  password could have issued themselves some, so check the token list under
-  **Settings → Clients & API → API & MCP** afterwards and revoke what you do not recognise.
+1. Open **Settings → Security → Sign-in → Administrator password**.
+2. Enter the **Current password**, the **New password** and **Repeat the new password**.
+3. Press **Change password**.
+
+What happens then:
+
+- **Every other browser and device is signed out.** This window stays signed in. A message says how many
+  sessions were ended.
+- **API tokens keep working.** Anyone who knew the old password could have created some. Check the list under
+  **Settings → Clients & API → API & MCP** and revoke what you do not recognise.
+- Your second factor and its recovery codes stay as they are. You are not asked for a code.
+
+A wrong current password counts as a failed sign-in and can lead to a [lockout](#too-many-wrong-passwords).
+If a program changes the password with an API token, every session ends.
 
 **Firefox may offer to update your saved password.** After you enter another secret in rDownloader, for
 example the passphrase of a full backup, Firefox can ask *Update password for …?* Choose **Not now**. With
 **Update** Firefox replaces your saved sign-in password with that passphrase. rDownloader itself is not
 changed: sign in by typing your password, and let Firefox update it again.
 
-The change is recorded in the audit log as *Password changed* — who, from where, and how many
-sessions it ended — whether it succeeded or not. Neither password appears in it.
-
-**Disable admin login** under **Settings → Security → Sign-in** lets in without a password only a request
-from this computer's loopback address that no proxy forwarded. Every other machine — on the LAN,
-through a port mapping, a container or a reverse proxy — still signs in.
-
 ### A forgotten password
 
-On the computer rDownloader runs on, as the user it runs as:
+Run this on the computer rDownloader runs on, as the user it runs as:
 
 ```sh
 rdownloader auth reset-password
 ```
 
-It prints a new, random password **once** — copy it, sign in with it, then replace it under
-**Settings → Security → Sign-in → Administrator password**. It does not expire and you are not
-forced to change it, so do. `--prompt` lets you type the new password instead (twice, not shown;
-Linux and macOS only), and `--database` points at a database outside the default place.
-
 - **Docker:** `docker exec -it rdownloader rdownloader auth reset-password`
 - **Windows (installed):** run it from the installation folder, like `rdownloader stop`.
 
-It works with rDownloader running (it asks the service over the local control token, the same way
-`rdownloader stop` does) and with it stopped (it writes the database; the new password counts from
-the next start).
+It prints a new, random password **once**. Sign in with it, then
+[choose your own](#changing-the-password). It does not expire, and nothing forces you to change it, so please
+do.
 
-- **Every session ends**, and the lockout you may have run into while guessing is cleared.
-- **Passkeys and API tokens keep working.** Check the token list afterwards if you suspect someone
-  else.
-- **The authenticator code stays switched on.** If you lost the phone as well, add
-  `--disable-totp`: it removes the authenticator app and its recovery codes; passkeys stay.
+It does not matter whether rDownloader is running. If it is stopped, the new password counts from the next
+start.
+
+| Option | What it does |
+| --- | --- |
+| `--prompt` | You type the new password yourself, twice and unseen (Linux and macOS only) |
+| `--disable-totp` | Also removes the second factor and its recovery codes, for example after losing the phone. Passkeys stay |
+| `--database` | Names a database outside the usual place |
+
+- Every session ends, and a lockout is cleared.
+- Passkeys and API tokens keep working. Check the token list if you suspect somebody else.
 - If you switched the password sign-in off for an
-  [identity provider](sign-in-with-an-identity-provider), it stays off — the command tells you, and
-  `rdownloader auth password-login on` turns it back on.
+  [identity provider](sign-in-with-an-identity-provider), it stays off. The command tells you.
+  `rdownloader auth password-login on` switches it back on.
 
-**Nothing over the network can do this** — no session, no API token, no other computer, nothing
-behind a reverse proxy. Whoever can open rDownloader's data folder already holds the installation
-(the password's hash is in the database there), so the data folder is what protects it: keep it
-readable by the service's user only, which rDownloader sets up itself. The audit log records the
-reset as *Password reset on the host*, with whether the service was running — never the password.
+**Nobody can do this over the network**, not with a session, not with an API token and not through a reverse
+proxy. But whoever can open the data folder of rDownloader has the whole installation in hand. **Keep the
+folder readable only for the user rDownloader runs as.** rDownloader sets it up that way.
 
 ### The second factor (TOTP)
 
-Optional, off until switched on, under **Settings → Security → Sign-in**. RFC 6238, any
-authenticator app.
+The second factor asks for a one-time code from an authenticator app (TOTP, RFC 6238). Any such app works. It is
+optional and off by default.
 
-There is nobody to prove your identity to if you are locked out, so:
+1. Open **Settings → Security → Sign-in** and press **Set up** under **Two-factor sign-in**.
+2. Scan the QR code. Without a camera, enter the key shown beside it by hand.
+3. **Save the ten recovery codes in a safe place.** They are shown only once. Each works a single time if you
+   do not have your phone.
+4. Enter a code from the app. Only now is the second factor on, so a failed scan cannot lock you out.
 
-- **Enrolment happens in two steps.** The code does not gate sign-in until one code from it has
-  been accepted once, so a bad scan cannot lock you out.
-- **Ten single-use recovery codes** are issued at that same moment. **New recovery codes** issues a
-  fresh set at any time against the password, like adding or removing a factor; the old codes stop
-  working and the audit log records the reissue.
-- **The key is shown as text beside the QR code**, for an authenticator without a camera.
-- **The second factor is switched off with the password, not with a code**, so a lost device is
-  not permanent.
-- **The prompt appears only after the password was accepted**, so a wrong password discloses
-  nothing about the account.
+From then on you are asked for a code after the correct password.
 
-The seed lives in the encrypted secret store, never in the database, and **never travels in a
-settings backup**.
+- **New recovery codes** replaces the old ones, which stop working.
+- To add, remove or switch off a factor, or to get new recovery codes, you need the password, not a code. So a
+  lost phone does not lock you out while you are signed in.
+- If you have neither phone nor recovery codes, use `--disable-totp`, see
+  [A forgotten password](#a-forgotten-password).
+
+The key behind the codes is stored encrypted and is **never part of a settings backup**.
 
 ### Passkeys (WebAuthn)
 
-A passkey is an **alternative to the password, not an addition to it**: the authenticator verifies
-a PIN or a fingerprint before signing, so one step carries both factors.
+A passkey replaces the password when you sign in. Your device checks a fingerprint or a PIN, so no code is
+asked. The password keeps working, so losing one of them does not lock you out.
 
-Several can be enrolled, named and revoked individually. The sign-in screen offers them above the
-password field.
+Press **Add a passkey** under **Settings → Security → Sign-in**. You can have several, give each a name and
+remove them one by one. On the sign-in screen, they are above the password field.
 
-They are **independent** of the second factor in both directions:
+**Passkeys need a secure address:** `localhost`, or a domain with `https` that is set as the external URL, the address
+you open rDownloader at from outside. With an IP address or without an external URL, rDownloader refuses and says why.
+A passkey works only for that address. This is what protects it against fake sign-in pages. See [Reverse
+proxy](reverse-proxy).
 
-- Enrolling a passkey does not switch the code prompt on.
-- Switching the code prompt off does not delete passkeys.
-- The password keeps working alongside both.
-
-So no single loss is unrecoverable.
-
-**A passkey is bound to the external URL configured for the installation**, never to a header the
-caller supplies — that is what makes it unphishable. `localhost` works unconfigured; an IP
-address or a domain with no external URL set is refused with the reason and a pointer to the
-setting. See [Reverse proxy](reverse-proxy).
+Passkeys and the second factor are independent. Adding or switching off one does not change the other.
 
 ### An identity provider (OpenID Connect)
 
-The administrator can also sign in through Authentik, Authelia, Keycloak, Pocket ID or another
-OpenID Connect provider — one linked account there, the password kept as the way back, and
-`rdownloader auth password-login on` on the machine itself once the password form was switched off.
-See [Sign in with an identity provider](sign-in-with-an-identity-provider).
+You can sign in through Authentik, Authelia, Keycloak, Pocket ID or another OpenID Connect provider. One
+account there is linked to the administrator, and the password stays as the way back. See
+[Sign in with an identity provider](sign-in-with-an-identity-provider).
+
+### Signing in without a password on this computer
+
+**Disable admin login** under **Settings → Security → Sign-in** lets anyone who opens rDownloader **on the
+computer it runs on** in without a password. Other devices still have to sign in.
+
+> **Do not switch this on if a reverse proxy or tunnel runs on this computer.** If that program does not say that it
+> forwards a request, **everybody behind it gets in without a password**. See the
+> [security reference](security-reference#the-web-interface). Everyone who can use this computer also gets full control
+> of rDownloader.
+
+<a id="login-rate-limiting"></a>
+### Too many wrong passwords
+
+After several failed attempts, an address is locked out for a while. This counts per address, so nobody can
+lock *you* out by guessing wrong on purpose. While many attempts come in, every sign-in is also slowed down
+by up to two seconds. The correct password clears both.
+
+An IPv6 address counts together with its network (`/64`). Attempts sent at the same time all count.
+
+Behind a reverse proxy, rDownloader sees the real address of a visitor only if you
+[name the proxy](reverse-proxy). Otherwise it uses the address the request comes from.
 
 ## Sessions
 
-- Sessions **survive a restart**.
-- Only a **SHA-256 digest** of a session is stored, so a copied database or a backup hands over
-  nothing usable.
-- The cookie is `HttpOnly` and `SameSite=Strict`, and is kept for the maximum lifetime below.
+A session is one signed-in browser. Sessions survive a restart.
+
+**Settings → Security → Sessions** lists every open sign-in with its device, its address, when it was last
+used and when it expires. **Sign out** ends one of them. **Sign out everywhere else** ends all but yours. If you
+do not recognise an entry, end it and change the password.
 
 ### How long a sign-in lasts
 
-**Settings → Security → Sessions → How long a sign-in lasts** sets two limits, and a sign-in ends at
-whichever it reaches first:
+Two limits under **Settings → Security → Sessions** apply, whichever comes first:
 
-| Setting | Default | Range |
+| Setting | Default | Range in hours |
 | --- | --- | --- |
-| **Without activity** — hours without a request | 12 hours | 1 to 720 (30 days) |
-| **Maximum lifetime** — hours from signing in, even in the middle of work | 30 days | 1 to 2160 (90 days) |
+| **Without activity**: hours without a request | 12 hours | 1 to 720 (30 days) |
+| **Maximum lifetime**: hours since you signed in, even in the middle of work | 30 days | 1 to 2,160 (90 days) |
 
-A **shorter** value ends the sign-ins already past it at once; a longer one applies from the next
-sign-in. Changing either needs the administration area and is recorded in the audit log.
+A shorter value ends older sign-ins at once. A longer one counts from the next sign-in.
 
-**When a sign-in has expired, the whole interface says so.** The first request refused for want of
-a session returns you to the sign-in screen with *Sign-in expired — Your session has run out or was
-ended. Sign in again to carry on.*, rather than each view failing on its own.
-
-**Settings → Security → Sessions** lists every open sign-in with its device, address, when it was
-last used and when it lapses, with the browser you are sitting at marked as such. Any of them can be
-ended.
-
-**"Sign out everywhere else"** ends the rest and keeps yours.
-
-Signing out is in the sidebar footer, beside the connection indicator.
-
-## Login rate limiting
-
-**The lockout is per address, not per account**, so nobody can lock *you* out by failing on
-purpose.
-
-A second, gentler counter slows every attempt down while an attack is running — capped at **two
-seconds**, and it never refuses anyone. Getting the password right clears both.
-
-An IPv6 client counts by its **/64**, so a fresh address from the same network is still the same
-client. An attempt counts as failed until its verdict is in, so attempts sent in parallel cannot
-slip past a lockout.
-
-**A forwarded address is believed only from a proxy that has been named.** With nothing
-configured, the address rDownloader actually sees is the one it uses, whatever the headers say.
-See [Reverse proxy](reverse-proxy).
-
-## Everything here leaves a record
-
-Sign-ins, refused sign-ins, sign-outs, password changes, a password reset on the host, a token
-being used for the first time, every token created, revoked or rescoped — a capture agent's
-pairing and its removal included — and every session ended from the session list, one or all
-others at once (*Session ended*), are written to the **audit log** — *Audit log* in the sidebar —
-with the actor, the address and the outcome.
-
-A refused sign-in records **the stage that refused** — "password", "password and code", "passkey",
-"locked out" — never the value that was wrong. See
-[Diagnostics and maintenance](diagnostics-and-maintenance).
-
-## Permission areas
-
-Seven areas, one per kind of delegation:
-
-| Area | Reaches |
-| --- | --- |
-| `api:read` | Queue, progress, post-processing and storage status |
-| `api:intake` | Adding links, files and containers |
-| `api:queue` | Controlling queued and running work |
-| `api:config` | Configuration that carries no credential |
-| `api:secrets` | Stored credentials and the resources built on them |
-| `api:admin` | Plugins, setup, reconnect, power, whole-configuration import and export, clearing the log, the audit log, the statistics, the notification history and the download history, script subscriptions, a notification target's own Apprise program, and the administrator-only settings |
-| `api:metrics` | The Prometheus metrics endpoint, and nothing else |
-
-### Two properties that are enforced, not merely intended
-
-1. **Nothing confers `api:secrets` or `api:admin`** — not even administration confers credentials.
-2. **Everything that acts can also look**: a token that controls the queue can also read it.
-
-**The administrator-only settings** sit inside the settings document that `api:config` otherwise
-reaches: the administrator login switch, the trusted proxies, the executables the service runs and
-how long a sign-in lasts. Changing one of them needs `api:admin` as well — over REST and over MCP
-alike — and a refused attempt is audited.
-
-**A script subscription needs `api:admin`** to be created, changed, switched on or off, or run,
-because it starts a program on this machine. See
-[Subscriptions](subscriptions#your-own-script).
-
-### `api:metrics` is off the ladder
-
-A token for a Prometheus scrape target reaches the metrics endpoint **alone**. It confers nothing
-else, nothing but `api:*` confers it, and `api:read` does not reach that route.
-
-### The read surface is deliberately narrow
-
-So that a token pasted into a status page cannot enumerate the installation, the LinkGrabber, the
-script and upload destination lists, run histories and the provider table stay **out** of
-`api:read`.
-
-**Archive passwords stay out as well** (since 1.64.0). A token without `api:queue` sees in `has_password`
-whether a package has one, but not the password itself; a `{{password}}` marker in a name or an address is
-answered masked. A script that needs the password takes a token with `api:queue`.
+When a sign-in has expired, the sign-in screen appears with *Sign-in expired*.
 
 ## Issuing a token
 
-**Settings → Clients & API → API & MCP.** Choose the areas the token needs from a list that shows how many operations
-each one reaches, and flags the two — stored credentials and administration — that nothing else
-confers.
+A token lets a program or an assistant use rDownloader without your password.
 
-**The form opens on reading alone.** An unknown permission is refused rather than quietly dropped.
+1. Open **Settings → Clients & API → API & MCP** and enter a **Client name**.
+2. Choose [what the token may do](#permission-areas). **Read** is chosen from the start. Give only what the
+   program needs. The list marks **Stored credentials** and **Administration** as *Sensitive*.
+3. If you like, choose when it **Expires**: *Never* (the default), or after 7, 30, 90 or 365 days. **Calls per
+   minute** limits how often it may be used. Empty means no limit.
+4. Create the token and copy it. **It is shown only once.** The form also offers it as `Bearer <TOKEN>`, for
+   programs that want the whole header.
 
-The plaintext is shown **once**; only a SHA-256 digest is stored. Tokens are revocable and carry a
-label you choose, and the list records **when each one was last used**, so a token nothing has
-touched for months is visible as such.
+The list shows when each token was last used. **Revoke** what you no longer need. A revoked token stops working
+at once. With the pencil you change the rights and limits of a token without replacing it.
 
-**A token can expire.** *Expires* offers *Never* — the default — or 7, 30, 90 or 365 days; the
-same choice appears when you pair a capture agent or the browser extension. An expired token is
-refused exactly like a revoked one, stays in the list marked *Expired* until you revoke it, and
-is replaced by issuing a new one.
+For a download client that uses the SABnzbd or qBittorrent interface, choose **Read**, **Add links** and
+**Control the queue**. See [Automation tools](automation-tool-compatibility).
 
-**A token can be limited.** *Calls per minute* (empty: no limit) caps what an API token may call —
-REST, MCP and the SABnzbd/qBittorrent APIs together. A call above it is answered `429` with
-`api.token_rate_limited` and a `Retry-After`, and the next minute admits again. Change it with the
-pencil in the token list; the change is recorded in the audit log as *Token limits changed*.
+### Permission areas
 
-**Only a signed-in session raises a limit.** A token may tighten a call limit or an expiry — its
-own or another token's — but never raise or lift one; that is refused with
-`api.token_limit_needs_session`. A token that issues another token hands on at most its own call
-limit and its own expiry (`api.token_rate_exceeds_grant`, `api.token_expiry_exceeds_grant`), just
-as it hands on no area it does not hold.
+| Area in the form | Name in the API | What it allows |
+| --- | --- | --- |
+| **Read** | `api:read` | Seeing the queue, progress, post-processing and storage status, with [shortened addresses](#what-reading-does-not-show) |
+| **Add links** | `api:intake` | Adding links, files and containers |
+| **Control the queue** | `api:queue` | Controlling waiting and running downloads, and seeing whole download addresses |
+| **Configuration** | `api:config` | Settings that contain no credentials |
+| **Stored credentials** | `api:secrets` | Stored credentials and everything built on them. A [changed address](rest-api#a-changed-address-needs-its-credential-again) needs its credential again |
+| **Administration** | `api:admin` | [Administration](#what-needs-administration) |
+| **Metrics** | `api:metrics` | The Prometheus metrics and nothing else |
 
-Clients that want the header ready to paste — a desktop assistant asking for an environment
-variable, for instance — are offered the complete `Bearer <TOKEN>` form.
+<a id="two-properties-that-are-enforced-not-merely-intended"></a>
+<a id="apimetrics-is-off-the-ladder"></a>
+`api:*` means all areas at once.
 
-`api:*` is the spelling of every area at once. The SABnzbd and qBittorrent compatibility APIs
-need `api:intake`, `api:queue` and `api:read` — give the download client a token with exactly
-those three; `api:*` works there too. A token request that names no area receives `api:read`.
+- **No other area includes stored credentials or administration.** Not even administration gives access to
+  credentials.
+- Adding links, controlling the queue, configuration and administration include **Read**. **Stored
+  credentials** and **Metrics** do not.
 
-**Changes come only from rDownloader's own pages.** A request that changes something is refused
-with `request.cross_site_refused` when the browser reports it came from a page of another site —
-also with the administrator login switched off, where it would otherwise run as the
-administrator. Scripts and command-line clients are not affected; behind a reverse proxy see
-[Reverse proxy](reverse-proxy).
+### What needs administration
+
+`api:admin` is needed for:
+
+- plugins, setup, reconnect and power
+- importing and exporting the whole configuration
+- clearing the log, the audit log, the statistics, the notification history and the download history
+- [subscriptions that run a script](subscriptions#your-own-script): creating, changing, switching and
+  running them, because they start a program on this machine
+- the Apprise program of a notification target
+- some settings that `api:config` alone cannot change, listed below
+
+An attempt to change one of these settings without the right is recorded in the audit log. This holds for the REST API
+and for MCP.
+
+**Who may reach rDownloader:**
+
+- **Disable admin login**, and how long a sign-in lasts
+- trusted proxies, the external URL, allowed host names, whether names of the local network are accepted, and the
+  security of the session cookie
+
+**What rDownloader runs and trusts:**
+
+- what happens when the queue is finished, with its script, and the scripts folder
+- the folder for the external tools, and the programs for unpacking, `rclone`, `yt-dlp`, `ffmpeg`, `gallery-dl` and
+  `streamlink`
+- reconnect: on or off, its script and the addresses that check your public IP address
+- your own certificate authority, and trusting the keys of SSH servers automatically
+
+**Where data goes and comes from:**
+
+- the trace export, the service that unlocks DLC files and the malware scanner (clamd)
+- the addresses of the tool list and of the torrent blocklist
+- the file with archive passwords and the excluded domains file
+
+**What rDownloader does with itself:**
+
+- automatic updates with their time window, and the automatic restart
+- how long backups from before an update and skipped subscription entries are kept
+- whether AI assistants may set scripts. No MCP tool can change this one, whatever its token may do
+
+<a id="the-read-surface-is-deliberately-narrow"></a>
+<a id="the-event-stream-follows-the-same-rules"></a>
+### What reading does not show
+
+A token with only `api:read` is meant for status pages. It does not see:
+
+- the LinkGrabber, the lists of scripts and upload destinations, the history of runs and the list of providers
+- **whole download addresses** (since 1.65.0). It gets the scheme, host, port and file name. To see the whole address, a token
+  needs `api:queue`. This holds for every token without it. See
+  [Shortened download addresses](rest-api#shortened-download-addresses)
+- **archive passwords**. The field `has_password` says only whether a package has one, and a `{{password}}`
+  marker in a name or address is masked. To see the password, a token needs `api:queue`
+- in the event stream: changes to accounts, proxies, credentials or plugins
+
+### Limits of a token
+
+- An **expired** token is refused like a revoked one. It stays in the list as *Expired* until you revoke it.
+  Create a new one to replace it.
+- **Calls per minute** counts REST, MCP and the SABnzbd and qBittorrent interfaces together. Above the limit,
+  the answer is `429` with `api.token_rate_limited` and the header `Retry-After`. The next minute it works
+  again.
+- **Only you, signed in, can raise a limit or lift it.** A token can only make limits stricter, its own or
+  another's. Otherwise it gets `api.token_limit_needs_session`.
+- **A token can only pass on what it has.** This holds for the areas, the call limit
+  (`api.token_rate_exceeds_grant`) and the expiry (`api.token_expiry_exceeds_grant`).
+- A request for a token without any area gives `api:read`. An unknown area is refused.
 
 ### Refusals
 
-A refusal **names the permission that was missing**, as a stable `auth.scope_insufficient` code.
+If a right is missing, the answer is `auth.scope_insufficient` and names it. A capture token on an API address
+is told that it does not cover this.
 
-Presenting a browser-capture token on an API route answers *"your credential does not cover this"*
-rather than *"please log in"*.
-
-## The event stream follows the same rules
-
-A monitoring token receives queue and progress events and **never** account, proxy, credential or
-plugin changes.
+A change that comes from a web page of another site is refused with `request.cross_site_refused`, also with the
+administrator login switched off. Scripts and command-line programs are not affected. If you use a reverse
+proxy, see [Reverse proxy](reverse-proxy).
 
 ## Capture tokens versus API tokens
 
-They are **strictly separated and cannot be used interchangeably**:
+The [desktop agent](capture-agent) and the
+[browser extension](browser-extension) use capture tokens. **The two kinds cannot replace each
+other**, and neither can be turned into the other.
 
 | | Capture token | API token |
 | --- | --- | --- |
-| Issued under | Settings → Clients & API → Desktop or Browser | Settings → Clients & API → API & MCP |
-| Can push links into the LinkGrabber | Yes | With `api:intake` |
-| Can read the capture event stream | Yes | — |
-| Can pause and resume the whole queue | Only if paired with **May control the queue** (`capture:queue`), which also lets the tray add everything from the LinkGrabber and game mode hold a pause | With `api:queue` |
-| Can have its hand-over queued once checked | Only with `capture:queue` — the agent's **May control the queue**, the extension's **May download directly** | — |
-| Can install rDownloader's offered update | Only if paired with **May install server updates** (`capture:server_update`) | With `api:admin` |
-| Can reach `/api/v1` | No | Yes, within its areas |
-| Can reach `/mcp` | **No** | Yes, with any API area |
-| Can be minted as the other kind | **No** | **No** |
+| Created under | **Settings → Clients & API → Desktop** or **Browser** | **Settings → Clients & API → API & MCP** |
+| Add links to the LinkGrabber | Yes | With `api:intake` |
+| Read the capture event stream | Yes | No |
+| Pause and resume the whole queue | Only with **May control the queue** (`capture:queue`) | With `api:queue` |
+| Have its own links queued once checked | Only with `capture:queue`: **May control the queue** (agent) or **May download directly** (extension) | No |
+| Install rDownloader's update | Only with **May install server updates** (`capture:server_update`) | With `api:admin` |
+| Use `/api/v1` | No | Yes, within its areas |
+| Use `/mcp` | **No** | With any area except `api:metrics` |
 
-Both are random, revocable, and stored only as SHA-256 digests.
+`capture:queue` also lets the agent send everything from the LinkGrabber to the downloads and pause for
+[game mode](capture-agent#game-mode).
+
+<a id="everything-here-leaves-a-record"></a>
+## What is recorded
+
+The **Audit log** in the sidebar shows who did what, from which address and with what result:
+
+- sign-ins, refused sign-ins and sign-outs, and sessions you ended (*Session ended*)
+- password changes (*Password changed*), successful or not, and resets on the computer itself (*Password reset
+  on the host*)
+- new recovery codes and changed sign-in limits
+- tokens: created, first used, changed (*Token limits changed*) and revoked, and paired or removed capture
+  agents
+
+A refused sign-in shows at which step it failed, for example "password", "passkey" or "locked out". **It never
+shows what was entered.** No password appears in the log. See
+[Diagnostics and maintenance](diagnostics-and-maintenance).
+
+## How secrets are stored
+
+- The password is stored only as a hash (Argon2id). It cannot be read back.
+- Of sessions, API tokens and capture tokens, only a SHA-256 checksum is stored. A copied database or a backup
+  contains none that would work.
+- The session cookie is `HttpOnly` and `SameSite=Strict`: scripts in a page cannot read it, and other sites
+  cannot use it.
 
 ## Related pages
 
-- [Reverse proxy](reverse-proxy) — trusted proxies and the external URL
+- [Sign in with an identity provider](sign-in-with-an-identity-provider)
+- [Reverse proxy](reverse-proxy): trusted proxies and the external URL
 - [Security and privacy](security-and-privacy)
 - [REST API](rest-api) · [MCP server](mcp-server)
 - [Desktop capture agent](capture-agent)

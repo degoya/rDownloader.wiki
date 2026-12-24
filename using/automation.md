@@ -1,180 +1,188 @@
 # Automation
 
-An automation is a rule of the form **"when this happens, if this holds, do that"**, edited in a
-visual editor under **Automation** (sidebar, or <kbd>6</kbd>).
+An automation does something for you when something happens: **when** a package fails, **then** send me a
+message. Open **Automation** from the sidebar or press <kbd>6</kbd>.
+
+## Example: a message when a package fails
+
+You need a [notification target](notifications), for example ntfy or Telegram.
+
+1. Click **New automation** and enter a **Name**.
+2. Choose the **Trigger** **Package failed**.
+3. Leave the **Condition** at **Always**.
+4. Add the action **Notify**. Choose your **Notification target** and write the **Message**.
+5. Try it: choose a package under **Dry run** and click **Evaluate**. This changes nothing.
+6. Switch on **Enabled** and save.
 
 ![Automation: the Create automation card with New automation beside the list card of automations, each with its trigger, version and last run — some started by an event, others at a set time — most switched on, one off](images/screenshots/17-automation.png)
 
+### More ideas
+
+| What you want | Trigger | Condition | Action |
+| --- | --- | --- | --- |
+| Big downloads in their own category | Package finished | Size in bytes, greater than 10000000000 | Move to category |
+| Pause every day at six in the morning | At a time, `0 6 * * *` | Always | Pause queue |
+| Go on at ten in the evening. You need this one too, or the queue stays paused | At a time, `0 22 * * *` | Always | Start queue |
+| A message when everything is done | Queue finished | Always | Notify |
+| A script after each unpacking | Unpacking finished | Always | Run script |
+
+**Duplicate** copies an automation, switched off, and opens the copy.
+
 ## Triggers
 
-Seventeen: thirteen covering a download's lifecycle, three for the whole queue, and one for a time.
-
-| Trigger | Fires when |
+| Trigger | When it runs |
 | --- | --- |
-| Links arrived | Something reached the LinkGrabber |
-| Download resolved | A link was resolved to a downloadable address |
-| Download started | |
-| Download finished | A file finished downloading — once per file, not again after it was unpacked |
-| Download failed | |
-| Package finished | A package's state changed to finished — [once per outcome](#package-triggers-run-once-per-outcome) |
-| Package failed | A package's state changed to failed — [once per outcome](#package-triggers-run-once-per-outcome) |
-| Unpacking finished | |
-| Script finished | |
-| Upload finished | |
-| Storage threshold | A storage root fell below its free-space reserve — or, [named in the condition](#storage-threshold-blocked-and-released), had room again |
-| Subscription item | A subscription accepted an item |
-| Usenet download beyond repair | A Usenet download was stopped because more PAR2 blocks are missing than its volumes can repair ([Usenet](usenet#a-download-that-cannot-be-repaired-stops-early)) |
-| Queue paused | The whole [queue paused](#queue-triggers) |
-| Queue resumed | That pause ended |
-| Queue finished | Nothing waits, downloads or is post-processed any more |
-| At a time | The [schedule](#at-a-time) says so |
+| **Links arrived** | Something came into the LinkGrabber |
+| **Download resolved** | The real address of a file was found |
+| **Download started** | A download starts |
+| **Download finished** | A file is loaded. Once per file, not again after unpacking |
+| **Download failed** | A download failed |
+| **Package finished** | A package is finished |
+| **Package failed** | A package failed, or it is [not unpacked](post-processing#not-unpacked) |
+| **Unpacking finished** | Unpacking is done |
+| **Script finished** | A script has ended |
+| **Upload finished** | An upload is done |
+| **Storage threshold** | A storage place [is running out of space](#storage-threshold-blocked-and-released) |
+| **Subscription item** | A subscription accepted an item |
+| **Usenet download beyond repair** | A Usenet download was [stopped because it cannot be repaired](usenet#a-download-that-cannot-be-repaired-stops-early) |
+| **Queue paused** | The whole queue was [paused](#queue-triggers) |
+| **Queue resumed** | That pause ended |
+| **Queue finished** | Nothing waits, loads or is processed any more |
+| **At a time** | At [a time you set](#at-a-time) |
 
 ### Package triggers run once per outcome
 
-**Package finished** and **Package failed** run once for each real change of the package's state.
-Reordering a package, renaming it, a post-processing stage or the same state saved again runs
-nothing. An outcome still runs when the package was restarted or removed by the time the rule is
-evaluated.
+**Package finished** and **Package failed** run once for each real change. Moving or renaming a package runs
+nothing. If the package was restarted or removed in the meantime, the automation still runs.
+
+For a package that is *not unpacked*, the state in a condition is `not_unpacked` and the failure code `extract.no_tool`.
 
 ### Storage threshold: blocked and released
 
 ![The automation editor for a storage rule: the trigger Storage threshold with its note on blocked and released, the conditions Storage change equals released and Storage target equals Media library, and the action that notifies Home Assistant](images/screenshots/74-automation-storage-threshold.png)
 
-A storage root is **blocked** when its free space falls below its reserve, and **released** once
-there is room again. The condition field **Storage change** tells the two apart — `blocked` or
-`released`. **A storage rule whose condition does not name it runs only when storage is
-blocked**; to act when there is room again, add the condition **Storage change** equals
-`released`. The editor says so under the trigger.
+A storage root is *blocked* when its free space falls below the reserve. It is *released* when there is room
+again. **Without a condition, the automation runs only when a root is blocked.**
 
-Each block and each release concerns **one storage root**: two roots running out in the same moment
-are two runs. To act for one root only, add the condition **Storage target** equals that root. The
-editor offers your storage roots by name, and the download directory as **Download directory**; it
-keeps the root itself, not its name, so a root you happen to call *Downloads* never stands in for
-the download directory.
+- To run when there is room again, add the condition **Storage change** equals `released`.
+- To watch only one root, add **Storage target** equals that root. You choose it from a list. **Download
+  directory** stands for the normal download folder, even if one of your roots has a similar name.
+
+If two roots run out at the same time, the automation runs twice.
 
 ### Queue triggers
 
-**Queue paused** runs when the whole queue pauses, whatever paused it. The condition field
-**Source** names the cause: `manual` (by hand), `automation`, `schedule`, `stop_mark` or
-`game_mode`; for one cause only, add the condition **Source** equals that cause. **Queue resumed**
-runs when the pause ends, **Queue finished** when the queue has run empty.
+**Queue paused** runs for every pause of the whole queue. To react to one cause only, add the condition
+**Source** equals `manual` (by hand), `automation`, `schedule`, `stop_mark` or `game_mode`.
 
-Each runs once per change: a second pause on top of the first, or a queue that stays empty, runs
-nothing more. The whole queue names no package, so the package actions are not offered with these
-three.
+Each of the three queue triggers runs once per change. They belong to no package, so package actions are not
+offered.
 
 ### At a time
 
-The trigger **At a time** runs an automation on a schedule instead of on an event:
+- **Every few minutes** counts from midnight, 1 to 1440 minutes. `60` runs on the hour, `1440` once a day at
+  midnight.
+- **Cron expression** has five fields: minute, hour, day, month, weekday. `0 6 * * 1-5` means at six on
+  weekdays.
 
-- **Every few minutes** — every N **Minutes**, counted from midnight (1 to 1440): 60 runs on the
-  hour, 1440 once a day at midnight.
-- **Cron expression** — five fields, *minute hour day month weekday*, for example `0 6 * * 1-5`
-  for weekdays at six.
+The times are in the time zone of the service. **A missed time is not made up for.** If rDownloader was off
+for more than two minutes at that time, the run is left out. No time runs twice. There is no package, so
+package actions are not offered.
 
-Times are read in the service's time zone. **A missed time is not caught up**: a time the service
-missed by more than two minutes — because it was off or restarting — is skipped, and a time is
-run only once even when the service restarts within those two minutes. A schedule names no
-package, so the package actions below are not offered with it.
-
-Two of them make a download window for the whole queue: **Pause queue** at `0 6 * * *` and
-**Start queue** at `0 22 * * *`. A bandwidth profile that pauses downloads does the same with more
-care — it lets downloads that cannot resume finish, and lets single packages through; see
-[Downloading only at certain times](bandwidth-and-power#downloading-only-at-certain-times).
+To download only at night, a bandwidth profile is usually better than **Pause queue** and **Start queue**. It
+lets downloads finish that cannot be continued, and it can make exceptions. See [Downloading only at certain
+times](bandwidth-and-power#downloading-only-at-certain-times).
 
 ## Conditions
 
-Conditions reuse the **routing-rule vocabulary**: source, domain, extension, name, category,
-state, failure code, size, kind, and for the storage threshold the storage change and the storage
-target — combined with `all`, `any` and `not`, nested as deeply as you
-need.
+A condition compares a field with a value. You can use the source, domain, file extension, name, category,
+state, failure code, size and kind. For storage there are also the storage change and the storage target.
+[Routing rules](storage-categories-and-rules#routing-rules) use the same terms.
 
-An invalid condition is **refused while you write it**, not at trigger time. The operator list
-narrows with the field, so a size compared with `contains` cannot be built at all.
+Combine conditions with **All of**, **Any of** and **Not**, inside each other up to six levels deep. The editor offers
+only comparisons that fit the field, and it tells you at once if something is wrong.
 
 ## Actions
 
-Up to **ten per automation**:
+An automation can have up to ten actions.
 
-| Action | Does |
+| Action | What it does |
 | --- | --- |
-| Call webhook | Calls a configured [webhook](notifications) |
-| Run script | Runs a script from the post-processing scripts directory |
-| Move to category | Moves the package and its files to a category — [after any unpacking](#move-to-category) |
-| Pause package / Resume package | Pauses or resumes the package |
-| Set priority | Sets the package's priority: Low, Normal or High |
-| Extract package | Unpacks the package |
-| Pause queue | Pauses the whole queue as **Pause all** does, until a **Start queue** — by hand or from another automation — ends it |
-| Start queue | Ends a pause of the whole queue |
-| Notify | Sends a **Message** of your own (1–500 characters) through a [notification target](notifications) |
-| Add links | Adds **Links, one per line** — to the **LinkGrabber**, where routing rules and the online check apply, or straight to the **Downloads** (HTTP(S) links only, each a package of its own) |
+| **Notify** | Sends a **Message** of 1 to 500 characters to a [notification target](notifications) of any kind |
+| **Call webhook** | Sends the event itself to a [webhook](notifications#webhook), e-mail or Apprise target |
+| **Run script** | Runs a script from the folder for [post-processing scripts](post-processing) |
+| **Move to category** | [Moves the package and its files](#move-to-category) |
+| **Pause package**, **Resume package** | Pauses or resumes the package |
+| **Set priority** | Low, Normal or High |
+| **Extract package** | Unpacks the package |
+| **Pause queue** | Pauses everything, like **Pause all**, until **Start queue** or you end it |
+| **Start queue** | Ends a pause of the whole queue |
+| **Add links** | Adds up to 50 links, one per line, to the **LinkGrabber** or straight to the **Downloads** |
 
-The package actions need a trigger that names a package.
+Actions for a package need a trigger that belongs to a package.
+
+- **Notify** also reaches plugin destinations such as ntfy or Telegram, and **Browser push**. Push goes to every browser that switched
+  it on, whatever events that browser chose. After **Package finished**, a media server is told the folder of the package.
+- **Call webhook** offers only the targets that fit. Another one is refused when you save
+  (`automation.target_not_supported`), and an import leaves such an automation out.
+
+> **An action can run twice.** If rDownloader is interrupted in the middle, it repeats the action, so that
+> nothing is lost. A webhook may then arrive twice. The receiver can recognise it by the idempotency key, an
+> ID that stays the same. Write scripts so that a second run does no harm.
 
 ### Move to category
 
-**Move to category** moves the package's files into the category's folder, also for a category
-not shown in the selection. While the package is post-processed or unpacked, or still due to be,
-the move waits and happens once that has ended. A category you change in the downloads list waits
-the same way; see [Moving a package to another category](storage-categories-and-rules#moving-a-package-to-another-category).
+The files move into the folder of the category. If the package is still being unpacked or processed, the move
+waits until that is done. Categories that are hidden from the selection work too. See [Moving a package to
+another category](storage-categories-and-rules#moving-a-package-to-another-category).
 
-**An action cannot name a path or a secret.** It picks from what is already configured; the only
-addresses an automation names are the links of **Add links**, and those go through the ordinary
-intake. Because they run unattended, they keep the rule for links from your own intake: an
-address in your own network is fine, but **never this machine** — in the LinkGrabber such a link
-is marked and not checked, and the downloads refuse it. **Add links** into the LinkGrabber on the
-trigger *Links arrived* is refused, since it would start the automation again.
+### Add links
+
+In the LinkGrabber, your rules and the online check apply. Straight to the downloads, only HTTP(S) links work,
+and each becomes its own package.
+
+Links into your home network are allowed, but **never links to the computer rDownloader runs on**. The
+LinkGrabber marks such a link and does not check it, the downloads refuse it.
+
+You cannot combine **Links arrived** with **Add links** to the LinkGrabber, because the automation would start
+itself again and again.
+
+For security, an action never contains a file path or a password. It only chooses from what you have set up.
 
 ## The editor
 
-Nested `all`/`any`/`not` is shown in reading order.
-
-**Duplicate** on an automation creates a switched-off copy under a free name and opens it in the
-editor, for a rule that differs from an existing one in a detail.
-
 ### Dry run
 
-A dry run evaluates the automation **as it stands in the form** — saved or not, switched on or
-not — against a **real package**, and reports whether the trigger matches and whether the
-condition holds, **without changing anything**. It lists the actions a match would run and, for
-a schedule, when it runs next. Use it before saving a rule or switching it on.
+The dry run tests the form as it is, saved or not, with a real package. It tells you whether the trigger and
+the condition match, which actions would run, and for a schedule when it runs next. **It changes nothing.** Use
+it before you switch an automation on.
 
 ## Versioning and runs
 
-- **Every save writes a new version**, and a run holds the version it started under. Editing a
-  rule never changes what an in-flight run is judged by.
-- **The version history** opens from the clock button on an automation's row: every saved
-  version, newest first, with its date, trigger, condition and actions, and a *changed* mark on
-  what it changed against the version before. **Restore** puts an older version's trigger,
-  condition and actions back in force by saving them as a new version — name and on/off switch
-  stay as they are, and the versions in between stay in the history.
-- **Reset versions**, at the foot of the version history, empties it: every version but the
-  current one is deleted together with its runs, and the current one becomes version 1 with its
-  own runs. The confirmation says how many versions and runs go; it cannot be undone. While a run
-  of an older version is still queued, running or waiting for a retry, the reset is refused —
-  wait until it has finished.
-- The same event starts the same automation **at most once**.
-- A run interrupted by a restart is **picked up again**.
-- Failures back off and end as a recorded failure, visible in the run history.
+Every time you save, a new version is made. A run that has already started keeps the version it started with.
 
-### At-least-once, deliberately
+- The clock button opens the **Version history**, with date, trigger, condition and actions. What changed is
+  marked.
+- **Restore** brings back an older version as a new one. Name and switch stay as they are.
+- **Reset versions** at the bottom deletes all older versions and their runs. **You cannot undo this.** The
+  question tells you how many there are. It is refused while a run of an older version is not finished.
 
-A webhook that was delivered but interrupted while answering **is retried**, so a receiver can see
-the same call twice and should use the idempotency key to drop the repeat. The alternative would
-be losing actions to a badly timed restart.
+<a id="at-least-once-deliberately"></a>
+<a id="isolation"></a>
 
-## Isolation
-
-A failing automation cannot affect the download that triggered it.
+The same event starts an automation at most once. After a restart, an interrupted run goes on. If an action
+fails, it is tried again with growing pauses. If it still fails, you see that in the list of runs. The download
+itself is never affected.
 
 ## Backing automations up
 
-Automations can be written to a file and read back on another installation, with all their
-actions. The file references categories and targets by name and carries no credentials.
+**Export** and **Import** above the list save your automations to a file and read them on another
+installation. Categories and targets are matched by name. The file contains no passwords.
 
 ## Related pages
 
-- [Notifications](notifications) — the webhook targets an action can call
-- [Storage, categories and rules](storage-categories-and-rules) — the condition vocabulary
-- [Post-processing](post-processing) — the scripts directory an action runs from
+- [Notifications](notifications)
+- [Storage, categories and rules](storage-categories-and-rules)
+- [Post-processing](post-processing)
 - [The download queue](download-queue)
+- [Bandwidth and power](bandwidth-and-power)

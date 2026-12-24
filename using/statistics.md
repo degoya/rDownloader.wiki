@@ -1,135 +1,109 @@
 # Statistics
 
-The **Statistics** tab answers what the service has actually moved: how many transfers finished,
-how many failed, how much data went through, and how that is distributed over kinds and
-providers.
+The **Statistics** tab shows what rDownloader has loaded: how many transfers finished or failed, how much data
+that was, and from which providers.
 
-Everything on it is read from stored figures, so the page says the same after a restart as
-before one — unlike the counters in the Downloads toolbar, which are about this moment.
-
-It is the first tab of **Statistics & history**, which you open from the sidebar or with
-<kbd>7</kbd>; the second tab is the [download history](download-history).
+It is the first tab of **Statistics & history**. Open it from the sidebar or press <kbd>7</kbd>. The second tab
+is the [download history](download-history).
 
 ![Statistics & history on its Statistics tab: the ranges from a day to a year as one choice row, the figures for the chosen range, the data transferred per hour, and the tables by kind and by provider](images/screenshots/18-statistics.png)
 
-## The range
+<a id="the-range"></a>
 
-Four ranges, chosen beside the heading: **24 hours**, **7 days**, **30 days** and **1 year**. Every
-figure on the page follows the one you pick, except the all-time tile.
+Choose the time beside the heading: **24 hours**, **7 days**, **30 days** or **1 year**. Everything on the page
+follows it, except **All time** and the Usenet table. The figures are saved and survive a restart. What is
+happening right now is in the bar at the bottom of the window.
 
 ## The six figures
 
 | Tile | What it counts |
 | --- | --- |
-| **Completed** | Transfers in the range |
-| **Failed** | Final or blocked |
-| **Retries** | Attempts scheduled again |
-| **Transferred** | Data in the range |
-| **Turnaround** | Mean time from a transfer being created to it completing |
-| **All time** | Total data, with the number of transfers beside it — never thinned |
+| **Completed** | Finished transfers |
+| **Failed** | Transfers that ended with an error or are blocked |
+| **Retries** | How often a transfer was tried again |
+| **Transferred** | The amount of data |
+| **Turnaround** | The average time from adding a transfer to its end |
+| **All time** | All data since the beginning, with the number of transfers |
 
-**Turnaround is easy to misread.** It measures from creation to completion, so it includes the
-time a transfer spent queued, waiting out a retry, waiting on a captcha or held back by a
-bandwidth schedule. It is not a throughput measurement.
-
-**All time** is never folded or deleted by the retention settings — only by clearing the
-statistics yourself (below) — so it still answers "how much altogether" after the detailed
-history has gone.
+**Turnaround is not a speed.** It includes all waiting: in the queue, for a retry, a captcha or the schedule.
 
 ## The chart and the two tables
 
-**Data transferred** is drawn as bars, per hour on the short range and per day on the longer
-ones, with the largest bar's value named in the description. An empty range says *Nothing was
-transferred in this range*.
+**Data transferred** shows bars per hour for 24 hours and per day for longer times.
 
-Below it, the same range broken down two ways:
+- **By kind**: HTTP, Usenet, media, gallery, stream recording, torrent, FTP, SFTP and transfers by plugins.
+- **By provider**: the provider of the account, or *no account*.
 
-- **By kind** — HTTP, Usenet, media, gallery, stream recording, torrent, FTP, SFTP, and
-  anything a transfer plugin carries.
-- **By provider** — the provider an account belonged to, or **no account** where the transfer
-  used none.
+Each row shows Done, Failed, Retried and Data. The names in the first column are the same in every language.
 
-Each table gives Done, Failed, Retried and Data per row. Both key columns show the service's own
-identifier rather than a translated name, so a row reads the same in every language and in the
-metrics below.
-
-> **A provider is the only thing identifying a transfer here.** These figures carry no file name,
-> no address, no host and no account label — nothing anybody typed — which is also what makes
-> them safe to expose to a monitoring system.
+The statistics contain no file names, addresses, hosts or account names.
 
 ## Traffic per Usenet server
 
-When Usenet servers are set up, a table lists each of them with what it delivered **today**
-(since midnight UTC), over the last **7**, **30** and **365** days, and in **total**, and its quota:
-used and limit, and **used up** with the action that then applies. It follows no range — every
-column is its own.
+This table appears if you use Usenet servers. For each server it shows today, the last **7**, **30** and
+**365** days, the total and the quota. The day starts at midnight UTC. *Used up* also tells you what happens
+now. How to set a quota is on [Usenet](usenet#traffic-and-quota-per-server).
 
-The figures are counted as the articles arrive and written every ten seconds, so a running
-download shows up in them within seconds; a crash loses at most those ten seconds. They count
-what the server sent, yEnc-encoded: one to three per cent more than the files, plus a little per
-article, and an article fetched again counts again. Together, the servers of one download come to
-its size plus that overhead. Setting a quota is described under
-[Usenet](usenet#traffic-and-quota-per-server).
-
-## Where the figures come from
-
-Every completion, retry and final failure is counted together with the download's change of
-state, so the statistics and the queue never disagree. The figures are kept per hour, download
-kind and provider, without sampling.
+The figures are saved every ten seconds, so a crash loses at most that. They count what the server sent. That
+is one to three per cent more than the files and a little for each article, and an article fetched twice counts
+twice.
 
 ## Retention: hourly figures become daily ones
 
-Two settings under **Settings → System → Logs & retention**, in the *Transfer statistics* card:
+<a id="where-the-figures-come-from"></a>
 
-- **Keep hourly figures** — days before hourly figures are added into daily ones.
-- **Retention** — days the daily figures are kept before being deleted.
+The figures are counted per hour. After some time they are added up per day, and later deleted. You set both
+under **Settings → System → Logs & retention → Transfer statistics**:
 
-So the recent past keeps fine detail and the longer one a coarser record. The defaults and the
-permitted ranges are in [Defaults and limits](defaults-and-limits). **The all-time
-totals are never touched by either setting.**
+- **Keep hourly figures**: after how many days hours become days.
+- **Retention**: how many days the daily figures are kept.
+
+The default values are in [Defaults and limits](defaults-and-limits). **All time** is never changed
+by this.
 
 ## Starting from zero
 
-**Settings → System → Logs & retention → Transfer statistics → Clear** empties the statistics, the all-time
-totals and the traffic per Usenet server among them; a server's quota figure stays. The dialog names how many rows will go and confirms that the service log, the
-audit log, downloads, packages and settings stay. It cannot be undone. The metrics counters below
-start from zero afterwards. See [Diagnostics and
+> **This cannot be undone.** It also deletes **All time** and the traffic per Usenet server.
+
+Click **Clear** under **Settings → System → Logs & retention → Transfer statistics**. The question tells you
+how many entries go. The quota of a Usenet server, the logs, downloads, packages and settings stay. The metrics
+below start from zero too. See [Diagnostics and
 maintenance](diagnostics-and-maintenance#clearing-logs-audit-records-and-statistics).
 
 ## Scraping the same figures
 
-The card at the foot of the page names the address of the service's own metrics, in the
-Prometheus text format: `/api/v1/metrics` on whatever address you reached the interface on.
+This is for people who watch their servers with Prometheus, a program that collects figures, and Grafana, which
+draws them.
 
-It needs an area of its own. **A token holding *Metrics* reaches that one route and nothing
-else** — not the queue, not these statistics, not the MCP endpoint — and a read-only API token
-does not reach it. Create one under **Settings → Clients & API → API & MCP** with the *Metrics* area ticked.
+1. Create a token under **Settings → Clients & API → API & MCP** and tick only the **Metrics** area. **Such a
+   token can read the metrics and nothing else.** An ordinary read-only token does not work here.
+2. Let Prometheus read `/api/v1/metrics` at the address of rDownloader.
+3. If you like, import the ready [Grafana
+   dashboard](https://github.com/degoya/rDownloader/blob/main/packaging/grafana/rdownloader-dashboard.json)
+   under *Dashboards → New → Import* and choose your Prometheus data source.
 
-What it exposes is the operational picture rather than this page: queue depth by kind and state,
-how long waiting downloads have waited, the current rate, active runners, completed and failed
-transfers, bytes, retries and turnaround by kind and provider, accounts by provider, blocked
-hosts, and free, total and blocked space per storage root. The counters never go backwards across
-a restart or a retention sweep; only clearing the statistics by hand resets them.
+How to run Prometheus beside the container is on [Docker and
+NAS](docker-and-nas#monitoring-with-prometheus-and-grafana).
+
+The metrics show:
+
+- the queue by kind and state, and how long downloads have been waiting
+- the current speed and active transfers
+- finished and failed transfers, data, retries and turnaround by kind and provider
+- accounts by provider and blocked hosts
+- free, total and blocked space for each storage root
+
+The counters never go back, not after a restart either. Only clearing the statistics resets them.
 
 ![Prometheus's query page graphing rdownloader_transfer_rate_bytes_per_second over a stretch of demo downloads: a line for the kind http, rising and falling](images/screenshots/52-prometheus-graph.png)
 
-How to run Prometheus beside the container, with the token in a file, is in [Docker and
-NAS](docker-and-nas#monitoring-with-prometheus-and-grafana).
-
-**A ready Grafana dashboard** for these metrics is in the repository:
-[`packaging/grafana/rdownloader-dashboard.json`](https://github.com/degoya/rDownloader/blob/main/packaging/grafana/rdownloader-dashboard.json).
-Import it in Grafana (*Dashboards → New → Import*) and pick your Prometheus data source; it shows
-version and uptime, the queue by state, rates, transfers ended, throughput and retries per
-provider, mean turnaround, queue wait, accounts and free space per storage root, with a choice of
-data source and instance at the top.
+The dashboard also shows the version and the uptime. You choose the data source and the instance at the top.
 
 ![The rDownloader dashboard in Grafana during a stretch of demo downloads: the data source and instance pickers at the top, then version, uptime, downloads waiting in the queue, active runners, the transfer rate and blocked hosts, and below them the transfer rate by kind and the queue by state over time](images/screenshots/50-grafana-dashboard.png)
 
 ## Related pages
 
-- [The download queue](download-queue) — the live figures, and the queue these totals describe
-- [Defaults and limits](defaults-and-limits) — the retention defaults
-- [Diagnostics and maintenance](diagnostics-and-maintenance) — the log, the audit
-  log and the diagnostic bundle
-- [Accounts, sessions and permissions](accounts-sessions-and-permissions) — API
-  tokens and the areas they carry
+- [The download queue](download-queue)
+- [Defaults and limits](defaults-and-limits)
+- [Diagnostics and maintenance](diagnostics-and-maintenance)
+- [Accounts, sessions and permissions](accounts-sessions-and-permissions)
