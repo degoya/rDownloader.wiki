@@ -28,6 +28,10 @@ deleted afterwards.
 For a user name and password or other options, use the configuration file of `gallery-dl`. Its own
 documentation describes it.
 
+If a gallery is loaded through a proxy that needs a sign-in, or may not reach your own network, a `$` in its
+name becomes `_`. A `path-restrict` in your own configuration of `gallery-dl` does not count there. If a message
+says that `gallery-dl` cannot use the package folder, give the package another folder.
+
 ## Galleries on a schedule
 
 You can [subscribe](subscriptions) to a gallery. New items then come into the LinkGrabber by themselves, and your

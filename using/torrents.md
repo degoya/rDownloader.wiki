@@ -219,6 +219,10 @@ checked once and sharing goes on.
 - rDownloader checks first whether there is enough space, including the reserve of the storage root.
 - If the move fails, everything stays where it was and you see the reason. If rDownloader stops in the middle,
   it finishes the move or takes it back at the next start.
+- If a drive is missing after an interrupted move, the torrent keeps seeding where its files are complete. If its
+  files are on the missing drive, it waits. rDownloader cleans up when the drive is back; for a paused torrent, when
+  you resume it or at the next start. Until then you cannot move the torrent again. On Windows this works for drives
+  with a letter and for network shares, not for a drive mounted in a folder.
 - The move is refused if the package holds other downloads too, or if the folder already exists there.
 - The new folder must not lie inside the torrent's own folder, or around it.
 - While a torrent is being checked or added, it cannot be moved. Try again shortly.

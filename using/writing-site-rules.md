@@ -131,8 +131,8 @@ link, seen from the address of the folder.
 - **It runs no JavaScript and uses no browser.** A page that builds its links with a program, or that blocks
   everything but browsers, does not work. The check calls it *Blocked*.
 - **It never reaches an address in your own network**, whoever wrote it.
-- **Each run has limits** for the depth, the number of requests and links, the time and the size of the
-  answers. The requests for a list and for all entries count too. A run that comes back to an address it
+- **Each run has limits** for the depth, the number of requests, links and matches, the time, the length of an
+  address, the size of the answers and the data it keeps. The requests for a list and for all entries count too. A run that comes back to an address it
   already fetched ends there.
 - **A rule has at most 32 steps**, and 32 more per entry.
 - **A pattern has at most 1,024 characters** and must not become too large inside. `\w{60}` is refused because

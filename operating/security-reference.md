@@ -130,8 +130,10 @@ All containers count, `.dlc`, `.ccf`, `.rsdf`, `.crawljob` and `.txt` as well as
 marked in the LinkGrabber and not requested. This holds for the online check, the download, mirrors, an NZB behind such a link, and FTP, SFTP and WebDAV. FTP
 ignores an address that the server names for the data connection.
 
-`yt-dlp`, `gallery-dl` and `streamlink` are not given such an address. **What these tools do afterwards is their own
-matter**, and rDownloader cannot limit it.
+`yt-dlp`, `gallery-dl` and `streamlink` are not given such an address, and rDownloader checks every connection they open
+for such a link, redirects included. RTMP, RTSP and MMS streams cannot be checked and are left out. With
+[Proxy resolves names itself](#proxy-resolves-names-itself) on, the proxy is responsible for the names it looks up. **A proxy in a
+tool's own configuration file is used before this check**: set the proxy in rDownloader instead.
 
 ### Release pages
 

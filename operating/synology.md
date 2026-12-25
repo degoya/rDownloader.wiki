@@ -73,7 +73,7 @@ errors on a Synology.**
 ```yaml
 services:
   rdownloader:
-    image: ghcr.io/degoya/rdownloader:v1.66.0
+    image: ghcr.io/degoya/rdownloader:v1.67.0
     container_name: rdownloader
     restart: unless-stopped
     stop_grace_period: 70s

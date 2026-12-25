@@ -91,8 +91,9 @@ handed the document over yourself, by uploading it in the web interface or throu
 Entries of a subscription follow [its own switch](subscriptions#entries-in-your-own-network). While it is
 on, they may point into your own network and to this machine.
 
-**One limit:** `yt-dlp`, `gallery-dl` and `streamlink` never get such a link from rDownloader, but what these tools open
-afterwards is out of its control.
+This also holds for everything `yt-dlp`, `gallery-dl` and `streamlink` open while they load such a link. **One limit:** a
+proxy in the configuration file of one of these tools is used before rDownloader can check the connection. Set the
+proxy in rDownloader instead.
 
 The exact rules are in the [reference](security-reference#links-a-document-or-a-page-proposes), also for
 [release pages](security-reference#release-pages).

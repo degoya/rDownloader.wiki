@@ -73,8 +73,11 @@ When it is off, rDownloader loads only entries that point to the internet, also 
 entries stay in the LinkGrabber with a note. To load one, remove it from the LinkGrabber, switch this on and
 [queue the entry again](#queueing-a-hit-again).
 
-> **Video pages, galleries and livestreams** are loaded by separate programs (yt-dlp, gallery-dl, streamlink).
-> rDownloader checks the address before it starts them, but not where they connect afterwards.
+This also covers video pages, galleries and livestreams, which separate programs load (yt-dlp, gallery-dl,
+streamlink).
+
+> **A proxy in the configuration file of one of these programs** is used before rDownloader can check the
+> connection. Set the proxy in rDownloader instead.
 
 If entries are refused or fail although they are on the internet:
 

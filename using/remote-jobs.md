@@ -215,6 +215,9 @@ provider is never possible over MCP.
 - **TorBox** has separate areas for torrents, Usenet and web links. rDownloader chooses the right one.
   If all your slots at TorBox are taken, TorBox puts the job into its own queue. You see **The provider is
   preparing it**, and rDownloader goes on when TorBox starts the job.
+  If TorBox reports a job as failed, missing or expired, the job ends with a message. If TorBox refuses a job because
+  your account already holds the same content, rDownloader follows the job that is there. **Deleting it at the provider**
+  then removes that job too. If the job that is there has failed or expired, you see an error instead.
 
 rDownloader never starts a remote job by itself. The plugins never see your sign-in data.
 
