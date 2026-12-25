@@ -131,7 +131,7 @@ These commands have other purposes:
 | `plugin …` | [Packaging, signing and distribution](packaging-signing-and-distribution) |
 | `tools …` | [External tools](external-tools): signing the list of tools |
 | `update …` | [Updates](updates): the signed update list of a release (for maintainers) |
-| `autostart install\|remove` | [Installation](installation) |
+| `autostart install\|remove\|status` | [Installation reference](installation-reference#start-at-login-in-detail) |
 | `stop [--wait SECONDS]` | [Installation](installation#stopping-the-service): stops the service on this machine and waits until it has ended |
 | `auth reset-password`, `auth password-login on` | [Accounts, sessions and permissions](accounts-sessions-and-permissions#a-forgotten-password), [Sign in with an identity provider](sign-in-with-an-identity-provider#switching-the-password-sign-in-off): only on this machine |
 

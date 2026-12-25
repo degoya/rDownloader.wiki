@@ -8,7 +8,8 @@ It uses the programs `yt-dlp`, `ffmpeg` and `ffprobe` for this. The Docker image
 install them, or let rDownloader do it: see [External tools](external-tools).
 
 > **Without `ffmpeg` and `ffprobe`** you only get formats that already hold picture and sound together. If a
-> page has none, it tells you before you queue anything.
+> page has none, it tells you before you queue anything. The quality you choose is the upper limit here too. If
+> the page has no such format up to it, you get the best one it has.
 
 ## Download a video, a song or a playlist
 
@@ -17,7 +18,8 @@ install them, or let rDownloader do it: see [External tools](external-tools).
 3. Choose the quality under **Media variant**: Best, 2160p, 1440p, 1080p, 720p or 480p. *Best* is preset.
 4. Queue the link.
 
-**Only the sound:** click **Switch to MP3 audio** on the row. For M4A, Opus or FLAC, unfold the row and use
+**Only the sound:** click **Switch to MP3 audio** on the row. If the page offers the sound on its own, only that
+is downloaded. For M4A, Opus or FLAC, unfold the row and use
 [Audio format](#choosing-a-format-exactly).
 
 **A whole playlist or channel:** paste its address. You get one link per video, together in one package with

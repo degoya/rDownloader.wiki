@@ -215,6 +215,9 @@ provider is never possible over MCP.
 - **TorBox** has separate areas for torrents, Usenet and web links. rDownloader chooses the right one.
   If all your slots at TorBox are taken, TorBox puts the job into its own queue. You see **The provider is
   preparing it**, and rDownloader goes on when TorBox starts the job.
+  If that queue is full as well, the job stays at **Being handed over** and shows the reason. rDownloader tries again
+  by itself, usually every 15 minutes. If there is still no room a day after you added it, the job fails. Remove
+  the row and hand the content over again later.
   If TorBox reports a job as failed, missing or expired, the job ends with a message. If TorBox refuses a job because
   your account already holds the same content, rDownloader follows the job that is there. **Deleting it at the provider**
   then removes that job too. If the job that is there has failed or expired, you see an error instead.

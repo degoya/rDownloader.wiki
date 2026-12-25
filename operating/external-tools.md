@@ -45,6 +45,9 @@ rDownloader takes the first one it finds:
 5. `vendor/` in the data folder
 6. `PATH`, the programs installed in the system
 
+rDownloader does not use a `batch-file` from your own yt-dlp configuration. Paste such a list into the
+[LinkGrabber](linkgrabber) instead.
+
 <a id="the-floors"></a>
 <a id="what-has-actually-been-verified"></a>
 

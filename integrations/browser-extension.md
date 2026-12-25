@@ -183,6 +183,12 @@ runs on your computer, the extension can answer it:
 
 This works **only on sites you allowed**. The page itself always reports success, so go by the notification.
 
+If a page sends several packages in a row, you see the first result at once. About ten seconds after the last
+package, one notification with the total number replaces it. Refused packages get a notification of their own,
+with the reason.
+
+The extension takes at most 30 packages a minute. Further ones are refused until the minute has passed.
+
 A desktop agent or another Click'n'Load program on your computer comes first. While one is running, the
 extension stays out of the way. It checks that whenever a page asks, and once a minute.
 

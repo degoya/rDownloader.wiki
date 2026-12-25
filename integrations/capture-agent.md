@@ -45,7 +45,12 @@ rDownloader contain it, and the portable launchers start it. Go to step 3.
 
 The agent tests both before it saves anything and tells you what is wrong. No restart is needed.
 
-On Linux the agent has no tray icon. `rdownloader-capture link` opens the link page.
+If the tray says **Keyring locked or not available**, unlock your keyring. The agent then connects by itself
+within a minute. On a Mac, if it stays disconnected although the keychain is open, choose
+**Link capture agent** and allow the access when macOS asks.
+
+On Linux the agent has no tray icon. `rdownloader-capture link` opens the link page. If your keyring was locked
+at sign-in, the agent connects within a minute after you unlock it. If it does not, open the link page once.
 
 To change the server later, choose **Change link…** in the tray menu. To start the agent with your computer,
 tick **Start at login** there. The entry is missing if the agent runs beside rDownloader, whose own login
@@ -131,7 +136,8 @@ The agent takes `.nzb`, `.torrent` and the link containers `.dlc`, `.ccf`, `.rsd
 | `rdownloader-capture drop-shortcut install` (Windows) | **Add to rDownloader** on the desktop. Drop files on it |
 | `rdownloader-capture send-to install` (Windows) | **rDownloader** in the **Send to** menu |
 
-`remove` instead of `install` takes each of them back. For the containers and torrents, your default program
+`remove` instead of `install` takes each of them back. A file association that belongs to another copy or
+program stays. For the containers and torrents, your default program
 stays as it is.
 
 - **Windows 11:** the entry is under **Show more options** (<kbd>Shift</kbd>+<kbd>F10</kbd>).
@@ -235,6 +241,9 @@ Tick **Start at login** in the tray menu, or run:
 rdownloader-capture autostart install
 ```
 
+If the entry says that it is set for another folder, tick it to start this copy. If it says that it is switched
+off in Windows, switch it on in Task Manager under **Startup apps**.
+
 `autostart remove` takes it back and leaves the running agent alone. `rdownloader-capture run` starts it by
 hand.
 
@@ -274,8 +283,8 @@ When a new version of rDownloader itself is offered, the tray menu shows **Insta
 
 With the right **May install server updates**, the entry installs it, with the same backup, checks and
 roll-back as **Settings → System → Updates**. Notifications tell you when it starts and how it ended. If
-downloads are running, choose the entry a second time within two minutes to confirm. They continue after the
-restart.
+downloads are running, a notification asks you first. Then choose the entry again within two minutes. A double
+click does not count as confirmation. The downloads continue after the restart.
 
 Without the right, the entry opens the update page in the browser. For an installation that a package manager
 or Docker updates, the menu only shows the command to use.
@@ -284,8 +293,8 @@ or Docker updates, the menu only shows the command to use.
 
 Some changes, for example a new plugin, need a restart of rDownloader. The menu then says *restart pending*
 and, with the right **May install server updates**, shows **Restart server**. It does the same as **Restart
-now** in the [web interface](updates#restarting-when-needed). If downloads are running, choose it
-a second time within two minutes. They continue after the restart.
+now** in the [web interface](updates#restarting-when-needed). If downloads are running, it asks
+you in the same way before it restarts.
 
 <a id="commands-and-flags"></a>
 <a id="exit-codes"></a>

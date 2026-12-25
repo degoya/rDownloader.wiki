@@ -16,8 +16,8 @@ The program is `rdownloader-capture`.
 | `status` | Says whether clipboard watching is paused, and lists the shortcuts |
 | `send-clipboard` | Hands over the links in the clipboard once, also during a pause |
 | `open <PATH>...` | Hands over one or more files: NZBs, link containers and torrents |
-| `handle <URL>` | Hands over one `rdownloader://` address |
-| `autostart install`, `remove` | Start at login |
+| `handle <URL>` | Hands over one `rdownloader://` address. It takes nothing else |
+| `autostart install`, `remove`, `status` | Start at login: on, off, or which program starts instead |
 | `association install`, `remove` | File association for `.nzb`, link containers and `.torrent` |
 | `scheme install`, `remove` | Makes the agent the handler of `rdownloader://` (Windows and Linux) |
 | `drop-shortcut install`, `remove` | **Add to rDownloader** on the desktop (Windows) |
@@ -36,7 +36,7 @@ PowerShell.
 
 | Flag | Command | What it does |
 | --- | --- | --- |
-| `--service <URL>` | `run`, `configure`, `pause`, `resume`, `status`, `send-clipboard`, `open`, `handle` | The address of rDownloader. Or `RDOWNLOADER_SERVICE`, except for `configure` |
+| `--service <URL>` | `run`, `configure`, `pause`, `resume`, `status`, `send-clipboard`, `open` | The address of rDownloader. Or `RDOWNLOADER_SERVICE`, except for `configure`. For `handle`, only the variable works |
 | `--cnl-listen <address>` | `run` | Where to listen for Click'n'Load. Repeatable. Default `127.0.0.1:9666` and `[::1]:9666` |
 | `--no-notifications` | `run` | No desktop notifications. Or `RDOWNLOADER_NO_NOTIFICATIONS=1` |
 | `--no-tray` | `run` | No icon, and no shortcuts on Windows and macOS. Or `RDOWNLOADER_NO_TRAY=1` |
@@ -56,10 +56,9 @@ Clipboard watching is on when the agent starts, unless it is paused or you start
 | --- | --- |
 | `0` | Fine |
 | `1` | Something failed |
-| `10` | Not paired yet |
 | `11` | Already running: another agent of this user account, or another program on the Click'n'Load port |
 
-The portable launchers report `10` and `11` as a result, not as a failed start.
+The portable launchers report `11` as a result, not as a failed start.
 
 Only one agent runs per user account. A second one waits up to ten seconds for the first to end, then stops
 with code `11`.
@@ -86,7 +85,9 @@ variable `RDOWNLOADER_CAPTURE_TOKEN`.
 ### Where the token and the address are stored
 
 The token is in the keyring of your operating system. On Linux and macOS, if there is no keyring, it is in a
-file that only you can read (`0600`). The address is in `capture.json`:
+file that only you can read (`0600`). While this file exists, its token is used. It is removed when you link
+again and the keyring accepts the token. The address is stored together with the token. `capture.json` only
+repeats it, so link the agent again to change it. The file is in this folder:
 
 | System | Folder |
 | --- | --- |
@@ -125,7 +126,8 @@ These limits apply:
 - Pages may call only the Click'n'Load addresses (`/flash…`).
 - The port takes no NZB files. Double-clicked files and `rdownloader://` links go straight to rDownloader
   with the agent's token.
-- At most 30 hand-overs a minute are accepted. After that, a page gets `429` with the code
+- At most 30 hand-overs a minute are accepted. Packages refused for another reason count
+  too. After that, a page gets `429` with the code
   `cnl_rate_limited`, and nothing reaches the LinkGrabber.
 - A package name is cut to 200 characters. A password longer than 1,024 characters is refused. Every address
   has a size limit of its own.
@@ -184,7 +186,7 @@ On macOS, a program without an app bundle cannot take over such addresses. `sche
 - **Restart server** is grey while an update is being installed or a restart has begun.
 - **Install updates automatically** appears only for an agent installed without rDownloader.
 - **Link capture agent**, or **Change link…** once linked, always works. Until then the menu says **Not
-  linked**.
+  linked**. If the agent is linked but cannot read its token, it says **Keyring locked or not available**.
 
 If the icon cannot be created, for example in a remote session, the agent logs a warning and works without
 it. On Linux, the systemd user unit from `autostart install` shows the status.

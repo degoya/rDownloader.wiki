@@ -57,6 +57,9 @@ Steps run from top to bottom. You can move them up and down. There are seven kin
 | *Follow a redirect* | Finds out where an address leads |
 | *Answer a captcha* | Has a captcha solved by you or your [solver service](hosters-and-accounts#captchas) |
 
+A form may go to the page you just read. If the site passes the form on (status 307 or 308), the fields go along,
+but only to the rule's own hosts and never from https to http.
+
 If the address of a fetch step contains a variable with a list, the step runs once for each entry and keeps
 the answers in order. Only one list per address is allowed.
 
@@ -132,8 +135,8 @@ link, seen from the address of the folder.
   everything but browsers, does not work. The check calls it *Blocked*.
 - **It never reaches an address in your own network**, whoever wrote it.
 - **Each run has limits** for the depth, the number of requests, links and matches, the time, the length of an
-  address, the size of the answers and the data it keeps. The requests for a list and for all entries count too. A run that comes back to an address it
-  already fetched ends there.
+  address, the size of the answers and the data it keeps. The requests for a list and for all entries count too. A run that repeats a request
+  it already made ends there.
 - **A rule has at most 32 steps**, and 32 more per entry.
 - **A pattern has at most 1,024 characters** and must not become too large inside. `\w{60}` is refused because
   `\w` stands for very many characters. `[A-Za-z0-9_]{60}` works.

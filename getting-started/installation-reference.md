@@ -38,7 +38,8 @@ msiexec /x rdownloader-windows-x86_64.msi /qn             # uninstall; your data
 | `DROPSHORTCUT=1` | The shortcut **Add to rDownloader** on the desktop |
 | `SENDTO=1` | The entry **rDownloader** under *Send to* |
 
-Uninstalling removes all of them.
+Uninstalling removes all of them, and the handler for `rdownloader://` links. A start at login, a file
+association or a link handler that belongs to another copy or program stays.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -74,8 +75,9 @@ the agent.
 - **Upgrading:** run the newer capture installer. The agent's update notice leads you to the download. The box
   for the start at login is not shown again, and your earlier choice stays. **Finish** starts the agent only if
   it starts at login.
-- **Uninstalling** stops the agent and removes it, its start at login, the three integrations and the Start menu
-  folder. Its settings stay.
+- **Uninstalling** stops the agent and removes it, its start at login, the three integrations, its handler for
+  `rdownloader://` links and the Start menu folder. Entries of another copy stay, except the shortcuts on the
+  desktop and under *Send to*. Its settings stay.
 - **With the full rDownloader installed**, the capture installer stops with *rDownloader is installed and
   already contains the capture agent.*
 - **Installing the full rDownloader later** replaces the capture installer. The start at login and the
@@ -283,6 +285,10 @@ now** and after an update. After a crash or `systemctl --user stop` it stays off
 
 `autostart remove` in place of `autostart install` ends the start at login. A program that is running keeps running. Linux uses systemd user
 units, macOS uses LaunchAgents, and Windows uses an entry for your user that opens no window.
+
+`autostart status` says whether this copy starts at login. If you moved a portable folder or have two copies, it
+names the program that starts instead. Run `autostart install` in the copy you want. `autostart remove` leaves the
+entry of another copy alone. If you switched the entry off in Windows' Task Manager, switch it on there.
 
 The Windows installer's box and `AUTOSTART=1` register the service for you.
 
